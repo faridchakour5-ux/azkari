@@ -1,5 +1,5 @@
 /* صلاتي — service worker v256 */
-const CACHE = 'azkari-v365';
+const CACHE = 'azkari-v366';
 const ASSETS = [
   './',
   './index.html',
@@ -68,7 +68,7 @@ const ASSETS = [
   './fonts/ui-600.woff2',
   './fonts/ui-700.woff2',
   './fonts/amiri-quran.woff2',
-  './fonts/maghribi-129a5580.woff2',
+  './fonts/maghribi-5c3428a3.woff2',
   './fonts/reemkufi-num-0c339200.woff2',
   './fonts/reemkufi-num-02a01064.woff2',
   './fonts/naskh.woff2',
