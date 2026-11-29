@@ -1,5 +1,5 @@
 /* صلاتي — service worker v256 */
-const CACHE = 'azkari-v367';
+const CACHE = 'azkari-v368';
 const ASSETS = [
   './',
   './index.html',

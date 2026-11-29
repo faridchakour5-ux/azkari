@@ -1524,6 +1524,27 @@
   .fq-step .n{ color:var(--c-repeat); border:1px solid var(--c-repeat); background:transparent; font-weight:800; }
   .fq-tag.f{ background:var(--c-repeat); color:#fff; }
   .wird-num.bm{ background:var(--qc-g3); border-color:var(--qc-g3); }
+  /* علامةُ التحفيظ (طلبُ فريد، 29 نوفمبر 2026): ذهبيٌّ أعمقُ من أرقام الآيات، بحلقةٍ ذهبيّةٍ مزدوجة، وأكبرُ قليلًا */
+  .wird-num.hm{ background:var(--hm-gold); border-color:var(--hm-gold); color:#fff; opacity:1 !important;
+    box-shadow:0 0 0 2.5px var(--bg, #fff), 0 0 0 4.5px var(--hm-gold); transform:scale(1.14); }
+  .wird-num.bm.hm{ background:var(--qc-g3); border-color:var(--qc-g3); }
+  :root{ --hm-gold:#7A520C; }
+  :root[data-bg="dark"]{ --hm-gold:#E9B84F; }
+  :root[data-bg="dark"] .wird-num.hm:not(.bm){ color:#1a1308; }
+  .mark-pick{position:fixed; z-index:120; display:flex; gap:6px; padding:6px; border-radius:16px; background:var(--card);
+    border:1px solid var(--line); box-shadow:var(--shadow-2); transform:translate(-50%,-100%) scale(.92); opacity:0;
+    transition:opacity .16s ease, transform .16s ease; pointer-events:none;}
+  .mark-pick.show{opacity:1; transform:translate(-50%,-100%) scale(1); pointer-events:auto;}
+  .mark-pick::after{content:''; position:absolute; left:50%; bottom:-6px; width:10px; height:10px; background:var(--card);
+    border-right:1px solid var(--line); border-bottom:1px solid var(--line); transform:translateX(-50%) rotate(45deg);}
+  .mark-pick button{display:inline-flex; align-items:center; gap:6px; border:0; border-radius:11px; padding:9px 13px;
+    font:700 13.5px 'PlexAr',sans-serif; cursor:pointer; white-space:nowrap;}
+  .mark-pick button:active{transform:scale(.95);}
+  .mark-pick .mp-r{background:var(--tab-on-bg, rgba(47,158,68,.14)); color:var(--qc-g3);}
+  .mark-pick .mp-h{background:var(--c-repeat-bg); color:var(--hm-gold);}
+  .mark-pick .dot{width:12px; height:12px; border-radius:50%; flex:none;}
+  .mark-pick .mp-r .dot{background:var(--qc-g3);}
+  .mark-pick .mp-h .dot{background:var(--hm-gold); box-shadow:0 0 0 1.5px var(--card), 0 0 0 2.5px var(--hm-gold);}
 
   /* كتابةُ صفحتَي الأذكار والفقه بالزمرّديّ الأغمق في التطبيق (#063D30) لتتّحد هويّةُ التطبيق.
      المتغيّراتُ تُعرَّف على الشاشتين فتنسحب على كلّ ما فيهما، وللخلفيّة الداكنة حبرُها الفاتح كما هو. */
@@ -1770,6 +1791,7 @@
       <select id="sura-select" aria-label="اختر السورة"></select>
     </div>
     <button class="mushaf-resume b-amber" id="mushaf-resume" style="display:none">↩︎ تابِع القراءة من حيث وصلت</button>
+    <button class="mushaf-resume b-amber" id="hifz-resume" style="display:none"></button>
     <button class="mushaf-resume b-blue" id="quran-search-btn"><svg class="gh-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>البحث في القرآن — سورة أو كلمة</button>
   </div>
   <div id="wird-body"></div>
@@ -2158,6 +2180,16 @@
           <option value="play">أثناء التلاوة والتحفيظ والتمرير (افتراضي)</option>
           <option value="always">ما دام التطبيق مفتوحًا</option>
           <option value="off">لا</option>
+        </select>
+      </div>
+    </div>
+    <div class="selectrow">
+      <span class="k">علامة الموضع في المصحف</span>
+      <div class="selectwrap">
+        <select id="markmode-select">
+          <option value="read">للتلاوة (افتراضي)</option>
+          <option value="hifz">للتحفيظ</option>
+          <option value="both">الاثنتان — أختار عند الضغط</option>
         </select>
       </div>
     </div>
@@ -3117,6 +3149,11 @@ document.addEventListener('visibilitychange', awakeTick);
 const awakeSel=$('#awake-select');
 if(awakeSel){ awakeSel.value=settings.awake||'play'; awakeSel.addEventListener('change', ()=>{ settings.awake=awakeSel.value; saveSettings(); vibrate(6); awakeTick(); }); }
 
+const markModeSel=$('#markmode-select');
+if(markModeSel){ markModeSel.value=settings.markMode||'read'; markModeSel.addEventListener('change', ()=>{
+  settings.markMode=markModeSel.value; saveSettings(); vibrate(6);
+  showToast(settings.markMode==='both' ? 'اضغط رقمَ الآية ثم اختر: التلاوة أو التحفيظ' : (settings.markMode==='hifz' ? 'رقمُ الآية يحفظ الآن موضعَ تحفيظك' : 'رقمُ الآية يحفظ الآن موضعَ تلاوتك'), 3200); }); }
+
 const readRemToggle = $('#readrem-toggle');
 if(readRemToggle){
   readRemToggle.checked = settings.readRem!==false;
@@ -3899,6 +3936,9 @@ function buildMushaf(body){
 /* وضع علامة مرئية عند الآية المحفوظة (إن وُجدت) */
 function markBookmarkedAya(){
   const old=document.querySelector('#wird-body .wird-num.bm'); if(old) old.classList.remove('bm');
+  const oh=document.querySelector('#wird-body .wird-num.hm'); if(oh) oh.classList.remove('hm');
+  const hk=settings.hifzMark;
+  if(hk && hk.ai!=null){ const eh=document.querySelector('#wird-body .wird-num[data-ai="'+hk.ai+'"]'); if(eh) eh.classList.add('hm'); }
   const mk=settings.mushafMark;
   if(!mk || mk.ai==null) return;
   const el=document.querySelector('#wird-body .wird-num[data-ai="'+mk.ai+'"]');
@@ -6182,14 +6222,53 @@ async function planReadReminder(){
       schedule:{ at:new Date(at), allowWhileIdle:true }, smallIcon:'ic_stat_icon', largeIcon:'ic_notif_large', extra:{ open:{ action:'resume' } } }] });
   }catch(e){}
 }
-/* الضغط على رقم الآية: يحفظ (أو يلغي) موضع القراءة هنا بالضبط — قابل للتبديل */
+/* الضغط على رقم الآية: يحفظ (أو يلغي) موضعَ التلاوة أو التحفيظ هنا بالضبط — قابل للتبديل.
+   «علامة الموضع» في الإعدادات (طلبُ فريد، 29 نوفمبر 2026): للتلاوة (افتراضي) / للتحفيظ / الاثنتان — فتظهر نافذةٌ صغيرةٌ للاختيار */
 document.addEventListener('click', e=>{
   const num=e.target.closest('.wird-num');
   if(!num || wirdMode()!=='mushaf') return;
   const ai=parseInt(num.dataset.ai); if(isNaN(ai)) return;
   // أثناء تتبّع التلاوة تصير الضغطةُ ضبطًا للمزامنة؛ والعلامةُ تعود بإيقاف التتبّع
-  // أثناء التتبّع تصير الضغطةُ ضبطًا للمزامنة؛ والعلامةُ تعود بإيقاف التتبّع
   if(__follow && audioPlaying() && qsAnchorToAya(ai)) return;
+  const mode=settings.markMode||'read';
+  if(mode==='hifz') return toggleHifzMark(num, ai);
+  if(mode==='both') return openMarkPick(num, ai);
+  toggleReadMark(num, ai);
+});
+function toggleHifzMark(num, ai){
+  const wasOn=num.classList.contains('hm');
+  const old=document.querySelector('#wird-body .wird-num.hm'); if(old) old.classList.remove('hm');
+  clearTimeout(__scrollSaveT);
+  __tapSaveUntil=Date.now()+800;
+  if(wasOn){ settings.hifzMark=null; saveSettings(); updateResumeBtn(); vibrate(8); return; }
+  num.classList.add('hm');
+  settings.hifzMark={ ai:ai, t:Date.now() };
+  saveSettings(); updateResumeBtn(); vibrate([10,30,10]);
+  try{ const r=ayaRef(ai); showToast('حُفظ موضعُ تحفيظك: سورة '+r.n+' · الآية '+r.v, 2600, true); }catch(e){}
+}
+let __mpT=null;
+function closeMarkPick(){ const m=$('#mark-pick'); if(m) m.classList.remove('show'); clearTimeout(__mpT); }
+function openMarkPick(num, ai){
+  let m=$('#mark-pick');
+  if(!m){ m=document.createElement('div'); m.id='mark-pick'; m.className='mark-pick'; m.setAttribute('role','dialog'); document.body.appendChild(m);
+    m.addEventListener('click', ev=>ev.stopPropagation()); }
+  const rOn=num.classList.contains('bm'), hOn=num.classList.contains('hm');
+  m.innerHTML='<button class="mp-r" type="button"><span class="dot"></span>'+(rOn?'إلغاء علامة التلاوة':'التلاوة')+'</button>'+
+              '<button class="mp-h" type="button"><span class="dot"></span>'+(hOn?'إلغاء علامة التحفيظ':'التحفيظ')+'</button>';
+  const [br,bh]=m.querySelectorAll('button');
+  br.onclick=()=>{ closeMarkPick(); toggleReadMark(num, ai); };
+  bh.onclick=()=>{ closeMarkPick(); toggleHifzMark(num, ai); };
+  const r=num.getBoundingClientRect();
+  m.style.visibility='hidden'; m.classList.add('show');
+  const w=m.offsetWidth, half=w/2+10, x=Math.min(innerWidth-half, Math.max(half, r.left+r.width/2));
+  m.style.left=x+'px'; m.style.top=Math.max(w?70:0, r.top-12)+'px';
+  m.style.visibility='';
+  vibrate(6);
+  clearTimeout(__mpT); __mpT=setTimeout(closeMarkPick, 6000);
+}
+document.addEventListener('pointerdown', e=>{ const m=$('#mark-pick'); if(m && m.classList.contains('show') && !m.contains(e.target)) closeMarkPick(); }, true);
+window.addEventListener('scroll', ()=>{ const m=$('#mark-pick'); if(m && m.classList.contains('show')) closeMarkPick(); }, {passive:true});
+function toggleReadMark(num, ai){
   const wasOn=num.classList.contains('bm');
   const old_mk = settings.mushafMark && settings.mushafMark.ai!=null ? { ai:settings.mushafMark.ai, t:settings.mushafMark.t||0 } : null;
   const old=document.querySelector('#wird-body .wird-num.bm'); if(old) old.classList.remove('bm');
@@ -6215,9 +6294,17 @@ document.addEventListener('click', e=>{
   try{ planReadReminder(); }catch(e){}
   updateResumeBtn();
   vibrate([10,30,10]);
-});
+}
 /* زرّ «تابِع القراءة»: يُفضّل العلامةَ اليدويّة (سورة وآية) على موضع التمرير المحفوظ */
 function updateResumeBtn(){
+  const hb=$('#hifz-resume'), hk=settings.hifzMark;
+  if(hb){
+    if(hk && hk.ai!=null && WIRD && WIRD.sur && WIRD.a && hk.ai<WIRD.a.length){
+      const si=suraOf(hk.ai), no=hk.ai-WIRD.sur[si].i+1;
+      hb.textContent='↩︎ تابِع الحفظ — سورة '+WIRD.sur[si].n+' · الآية '+AR(no);
+      hb.style.display=''; hb.onclick=()=>{ jumpToMark(hk.ai); };
+    } else { hb.style.display='none'; hb.onclick=null; }
+  }
   const btn=$('#mushaf-resume'); if(!btn) return;
   const mk=settings.mushafMark, sp=settings.mushafPos;
   if(mk && mk.ai!=null){
