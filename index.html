@@ -3931,8 +3931,50 @@ function buildMushaf(body){
     else if(!restoreMushafSpot()) scrollToSura(settings.mushafSura||0, false);
   });
 }
+/* علامتا الموضع (التلاوة والتحفيظ) تُحفظان بفهرس الآية في مصحف روايتها، وورش 6214 آيةً وحفص 6236،
+   فكان تبديلُ الرواية ينقل العلامةَ إلى آيةٍ أخرى (الواقعة 46 بورش ← 22 بحفص). الآن تُحفظ الروايةُ مع العلامة،
+   وتُحوَّل عند التبديل بخريطة riwmap.js (ورش ← حفص، والعكسُ مشتقٌّ منها). — إصلاحٌ في 30 نوفمبر 2026 */
+function curRiw(){ const r=(WIRD && WIRD.__riwaya) || settings.riwaya; return r==='warsh' ? 'warsh' : 'hafs'; }
+let __riwH2W=null, __riwMapLoading=null;
+function riwH2W(){
+  if(__riwH2W || !window.RIW_W2H) return __riwH2W;
+  const W=window.RIW_W2H, inv=new Array(6236).fill(-1);
+  W.forEach((m,i)=>{ if(m==null) return; const lo=Array.isArray(m)?m[0]:m, hi=Array.isArray(m)?m[1]:m;
+    for(let k=lo; k<=hi; k++) if(inv[k]<0) inv[k]=i; });
+  for(let k=0, last=0; k<inv.length; k++){ if(inv[k]<0) inv[k]=last; else last=inv[k]; }   // آيةُ حفصٍ بلا مقابلٍ (بسملةُ الفاتحة): أقربُ سابقةٍ
+  return (__riwH2W=inv);
+}
+function riwConvert(ai, from, to){
+  if(from===to || ai==null) return ai;
+  if(from==='warsh'){ const m=window.RIW_W2H[ai]; return m==null ? null : (Array.isArray(m) ? m[0] : m); }
+  const inv=riwH2W(); return inv ? inv[ai] : null;
+}
+/* يُرجع true إن صارت العلامتان على رواية العرض؛ وإلّا يُحمّل الخريطةَ ثم يُعيد الرسم */
+function syncMarksRiwaya(){
+  const to=curRiw(); let need=false;
+  for(const k of ['mushafMark','hifzMark']){ const m=settings[k]; if(m && m.ai!=null && m.riw && m.riw!==to) need=true; }
+  if(!need) return true;
+  if(!window.RIW_W2H){
+    if(!__riwMapLoading) __riwMapLoading=loadScript('riwmap.js').then(()=>{ __riwMapLoading=null; try{ markBookmarkedAya(); updateResumeBtn(); }catch(e){} }).catch(()=>{ __riwMapLoading=null; });
+    return false;
+  }
+  for(const k of ['mushafMark','hifzMark']){
+    const m=settings[k]; if(!m || m.ai==null || !m.riw || m.riw===to) continue;
+    const ai=riwConvert(m.ai, m.riw, to);
+    settings[k] = ai==null ? null : Object.assign({}, m, { ai, riw:to });
+  }
+  saveSettings();
+  return true;
+}
+/* العلاماتُ القديمة بلا رواية: وُضعت على روايةِ المستخدم يومئذٍ، فتُوسَم بها مرّةً واحدة عند الإقلاع */
+(function stampMarksRiw(){
+  try{ const r=settings.riwaya==='warsh'?'warsh':'hafs'; let ch=false;
+    for(const k of ['mushafMark','hifzMark']){ const m=settings[k]; if(m && m.ai!=null && !m.riw){ m.riw=r; ch=true; } }
+    if(ch) saveSettings(); }catch(e){}
+})();
 /* وضع علامة مرئية عند الآية المحفوظة (إن وُجدت) */
 function markBookmarkedAya(){
+  if(!syncMarksRiwaya()) return;
   const old=document.querySelector('#wird-body .wird-num.bm'); if(old) old.classList.remove('bm');
   const oh=document.querySelector('#wird-body .wird-num.hm'); if(oh) oh.classList.remove('hm');
   const hk=settings.hifzMark;
@@ -6240,7 +6282,7 @@ function toggleHifzMark(num, ai){
   __tapSaveUntil=Date.now()+800;
   if(wasOn){ settings.hifzMark=null; saveSettings(); updateResumeBtn(); vibrate(8); return; }
   num.classList.add('hm');
-  settings.hifzMark={ ai:ai, t:Date.now() };
+  settings.hifzMark={ ai:ai, t:Date.now(), riw:curRiw() };
   saveSettings(); updateResumeBtn(); vibrate([10,30,10]);
   try{ const r=ayaRef(ai); showToast('حُفظ موضعُ تحفيظك: سورة '+r.n+' · الآية '+r.v, 2600, true); }catch(e){}
 }
@@ -6267,6 +6309,7 @@ function openMarkPick(num, ai){
 document.addEventListener('pointerdown', e=>{ const m=$('#mark-pick'); if(m && m.classList.contains('show') && !m.contains(e.target)) closeMarkPick(); }, true);
 window.addEventListener('scroll', ()=>{ const m=$('#mark-pick'); if(m && m.classList.contains('show')) closeMarkPick(); }, {passive:true});
 function toggleReadMark(num, ai){
+  try{ syncMarksRiwaya(); }catch(e){}
   const wasOn=num.classList.contains('bm');
   const old_mk = settings.mushafMark && settings.mushafMark.ai!=null ? { ai:settings.mushafMark.ai, t:settings.mushafMark.t||0 } : null;
   const old=document.querySelector('#wird-body .wird-num.bm'); if(old) old.classList.remove('bm');
@@ -6287,7 +6330,7 @@ function toggleReadMark(num, ai){
   try{ recordReadStep(old_mk, ai); }catch(e){}
   /* العلامةُ اليدويّة تُحفظ برقم الآية ووقتِها في حقلٍ مستقلّ، فلا يمحوها
      الحفظُ التلقائيُّ للتمرير — وكان يمحوها قبلُ فيضيع اسمُ السورة والآية. */
-  settings.mushafMark={ ai:ai, t:Date.now() };
+  settings.mushafMark={ ai:ai, t:Date.now(), riw:curRiw() };
   saveSettings();
   try{ planReadReminder(); }catch(e){}
   updateResumeBtn();
@@ -6295,6 +6338,7 @@ function toggleReadMark(num, ai){
 }
 /* زرّ «تابِع القراءة»: يُفضّل العلامةَ اليدويّة (سورة وآية) على موضع التمرير المحفوظ */
 function updateResumeBtn(){
+  if(WIRD && WIRD.sur && !syncMarksRiwaya()) return;
   const hb=$('#hifz-resume'), hk=settings.hifzMark;
   if(hb){
     if(hk && hk.ai!=null && WIRD && WIRD.sur && WIRD.a && hk.ai<WIRD.a.length){
