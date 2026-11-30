@@ -1073,10 +1073,8 @@
   .totop-btn.show{opacity:1; pointer-events:auto; transform:translateY(0) scale(1);}
   .totop-btn:active{transform:scale(.9);}
   .totop-btn .gh-ic{width:22px; height:22px;}
-  /* دائرةُ البحث في صفحة القرآن — مرآةُ زرّ العودة للأعلى (تظهر وتختفي معه)، بحلقةٍ ذهبيّةٍ رقيقة */
-  .qsearch-fab{left:auto; right:16px; color:var(--accent);
-    box-shadow:var(--shadow-2), inset 0 0 0 2.5px var(--card), inset 0 0 0 3.5px rgba(217,177,92,.6);}
-  .qsearch-fab .gh-ic{width:20px; height:20px; stroke-width:2.2;}
+  /* دائرةُ البحث في صفحة القرآن — مرآةُ زرّ العودة للأعلى بالشكل نفسِه تمامًا (تظهر وتختفي معه)؛ بلا حلقةٍ ذهبيّة بطلب فريد للتجانس */
+  .qsearch-fab{left:auto; right:16px;}
   body:not(.qr-wird) .qsearch-fab{opacity:0 !important; pointer-events:none !important;}
 
   /* قائمة اختيار السورة (ورقة سفلية) */
@@ -6892,9 +6890,9 @@ function tellSuraMissing(info, si){
   try{ showToast('سورة '+nm+' لم تُسجَّل بصوت '+who+' — اختر قارئًا آخر', 4200); }catch(e){}
   setPlayBtn(false);
 }
-let __reciterCatalog=null, __reciterFetching=null;
+let __reciterCatalog=null, __reciterFetching=null, __rcatStale=false;
 async function fetchReciterCatalog(){
-  if(__reciterCatalog) return __reciterCatalog;
+  if(__reciterCatalog && !__rcatStale) return __reciterCatalog;
   if(__reciterFetching) return __reciterFetching;
   __reciterFetching=(async()=>{
     try{
@@ -6916,14 +6914,39 @@ async function fetchReciterCatalog(){
         if(m && m.server){ map[r.id]={ server:m.server, name:r.name, moshaf:m.name, list:surahSet(m.surah_list) }; }
         else if(r.fallback){ map[r.id]={ server:r.fallback, name:r.name, moshaf:'', list:null }; }
       });
-      __reciterCatalog=map;
+      __reciterCatalog=map; __rcatStale=false;
+      rcatSave(map);
       return map;
-    }catch(e){ __reciterCatalog=null; throw e; }
+    }catch(e){
+      /* بلا اتّصال: آخرُ فهرسٍ محفوظٍ على الجهاز، فتُعرَف روابطُ السور المُنزَّلة وتُسمَع (طلبُ فريد، 30 نوفمبر 2026) */
+      const saved=rcatLoad();
+      if(__reciterCatalog && __rcatStale) return __reciterCatalog;
+      if(saved){ __reciterCatalog=saved; __rcatStale=true; return saved; }
+      /* ولا فهرسَ محفوظًا بعد (أوّلُ استعمالٍ بلا اتّصال): الروابطُ الاحتياطيّةُ الثابتة لمن له رابطٌ ثابت */
+      const fb={}; RECITERS.forEach(r=>{ if(r.fallback && !r.external) fb[r.id]={ server:r.fallback, name:r.name, moshaf:'', list:null }; });
+      if(Object.keys(fb).length){ __reciterCatalog=fb; __rcatStale=true; return fb; }
+      __reciterCatalog=null; throw e; }
     finally{ __reciterFetching=null; }
   })();
   return __reciterFetching;
 }
 function pad3(n){ return String(n).padStart(3,'0'); }
+const RCAT_KEY='az_rcat';
+function rcatSave(map){
+  try{
+    const o={};
+    for(const id in map){ const m=map[id]; o[id]=Object.assign({}, m, { list: m.list ? [...m.list] : null }); }
+    localStorage.setItem(RCAT_KEY, JSON.stringify({ t:Date.now(), m:o }));
+  }catch(e){}
+}
+function rcatLoad(){
+  try{
+    const d=JSON.parse(localStorage.getItem(RCAT_KEY)||'null'); if(!d || !d.m) return null;
+    const map={};
+    for(const id in d.m){ const m=d.m[id]; map[id]=Object.assign({}, m, { list: Array.isArray(m.list) ? new Set(m.list) : null }); }
+    return Object.keys(map).length ? map : null;
+  }catch(e){ return null; }
+}
 
 /* ==================== تنزيلُ التلاوات على الجهاز ====================
    التلاوةُ تُبَثُّ من الشبكة في كلّ مرّة، فمن كان في سفرٍ أو بلا اتّصالٍ
@@ -7201,8 +7224,25 @@ async function onReciterPick(r){
 function currentReciterInfo(){
   return __reciterCatalog && __reciterCatalog[settings.reciter];
 }
-function playReciterSurah(info, si){
+/* السورةُ المُنزَّلة تُشغَّل من مخزن الجهاز مباشرةً (رابط blob)، لا عبر العامل الخدميّ:
+   في تطبيق أندرويد لا يُضمَن أن يمرّ طلبُ الصوت من WebView بالعامل الخدميّ، فكانت لا تُسمَع دون إنترنت. */
+let __qdlBlobUrl=null;
+async function qdlLocalSrc(url){
+  if(!url) return null;
+  try{
+    await qdlReady(); if(!qdlHas(url)) return null;
+    const c=await qdlCache();
+    const r=await c.match(url, { ignoreVary:true, ignoreSearch:true });
+    if(!r) return null;
+    const b=await r.blob(); if(!b || !b.size) return null;
+    if(__qdlBlobUrl){ try{ URL.revokeObjectURL(__qdlBlobUrl); }catch(e){} }
+    __qdlBlobUrl=URL.createObjectURL(b.type ? b : new Blob([b], {type:'audio/mpeg'}));
+    return __qdlBlobUrl;
+  }catch(e){ return null; }
+}
+async function playReciterSurah(info, si){
   if(!WIRD || !WIRD.sur[si]) return;
+  try{ await qdlReady(); }catch(e){}
   /* لا يُطلب ما ليس عند القارئ: كان الطلبُ يقع على 404 فيُستأنف بلا انتهاء */
   if(!reciterHasSura(info, si)){ __audioSura=si; tellSuraMissing(info, si); markListenActive(); return; }
   /* بلا اتّصالٍ لا يُسمَع إلّا ما نُزّل، فيُقال السببُ لا «تعذّر التشغيل» */
@@ -7220,7 +7260,9 @@ function playReciterSurah(info, si){
   __repeatPlayed=1;
   const audio=$('#reciter-audio');
   const surahNum=WIRD.sur[si].s;
-  audio.src=reciterSuraUrl(info, surahNum);
+  const local=await qdlLocalSrc(qdlUrl(info, si));
+  if(__audioSura!==si) return;          // اختيرت سورةٌ أخرى أثناء القراءة من المخزن
+  audio.src=local || reciterSuraUrl(info, surahNum);
   $('#reciter-sura').textContent='سورة '+WIRD.sur[si].n;
   markListenActive();
   updateMediaSession(info.name, WIRD.sur[si].n);
@@ -8022,7 +8064,8 @@ setInterval(()=>{
   } else { __wdSame=0; }
   __wdLast=t;
 }, 4000);
-$('#reciter-audio').addEventListener('playing', ()=>{ __recTry=0; if(__recTimer){ clearTimeout(__recTimer); __recTimer=null; } });
+$('#reciter-audio').addEventListener('playing', ()=>{ __recTry=0; if(__recTimer){ clearTimeout(__recTimer); __recTimer=null; }
+  const st=$('#reciter-status'); if(st && /ضعف في الاتصال/.test(st.textContent)) st.textContent=''; });   // عاد الصوت: تُمحى رسالةُ الضعف
 $('#reciter-audio').addEventListener('pause', ()=>{ setPlayBtn(false); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; try{ renderFollowPill(); renderAutoReadPill(); }catch(e){} });
 $('#reciter-audio').addEventListener('playing', ()=>{ setPlayBtn(true); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; try{ renderFollowPill(); renderAutoReadPill(); }catch(e){} });
 $('#reciter-audio').addEventListener('ended', ()=>{ try{ qsFoldCal(); QSY=null; renderFollowPill(); renderAutoReadPill(); }catch(e){} });
@@ -8476,8 +8519,43 @@ function rrect(ctx,x,y,w,h,r){
   else{ ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
         ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 }
+/* نصُّ الآيات في بطاقة «تذكيرك اليوم» مع رقم كلّ آيةٍ داخل دائرةٍ ذهبيّةٍ كما في المصحف
+   (كان «۝»+الرقم، والخطُّ لا يضع الأرقامَ اللاتينيّة داخل الزخرفة فتظهر بجانبها). */
+function qpLayout(ctx, ayat, maxW, D){
+  const sp=ctx.measureText(' ').width, items=[];
+  ayat.forEach(a=>{ String(a.t).split(/\s+/).filter(Boolean).forEach(w=> items.push({ t:w, w:ctx.measureText(w).width }));
+                    items.push({ n:AR(a.no), w:D }); });
+  const lines=[]; let cur=[], cw=0;
+  for(let k=0;k<items.length;k++){
+    const it=items[k], nx=items[k+1];
+    if(it.n){ cur.push(it); cw+=(cur.length>1?sp:0)+it.w; continue; }   // الرقمُ لا يبدأ سطرًا: يلحق آخرَ كلمةٍ من آيته
+    const need=it.w + (nx && nx.n ? sp+nx.w : 0);                      // الكلمةُ الأخيرةُ تُحسب مع رقمها
+    if(cur.length && cw+sp+need>maxW){ lines.push({ items:cur, w:cw }); cur=[it]; cw=it.w; }
+    else { cw+=(cur.length?sp:0)+it.w; cur.push(it); }
+  }
+  if(cur.length) lines.push({ items:cur, w:cw });
+  return { lines, sp };
+}
+function qpDrawLine(c, ln, sp, cx, y, D, qsz, cRep, numInk){
+  let x=cx+ln.w/2;
+  const al=c.textAlign, fnt=c.font, fill=c.fillStyle;
+  c.textAlign='right';
+  ln.items.forEach((it,i)=>{
+    if(i) x-=sp;
+    if(it.n){
+      const ccx=x-D/2, ccy=y-qsz*0.30;
+      c.beginPath(); c.arc(ccx, ccy, D/2, 0, Math.PI*2); c.fillStyle=cRep; c.fill();
+      c.font="700 "+Math.round(D*(it.n.length>2?0.42:0.5))+"px 'ReemKufiNum','PlexAr',sans-serif";
+      c.fillStyle=numInk; c.textAlign='center'; c.textBaseline='middle';
+      c.fillText(it.n, ccx, ccy+1);
+      c.textBaseline='alphabetic'; c.textAlign='right'; c.font=fnt; c.fillStyle=fill;
+    } else c.fillText(it.t, x, y);
+    x-=it.w;
+  });
+  c.textAlign=al;
+}
 async function qpEnsureFonts(){
-  const list=['700 30px PlexAr','600 17px PlexAr','400 16px PlexAr','40px AmiriQuran','40px Maghribi','40px NotoNaskhTashkeel'];
+  const list=['700 30px PlexAr','600 17px PlexAr','400 16px PlexAr','40px AmiriQuran','40px Maghribi','40px NotoNaskhTashkeel','700 14px ReemKufiNum'];
   try{ await Promise.all(list.map(f=> document.fonts.load(f).catch(()=>{}))); await document.fonts.ready; }catch(e){}
 }
 
@@ -8504,11 +8582,11 @@ async function buildQuickPopImage(){
   const l2 = kind==='hadith' && hd ? wrapAr(m,hd.v,innerW) : wrapAr(m,sal.t,innerW);
   m.font="500 13px 'PlexAr',sans-serif";
   const srcLines = kind==='hadith' && hd ? wrapAr(m,hd.s,innerW) : [];
-  let qLines=[], qHead='';
+  let qLines=[], qHead='', qLay=null;
+  const QD = Math.round(QSZ*1.02);             // قطرُ دائرة رقم الآية
   if(q){
     m.font=QSZ+"px "+qFont;
-    const txt=q.ayat.map(a=> a.t+' ۝'+AR(a.no)).join(' ');
-    qLines=wrapAr(m,txt,innerW);
+    qLay=qpLayout(m, q.ayat, innerW, QD); qLines=qLay.lines;
     qHead='سورة '+q.name+' · '+(q.ayat.length>1
       ? ('الآيات '+AR(q.ayat[0].no)+'–'+AR(q.ayat[q.ayat.length-1].no))
       : ('الآية '+AR(q.ayat[0].no)))+' · صفحة '+AR(q.pg);
@@ -8580,7 +8658,8 @@ async function buildQuickPopImage(){
     c.fillText(qHead, W/2, y+IN+16);
     c.font=QSZ+"px "+qFont; c.fillStyle=cText;
     let ty=y+IN+28+QGAP+32;
-    for(const ln of qLines){ c.fillText(ln, W/2, ty); ty+=LHQ; }
+    const numInk = document.documentElement.dataset.bg==='dark' ? '#1a1308' : '#fff';
+    for(const ln of qLines){ qpDrawLine(c, ln, qLay.sp, W/2, ty, QD, QSZ, cRep, numInk); ty+=LHQ; }
     y+=h3;
   }
 
