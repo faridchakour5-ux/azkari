@@ -140,9 +140,9 @@
   .head{padding:calc(env(safe-area-inset-top) + 12px) 16px 14px; position:relative;}
   /* قراءةٌ خالصة: في صفحة المصحف لا يظهر إلا القرآن. أزرارُ الرواية والسورة والتمرير
      والعودة للأعلى والشريطُ السفليّ تظهر بلمسةٍ على الصفحة، وتختفي بعد ثوانٍ أو بالتمرير. */
-  body.qr-wird.qr-auto:not(.qr-ui) :is(#mushaf-jump,#riwaya-float,#q-zoom-float,#autoread-pill,#follow-pill,#totop-btn,#qsearch-fab,.tabbar){
+  body.qr-wird.qr-auto:not(.qr-ui) :is(#mushaf-jump,#riwaya-float,#q-zoom-float,#autoread-pill,#follow-pill,#totop-btn,#qsearch-fab,#mark-float,.tabbar){
     opacity:0 !important; pointer-events:none !important; transition:opacity .25s;}
-  body.qr-wird.qr-auto.qr-ui :is(#mushaf-jump,#riwaya-float,#q-zoom-float,#autoread-pill,#follow-pill,#totop-btn,#qsearch-fab,.tabbar){opacity:1; transition:opacity .25s;}
+  body.qr-wird.qr-auto.qr-ui :is(#mushaf-jump,#riwaya-float,#q-zoom-float,#autoread-pill,#follow-pill,#totop-btn,#qsearch-fab,#mark-float,.tabbar){opacity:1; transition:opacity .25s;}
   .riwaya-quick{position:absolute; top:calc(env(safe-area-inset-top) + 12px); left:20px;
     display:flex; background:var(--fill-2); border-radius:9px; padding:2px; z-index:2;}
   .riwaya-quick button{border:0; background:transparent; color:var(--text-2); font:inherit;
@@ -1133,6 +1133,21 @@
     box-shadow:var(--shadow-2); border-radius:20px; padding:6px 10px; opacity:0; pointer-events:none;
     transform:translateY(-8px); transition:opacity .2s ease, transform .2s ease;}
   .qzoom-float.show{opacity:1; pointer-events:auto; transform:translateY(0);}
+  /* «أين وصلتُ» — أعلى اليمين في المصحف، بشكل زرّ السورة نفسِه؛ ضغطُه يذهب إلى علامة التلاوة (طلبُ فريد، 1 ديسمبر 2026) */
+  .mark-float{position:fixed; top:calc(env(safe-area-inset-top) + 10px); right:16px; z-index:60;
+    display:flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--card); color:var(--text);
+    box-shadow:var(--shadow-2); border-radius:20px; padding:6px 12px 6px 8px; font:inherit; max-width:30vw;
+    opacity:0; pointer-events:none; transform:translateY(-8px); transition:opacity .2s ease, transform .2s ease;}
+  .mark-float.show{opacity:1; pointer-events:auto; transform:translateY(0);}
+  .mark-float:active{transform:scale(.95);}
+  .mark-float .mf-dot{width:22px; height:22px; border-radius:50%; background:var(--qc-g3); color:#fff; flex:none;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 3px var(--tab-on-bg, rgba(47,158,68,.14));}
+  .mark-float.hz .mf-dot{background:var(--hm-gold);}
+  .mark-float .mf-dot svg{width:12px; height:12px;}
+  .mark-float .mf-t{display:flex; flex-direction:column; line-height:1.15; min-width:0; text-align:start;}
+  .mark-float .mf-k{font-size:10px; color:var(--text-3); font-weight:700;}
+  .mark-float .mf-v{font-size:13px; font-weight:800; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  @media (max-width:390px){ .mark-float{padding:5px 10px 5px 6px; gap:6px;} .mark-float .mf-k{display:none;} .mark-float .mf-dot{width:20px; height:20px;} }
   /* مبدّل الرواية العائم — يسار الشريط، مقابل أزرار التكبير */
   .riwaya-float{position:fixed; top:calc(env(safe-area-inset-top) + 10px); left:16px; right:auto;
     z-index:60; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-2);
@@ -1520,6 +1535,7 @@
     .totop-btn{left:max(16px, calc(50% - 360px + 16px));}
     .qsearch-fab{left:auto; right:max(16px, calc(50% - 360px + 16px));}
     .riwaya-float{left:max(16px, calc(50% - 360px + 16px));}
+    .mark-float{right:max(16px, calc(50% - 360px + 16px)); max-width:180px;}
     .upd-bar{max-width:520px; margin-inline:auto;}
   }
   .upd-bar{box-shadow:0 4px 16px rgba(47,158,68,.32);}
@@ -1941,6 +1957,10 @@
 </button>
 
 
+<button class="mark-float" id="mark-float" type="button" aria-label="اذهب إلى موضع وصولك" style="display:none">
+  <span class="mf-dot"><svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>
+  <span class="mf-t"><span class="mf-k">وصلتَ إلى</span><span class="mf-v" id="mark-float-v"></span></span>
+</button>
 <div class="riwaya-quick riwaya-float" id="riwaya-float" title="تبديل الرواية">
   <button data-r="warsh">ورش</button><button data-r="hafs">حفص</button>
 </div>
@@ -3595,7 +3615,7 @@ $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
   /* صفحةُ الوِرد تُموضِع نفسَها بعدُ على آخر موضعٍ بلغه القارئ، فلا تُصفَّر
      هنا وإلّا رجع إلى أوّل الصفحة ثمّ قفز، وربّما كُتب الصفرُ مكانَ موضعه. */
   if(t.dataset.s!=='s-wird') window.scrollTo(0,0);
-  if(t.dataset.s!=='s-wird'){ ['#mushaf-jump','#q-zoom-float','#riwaya-float'].forEach(x=>{ const e=$(x); if(e) e.classList.remove('show'); }); }
+  if(t.dataset.s!=='s-wird'){ ['#mushaf-jump','#q-zoom-float','#riwaya-float','#mark-float'].forEach(x=>{ const e=$(x); if(e) e.classList.remove('show'); }); }
   if(t.dataset.s==='s-wird'){
     if(!__wasOn) qsalHold(async()=>{ openWird(); await waitFor(mushafReady, 12000); }, nextPrayerInfo()?2700:1300, true).then(quranHint);
     else openWird();
@@ -6419,6 +6439,7 @@ function toggleReadMark(num, ai){
 /* زرّ «تابِع القراءة»: يُفضّل العلامةَ اليدويّة (سورة وآية) على موضع التمرير المحفوظ */
 function updateResumeBtn(){
   if(WIRD && WIRD.sur && !syncMarksRiwaya()) return;
+  try{ renderMarkFloat(); }catch(e){}
   const hb=$('#hifz-resume'), hk=settings.hifzMark;
   if(hb){
     if(hk && hk.ai!=null && WIRD && WIRD.sur && WIRD.a && hk.ai<WIRD.a.length){
@@ -6483,6 +6504,7 @@ function updateMushafJump(){
   jump.classList.toggle('show', show);
   const zf=$('#q-zoom-float'); if(zf) zf.classList.toggle('show', show);
   const rf=$('#riwaya-float'); if(rf) rf.classList.toggle('show', show);
+  const mf=$('#mark-float'); if(mf) mf.classList.toggle('show', show && mf.style.display!=='none');
   /* اسمُ السورة في الزرّ يُعرَف بالتنقيبِ عن العنصرِ تحت نقطةٍ من الشاشة،
      وذلك يُرغم المتصفّحَ على حسابِ التخطيط. فلا نسألُ عنه إلّا والزرُّ ظاهرٌ،
      ولا أكثرَ من مرّةٍ في ثلاثةِ أعشار الثانية، فيخفُّ التمريرُ في المصحف. */
@@ -7508,6 +7530,20 @@ const MK_PILL = '<div class="mk-pill"><b class="a">−</b><span><svg viewBox="0 
 function placeTap(){ const P=$('#sg-pop'); const n=P&&P.querySelector('[data-tap]'), t=P&&P.querySelector('.mk-tap-n'); if(!n||!t) return;
   const a=P.querySelector('.sg-art').getBoundingClientRect(), r=n.getBoundingClientRect();
   t.style.left=(r.left-a.left+r.width/2-13)+'px'; t.style.top=(r.top-a.top+r.height/2-13)+'px'; }
+/* «وصلتَ إلى …» أعلى اليمين: علامةُ التلاوة؛ وإن لم تكن (ومن يستعمل علامةَ التحفيظ وحدَها) فعلامةُ التحفيظ */
+function renderMarkFloat(){
+  const b=$('#mark-float'); if(!b) return;
+  const rd=settings.mushafMark, hz=settings.hifzMark;
+  const useHz = (!rd || rd.ai==null) || settings.markMode==='hifz' ? (hz && hz.ai!=null) : false;
+  const mk = useHz ? hz : rd;
+  if(!mk || mk.ai==null || !WIRD || !WIRD.sur || !WIRD.a || mk.ai>=WIRD.a.length){ b.style.display='none'; b.classList.remove('show'); return; }
+  const si=suraOf(mk.ai), no=mk.ai-WIRD.sur[si].i+1;
+  b.style.display='';
+  b.classList.toggle('hz', !!useHz);
+  b.querySelector('.mf-k').textContent = useHz ? 'وصلتَ في الحفظ' : 'وصلتَ إلى';
+  $('#mark-float-v').textContent = WIRD.sur[si].n+' '+AR(no);
+  b.onclick=()=>{ vibrate(6); jumpToMark(mk.ai); };
+}
 /* وميضُ زرّ «اقرأ نفس السورة» الحقيقيّ في صفحة الاستماع — يكفي وحدَه، بلا نافذة (طلبُ فريد، 1 ديسمبر 2026) */
 function spotReadBtn(){
   const b=$('#reciter-read'); if(!b || b.offsetParent===null) return;
