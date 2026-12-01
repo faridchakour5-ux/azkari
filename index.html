@@ -911,7 +911,6 @@
   .mk-pill span{font-size:13px; font-weight:800; color:var(--accent); padding:0 10px;}
   .mk-pill b.a{animation:mkRing 1.6s ease-in-out infinite; color:#B8863B;}
   .mk-pill b.a2{animation:mkRing 1.6s ease-in-out .8s infinite; color:#B8863B;}
-  .sg-help{flex:0 0 44px !important; font-weight:800; font-size:17px; color:#B8863B !important;}
   /* إبرازُ الزرّ الحقيقيّ بعد «أرِني» */
   .sg-spot{position:relative; z-index:2; animation:mkRing 1.4s ease-in-out 4; border-color:#D9B15C !important;}
 
@@ -1911,7 +1910,6 @@
       <button id="reciter-repeat" class="reciter-action-btn" aria-label="تكرار السورة"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span id="reciter-repeat-label">بلا تكرار</span></button>
       <button id="reciter-sleep" class="reciter-action-btn" aria-label="مؤقّت النوم"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="reciter-sleep-label">مؤقّت النوم</span></button>
       <button id="reciter-read" class="reciter-action-btn" aria-label="اقرأ نفس السورة"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M2 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg>اقرأ نفس السورة</button>
-      <button id="reciter-help" class="reciter-action-btn sg-help" aria-label="شرح الاستماع مع القراءة" title="شرح">؟</button>
     </div>
     <audio id="reciter-audio" preload="none"></audio>
   </div>
@@ -7395,7 +7393,7 @@ async function playReciterSurah(info, si){
   const actions=$('#reciter-actions'); if(actions) actions.style.display='flex';
   setWantPlay(true);
   audio.play().then(()=>{ setPlayBtn(true);
-    setTimeout(()=>{ try{ if($('#s-listen').classList.contains('active') && !audioPopBusy()) maybeGuide('listen', 2, showListenGuide); }catch(e){} }, 1800);
+    setTimeout(()=>{ try{ if($('#s-listen').classList.contains('active')) spotReadBtn(); }catch(e){} }, 1200);   // وميضُ «اقرأ نفس السورة» بدل نافذة الشرح (طلبُ فريد)
   }).catch(()=>{
     /* رفضُ التشغيل له سببان لا يستويان: منعُ المتصفّح حتى يلمسَ المستخدمُ
        الشاشة — فيُطلب منه الضغط، وهو ينفع؛ أو عطبٌ في المصدر نفسِه — فلا
@@ -7496,9 +7494,6 @@ function guidePop(steps, opt){
   draw();
   requestAnimationFrame(()=> requestAnimationFrame(()=> P.classList.add('show')));
 }
-const MK_PLAYER = '<div class="mk-player"><div class="mk-row"><span class="mk-av"></span><span class="mk-lines"><i></i><i class="s"></i></span><span class="mk-play">▶</span></div>'+
-  '<div class="mk-acts"><span>تكرار</span><span>مؤقّت</span><span class="mk-hl" data-tap>📖 اقرأ نفس السورة</span></div></div>'+
-  '<span class="mk-tap mk-tap-n"></span>';
 const MK_FOLLOW = '<div class="mk-page"><span class="mk-band"></span>'+
   '<div class="mk-ln"><i style="width:62%"></i><span class="mk-num">4</span><i style="width:18%"></i></div>'+
   '<div class="mk-ln"><i style="width:88%"></i></div>'+
@@ -7513,17 +7508,10 @@ const MK_PILL = '<div class="mk-pill"><b class="a">−</b><span><svg viewBox="0 
 function placeTap(){ const P=$('#sg-pop'); const n=P&&P.querySelector('[data-tap]'), t=P&&P.querySelector('.mk-tap-n'); if(!n||!t) return;
   const a=P.querySelector('.sg-art').getBoundingClientRect(), r=n.getBoundingClientRect();
   t.style.left=(r.left-a.left+r.width/2-13)+'px'; t.style.top=(r.top-a.top+r.height/2-13)+'px'; }
-function showListenGuide(){
-  guidePop([
-    { t:'اسمع واقرأ معًا', x:'تحت المشغّل زرُّ «اقرأ نفس السورة»: اضغطه فينتقل التطبيقُ إلى المصحف عند السورة التي تسمعها، ويتحرّك المصحفُ وحدَه مع صوت القارئ.', art:MK_PLAYER },
-    { t:'المصحفُ يتبع الصوت', x:'يُضاء موضعُ القراءة وينزل المصحفُ آيةً بعد آية مع القارئ، فلا تحتاج إلى التمرير بيدك.', art:MK_FOLLOW },
-    { t:'اضغط رقمَ الآية للضبط', x:'إن سبق المصحفُ الصوتَ أو تأخّر عنه، فاضغط رقمَ الآية لحظةَ يبدؤها القارئ؛ فيتزامنان. وأدقُّ الضبط أن تفعل ذلك مرّتين في موضعين متباعدين.', art:MK_TAP },
-  ], { doneLabel:'أرِني الزرّ', onDone:()=>{
-    const b=$('#reciter-read'); if(!b || b.offsetParent===null) return;
-    try{ b.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){}
-    b.classList.remove('sg-spot'); void 0; setTimeout(()=>{ b.classList.add('sg-spot'); setTimeout(()=>b.classList.remove('sg-spot'), 6000); }, 350);
-  }});
-  setTimeout(placeTap, 60); watchTapStep();
+/* وميضُ زرّ «اقرأ نفس السورة» الحقيقيّ في صفحة الاستماع — يكفي وحدَه، بلا نافذة (طلبُ فريد، 1 ديسمبر 2026) */
+function spotReadBtn(){
+  const b=$('#reciter-read'); if(!b || b.offsetParent===null) return;
+  b.classList.remove('sg-spot'); requestAnimationFrame(()=>{ b.classList.add('sg-spot'); clearTimeout(b.__spT); b.__spT=setTimeout(()=>b.classList.remove('sg-spot'), 6000); });
 }
 function showFollowGuide(){
   guidePop([
@@ -7535,7 +7523,6 @@ function showFollowGuide(){
 }
 /* الإصبعُ المتحرّك يوضع على رقم الآية في الرسم أيًّا كان عرضُ الشاشة */
 function watchTapStep(){ const P=$('#sg-pop'); if(!P) return; P.querySelectorAll('.at-act button').forEach(b=> b.addEventListener('click', ()=> setTimeout(placeTap, 40))); setTimeout(placeTap, 80); }
-$('#reciter-help') && $('#reciter-help').addEventListener('click', ()=>{ vibrate(6); showListenGuide(); });
 
 /* بطاقةُ الإنجاز */
 let __rsT=null;
