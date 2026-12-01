@@ -1136,7 +1136,7 @@
   /* «أين وصلتُ» — أعلى اليمين في المصحف، بشكل زرّ السورة نفسِه؛ ضغطُه يذهب إلى علامة التلاوة (طلبُ فريد، 1 ديسمبر 2026) */
   .mark-float{position:fixed; top:calc(env(safe-area-inset-top) + 10px); right:16px; z-index:60;
     display:flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--card); color:var(--text);
-    box-shadow:var(--shadow-2); border-radius:20px; padding:6px 12px 6px 8px; font:inherit; max-width:30vw;
+    box-shadow:var(--shadow-2); border-radius:20px; padding:7px 8px; font:inherit; max-width:34vw;
     opacity:0; pointer-events:none; transform:translateY(-8px); transition:opacity .2s ease, transform .2s ease;}
   .mark-float.show{opacity:1; pointer-events:auto; transform:translateY(0);}
   .mark-float:active{transform:scale(.95);}
@@ -1144,10 +1144,11 @@
     display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 3px var(--tab-on-bg, rgba(47,158,68,.14));}
   .mark-float.hz .mf-dot{background:var(--hm-gold);}
   .mark-float .mf-dot svg{width:12px; height:12px;}
-  .mark-float .mf-t{display:flex; flex-direction:column; line-height:1.15; min-width:0; text-align:start;}
-  .mark-float .mf-k{font-size:10px; color:var(--text-3); font-weight:700;}
-  .mark-float .mf-v{font-size:13px; font-weight:800; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  @media (max-width:390px){ .mark-float{padding:5px 10px 5px 6px; gap:6px;} .mark-float .mf-k{display:none;} .mark-float .mf-dot{width:20px; height:20px;} }
+  .mark-float .mf-v{font-size:14px; font-weight:800; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+  .mark-float .mf-n{flex:none; min-width:22px; height:22px; padding:0 5px; border-radius:999px; background:var(--c-repeat); color:#fff;
+    font:700 12px 'ReemKufiNum','PlexAr',sans-serif; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 2px var(--card), 0 0 0 3px rgba(201,160,79,.45);}
+  :root[data-bg="dark"] .mark-float .mf-n{color:#1a1308;}
+  @media (max-width:390px){ .mark-float{max-width:29vw; gap:5px; padding:6px 7px;} .mark-float .mf-v{font-size:13px;} .mark-float .mf-dot{width:20px; height:20px;} }
   /* مبدّل الرواية العائم — يسار الشريط، مقابل أزرار التكبير */
   .riwaya-float{position:fixed; top:calc(env(safe-area-inset-top) + 10px); left:16px; right:auto;
     z-index:60; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-2);
@@ -1959,7 +1960,7 @@
 
 <button class="mark-float" id="mark-float" type="button" aria-label="اذهب إلى موضع وصولك" style="display:none">
   <span class="mf-dot"><svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>
-  <span class="mf-t"><span class="mf-k">وصلتَ إلى</span><span class="mf-v" id="mark-float-v"></span></span>
+  <span class="mf-v" id="mark-float-v"></span><span class="mf-n" id="mark-float-n"></span>
 </button>
 <div class="riwaya-quick riwaya-float" id="riwaya-float" title="تبديل الرواية">
   <button data-r="warsh">ورش</button><button data-r="hafs">حفص</button>
@@ -7540,8 +7541,8 @@ function renderMarkFloat(){
   const si=suraOf(mk.ai), no=mk.ai-WIRD.sur[si].i+1;
   b.style.display='';
   b.classList.toggle('hz', !!useHz);
-  b.querySelector('.mf-k').textContent = useHz ? 'وصلتَ في الحفظ' : 'وصلتَ إلى';
-  $('#mark-float-v').textContent = WIRD.sur[si].n+' '+AR(no);
+  $('#mark-float-v').textContent = WIRD.sur[si].n;
+  $('#mark-float-n').textContent = AR(no);
   b.onclick=()=>{ vibrate(6); jumpToMark(mk.ai); };
 }
 /* وميضُ زرّ «اقرأ نفس السورة» الحقيقيّ في صفحة الاستماع — يكفي وحدَه، بلا نافذة (طلبُ فريد، 1 ديسمبر 2026) */
