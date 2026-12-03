@@ -8831,8 +8831,11 @@ async function qpEnsureFonts(){
   try{ await Promise.all(list.map(f=> document.fonts.load(f).catch(()=>{}))); await document.fonts.ready; }catch(e){}
 }
 
+let __qpZel=null;
+function qpZellige(){ return __qpZel || (__qpZel=new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src='icons/drawer-zellige.png'; })); }
 async function buildQuickPopImage(){
   await qpEnsureFonts();
+  const zel=await qpZellige();
   const st=qpState();
   const kind=__qpKind, sal=QP_SALAT[Math.max(st.sal,0)], hd=__qpHadith;
   const q = kind==='quran' ? __qpQuran : null;
@@ -8875,7 +8878,7 @@ async function buildQuickPopImage(){
   const h2 = kind==='hadith' ? (IN + l2.length*LH1 + 10 + srcLines.length*21 + IN) : (kind==='salat' ? (26 + 22 + l2.length*SLH + 6 + 26 + 8) : 0);
   const QGAP = maghribi ? 24 : 10;             // فراغ يمنع تداخل علامات الوقف مع العنوان
   const h3 = q ? (IN + 28 + QGAP + qLines.length*LHQ + IN) : 0;
-  const H = PAD + 44 + 8 + 16 + (h2 ? h2+14 : 0) + (q? h3+14 : 0) + 26 + 124 + PAD;
+  const H = PAD + 44 + 8 + 16 + (h2 ? h2+14 : 0) + (q? h3+14 : 0) + 26 + 112;
 
   // ---- تمرير ثانٍ: الرسم ----
   const cv=document.createElement('canvas');
@@ -8954,15 +8957,25 @@ async function buildQuickPopImage(){
     y+=h3;
   }
 
-  // التذييل
-  y+=34;
-  c.strokeStyle=cFill; c.lineWidth=1;
-  c.beginPath(); c.moveTo(PAD,y-20); c.lineTo(W-PAD,y-20); c.stroke();
-  c.font="600 10.5px 'PlexAr',sans-serif"; c.fillStyle=cText3;
-  c.fillText('صلاتي salatee', W/2, y);
-  c.font="500 10.5px 'PlexAr',sans-serif"; c.fillStyle=cText3;
-  { const tx='حمِّل التطبيق من Google Play', tw=c.measureText(tx).width, ls=12, sh=(ls+6)/2; c.fillText(tx, W/2+sh, y+22); playLogoDraw(c, W/2+sh-tw/2-ls-6, y+22-10.5, ls); }
-  qrDraw(c, W/2-36, y+38, 72);
+  // التذييل: شريطٌ أخضرُ كترويسة التطبيق (تدرّج، خطٌّ ذهبيّ، زليج) و«صلاتي» مع QR في أسفل اليسار (طلبُ فريد، 3 ديسمبر 2026)
+  { const by=y+26, BH=Math.max(112, H-by);
+    const gr=c.createLinearGradient(0,by,W*0.55,by+BH);
+    gr.addColorStop(0,'#0E6B52'); gr.addColorStop(.48,'#0A5441'); gr.addColorStop(1,'#063D30');
+    c.fillStyle=gr; c.fillRect(0,by,W,BH);
+    if(zel){ c.save(); c.beginPath(); c.rect(0,by,W,BH); c.clip(); c.globalAlpha=.9; c.drawImage(zel, W-230, by-46, 230, 230); c.restore(); }
+    c.fillStyle='#D9B15C'; c.fillRect(0,by,W,2);
+    const QS=74, qx=26, qy=by+(BH-QS)/2+1;
+    c.save(); c.fillStyle='#fff'; rrect(c,qx-4,qy-4,QS+8,QS+8,8); c.fill(); c.restore();
+    qrDraw(c, qx, qy, QS);
+    const tx0=qx+QS+16;
+    c.save(); c.textAlign='left';
+    c.font="700 17px 'PlexAr',sans-serif"; c.fillStyle='#F6F0E2';
+    c.fillText('صلاتي salatee', tx0, by+BH/2-4);
+    const ls=13; playLogoDraw(c, tx0, by+BH/2+12, ls);
+    c.font="500 11.5px 'PlexAr',sans-serif"; c.fillStyle='rgba(246,240,226,.8)';
+    c.fillText('حمِّل التطبيق من Google Play', tx0+ls+6, by+BH/2+23);
+    c.restore();
+  }
   return cv;
 }
 
