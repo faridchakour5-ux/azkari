@@ -8669,7 +8669,7 @@ async function qpHadithPool(){
   }));
   __qpHadithPool=out; return out;
 }
-const QP_SUBS={ salat:'صلِّ على الحبيب ﷺ — بلا حدٍّ ولا عدد، فأكثِر منها.', quran:'اقرأ ربعَ صفحةٍ من كتاب الله.', hadith:'حديثٌ صحيحٌ من البخاري أو مسلم.' };
+const QP_SUBS={ salat:'صلِّ على الحبيب ﷺ — بلا حدٍّ ولا عدد، فأكثِر منها.', quran:'', hadith:'حديثٌ صحيحٌ من البخاري أو مسلم.' };
 async function buildQuickPop(){
   const st=qpState();
   const kinds=['salat','quran','hadith'].filter(k=>k!==st.kind);
@@ -8682,7 +8682,7 @@ async function buildQuickPop(){
     else kind=Math.random()<.5?'salat':'quran';       // تعذّر تحميل الأحاديث: نوعٌ آخر
   }
   __qpKind=kind; st.kind=kind; st.last=Date.now();
-  $('.qp-sub') && ($('.qp-sub').textContent=QP_SUBS[kind]);
+  $('.qp-sub') && ($('.qp-sub').textContent=QP_SUBS[kind], $('.qp-sub').style.display=QP_SUBS[kind]?'':'none');
   const riw=$('#qp-riw'); if(riw) riw.style.display = kind==='quran' ? '' : 'none';
   rows.innerHTML=''; box.innerHTML=''; rows.style.display=box.style.display='none';
   rows.classList.toggle('qp-salat', kind==='salat');
@@ -8875,7 +8875,7 @@ async function buildQuickPopImage(){
   const h2 = kind==='hadith' ? (IN + l2.length*LH1 + 10 + srcLines.length*21 + IN) : (kind==='salat' ? (26 + 22 + l2.length*SLH + 6 + 26 + 8) : 0);
   const QGAP = maghribi ? 24 : 10;             // فراغ يمنع تداخل علامات الوقف مع العنوان
   const h3 = q ? (IN + 28 + QGAP + qLines.length*LHQ + IN) : 0;
-  const H = PAD + 44 + 30 + 16 + (h2 ? h2+14 : 0) + (q? h3+14 : 0) + 26 + 124 + PAD;
+  const H = PAD + 44 + 8 + 16 + (h2 ? h2+14 : 0) + (q? h3+14 : 0) + 26 + 124 + PAD;
 
   // ---- تمرير ثانٍ: الرسم ----
   const cv=document.createElement('canvas');
@@ -8899,10 +8899,7 @@ async function buildQuickPopImage(){
     c.restore();
   })(W/2 - (c.measureText('تذكيرك اليوم').width/2) - 4, y-5);
 
-  y+=22;
-  c.font="500 11.5px 'PlexAr',sans-serif"; c.fillStyle=cText3;
-  c.fillText(kind==='hadith'?'حديثٌ صحيحٌ من الصحيحين':kind==='quran'?'ربعُ صفحةٍ من القرآن الكريم':'صلاةٌ على الحبيب ﷺ', W/2, y);
-  y+=22;
+  y+=26;   // بلا سطرٍ تحت العنوان: «تذكيرك اليوم» وحدَه (طلبُ فريد، 3 ديسمبر 2026)
 
   function drawBox(lines, src, n, top, h){
     c.fillStyle=cFill; rrect(c,PAD,top,W-2*PAD,h,BOX); c.fill();
