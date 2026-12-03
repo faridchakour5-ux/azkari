@@ -763,13 +763,13 @@
     transition:transform .32s cubic-bezier(.2,.8,.3,1);}
   .quick-pop.show .qp-card{transform:none;}
   .quick-pop .qp-head{display:flex; align-items:center; gap:9px; margin-bottom:4px;}
-  .quick-pop .qp-head .gh-ic{color:var(--accent); width:1.15em; height:1.15em;}
-  .quick-pop .qp-h1{font-size:14px; font-weight:700; color:var(--text-2); flex:1 1 auto;}
+  .quick-pop .qp-head .gh-ic{color:var(--accent); width:1em; height:1em;}
+  .quick-pop .qp-h1{font-size:12.5px; font-weight:600; color:var(--text-3); flex:1 1 auto;}
   .quick-pop .qp-riw{display:flex; gap:2px; background:var(--fill-2); border-radius:999px; padding:3px;}
   .quick-pop .qp-riw button{border:0; background:transparent; color:var(--text-2); font:inherit;
     font-size:13px; font-weight:800; padding:5px 12px; border-radius:999px;}
   .quick-pop .qp-riw button.on{background:var(--accent); color:#fff;}
-  .quick-pop .qp-sub{font-size:13px; color:var(--text-2); margin-bottom:14px;}
+  .quick-pop .qp-sub{font-size:11.5px; color:var(--text-3); margin-bottom:14px;}
   .quick-pop .qp-row{background:var(--fill-2); border-radius:15px; padding:13px 14px 10px; margin-bottom:10px;
     border:1.5px solid transparent; transition:border-color .25s, background .25s;}
   .quick-pop .qp-row.done{border-color:var(--accent); background:transparent;}
@@ -8888,19 +8888,19 @@ async function buildQuickPopImage(){
   let y=PAD+34;
 
   // العنوان + جرس
-  c.font="600 16px 'PlexAr',sans-serif"; c.fillStyle=cText2;
+  c.font="600 13px 'PlexAr',sans-serif"; c.fillStyle=cText3;
   c.fillText('تذكيرك اليوم', W/2+10, y);
   const bx=W/2 - m.measureText?0:0;
   (function bell(cx,cy){
     c.save(); c.strokeStyle=cAcc; c.lineWidth=2; c.lineCap='round'; c.lineJoin='round';
-    const s=.8; c.translate(cx,cy); c.scale(s,s);
+    const s=.62; c.translate(cx,cy); c.scale(s,s);
     c.beginPath(); c.moveTo(6,-4); c.bezierCurveTo(6,-12,-6,-12,-6,-4); c.lineTo(-6,1); c.lineTo(-8,4); c.lineTo(8,4); c.lineTo(6,1); c.closePath(); c.stroke();
     c.beginPath(); c.moveTo(-2.4,7); c.bezierCurveTo(-1,9,1,9,2.4,7); c.stroke();
     c.restore();
   })(W/2 - (c.measureText('تذكيرك اليوم').width/2) - 4, y-5);
 
-  y+=26;
-  c.font="600 15px 'PlexAr',sans-serif"; c.fillStyle=cText2;
+  y+=22;
+  c.font="500 11.5px 'PlexAr',sans-serif"; c.fillStyle=cText3;
   c.fillText(kind==='hadith'?'حديثٌ صحيحٌ من الصحيحين':kind==='quran'?'ربعُ صفحةٍ من القرآن الكريم':'صلاةٌ على الحبيب ﷺ', W/2, y);
   y+=22;
 
@@ -8961,10 +8961,10 @@ async function buildQuickPopImage(){
   y+=34;
   c.strokeStyle=cFill; c.lineWidth=1;
   c.beginPath(); c.moveTo(PAD,y-20); c.lineTo(W-PAD,y-20); c.stroke();
-  c.font="600 13px 'PlexAr',sans-serif"; c.fillStyle=cText2;
+  c.font="600 10.5px 'PlexAr',sans-serif"; c.fillStyle=cText3;
   c.fillText('صلاتي salatee', W/2, y);
-  c.font="600 13px 'PlexAr',sans-serif"; c.fillStyle=cText2;
-  { const tx='حمِّل التطبيق من Google Play', tw=c.measureText(tx).width, ls=16, sh=(ls+6)/2; c.fillText(tx, W/2+sh, y+26); playLogoDraw(c, W/2+sh-tw/2-ls-6, y+26-13, ls); }
+  c.font="500 10.5px 'PlexAr',sans-serif"; c.fillStyle=cText3;
+  { const tx='حمِّل التطبيق من Google Play', tw=c.measureText(tx).width, ls=12, sh=(ls+6)/2; c.fillText(tx, W/2+sh, y+22); playLogoDraw(c, W/2+sh-tw/2-ls-6, y+22-10.5, ls); }
   qrDraw(c, W/2-36, y+38, 72);
   return cv;
 }
