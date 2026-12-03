@@ -774,6 +774,12 @@
     border:1.5px solid transparent; transition:border-color .25s, background .25s;}
   .quick-pop .qp-row.done{border-color:var(--accent); background:transparent;}
   .quick-pop .qp-txt{font-family:'AmiriQuran',serif; font-size:17.5px; line-height:2.05; text-align:center;}
+  .quick-pop #qp-rows.qp-salat .qp-row{background:transparent; padding:6px 6px 4px;}
+  .quick-pop #qp-rows.qp-salat .qp-txt{font-family:'Maghribi','AmiriQuran',serif; font-size:30px; line-height:2.1; color:#0A5441;
+    padding:12px 0 14px; background:linear-gradient(90deg,transparent,#C9A04F 30%,#C9A04F 70%,transparent) top/62% 1px no-repeat,
+    linear-gradient(90deg,transparent,#C9A04F 30%,#C9A04F 70%,transparent) bottom/62% 1px no-repeat;}
+  :root[data-bg="dark"] .quick-pop #qp-rows.qp-salat .qp-txt{color:#35B087;}
+  .quick-pop #qp-rows.qp-salat .qp-bot{justify-content:center;}
   .quick-pop .qp-bot{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px;}
   .quick-pop .qp-src{font-size:11.5px; color:var(--text-3);}
   .quick-pop .qp-cnt{border:0; font:inherit; font-size:15px; font-weight:800; min-width:38px; height:32px;
@@ -8678,6 +8684,7 @@ async function buildQuickPop(){
   $('.qp-sub') && ($('.qp-sub').textContent=QP_SUBS[kind]);
   const riw=$('#qp-riw'); if(riw) riw.style.display = kind==='quran' ? '' : 'none';
   rows.innerHTML=''; box.innerHTML=''; rows.style.display=box.style.display='none';
+  rows.classList.toggle('qp-salat', kind==='salat');
   const addRow=(txt,src,n)=>{
     rows.style.display='';
     rows.innerHTML='<div class="qp-row" data-left="'+n+'"><div class="qp-txt">'+escapeHtml(txt)+'</div>'+
@@ -8843,7 +8850,12 @@ async function buildQuickPopImage(){
   const m=document.createElement('canvas').getContext('2d');
   const innerW=W-2*PAD-2*IN;
   m.font="23px "+"'AmiriQuran',serif";
-  const l2 = kind==='hadith' && hd ? wrapAr(m,hd.v,innerW) : wrapAr(m,sal.t,innerW);
+  /* الصلاةُ على النبيّ ﷺ: بالخطّ المغربيّ وبالزمرّديّ، كبيرةً في الوسط بلا صندوق، بين زخرفتين ذهبيّتين رقيقتين (طلبُ فريد، 3 ديسمبر 2026) */
+  const SALF="'Maghribi','AmiriQuran',serif";
+  const SSZ = (kind==='salat' && sal.t.length<46) ? 42 : 31, SLH=Math.round(SSZ*1.9);
+  let l2;
+  if(kind==='salat'){ m.font=SSZ+"px "+SALF; l2=wrapAr(m, sal.t, W-2*PAD-24); }
+  else l2 = hd ? wrapAr(m,hd.v,innerW) : [];
   m.font="500 13px 'PlexAr',sans-serif";
   const srcLines = kind==='hadith' && hd ? wrapAr(m,hd.s,innerW) : [];
   let qLines=[], qHead='', qLay=null;
@@ -8857,7 +8869,7 @@ async function buildQuickPopImage(){
   }
   const LH1=44, LHQ = maghribi ? 60 : 50;
   const hBox = ls => IN + ls.length*LH1 + 14 + 30 + IN;      // نصّ + سطر المصدر/العدّاد
-  const h2 = kind==='hadith' ? (IN + l2.length*LH1 + 10 + srcLines.length*21 + IN) : (kind==='salat' ? hBox(l2) : 0);
+  const h2 = kind==='hadith' ? (IN + l2.length*LH1 + 10 + srcLines.length*21 + IN) : (kind==='salat' ? (26 + 22 + l2.length*SLH + 6 + 26 + 8) : 0);
   const QGAP = maghribi ? 24 : 10;             // فراغ يمنع تداخل علامات الوقف مع العنوان
   const h3 = q ? (IN + 28 + QGAP + qLines.length*LHQ + IN) : 0;
   const H = PAD + 44 + 30 + 16 + (h2 ? h2+14 : 0) + (q? h3+14 : 0) + 26 + 124 + PAD;
@@ -8914,7 +8926,22 @@ async function buildQuickPopImage(){
     c.font="500 13px 'PlexAr',sans-serif"; c.fillStyle=cText3; ty+=-14;
     for(const ln of srcLines){ c.fillText(ln, W/2, ty+10); ty+=21; }
     y+=h2+14;
-  } else if(kind==='salat'){ drawBox(l2, sal.s, 0, y, h2); y+=h2+14; }
+  } else if(kind==='salat'){
+    const dark=document.documentElement.dataset.bg==='dark';
+    const emer = dark ? '#35B087' : '#0A5441', gold = dark ? '#D9B15C' : '#B8863B';
+    const orn=(cy)=>{ c.save(); c.strokeStyle=gold; c.fillStyle=gold; c.lineWidth=1.2; c.globalAlpha=.85;
+      c.beginPath(); c.moveTo(W/2-92,cy); c.lineTo(W/2-14,cy); c.moveTo(W/2+14,cy); c.lineTo(W/2+92,cy); c.stroke();
+      c.beginPath(); c.moveTo(W/2,cy-6); c.lineTo(W/2+6,cy); c.lineTo(W/2,cy+6); c.lineTo(W/2-6,cy); c.closePath(); c.fill();
+      c.beginPath(); c.arc(W/2-20,cy,1.8,0,Math.PI*2); c.arc(W/2+20,cy,1.8,0,Math.PI*2); c.fill(); c.restore(); };
+    let ty=y+14; orn(ty);
+    ty+=22+Math.round(SSZ*1.15);
+    c.font=SSZ+"px "+SALF; c.fillStyle=emer;
+    for(const ln of l2){ c.fillText(ln, W/2, ty); ty+=SLH; }
+    ty+=-SLH+Math.round(SSZ*0.75)+10; orn(ty);
+    c.font="500 12.5px 'PlexAr',sans-serif"; c.fillStyle=cText3;
+    c.fillText(sal.s, W/2, ty+30);
+    y+=h2+14;
+  }
 
   if(q){
     c.fillStyle=cFill; rrect(c,PAD,y,W-2*PAD,h3,BOX); c.fill();
