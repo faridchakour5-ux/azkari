@@ -798,6 +798,70 @@
   .quick-pop #qp-enter{background:var(--accent); color:#fff; box-shadow:0 2px 10px rgba(47,158,68,.3);}
   .quick-pop #qp-share{background:#25D366; color:#fff; flex:0 0 42%; box-shadow:0 2px 9px rgba(37,211,102,.3);}
   .quick-pop #qp-share svg{width:18px; height:18px; fill:#fff; stroke:none;}
+  /* ===== العرضُ المتتالي للأذكار: نافذةٌ بحجم الشاشة تقريبًا، ذكرٌ بعد ذكر (طلبُ فريد، 4 ديسمبر 2026) ===== */
+  .azs-row{display:flex; align-items:center; gap:12px; margin:12px 16px 0; padding:10px 14px; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow-1);}
+  .azs-row .azs-go{flex:0 0 auto; width:40px; height:40px; border:0; border-radius:12px; display:flex; align-items:center; justify-content:center; color:#FBF3DF; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:inset 0 -2px 0 #D9B15C;}
+  .azs-row .azs-go svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round;}
+  .azs-row .azs-t{flex:1 1 auto; font-size:15px; font-weight:800; line-height:1.35;}
+  .azs-row .azs-t small{display:block; font-size:12px; font-weight:500; color:var(--text-2);}
+  .azs{position:fixed; inset:0; z-index:130; display:none; align-items:center; justify-content:center; padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom)); background:rgba(4,22,17,.55); opacity:0; transition:opacity .3s ease;}
+  .azs.show{display:flex; opacity:1;}
+  .azs .azs-card{position:relative; width:100%; max-width:520px; height:100%; max-height:860px; display:flex; flex-direction:column; background:var(--card); color:var(--text); border-radius:26px; overflow:hidden; box-shadow:0 18px 60px rgba(0,0,0,.4); transform:translateY(24px) scale(.98); transition:transform .38s cubic-bezier(.2,.8,.3,1);}
+  .azs.show .azs-card{transform:none;}
+  .azs .azs-head{position:relative; flex:0 0 auto; padding:14px 18px 14px; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); border-bottom:3px solid #D9B15C; color:#FBF3DF; overflow:hidden;}
+  .azs .azs-head::before{content:''; position:absolute; inset-inline-end:-10px; top:-60px; width:210px; height:210px; background:url(icons/drawer-zellige.png) no-repeat center/contain; opacity:.85; pointer-events:none;}
+  html[dir="rtl"] .azs .azs-head::before{transform:scaleX(-1);}
+  .azs .azs-top{position:relative; display:flex; align-items:center; gap:10px;}
+  .azs .azs-ttl{flex:1 1 auto; font-size:18px; font-weight:800;}
+  .azs .azs-n{font-size:13px; font-weight:700; opacity:.9; font-variant-numeric:tabular-nums;}
+  .azs .azs-x{flex:0 0 auto; width:34px; height:34px; border:0; border-radius:50%; background:rgba(255,255,255,.14); color:#FBF3DF; font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center;}
+  .azs .azs-bar{position:relative; height:4px; margin-top:12px; border-radius:3px; background:rgba(255,255,255,.18); overflow:hidden;}
+  .azs .azs-bar i{position:absolute; inset-block:0; inset-inline-start:0; width:0; background:#D9B15C; border-radius:3px; transition:width .45s ease;}
+  .azs .azs-stage{position:relative; flex:1 1 auto; overflow:hidden;}
+  .azs .azs-slide{position:absolute; inset:0; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; padding:22px 22px 16px; transition:transform .42s cubic-bezier(.2,.8,.3,1), opacity .42s ease;}
+  .azs .azs-slide.in-next{transform:translateX(-36%); opacity:0;} .azs .azs-slide.in-prev{transform:translateX(36%); opacity:0;}
+  .azs .azs-slide.out-next{transform:translateX(36%); opacity:0;} .azs .azs-slide.out-prev{transform:translateX(-36%); opacity:0;}
+  .azs .azs-mid{margin:auto 0; padding:6px 0;}
+  .azs .azs-orn{display:block; width:62%; height:1px; margin:0 auto; background:linear-gradient(90deg,transparent,#C9A04F 30%,#C9A04F 70%,transparent); position:relative;}
+  .azs .azs-orn::after{content:''; position:absolute; left:50%; top:50%; width:8px; height:8px; background:#C9A04F; transform:translate(-50%,-50%) rotate(45deg);}
+  .azs .card{background:transparent; border:0; box-shadow:none; padding:18px 0; margin:0; border-radius:0; overflow:visible;}
+  .azs .card:active{transform:none;}
+  .azs .card .txt{font-size:calc(25px * var(--tscale)); line-height:2.15; text-align:center; text-align-last:center;}
+  .azs .card.long .txt{font-size:calc(21.5px * var(--tscale)); line-height:2.05;}
+  .azs .card.xlong .txt{font-size:calc(19px * var(--tscale)); line-height:2;}
+  .azs .card:not(.quran) .txt{color:#0A5441;}
+  :root[data-bg="dark"] .azs .card:not(.quran) .txt{color:#35B087;}
+  .azs .card.quran .txt{font-size:calc(26px * var(--tscale)); text-align:justify;}
+  body.riw-warsh .azs .card.quran .txt{font-size:calc(28px * var(--tscale)); line-height:2.6;}
+  .azs .card.quran.long .txt{font-size:calc(22.5px * var(--tscale));} body.riw-warsh .azs .card.quran.long .txt{font-size:calc(24px * var(--tscale));}
+  .azs .azs-fadl{margin-top:14px; font-size:12.5px; line-height:1.8; color:var(--text-3); text-align:center;}
+  .azs .azs-fadl b{color:var(--c-repeat); font-weight:700;}
+  .azs .azs-foot{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line);}
+  .azs .azs-nav{width:46px; height:46px; border:0; border-radius:50%; background:var(--fill-2); color:var(--text-2); font-size:26px; line-height:1; display:flex; align-items:center; justify-content:center;}
+  .azs .azs-nav:disabled{opacity:.3;}
+  .azs .azs-cnt{position:relative; width:76px; height:76px; border:0; background:transparent; padding:0;}
+  .azs .azs-cnt svg{position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg);}
+  .azs .azs-cnt .bg{fill:none; stroke:var(--fill-2); stroke-width:5;}
+  .azs .azs-cnt .fg{fill:none; stroke:#C9A04F; stroke-width:5; stroke-linecap:round; transition:stroke-dashoffset .35s ease;}
+  .azs .azs-cnt b{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:24px; font-weight:800; color:var(--c-repeat); line-height:1.05;}
+  .azs .azs-cnt b small{font-size:10.5px; font-weight:600; color:var(--text-3);}
+  .azs .azs-cnt.ok b{color:#0A5441;} :root[data-bg="dark"] .azs .azs-cnt.ok b{color:#35B087;}
+  .azs .azs-cnt.pulse{animation:azsPulse .28s ease;}
+  @keyframes azsPulse{50%{transform:scale(1.08);}}
+  .azs .azs-hint{font-size:12px; color:var(--text-3); text-align:center; margin-top:6px;}
+  .azs .azs-done{margin:auto; text-align:center; padding:20px;}
+  .azs .azs-done .ring{width:110px; height:110px; margin:0 auto 18px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle,#0E6B52,#063D30); box-shadow:0 0 0 5px #D9B15C, 0 10px 30px rgba(10,84,65,.35); color:#FBF3DF; animation:azsPop .6s cubic-bezier(.2,1.4,.4,1);}
+  .azs .azs-done .ring svg{width:52px; height:52px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round;}
+  .azs .azs-done h3{font-size:22px; font-weight:800; margin:0 0 6px;}
+  .azs .azs-done p{font-family:'Maghribi','AmiriQuran',serif; font-size:28px; color:#0A5441; margin:4px 0 22px;}
+  :root[data-bg="dark"] .azs .azs-done p{color:#35B087;}
+  .azs .azs-done button{border:0; font:inherit; font-size:16px; font-weight:800; padding:13px 34px; border-radius:14px; color:#fff; background:var(--accent);}
+  @keyframes azsPop{0%{transform:scale(.4); opacity:0;}100%{transform:none; opacity:1;}}
+  .mk-azs{width:118px; height:150px; border-radius:16px; background:var(--card); box-shadow:0 6px 18px rgba(0,0,0,.18); overflow:hidden; display:flex; flex-direction:column; position:relative;}
+  .mk-azs .h{height:26px; background:linear-gradient(160deg,#0E6B52,#063D30); border-bottom:2px solid #D9B15C;}
+  .mk-azs .l{height:7px; border-radius:4px; background:#0A5441; opacity:.55; margin:7px auto 0;}
+  .mk-azs .c{width:30px; height:30px; border-radius:50%; border:3px solid #C9A04F; margin:auto auto 10px; animation:mkAzs 2.4s ease-in-out infinite;}
+  @keyframes mkAzs{0%,60%{border-color:var(--fill-2);}70%,100%{border-color:#C9A04F;}}
   /* تذكير دائم بتثبيت التطبيق (يظهر ما دام غير مثبَّت) */
   /* شريط التحديث: يظهر حين تصل نسخةٌ جديدة، ولا يُعيد التحميل إلا بضغط المستخدم */
   .upd-bar{display:none; position:fixed; z-index:60; inset-inline:12px;
@@ -1873,6 +1937,11 @@
   <div class="progressbar"><i id="pg-fill"></i></div>
   <div class="progresslabel"><span id="pg-text">0 من 0</span><span id="pg-reset-day"></span></div>
   <div class="pg-time" id="pg-time" style="display:none"></div>
+  <div class="azs-row" id="azs-row" style="display:none">
+    <button class="azs-go" id="azs-go" type="button" aria-label="ابدأ العرض المتتالي"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></button>
+    <span class="azs-t">العرض المتتالي<small>ذكرٌ بعد ذكر على الشاشة كلّها</small></span>
+    <label class="sw"><input type="checkbox" id="azs-toggle"><span class="track"></span><span class="knob"></span></label>
+  </div>
   <div class="list" id="az-list"></div>
 </section>
 
@@ -2279,7 +2348,7 @@
 
   <div class="gtitle">نمط الكتابة</div>
   <div class="group">
-    <div class="selectrow">
+    <div class="selectrow ptrow">
       <span class="k">إبقاء الشاشة مضيئة</span>
       <div class="selectwrap">
         <select id="awake-select">
@@ -2289,7 +2358,7 @@
         </select>
       </div>
     </div>
-    <div class="selectrow">
+    <div class="selectrow ptrow">
       <span class="k">علامة الموضع في المصحف</span>
       <div class="selectwrap">
         <select id="markmode-select">
@@ -2764,6 +2833,7 @@ function renderArticle(id){
   $('#az-scope').style.display='none';
   $('.progressbar').style.display='none';
   $('.progresslabel').style.display='none';
+  { const r=$('#azs-row'); if(r) r.style.display='none'; }
   const pgt=$('#pg-time'); if(pgt) pgt.style.display='none';
   if(!window[a.g]){
     wrap.innerHTML='<div class="search-hint">جارٍ التحميل…</div>';
@@ -2787,6 +2857,7 @@ function renderArticle(id){
 function renderAzkar(){
   if(ARTICLES[currentTab]) return renderArticle(currentTab);
   $('.progressbar').style.display=''; $('.progresslabel').style.display='';
+  { const r=$('#azs-row'); if(r){ r.style.display=''; const tg=$('#azs-toggle'); if(tg) tg.checked=!!settings.azSlide; } }
   const list = azkarList(currentTab);
   const prog = progressState();
   const wrap = $('#az-list'); wrap.innerHTML='';
@@ -2835,11 +2906,13 @@ function renderAzkar(){
         return;
       }
       if(e.target.closest('.fadl')) return;
+      if(settings.azSlide){ azsOpen(idx); return; }
       tapAzkar(card, d, pid);
     });
     wrap.appendChild(card);
   });
   updateProgressBar(doneCount, list.length);
+  if(!window.__azsGuided && $('#s-azkar').classList.contains('active')) setTimeout(azsGuideMaybe, 900);
 }
 
 function tapAzkar(card, d, pid){
@@ -2858,6 +2931,141 @@ function tapAzkar(card, d, pid){
     if(doneCount>=list.length && (currentTab==='morning'||currentTab==='evening')) markDoneToday();
   }
 }
+
+/* ===== العرضُ المتتالي للأذكار (طلبُ فريد، 4 ديسمبر 2026) =====
+   نافذةٌ بحجم الشاشة تقريبًا بتصميم التطبيق (ترويسةٌ خضراءُ بالزليج وخطٌّ ذهبيّ): ذكرٌ واحدٌ في الوسط بخطٍّ كبير،
+   كلُّ لمسةٍ تعدّ مرّة، فإذا تمّ العددُ انتقل إلى الذكر التالي وحدَه. يفتحها زرُّ «العرض المتتالي»، ولمسُ أيّ ذكرٍ إن فُعِّل المفتاح
+   (settings.azSlide، مطفأٌ افتراضيًّا: الاختيارُ للمستخدم). العدُّ نفسُه الذي في القائمة (progressState). */
+let __azs=null;
+function azsText(d){ return d.quran ? qFix(settings.riwaya==='warsh'? d.warsh : d.hafs) : d.text; }
+function azsOpen(startIdx){
+  if(ARTICLES[currentTab]) return;
+  const list=azkarList(currentTab); if(!list.length) return;
+  const prog=progressState();
+  let i = (startIdx!=null) ? startIdx : list.findIndex(d=> (prog[currentTab+'_'+d.id]||0) < d.count);
+  if(i<0) i=0;
+  const old=$('#az-slide'); if(old) old.remove();
+  const P=document.createElement('div'); P.className='azs'; P.id='az-slide'; P.setAttribute('role','dialog'); P.setAttribute('aria-modal','true');
+  P.innerHTML='<div class="azs-card"><div class="azs-head"><div class="azs-top"><div class="azs-ttl"></div><div class="azs-n"></div>'+
+    '<button class="azs-x" type="button" aria-label="إغلاق">×</button></div><div class="azs-bar"><i></i></div></div>'+
+    '<div class="azs-stage"></div>'+
+    '<div class="azs-foot"><button class="azs-nav azs-prev" type="button" aria-label="السابق">›</button>'+
+    '<button class="azs-cnt" type="button" aria-label="عُدّ"><svg viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="32"/><circle class="fg" cx="38" cy="38" r="32"/></svg><b></b></button>'+
+    '<button class="azs-nav azs-next" type="button" aria-label="التالي">‹</button></div></div>';
+  document.body.appendChild(P);
+  __azs={P, list, i, cat:currentTab, title:catMeta(currentTab).title, busy:false};
+  P.querySelector('.azs-ttl').textContent=__azs.title;
+  P.querySelector('.azs-x').onclick=()=>{ vibrate(6); azsClose(); };
+  P.querySelector('.azs-prev').onclick=e=>{ e.stopPropagation(); vibrate(6); azsGo(__azs.i-1, 'prev'); };
+  P.querySelector('.azs-next').onclick=e=>{ e.stopPropagation(); vibrate(6); azsGo(__azs.i+1, 'next'); };
+  P.querySelector('.azs-cnt').onclick=e=>{ e.stopPropagation(); azsTap(); };
+  P.querySelector('.azs-stage').addEventListener('click', e=>{ if(e.target.closest('.azs-done')) return; azsTap(); });
+  azsRender(null);
+  requestAnimationFrame(()=> requestAnimationFrame(()=> P.classList.add('show')));
+}
+function azsClose(){
+  if(!__azs) return; const P=__azs.P; __azs=null;
+  P.classList.remove('show'); setTimeout(()=>P.remove(), 320);
+  try{ renderAzkar(); }catch(e){}
+}
+function azsPaintCount(){
+  const z=__azs; if(!z) return;
+  const d=z.list[z.i]; if(!d) return;
+  const done=Math.min(progressState()[z.cat+'_'+d.id]||0, d.count), rem=d.count-done;
+  const C=2*Math.PI*32, b=z.P.querySelector('.azs-cnt'), fg=b.querySelector('.fg');
+  fg.style.strokeDasharray=C; fg.style.strokeDashoffset=C*(1-done/d.count);
+  b.classList.toggle('ok', rem<=0);
+  b.querySelector('b').innerHTML = rem<=0 ? '<svg viewBox="0 0 24 24" style="position:static;transform:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+    : AR(rem)+'<small>'+(d.count>1?('من '+AR(d.count)):'مرّة')+'</small>';
+  const doneN=z.list.filter(x=>(progressState()[z.cat+'_'+x.id]||0)>=x.count).length;
+  z.P.querySelector('.azs-bar i').style.width=(doneN/z.list.length*100)+'%';
+}
+function azsRender(dir){
+  const z=__azs; if(!z) return;
+  const stage=z.P.querySelector('.azs-stage'), d=z.list[z.i];
+  const S=document.createElement('div'); S.className='azs-slide'+(dir?' in-'+dir:'');
+  if(!d){
+    const prog=progressState(), left=z.list.filter(x=>(prog[z.cat+'_'+x.id]||0)<x.count).length;
+    if(!left){
+      S.innerHTML='<div class="azs-done"><div class="ring"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>'+
+        '<h3>أتممتَ '+escapeHtml(z.title)+'</h3><p>تقبّل الله منك</p><button type="button">الحمد لله</button></div>';
+      S.querySelector('button').onclick=e=>{ e.stopPropagation(); vibrate(6); azsClose(); };
+    } else {
+      /* وصل إلى الآخر بالتنقّل وبقيت أذكارٌ لم تكتمل: لا نقول «أتممتَ» */
+      S.innerHTML='<div class="azs-done"><h3>بقي '+AR(left)+' '+(left===1?'ذكرٌ واحد':'أذكار')+' لم يكتمل عددُها</h3>'+
+        '<p>بارك الله فيك</p><button type="button">أكمِلها</button></div>';
+      S.querySelector('button').onclick=e=>{ e.stopPropagation(); vibrate(6);
+        const k=z.list.findIndex(x=>(progressState()[z.cat+'_'+x.id]||0)<x.count); azsGo(k<0?0:k,'prev'); };
+    }
+    z.P.querySelector('.azs-n').textContent='';
+    z.P.querySelector('.azs-foot').style.visibility='hidden';
+  } else {
+    const t=azsText(d), len=String(t||'').length;
+    S.innerHTML='<div class="azs-mid"><span class="azs-orn"></span>'+
+      '<div class="card'+(d.quran?' quran':'')+(len>520?' xlong':len>260?' long':'')+'"><div class="txt">'+dhikrHtml(t)+'</div></div>'+
+      '<span class="azs-orn"></span>'+
+      (d.source ? '<div class="azs-fadl">'+escapeHtml(d.source)+'</div>' : '')+
+      '<div class="azs-hint">المسِ الشاشةَ للعدّ</div></div>';
+    z.P.querySelector('.azs-n').textContent=AR(z.i+1)+' / '+AR(z.list.length);
+    z.P.querySelector('.azs-foot').style.visibility='';
+    z.P.querySelector('.azs-prev').disabled = z.i<=0;
+  }
+  const old=stage.querySelector('.azs-slide');
+  stage.appendChild(S);
+  if(old){ old.classList.add('out-'+(dir||'next')); setTimeout(()=>old.remove(), 440); }
+  if(dir) requestAnimationFrame(()=> requestAnimationFrame(()=> S.classList.remove('in-'+dir)));
+  if(d) azsPaintCount();
+}
+function azsGo(j, dir){
+  const z=__azs; if(!z || z.busy) return;
+  if(j<0) return;
+  if(j>z.list.length) j=z.list.length;
+  if(j===z.i) return;
+  z.i=j; azsRender(dir);
+}
+function azsTap(){
+  const z=__azs; if(!z || z.busy) return;
+  const d=z.list[z.i]; if(!d) return;
+  const pid=z.cat+'_'+d.id, prog=progressState();
+  let done=prog[pid]||0;
+  if(done>=d.count){ azsGo(z.i+1,'next'); return; }
+  done++; prog[pid]=done; saveProgress(prog); vibrate(8);
+  const b=z.P.querySelector('.azs-cnt'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
+  azsPaintCount();
+  if(done>=d.count){
+    vibrate([15,40,15]);
+    const doneN=z.list.filter(x=>(prog[z.cat+'_'+x.id]||0)>=x.count).length;
+    if(doneN>=z.list.length && (z.cat==='morning'||z.cat==='evening')) markDoneToday();
+    /* الانتقالُ وحدَه إلى أوّل ذكرٍ لم يكتمل بعده (أو إلى «أتممتَ» إن اكتملت كلُّها) */
+    z.busy=true;
+    setTimeout(()=>{ if(__azs!==z) return; z.busy=false;
+      let k=z.i+1; while(k<z.list.length && (prog[z.cat+'_'+z.list[k].id]||0)>=z.list[k].count) k++;
+      if(k>=z.list.length && doneN<z.list.length){ k=z.list.findIndex(x=>(prog[z.cat+'_'+x.id]||0)<x.count); }
+      azsGo(k<0?z.list.length:k, 'next'); }, 650);
+  }
+}
+/* الشرحُ عند دخول صفحة الأذكار: مرّتين فقط، بنافذة التطبيق */
+function azsGuideMaybe(){
+  if(!$('#s-azkar').classList.contains('active') || ARTICLES[currentTab] || __azs || window.__azsGuided) return;
+  if(audioPopBusy() || document.querySelector('.quick-pop.show')) return;
+  window.__azsGuided=true;
+  maybeGuide('azslide', 2, ()=> guidePop([
+    {t:'العرضُ المتتالي للأذكار', x:'اقرأ أذكارَك في نافذةٍ كبيرةٍ هادئة: ذكرٌ واحدٌ على الشاشة بخطٍّ كبير، ثم الذي يليه.', art:'<div class="mk-azs"><div class="h"></div><div class="l" style="width:70%;margin-top:22px"></div><div class="l" style="width:84%"></div><div class="l" style="width:56%"></div><div class="c"></div></div>'},
+    {t:'المسْ للعدّ', x:'كلُّ لمسةٍ تَعُدّ مرّة، فإذا تمّ عددُ الذكر انتقلتَ إلى الذي يليه وحدَك، حتى تُتمّ أذكارك.', art:MK_TAP},
+    {t:'الاختيارُ لك', x:'فعِّل مفتاحَ «العرض المتتالي» أعلى الأذكار فيُفتح بلمس أيّ ذكر، أو أطفئه لتبقى القائمةُ كما هي. وزرُّ العرض بجانبه يفتحه متى شئت.', art:'<div class="azs-row" style="margin:0;width:86%;pointer-events:none"><span class="azs-go" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;color:#FBF3DF;background:linear-gradient(160deg,#0E6B52,#063D30)">▶</span><span class="azs-t" style="font-size:13px">العرض المتتالي</span><label class="sw"><input type="checkbox" checked disabled><span class="track"></span><span class="knob"></span></label></div>'}
+  ], {doneLabel:'جرّبه الآن', onDone:()=> azsOpen()}));
+  setTimeout(()=>{ try{ placeTap(); }catch(e){} }, 60);
+}
+(function(){
+  const go=document.getElementById('azs-go'), tg=document.getElementById('azs-toggle');
+  if(go) go.addEventListener('click', ()=>{ vibrate(6); azsOpen(); });
+  if(tg) tg.addEventListener('change', ()=>{
+    settings.azSlide=tg.checked; saveSettings(); vibrate(6);
+    showToast(tg.checked ? 'العرضُ المتتالي مفعَّل: المسْ أيَّ ذكرٍ ✓' : 'عادت الأذكارُ قائمةً كما كانت', 2600);
+    if(tg.checked) setTimeout(()=>azsOpen(), 250);
+  });
+  document.addEventListener('keydown', e=>{ if(__azs && e.key==='Escape') azsClose(); });
+})();
 
 function updateProgressBar(done,total){
   $('#pg-fill').style.width = (total? (done/total*100):0)+'%';
@@ -3586,6 +3794,8 @@ $('#salat-toast') && $('#salat-toast').addEventListener('click', ()=> $('#salat-
   window.addEventListener('popstate', ()=>{
     // 00) القائمةُ الجانبيّة مفتوحة → أغلقها
     if(window.__drClose && __drClose()){ history.pushState({az:1},''); return; }
+    // 0أ) العرضُ المتتالي للأذكار مفتوح → أغلقه
+    if(__azs){ azsClose(); history.pushState({az:1},''); return; }
     // 0) أدوات المسلم مفتوحة → ارجع خطوةً
     if(window.SalTools && SalTools.back()){ history.pushState({az:1},''); return; }
     // 1) قائمة اختيار السورة مفتوحة → أغلقها
@@ -3629,6 +3839,7 @@ $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
     else openWird();
   }
   if(t.dataset.s==='s-listen') openListen();
+  if(t.dataset.s==='s-azkar' && !__wasOn) setTimeout(azsGuideMaybe, 1100);
   if(t.dataset.s==='s-settings'){ try{ renderBackupStatus(); }catch(e){} try{ renderQdlBar(); }catch(e){} }
   if(t.dataset.s==='s-tasbih'){
     const on=document.querySelector('#tasbih-mode-seg button.on');

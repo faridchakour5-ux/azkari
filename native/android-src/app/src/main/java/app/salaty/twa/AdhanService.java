@@ -120,7 +120,7 @@ public class AdhanService extends Service {
     requestFocus();
     startScreenLog();
     play();
-    if (player != null && volStop()) startVolumeKeyStop();
+    if (player != null) startVolumeKeyStop();   // دائمًا: أزرارُ الصوت تتحكّم في صوت الأذان (خفضٌ/رفع)، أو خفضُه يوقفه إن فُعِّل الخيار
     if (player != null) playing = true;
     if (player != null && !signalled) { signalled = true; AdhanPlugin.emitAdhanState(true); }   // الأذانُ أولى: تُوقَف التلاوةُ مؤقّتًا
 
@@ -335,7 +335,8 @@ public class AdhanService extends Service {
      (VolumeProvider)، فتصلنا ضغطةُ الزرّ ولو كانت الشاشةُ مطفأةً أو الهاتفُ مقفلًا:
        • خفض الصوت  ⇐ يُوقَف الأذان.
        • رفع الصوت  ⇐ يرتفع صوتُ المنبّه درجةً كالمعتاد.
-     وزرُّ «إيقاف» في الإشعار باقٍ كما كان. ولا يعمل هذا إلا إن فعّله المستخدمُ من الإعدادات؛ وافتراضًا يخفّض الزرُّ الصوتَ فقط كما في أيّ منبّه. */
+     وزرُّ «إيقاف» في الإشعار باقٍ كما كان. الإيقافُ بخفض الصوت خيارٌ في الإعدادات (مفعَّلٌ افتراضيًّا)؛ وإن أُطفئ خفّض الزرُّ صوتَ الأذان درجةً كأيّ منبّه
+     (الجلسةُ تُنشأ دائمًا، وإلّا ذهب الزرُّ إلى صوت الوسائط ولم يتغيّر الأذان — شكوى فريد، 4 ديسمبر 2026). */
   /** خيارٌ في الإعدادات (مفعَّلٌ افتراضيًّا): خفضُ الصوت يوقف الأذان بدل أن يخفّضه. */
   private boolean volStop() {
     try { return AdhanScheduler.prefs(this).getBoolean("vol_stop", true); } catch (Exception e) { return true; }
@@ -388,8 +389,13 @@ public class AdhanService extends Service {
           .build());
       session.setPlaybackToRemote(new VolumeProvider(VolumeProvider.VOLUME_CONTROL_RELATIVE, 100, 50) {
         @Override public void onAdjustVolume(int direction) {
-          if (direction < 0) {
+          if (direction < 0 && volStop()) {
             handler.post(() -> stopEverything());
+          } else if (direction < 0 && audio != null) {
+            /* الخيارُ مطفأ: خفضُ الصوت يخفّض صوتَ الأذان درجةً (كان لا يُنشأ جلسةٌ فيذهب الزرُّ إلى صوت الوسائط فلا يتغيّر الأذان) */
+            try { audio.adjustStreamVolume(AudioManager.STREAM_ALARM, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI); }
+            catch (Exception ignored) {}
+            log(AdhanService.this, "vol-down alarm=" + audio.getStreamVolume(AudioManager.STREAM_ALARM));
           } else if (direction > 0 && audio != null) {
             try { audio.adjustStreamVolume(AudioManager.STREAM_ALARM, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI); }
             catch (Exception ignored) {}
