@@ -135,7 +135,7 @@
     overscroll-behavior-y:none;
   }
   .screen{display:none; padding:0 0 calc(108px + env(safe-area-inset-bottom)); min-height:100%;}
-  .screen.active{display:block; animation:fade .16s ease-out;}
+  .screen.active{display:block;}   /* بلا حركة: كانت شفافيّتُها تبدو وميضًا كأنّ الصفحة تُحمَّل مرّتين (شكوى فريد، 6 ديسمبر 2026) */
   @keyframes fade{from{opacity:.35}to{opacity:1}}
 
   /* Large nav title */
@@ -8659,10 +8659,16 @@ async function openListen(){
     try{ if(!wirdGlobal()) await loadScript(wirdFile()); WIRD=wirdGlobal(); if(WIRD) WIRD.__riwaya=settings.riwaya; }catch(e){}
   }
   presetListenPlayer();
+  /* العودةُ إلى الصفحة بلا تغيير: لا يُعاد بناءُ صفّ القرّاء (34 صورة) ولا قائمة السور (114 صفًّا) —
+     كانت تُمحى وتُرسم في كلّ زيارةٍ فتختفي الصورُ وتعود فتومض الشاشة (شكوى فريد، 6 ديسمبر 2026) */
+  const sig=[settings.riwaya, settings.reciter, ($('#listen-cat-name')||{}).textContent, __audioSura].join('|');   // الفهرسُ حين يصل يُعيد رسمَ القائمة بنفسه
+  const built=($('#reciter-chips')||{}).childElementCount && ($('#listen-list')||{}).childElementCount;
+  if(built && window.__listenSig===sig) return;
   renderReciterChips();
   /* ما نُزّل على الجهاز يُقرأ أوّلًا، فتظهر علاماتُه مع الصفّ لا بعده */
   try{ await qdlReady(); }catch(e){}
   renderListenList();
+  window.__listenSig=sig;
   /* فهرسُ القرّاء يُجلب في الخلفيّة: به تُعرف السورُ التي لم تُسجَّل، فتظهر
      علاماتُها من أوّل نظرةٍ لا بعد أن يضغطها المستمعُ فلا يجد شيئًا. */
   if(!__reciterCatalog){
