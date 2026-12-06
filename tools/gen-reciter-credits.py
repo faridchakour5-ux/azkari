@@ -19,8 +19,10 @@ rows=''.join('<li><strong>%s</strong> — تصوير: %s — الترخيص: <a 
 src=open(os.path.join(ROOT,'privacy.html'),encoding='utf-8').read()
 head=src[:src.index('<body>')].replace('سياسة الخصوصية — صلاتي','صور القرّاء — صلاتي')
 page=head+'''<body>
+<header class="hero"><div class="in"><a class="hback" href="./index.html" onclick="try{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){history.back();return false}}catch(e){}">→ العودة</a>
+  <h1>صور القرّاء — النَّسب والتراخيص</h1>
+</div></header>
 <div class="wrap">
-  <header><h1>صور القرّاء — النَّسب والتراخيص</h1></header>
   <div class="card">
     <p>الصورُ الدائريّة فوق أسماء القرّاء في صفحة «الاستماع» مأخوذةٌ من <strong>ويكيميديا كومنز</strong>، وهي حرّةُ الترخيص. قُصَّ كلُّ صورةٍ مربّعًا حول الوجه وصُغِّرت لتخفّ على الجهاز، ولم يُغيَّر فيها غيرُ ذلك. من لا صورةَ حرّةً له يظهر بحرفِ اسمه.</p>
     <ul>

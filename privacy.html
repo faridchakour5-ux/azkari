@@ -24,14 +24,23 @@
   .fr h2{ }
   footer{ text-align:center; color:var(--muted); font-size:13px; margin-top:24px; }
   .back{ display:inline-block; margin-top:10px; color:var(--accent); text-decoration:none; font-weight:700; }
+  /* ترويسةٌ خضراءُ بالزليج وزرُّ رجوع كبقيّة صفحات «صلاتي» (أمرُ فريد، 6 ديسمبر 2026) */
+  .hero{ position:relative; overflow:hidden; color:#fff; padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 26px; background:linear-gradient(160deg,#0E6B52 0%,#0A5441 48%,#063D30 100%); }
+  .hero::before{ content:''; position:absolute; inset-inline-end:0; top:-40px; width:260px; height:260px; background:url(icons/drawer-zellige.png) no-repeat center/contain; transform:scaleX(-1); pointer-events:none; }
+  .hero::after{ content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent); }
+  .hero .hback{ position:relative; display:inline-flex; align-items:center; gap:6px; color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.14); }
+  .hero h1{ position:relative; margin:18px 0 4px; font-size:clamp(24px,6.6vw,32px); line-height:1.35; color:#fff; max-width:760px; }
+  .hero .date{ position:relative; color:rgba(255,255,255,.86); font-size:14px; }
+  .hero .in{ max-width:760px; margin:0 auto; }
+  header.hero{ text-align:start; margin-bottom:0; }
 </style>
 </head>
 <body>
+<header class="hero"><div class="in"><a class="hback" href="./index.html" onclick="try{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){history.back();return false}}catch(e){}">→ العودة</a>
+  <h1>سياسة الخصوصية — تطبيق «صلاتي»</h1>
+  <div class="date">آخر تحديث: 26 نوفمبر 2026</div>
+</div></header>
 <div class="wrap">
-  <header>
-    <h1>سياسة الخصوصية — تطبيق «صلاتي»</h1>
-    <div class="date">آخر تحديث: 26 نوفمبر 2026</div>
-  </header>
 
   <div class="card">
     <p>تطبيق <strong>«صلاتي»</strong> من تطوير <strong>Farid Chakour</strong> (فريد شاكور). يحترم هذا التطبيق (أذكار الصباح والمساء، المصحف، والمسبحة) خصوصيتك احترامًا كاملًا. هذا التطبيق <strong>لا يجمع ولا يشارك ولا يبيع أي بيانات شخصية</strong>، إلّا أنّك إن فعّلتَ بنفسك خيار «تصلني التذكيرات والتطبيق مغلق» حُفظ على خادمنا ما يلزم لإرسال التذكير وحدَه، كما يبيّنه البند 4.</p>

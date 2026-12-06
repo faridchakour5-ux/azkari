@@ -67,7 +67,13 @@ const css=document.createElement('style');
 css.textContent=`
 .tl-ov{position:fixed; inset:0; z-index:125; background:var(--bg); display:none; flex-direction:column;}
 .tl-ov.show{display:flex;}
-.tl-top{display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px; border-bottom:1px solid var(--sep); background:var(--bg);}
+.tl-top{position:relative; overflow:hidden; display:flex; align-items:center; gap:12px; padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 18px; color:#fff; background:linear-gradient(160deg,#0E6B52 0%,#0A5441 48%,#063D30 100%);}
+/* ترويسةُ الأدوات بالشريط الأخضر والزليج والخطّ الذهبيّ كبقيّة الصفحات (أمرُ فريد، 6 ديسمبر 2026) */
+.tl-top::before{content:''; position:absolute; inset-inline-end:-20px; top:-70px; width:220px; height:220px; background:url(icons/drawer-zellige.png) no-repeat center/contain; opacity:.85; pointer-events:none;}
+html[lang="ar"] .tl-top::before{transform:scaleX(-1);}
+.tl-top::after{content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent);}
+.tl-top .tl-back{position:relative; border:0; background:rgba(255,255,255,.16); color:#fff;}
+.tl-top .tl-title{position:relative; color:#fff; font-size:20px;}
 .tl-back{border:1px solid var(--line); background:var(--card); color:var(--text); width:40px; height:40px; border-radius:50%; font:inherit; font-size:20px; display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
 .tl-title{font-size:18px; font-weight:800; color:var(--text); flex:1;}
 .tl-body{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px max(10px, env(safe-area-inset-left), env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom,0px));}
