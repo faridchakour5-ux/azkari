@@ -1959,6 +1959,82 @@
   html[data-bg="dark"] .listen-cat .lc-lbl{color:#D9B15C;}
   html[dir="ltr"] .hd-back{--bkx:-1;}
 
+  /* ═══ طرازُ «الأحاديث القدسية» لكلّ صفحات القراءة (أمرُ فريد، 6 ديسمبر 2026) ═══
+     بطاقةٌ بيضاءُ عاجيّة بحدٍّ رقيق، وعنوانٌ زمرّديٌّ غامق، والنصُّ في صندوقٍ بخطٍّ زمرّديٍّ عند البداية،
+     والمصدرُ رماديٌّ صغير، والأزرارُ أقراص. نصُّ القرآن يبقى بلون المستخدم وخطّه. */
+  :root{--rd-ink:#063D30; --rd-bar:#0A5441; --rd-box:rgba(120,105,80,.11); --rd-gold:#A8741A; --rd-gold-bg:rgba(168,116,26,.13);}
+  html[data-bg="white"]{--rd-box:rgba(120,120,128,.09);}
+  html[data-bg="dark"]{--rd-ink:#CDEFE0; --rd-bar:#34C77B; --rd-box:rgba(200,200,200,.07); --rd-gold:#E3B25A; --rd-gold-bg:rgba(227,178,90,.14);}
+  /* وصايا وأحاديث وسيرة */
+  :is(#az-list,#fiqh-body) .wa-i{background:var(--card); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow-1,0 1px 2px rgba(58,53,46,.05),0 4px 14px rgba(58,53,46,.06)); padding:16px 15px 14px; margin:12px 0 0;}
+  :is(#az-list,#fiqh-body) .wa-t{display:block; font-size:calc(17px * var(--tscale)); font-weight:800; color:var(--rd-ink); margin:0 0 8px; line-height:1.55;}
+  :is(#az-list,#fiqh-body) .wa-t::before{display:none;}
+  :is(#az-list,#fiqh-body) .wa-v{margin:0; padding:10px 13px; border-radius:16px; background:var(--rd-box); border:1px solid var(--line); border-inline-start:4px solid var(--rd-bar);
+    font-size:calc(19px * var(--tscale)); line-height:2.15; font-weight:500; color:var(--rd-ink);}
+  :is(#az-list,#fiqh-body) .wa-d{border-top:0; padding-top:0; margin-top:12px; color:var(--text-2); font-size:calc(15px * var(--tscale)); line-height:2.05;}
+  :is(#az-list,#fiqh-body) .wa-s{margin-top:8px; font-size:calc(12.8px * var(--tscale)); line-height:1.8; color:var(--text-3); font-weight:600;}
+  :is(#az-list,#fiqh-body) .wa-s .lbl{color:var(--rd-gold); background:var(--rd-gold-bg); padding:1px 9px; border-radius:999px; font-size:calc(11.5px * var(--tscale));}
+  /* صفحةُ الباب نفسُها */
+  #az-list .fq-card.az-fadl{background:transparent; box-shadow:none; padding-inline:0;}
+  :is(#az-list,#fiqh-body) .fq-card{border:1px solid var(--line);}
+  #az-list .fq-card.az-fadl{border:0;}
+  :is(#az-list,#fiqh-body) .fq-h b{color:var(--rd-ink);}
+  :is(#az-list,#fiqh-body) .fq-bt{color:var(--rd-ink);}
+  :is(#az-list,#fiqh-body) .fq-bt::before{background:var(--rd-gold);}
+  :is(#az-list,#fiqh-body) :is(.fq-ul,.fq-steps,.fq-tblw){background:var(--rd-box); border:1px solid var(--line); border-inline-start:4px solid var(--rd-bar); border-radius:16px;}
+  :is(#az-list,#fiqh-body) .fq-ul li{color:var(--rd-ink);}
+  :is(#az-list,#fiqh-body) .fq-ul li::before{background:var(--rd-gold);}
+  :is(#az-list,#fiqh-body) .fq-note.info{background:var(--rd-box); border:1px solid var(--line); border-inline-start:4px solid var(--rd-bar); color:var(--text-2); border-radius:16px;}
+  :is(#az-list,#fiqh-body) .fq-note.core{border-radius:16px; color:var(--rd-ink);}
+  :is(#az-list,#fiqh-body) .fq-tn{background:var(--rd-box); border:1px solid var(--line); border-inline-start:4px solid var(--rd-bar); border-radius:16px;}
+  :is(#az-list,#fiqh-body) .fq-tn .c, :is(#az-list,#fiqh-body) .fq-step .s, :is(#az-list,#fiqh-body) .fq-fn .v b{color:var(--rd-ink);}
+  :is(#az-list,#fiqh-body) .fq-src{background:var(--card);}
+  /* أقراصُ الأزرار */
+  :is(#az-list,#fiqh-body) .share-btn, #az-list .sharh-btn{border:0; background:var(--accent-bg); color:var(--rd-bar); font-weight:700; border-radius:999px; padding:8px 15px; min-height:36px;}
+  :is(#az-list,#fiqh-body) .fq-share .share-btn{background:var(--accent-bg); color:var(--rd-bar); padding:10px 18px;}
+  /* بطاقاتُ الأذكار */
+  #az-list .card{border:1px solid var(--line); border-inline-start:1px solid var(--line); border-radius:20px; padding:16px 15px 14px; margin:12px 0;}
+  #az-list .card .txt{padding:10px 13px; border-radius:16px; background:var(--rd-box); border:1px solid var(--line); border-inline-start:4px solid var(--rd-bar);}
+  #az-list .card:not(.quran) .txt{color:var(--rd-ink);}
+  #az-list .card.done{border-inline-start-color:var(--line);}
+  #az-list .card.done .txt{border-inline-start-color:var(--text-3);}
+  #az-list .card .meta{border-top:0; padding-top:0; margin-top:12px;}
+  #az-list .card .fadl{border-top:0; padding-top:0; margin-top:10px; color:var(--text-3); font-size:calc(13px * var(--tscale)); line-height:1.85; font-weight:600;}
+  #az-list .card .fadl .lbl{color:var(--rd-gold); background:var(--rd-gold-bg); padding:1px 9px; border-radius:999px; font-size:calc(11.5px * var(--tscale)); margin-inline-end:4px;}
+  #az-list .card .tick{top:10px; left:12px;}
+  :is(#az-list,#fiqh-body) .wa-i .wa-t, :is(#az-list,#fiqh-body) .fq-card .fq-bt{color:var(--rd-ink);}
+  :is(#az-list,#fiqh-body) .fq-card .fq-bt::before{background:var(--rd-gold);}
+  :is(#az-list,#fiqh-body) .fq-card .fq-note.core{background:var(--rd-box); border:1px solid var(--line); border-inline-start:4px solid var(--rd-bar); color:var(--rd-ink); padding:12px 14px;}
+
+  /* صفحةُ الأذان: زرُّ القبلة وبطاقةُ المؤذّنين (طلبُ فريد، 6 ديسمبر 2026) */
+  .adh-qibla{display:flex; align-items:center; gap:12px; width:calc(100% - 24px); margin:12px 12px 0; padding:13px 14px; border:1px solid var(--line); border-radius:20px; background:var(--card); box-shadow:var(--shadow-1); font:inherit; color:var(--text); text-align:start; cursor:pointer;}
+  .adh-qibla:active{transform:scale(.985);}
+  .adh-qibla .aq-ic{flex:0 0 46px; height:46px; border-radius:15px; display:flex; align-items:center; justify-content:center; background:linear-gradient(160deg,#0E6B52,#063D30); box-shadow:inset 0 -2px 0 #D9B15C;}
+  .adh-qibla .aq-ic svg{width:26px; height:26px; fill:none; stroke:#fff; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+  .adh-qibla .aq-ic svg path{fill:#D9B15C; stroke:#D9B15C;}
+  .adh-qibla .aq-tx{flex:1; min-width:0;} .adh-qibla .aq-tx b{display:block; font-size:16.5px; font-weight:800; color:var(--rd-ink);} .adh-qibla .aq-tx small{display:block; font-size:12.5px; color:var(--text-3); font-weight:600; margin-top:1px;}
+  .adh-qibla .aq-go{flex:0 0 22px; width:22px; height:22px; fill:none; stroke:var(--text-3); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}
+  html[dir="ltr"] .adh-qibla .aq-go{transform:scaleX(-1);}
+  .muez{margin:0 12px 6px; background:var(--card); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow-1); overflow:hidden;}
+  .mz-note{display:flex; gap:11px; align-items:flex-start; margin:12px; padding:12px 13px; border-radius:16px; background:var(--rd-gold-bg); border:1px solid color-mix(in srgb,#D9B15C 40%,transparent);}
+  .mz-note .mz-ic{flex:0 0 34px; height:34px; border-radius:50%; background:#D9B15C; display:flex; align-items:center; justify-content:center;}
+  .mz-note .mz-ic svg{width:18px; height:18px; fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round;}
+  .mz-note b{display:block; font-size:14.5px; color:var(--rd-gold); font-weight:800; margin-bottom:2px;}
+  .mz-note > span:last-child{font-size:13.5px; line-height:1.85; color:var(--text-2);}
+  .mz-r{display:flex; align-items:center; gap:10px; padding:11px 14px; border-top:1px solid var(--line);}
+  .mz-r.on{background:var(--accent-bg);}
+  .mz-av{flex:0 0 40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; color:#fff; background:linear-gradient(160deg,#0E6B52,#063D30); box-shadow:0 0 0 2px var(--card),0 0 0 3.5px #D9B15C;}
+  .mz-nm{flex:1; min-width:0;} .mz-nm b{display:block; font-size:15px; font-weight:800; color:var(--rd-ink); line-height:1.45;} .mz-nm small{display:block; font-size:12px; color:var(--text-3); font-weight:600;}
+  .mz-r button{flex:0 0 auto; border:0; font:inherit; cursor:pointer;}
+  .mz-play{width:38px; height:38px; border-radius:50%; background:var(--accent-bg); color:var(--rd-bar); display:flex; align-items:center; justify-content:center;}
+  .mz-play svg{width:18px; height:18px; fill:currentColor;} .mz-play .ps{display:none;} .mz-play.playing{background:var(--rd-bar); color:#fff;} .mz-play.playing .pl{display:none;} .mz-play.playing .ps{display:block;}
+  .mz-dl, .mz-pick{border-radius:999px; padding:8px 15px; min-height:36px; font-size:13px; font-weight:800; background:var(--rd-bar); color:#fff;}
+  .mz-pick{background:var(--accent-bg); color:var(--rd-bar);}
+  .mz-dl:disabled{opacity:.6;}
+  .mz-cur{flex:0 0 auto; font-size:12px; font-weight:800; color:var(--rd-gold); background:var(--rd-gold-bg); padding:5px 10px; border-radius:999px;}
+  .mz-del{width:34px; height:34px; border-radius:50%; background:var(--fill-2)!important; color:var(--text-3)!important; display:flex; align-items:center; justify-content:center;}
+  .mz-del svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+
 </style>
 </head>
 <body>
@@ -2027,6 +2103,12 @@
     <button type="button" id="adh-stop">إيقاف الأذان</button>
   </div>
   <div id="pt-note" class="pt-note" style="display:none"></div>
+  <button type="button" class="adh-qibla" id="adh-qibla"><span class="aq-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z"/></svg></span><span class="aq-tx"><b>اتجاه القبلة</b><small>بوصلةٌ تدلّك على الكعبة المشرّفة</small></span><svg class="aq-go" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <div class="gtitle">المؤذّنون</div>
+  <div class="muez" id="adh-muez">
+    <div class="mz-note"><span class="mz-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></span><span><b>استمع ثم حمِّل</b><span id="mz-note-tx">استمع إلى المؤذّن، فإن أعجبك فحمِّله مرّةً واحدة على هاتفك: يُرفَع به الأذانُ في وقته ويعمل بعدها بلا إنترنت.</span></span></div>
+    <div id="adhan-dl-list"></div>
+  </div>
   <div class="gtitle">الأذان</div>
   <div class="group">
     <div class="row native-only" style="display:none"><span class="k">الأذان عند دخول الوقت</span>
@@ -2040,10 +2122,6 @@
           <option value="alt"></option>
         </select>
       </div>
-    </div>
-    <div class="adl native-only" id="adhan-dl" style="display:none">
-      <div class="adl-h">مؤذّنون آخرون<small>يُنزَّل المؤذّنُ على هاتفك فيعمل بلا إنترنت</small></div>
-      <div id="adhan-dl-list"></div>
     </div>
     <div class="row native-only" style="display:none"><span class="k">زرّ «خفض الصوت» يوقف الأذان</span>
       <label class="sw"><input type="checkbox" id="adhan-volstop-toggle"><span class="track"></span><span class="knob"></span></label>
@@ -9790,13 +9868,29 @@ function paintVoiceRow(){
   sel.innerHTML=''; opts.forEach(([v,t])=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; sel.appendChild(o); });
   sel.value=adhanVoice();
   row.style.display = (opts.length>1) ? '' : 'none';
-  if(box && list){
-    box.style.display = adhanPlugin() ? '' : 'none';
+  if(list){
+    const nat=!!adhanPlugin(), cur=adhanVoice();
+    const nt=$('#mz-note-tx'); if(nt) nt.textContent = nat
+      ? 'استمع إلى المؤذّن، فإن أعجبك فحمِّله مرّةً واحدة على هاتفك: يُرفَع به الأذانُ في وقته ويعمل بعدها بلا إنترنت.'
+      : 'استمع إلى المؤذّنين هنا. واختيارُ المؤذّن وتحميلُه في تطبيق «صلاتي» على أندرويد، فيُرفَع به الأذانُ في وقته بلا إنترنت.';
     list.innerHTML='';
-    ADHAN_DL.forEach(d=>{
-      const r=document.createElement('div'); r.className='adl-r';
-      const got=have.includes(d.id);
-      r.innerHTML='<span class="nm">'+d.name+'<small>'+(got?'مُنزَّل على هاتفك':d.mb+' ميغابايت')+'</small></span><button class="'+(got?'del':'')+'" data-id="'+d.id+'">'+(got?'حذف':'تنزيل')+'</button>';
+    const rows=[{id:'wadee', name:'وادي اليمني', sub:'الصوتُ الافتراضيّ — في التطبيق دائمًا', src:'audio/adhan-wadee.mp3', base:true}]
+      .concat(ADHAN_DL.map(d=>{ const [n,c]=d.name.split(' — '); return {id:d.id, name:n, city:c, mb:d.mb, src:(nat?'https://salatee.org/':'')+'adhan/'+d.id+'.m4a'}; }));
+    rows.forEach(d=>{
+      const r=document.createElement('div'); r.className='mz-r';
+      const got = d.base || have.includes(d.id), on = d.base ? cur==='wadee' : cur==='dl_'+d.id;
+      if(on && nat) r.classList.add('on');
+      const sub = d.base ? d.sub : (got ? 'مُحمَّلٌ على هاتفك' : (d.city? d.city+' · ':'')+d.mb+' ميغابايت');
+      let act='';
+      if(nat){
+        if(on) act='<span class="mz-cur">صوتُ الأذان</span>';
+        else if(got) act='<button class="mz-pick" data-pick="'+d.id+'">اختره</button>';
+        else act='<button class="mz-dl" data-id="'+d.id+'">تحميل</button>';
+        if(got && !d.base) act+='<button class="mz-del del" data-id="'+d.id+'" aria-label="حذف">'+'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>';
+      }
+      r.innerHTML='<span class="mz-av">'+escapeHtml(d.name.replace(/^ال/,'').charAt(0))+'</span>'+
+        '<span class="mz-nm"><b>'+escapeHtml(d.name)+'</b><small>'+escapeHtml(sub)+'</small></span>'+
+        '<button class="mz-play" data-src="'+d.src+'" aria-label="استمع"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="ps" viewBox="0 0 24 24"><rect x="7" y="6" width="3.5" height="12" rx="1"/><rect x="13.5" y="6" width="3.5" height="12" rx="1"/></svg></button>'+act;
       list.appendChild(r);
     });
   }
@@ -9809,8 +9903,21 @@ function paintVoiceRow(){
     const P=adhanPlugin(); if(P) P.preview({ name:'', voice:adhanVoice() }).then(()=>showToast('يُرفع الأذان الآن — اضغط «إيقاف» في الإشعار لإسكاته', 4200)).catch(()=>{});
   });
   const list=$('#adhan-dl-list'); if(!list) return;
+  let mzAud=null, mzBtn=null;
+  const mzStop=()=>{ if(mzAud){ try{ mzAud.pause(); }catch(_){} } if(mzBtn) mzBtn.classList.remove('playing'); mzBtn=null; };
   list.addEventListener('click', async e=>{
+    const pl=e.target.closest('.mz-play');
+    if(pl){ vibrate(6);
+      if(mzBtn===pl){ mzStop(); return; }
+      mzStop(); if(!mzAud){ mzAud=new Audio(); mzAud.addEventListener('ended', mzStop); mzAud.addEventListener('error', ()=>{ mzStop(); showToast('تعذّر التشغيل — تأكّد من اتّصالك بالإنترنت',3200); }); }
+      mzAud.src=pl.dataset.src; mzBtn=pl; pl.classList.add('playing');
+      try{ await mzAud.play(); }catch(_){ mzStop(); }
+      return; }
+    const pk=e.target.closest('button[data-pick]');
+    if(pk){ vibrate(6); const id=pk.dataset.pick; settings.adhanVoice = id==='wadee' ? 'wadee' : 'dl_'+id; saveSettings();
+      try{ scheduleNativeNotifs(); }catch(_){} paintVoiceRow(); showToast('صار هذا المؤذّنُ صوتَ الأذان',2600); return; }
     const b=e.target.closest('button[data-id]'); if(!b) return;
+    mzStop();
     const P=adhanPlugin(); if(!P) return; const id=b.dataset.id; vibrate(6);
     try{
       if(b.classList.contains('del')){
@@ -9818,11 +9925,11 @@ function paintVoiceRow(){
         if(settings.adhanVoice==='dl_'+id){ settings.adhanVoice='wadee'; saveSettings(); try{ scheduleNativeNotifs(); }catch(_){} }
         paintVoiceRow(); showToast('حُذف المؤذّن من هاتفك',2500); return;
       }
-      b.disabled=true; b.textContent='…جارٍ التنزيل';
+      b.disabled=true; b.textContent='…جارٍ التحميل';
       __adhanState=await P.downloadVoice({id, url:'https://salatee.org/adhan/'+id+'.m4a'});
       settings.adhanVoice='dl_'+id; saveSettings(); try{ scheduleNativeNotifs(); }catch(_){}
-      paintVoiceRow(); showToast('تمّ التنزيل — صار هذا المؤذّنُ صوتَ الأذان',4200);
-    }catch(err){ paintVoiceRow(); const why=String((err&&(err.message||err))||'').slice(0,60); showToast('تعذّر التنزيل — تأكّد من اتّصالك بالإنترنت'+(why?' ('+why+')':''),5200); }
+      paintVoiceRow(); showToast('تمّ التحميل — صار هذا المؤذّنُ صوتَ الأذان',4200);
+    }catch(err){ paintVoiceRow(); const why=String((err&&(err.message||err))||'').slice(0,60); showToast('تعذّر التحميل — تأكّد من اتّصالك بالإنترنت'+(why?' ('+why+')':''),5200); }
   });
 })();
 /* ملحقُ الأذان الأصليّ، أو null في الويب وفي نسخةٍ أصليّةٍ لم تُزرَع فيها الطبقة */
@@ -9842,6 +9949,8 @@ function paintAdhanNote(){
 }
 /* حالةُ الأذان الأصليّة تُقرأ عند الإقلاع، لا بعد أوّل جدولة فقط: فمن لم يُفعِّل الموقعَ بعدُ لا تُجدوَل مواقيتُه
    فكان خيارُ صوتِ المؤذّن وملاحظاتُ البطّاريّة والمنبّه لا تظهر له أصلًا */
+try{ paintVoiceRow(); }catch(e){}
+{ const qb=$('#adh-qibla'); if(qb) qb.addEventListener('click', ()=>{ window.__drNav=false; openTools('qibla'); }); }
 (function adhanStatusInit(){
   try{
     const P=adhanPlugin(); if(!P || !P.getStatus) return;
