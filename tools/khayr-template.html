@@ -141,7 +141,7 @@ function render(){
     h += '<article class="door' + (done ? ' done' : '') + (open ? ' open' : '') + '" id="d-' + d.id + '"><button type="button" data-id="' + d.id + '" aria-expanded="' + open + '">' +
       '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + d.ic + '</svg></span><span class="hd"><b>' + esc(d.ti[lang]) + '</b><span>' + esc(d.sub[lang]) + '</span></span>' +
       '<span class="tk" aria-hidden="true">' + (done ? '✓' : '') + '</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (L.dir === 'rtl' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6') + '"/></svg></button>';
-    if (open){
+    {   /* الجسمُ يُكتب دائمًا (CSS يُخفيه إن لم يُفتح الباب) فيدخل ملفَّ PDF كاملًا */
       h += '<div class="body"><div class="sec">' + esc(L.verses) + '</div><div class="ex"><p class="q">' + esc(d.aya.t) + '</p><span class="ref">' + esc(d.aya.s) + '</span></div>' +
         '<div class="sec">' + esc(L.hadith) + '</div>' +
         d.had.map(function(x){ return '<div class="h"><p class="ht">' + esc(x.t) + '</p><p class="hs">' + esc(sourceLine(x, L)) + '</p><p class="hm"><b>' + esc(L.meaning) + ':</b> ' + esc(x.m[lang]) + '</p></div>'; }).join('') +
@@ -158,5 +158,6 @@ document.querySelectorAll('.langs button').forEach(function(b){ b.onclick = func
 render();
 })();
 </script>
+<script src="pagepdf.js" defer></script>
 </body>
 </html>
