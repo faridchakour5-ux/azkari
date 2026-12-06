@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-bg="sepia">
+<html lang="ar" dir="rtl" data-bg="white">
 <head>
+<script>/* لونُ الخلفية قبل أوّل رسم: لا ومضةَ لونٍ آخر عند الفتح */try{var __s=JSON.parse(localStorage.getItem('az_settings')||'{}')||{},__b=__s.bgPicked?__s.bg:'white';var __r=document.documentElement;if(__b==='soft'){__r.setAttribute('data-bg','white');__r.setAttribute('data-bgs','soft');}else if(__b==='dark'||__b==='sepia'||__b==='white')__r.setAttribute('data-bg',__b);}catch(e){}</script>
 <meta charset="utf-8">
 <!-- سياسة أمان المحتوى: كل الموارد من نطاق التطبيق فقط، والاتصال الخارجي محصور في mp3quran -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' https: blob:; connect-src 'self' https://*.mp3quran.net https://archive.org https://*.archive.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- لا تكبيرَ بالأصبعين: يُزيح الصفحةَ عن موضعها ويُفسد القراءة. وعِوَضُه
      شريطُ «حجم الكتابة» في كلّ صفحة — تكبيرٌ وتصغيرٌ بنسبةٍ ظاهرة. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#EFE6D4">
+<meta name="theme-color" content="#F2F2F7">
 <meta name="description" content="صلاتي — أذكار الصباح والمساء، المصحف كامل برواية حفص وورش، المسبحة ومواقيت الصلاة. يعمل دون إنترنت عدا صفحة الاستماع.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -93,6 +94,7 @@
     --sep:rgba(43,43,43,.16); --fill:rgba(120,120,128,.16); --fill-2:rgba(120,120,128,.1);
     --blur:rgba(242,242,247,.82); --accent:#2E9E4F; --accent-bg:rgba(46,158,79,.15); --accent-txt:#1E7A3B;
   }
+  :root[data-bg="white"][data-bgs="soft"]{ --bg:#F8F6F1; --group:#F8F6F1; --card:#FFFEFB; --card-2:#FFFEFB; --blur:rgba(248,246,241,.84); }
   :root[data-bg="dark"]{
     --bg:#121212; --group:#121212; --card:#1E1E1E; --card-2:#262626;
     --text:#E6E1D6; --text-2:rgba(230,225,214,.6); --text-3:rgba(230,225,214,.3);
@@ -133,8 +135,8 @@
     overscroll-behavior-y:none;
   }
   .screen{display:none; padding:0 0 calc(108px + env(safe-area-inset-bottom)); min-height:100%;}
-  .screen.active{display:block; animation:fade .25s ease;}
-  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .screen.active{display:block; animation:fade .16s ease-out;}
+  @keyframes fade{from{opacity:.35}to{opacity:1}}
 
   /* Large nav title */
   .head{padding:calc(env(safe-area-inset-top) + 12px) 16px 14px; position:relative;}
@@ -2772,7 +2774,7 @@ try{ localStorage.removeItem('az_zakat'); }catch(e){}
 /* الخطُّ المغربيُّ لورشٍ وحدَها: هو خطُّها الأصيل. وحفصٌ بخطّ مصحف الملك
    فهد وحدَه — إذ لا يرسم المغربيُّ رموزَ حفص كما هي: الفاءُ نقطتُها تحتها،
    والقافُ نقطةٌ واحدة، وسكونُ حفص (رأسُ الخاء) لا مِحرفَ له فيه أصلًا. */
-const SETTINGS_DEFAULTS = { riwaya:'warsh', bg:'sepia', font:'1.1', notif:true, salat:true, adhan:true, duaFont:'plex', wirdAmount:'lines4', quranScale:1.2, reciter:'ghamdi', quranColor:'g5', autoReadLevel:1.6, bgPicked:false };
+const SETTINGS_DEFAULTS = { riwaya:'warsh', bg:'white', font:'1.1', notif:true, salat:true, adhan:true, duaFont:'plex', wirdAmount:'lines4', quranScale:1.2, reciter:'ghamdi', quranColor:'g5', autoReadLevel:1.6, bgPicked:false };
 /* هل للتطبيق إعداداتٌ محفوظةٌ من قبل؟ يُسأل قبل الدمج، ويُبنى عليه في
    ترقية ‎__d12‎: من كان يستعمل التطبيقَ لا يُغيَّر عليه لونُه. */
 const __hadSettings = store.get('az_settings', null) !== null;
@@ -2829,15 +2831,16 @@ if(!settings.__d20){ settings.__d20=1; if(!settings.quranColor||settings.quranCo
 /* ترقية: الخلفيّاتُ ثلاثٌ فقط (أبيض، ورقي، أسود). من كان على خلفيّةٍ محذوفةٍ نُقل إلى الورقيّ الافتراضيّ. */
 if(!settings.__d16){ settings.__d16=1; if(!['white','sepia','dark'].includes(settings.bg)) settings.bg='sepia'; store.set('az_settings', settings); }
 
-const BG_COLORS = { white:'#F2F2F7', sepia:'#EFE6D4', dark:'#121212' };
+const BG_COLORS = { white:'#F2F2F7', soft:'#F8F6F1', sepia:'#EFE6D4', dark:'#121212' };
 const BG_LIST = [
   {id:'white',  name:'أبيض',  c:'#F2F2F7'},
+  {id:'soft',   name:'أبيض لطيف', c:'#F8F6F1'},
   {id:'sepia',  name:'ورقي',  c:'#EFE6D4'},
   {id:'dark',   name:'أسود',  c:'#121212'},
 ];
-/* الافتراضيُّ لكلّ من يُثبّت التطبيق: الورقيّة، أيًّا كان وضعُ هاتفه (ليليًّا أو نهاريًّا). والداكنُ باختيار المستخدم وحدَه. */
+/* الافتراضيُّ لكلّ من يُثبّت التطبيق: الأبيض (أمرُ فريد، 6 ديسمبر 2026؛ كان الورقيّ)، أيًّا كان وضعُ هاتفه. والداكنُ باختيار المستخدم وحدَه. */
 const __darkMQ = (window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null);
-function systemBg(){ return 'sepia'; }
+function systemBg(){ return 'white'; }
 /* ما لم يختر المستخدمُ لونًا بنفسه، يتبع لونُ التطبيق وضعَ الهاتف — ويتبعه
    حيًّا، فمن قلَب هاتفَه إلى الليل وهو يقرأ انقلب معه بلا إعادة فتح. */
 function syncBgWithSystem(){
@@ -2855,8 +2858,10 @@ if(__darkMQ){
 }
 if(!settings.bgPicked) settings.bg = systemBg();
 function applyBg(){
-  const b = settings.bg || 'sepia';
-  document.documentElement.setAttribute('data-bg', b);
+  const b = settings.bg || 'white';
+  /* «أبيض لطيف» (soft): هو الأبيضُ بقواعده كلّها، بخلفيّةٍ وبطاقاتٍ أدفأ قليلًا (data-bgs) */
+  document.documentElement.setAttribute('data-bg', b==='soft' ? 'white' : b);
+  if(b==='soft') document.documentElement.setAttribute('data-bgs','soft'); else document.documentElement.removeAttribute('data-bgs');
   const mc = $('meta[name=theme-color]'); if(mc) mc.setAttribute('content', BG_COLORS[b]||'#EFE6D4');
   /* أيقوناتُ شريطَي الحالة والتنقّل (أندرويد): فاتحةٌ على الأسود، داكنةٌ على الأبيض والورقيّ —
      تتبع خلفيّةَ التطبيق لا وضعَ النظام، وإلا اختفت الساعةُ على خلفيّةٍ من لونها. */
@@ -4078,11 +4083,12 @@ $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
   const __wasOn=t.classList.contains('on');
   $$('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
   { const tm=document.getElementById('tab-menu'); if(tm) tm.classList.toggle('on', t.dataset.s==='s-tasbih'||t.dataset.s==='s-settings'); }
+  /* صفحةُ الوِرد تُموضِع نفسَها بعدُ على آخر موضعٍ بلغه القارئ، فلا تُصفَّر
+     هنا وإلّا رجع إلى أوّل الصفحة ثمّ قفز، وربّما كُتب الصفرُ مكانَ موضعه.
+     وتُصفَّر قبل إظهار الصفحة الجديدة لا بعده، فلا يُرسَم إطارٌ واحدٌ على موضع الصفحة السابقة (شكوى فريد، 6 ديسمبر 2026) */
+  if(t.dataset.s!=='s-wird') window.scrollTo(0,0);
   $$('.screen').forEach(s=>s.classList.remove('active'));
   $('#'+t.dataset.s).classList.add('active');
-  /* صفحةُ الوِرد تُموضِع نفسَها بعدُ على آخر موضعٍ بلغه القارئ، فلا تُصفَّر
-     هنا وإلّا رجع إلى أوّل الصفحة ثمّ قفز، وربّما كُتب الصفرُ مكانَ موضعه. */
-  if(t.dataset.s!=='s-wird') window.scrollTo(0,0);
   if(t.dataset.s!=='s-wird'){ ['#mushaf-jump','#q-zoom-float','#riwaya-float','#mark-float'].forEach(x=>{ const e=$(x); if(e) e.classList.remove('show'); }); }
   if(t.dataset.s==='s-wird'){
     if(!__wasOn) qsalHold(async()=>{ openWird(); await waitFor(mushafReady, 12000); }, nextPrayerInfo()?2700:1300, true).then(quranHint);
@@ -4099,6 +4105,8 @@ $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
   }
   if(t.dataset.s!=='s-wird'){ try{ stopAutoRead(); }catch(e){} }
   try{ renderFollowPill(); renderAutoReadPill(); }catch(e){}
+  /* زرُّ الرجوع يوضَع في الإطار نفسِه: كان يُضاف بعد 120ms فتنزل الصفحةُ فجأةً فتبدو كأنّها حُمِّلت مرّتين */
+  try{ hdBackSync(); }catch(e){}
   setTimeout(hdBackSync, 0);
 }));
 
@@ -6035,6 +6043,8 @@ function loadTools(){
   if(window.SalTools) return Promise.resolve(true);
   return __toolsLoading || (__toolsLoading=loadScriptOnce('tools.js').then(ok=>{ if(!ok) __toolsLoading=null; return ok; }));
 }
+/* أدواتُ المسلم تُحمَّل مسبقًا بعد الإقلاع (70KB) فتُفتح القبلةُ وغيرُها فورًا بلا طبقة «صلِّ على الحبيب» (شكوى فريد، 6 ديسمبر 2026) */
+setTimeout(()=>{ try{ (window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>loadTools()); }catch(e){} }, 3500);
 async function openTools(page){
   const fromDr=!!window.__drNav;
   let ok=!!window.SalTools;

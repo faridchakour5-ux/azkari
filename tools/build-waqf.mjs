@@ -265,6 +265,7 @@ const CSS = String.raw`
   --shadow:0 1px 2px rgba(58,53,46,.05), 0 4px 14px rgba(58,53,46,.06);
 }
 :root[data-bg="white"]{ --bg:#F2F2F7; --card:#FAFAF8; --text:#2B2B2B; --text-2:rgba(43,43,43,.6); --text-3:rgba(43,43,43,.32); --sep:rgba(43,43,43,.16); --line:rgba(43,43,43,.08); --fill:rgba(120,120,128,.1); }
+:root[data-bg="white"][data-bgs="soft"]{ --bg:#F8F6F1; --card:#FFFEFB; }
 :root[data-bg="dark"]{ --bg:#121212; --card:#1E1E1E; --text:#E6E1D6; --text-2:rgba(230,225,214,.62); --text-3:rgba(230,225,214,.32); --sep:rgba(230,225,214,.14); --line:rgba(255,255,255,.07); --fill:rgba(200,200,200,.08);
   --accent:#34C77B; --accent-2:#2BAA68; --accent-bg:rgba(52,199,123,.16); --gold:#E3B25A; --gold-bg:rgba(227,178,90,.14); --red:#E58A7E; --red-bg:rgba(229,138,126,.13); --ink:#CDEFE0; --qtext:#4CC79B;
   --shadow:0 1px 3px rgba(0,0,0,.45), 0 5px 16px rgba(0,0,0,.35); }
@@ -349,7 +350,7 @@ const BODY_JS = String.raw`
 (function(){
   var D = __DATA__;
   var settings = {}; try{ settings = JSON.parse(localStorage.getItem('az_settings')||'{}') || {}; }catch(e){}
-  var bg = settings.bg==='white'||settings.bg==='dark' ? settings.bg : 'sepia';
+  var bg = (settings.bg==='white'||settings.bg==='soft') ? 'white' : (settings.bg==='dark' ? 'dark' : 'sepia'); if(settings.bg==='soft') document.documentElement.setAttribute('data-bgs','soft');
   document.documentElement.setAttribute('data-bg', bg);
   /* لونُ القرآن كما اختاره المستخدم في الإعدادات (قراءةٌ فقط) */
   var QC = {light:{g1:'#1E8566',g2:'#0F6B52',g3:'#0A5441',g4:'#063D30',g5:'#042A21',brown:'#4A2B15',blue:'#2166D6',blue2:'#16509E',navy:'#0B2C66'}, dark:{g1:'#8AE8C6',g2:'#6FDDB4',g3:'#4CC79B',g4:'#35B087',g5:'#35B087',brown:'#D3A06F',blue:'#7FB0FF',blue2:'#6A9CF0',navy:'#8FB3F5'}};
