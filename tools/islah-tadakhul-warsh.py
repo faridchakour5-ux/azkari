@@ -32,10 +32,18 @@ MINOV = 2           # أقلُّ تداخلٍ يُعدّ (بكسل)
 
 # تصميمٌ مقصود — لا يُعدّ تداخلًا
 DESIGN = {frozenset(p) for p in [
-    ('alefmhdouf', 'fatha'), ('alefmhdofwamed', 'fatha'), ('alefmhdouf', 'shaddawafatha'),
-    ('alefmhdofwamed', 'shaddawafatha'), ('alefmhdouf', 'shadda'), ('alefmhdofwamed', 'shadda'),
-    ('alefmhdouf', 'alhamzafok'), ('alefmhdouf', 'ishmam'), ('alefmesfol', 'ishmamwadamma'),
+    ('alefmesfol', 'ishmamwadamma'),
 ]}
+# التلامسُ وحدَه يُعدّ تداخلًا في هذه الأزواج (طلبُ فريد، 7 ديسمبر 2026: «ءَا۬منتم» و«خلٰف» كما في المطبوع):
+# الألفُ الخنجريّة مع أيّ علامة، وأيُّ علامةٍ مع ساقِ ألفٍ — يلزم بينهما فراغٌ ولو يسير.
+DAGGER = {'alefmhdouf', 'alefmhdofwamed', 'uni0670', 'uni0670_uni0653'}   # ورش ثم حفص
+ALEF = lambda n: ('alef' in n and 'maksur' not in n) or n.startswith('afii57415')
+TOUCH = 3           # بكسل (عند 123 بكسلًا للحرف)
+def touchy(a, b):
+    for x, y in ((a, b), (b, a)):
+        if x in DAGGER: return True
+        if ALEF(x) and not ALEF(y): return True
+    return False
 
 def texts():
     out = subprocess.check_output(['node', '-e', r"""
@@ -75,8 +83,21 @@ class Geo:
             x += p.x_advance
         return vis[::-1]          # الترتيبُ المنطقيّ (كما تراه جداول GPOS)
 
+def dil(a, k):
+    out = a.copy()
+    for _ in range(k):
+        o = out.copy()
+        o[1:] |= out[:-1]; o[:-1] |= out[1:]; o[:, 1:] |= out[:, :-1]; o[:, :-1] |= out[:, 1:]
+        out = o
+    return out
+
 def overlap(geo, A, B, dyA=0):
     ba = geo.bmp(A['n']); bb = geo.bmp(B['n'])
+    if ba and bb and touchy(A['n'], B['n']):
+        k = TOUCH; key = (B['n'], 'd')
+        if key not in geo.cache:
+            a0 = np.pad(bb[0], k); geo.cache[key] = (dil(a0, k), bb[1] - k / S, bb[2] - k / S, bb[3])
+        bb = geo.cache[key]
     if not ba or not bb: return 0
     ax = int(round((A['x'] + ba[1]) * S)); ay = int(round((A['y'] + dyA + ba[2]) * S))
     bx = int(round((B['x'] + bb[1]) * S)); by = int(round((B['y'] + bb[2]) * S))
@@ -106,6 +127,17 @@ def direction(geo, seq, i):
     mid = A['y'] + (b[2] + b[3]) / 2 if b else 0
     return 1 if mid > 0.17 * geo.upem else -1
 
+def mid(geo, s):
+    b = geo.bmp(s['n']); return s['y'] + ((b[2] + b[3]) / 2 if b else 0)
+
+def mover(geo, seq, i, j, b):
+    """بين علامتين في عنقودٍ واحد تُزاح الخارجيّة: العليا تصعد، والسفلى تنزل."""
+    if j < b or not seq[j]['mark']: return i
+    d = direction(geo, seq, i)
+    if d > 0 and mid(geo, seq[j]) > mid(geo, seq[i]): return j
+    if d < 0 and mid(geo, seq[j]) < mid(geo, seq[i]): return j
+    return i
+
 def needed(geo, seq, i):
     d = direction(geo, seq, i)
     for k in range(1, 40):
@@ -121,14 +153,15 @@ def survey(geo, words):
         seq = geo.shape(w)
         for i, j in collisions(geo, seq):
             hits += n
-            dy = needed(geo, seq, i)
-            if dy is None: left[w] += n; continue
             b = i
             while b > 0 and seq[b]['mark']: b -= 1          # قاعدةُ العلامة
+            m = mover(geo, seq, i, j, b)
+            dy = needed(geo, seq, m)
+            if dy is None: left[w] += n; continue
             back = tuple(s['n'] for s in reversed(seq[min(j, b):b]))   # ما قبلها (الأقربُ أوّلًا)
             inp = tuple(s['n'] for s in seq[b:i + 1])                  # من القاعدة إلى العلامة
             ahead = tuple(s['n'] for s in seq[i + 1:j + 1]) if j > i else ()
-            key = (back, inp, ahead)
+            key = (back, inp, ahead, m - b)
             if key not in rules or abs(dy) > abs(rules[key][0]): rules[key] = (dy, w)
     return rules, left, hits
 
@@ -153,12 +186,12 @@ def build(tt, rules):
         for g in names:
             c = ot.Coverage(); c.glyphs = [g]; out.append(c)
         return out
-    for (back, inp, ahead), (dy, _) in sorted(rules.items()):
+    for (back, inp, ahead, sidx), (dy, _) in sorted(rules.items()):
         st = ot.ChainContextPos(); st.Format = 3
         st.BacktrackCoverage = covs(back); st.BacktrackGlyphCount = len(back)
         st.InputCoverage = covs(inp); st.InputGlyphCount = len(inp)
         st.LookAheadCoverage = covs(ahead); st.LookAheadGlyphCount = len(ahead)
-        r = ot.PosLookupRecord(); r.SequenceIndex = len(inp) - 1; r.LookupListIndex = single_for(dy)
+        r = ot.PosLookupRecord(); r.SequenceIndex = sidx; r.LookupListIndex = single_for(dy)
         st.PosCount = 1; st.PosLookupRecord = [r]
         lk = ot.Lookup(); lk.LookupType = 8; lk.LookupFlag = 0; lk.SubTable = [st]; lk.SubTableCount = 1
         L.append(lk); idxs.append(len(L) - 1)

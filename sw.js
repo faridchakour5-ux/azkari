@@ -1,5 +1,5 @@
 /* صلاتي — service worker v256 */
-const CACHE = 'azkari-v396';
+const CACHE = 'azkari-v397';
 const ASSETS = [
   './',
   './index.html',
@@ -70,11 +70,11 @@ const ASSETS = [
   './fonts/ui-600.woff2',
   './fonts/ui-700.woff2',
   './fonts/amiri-quran.woff2',
-  './fonts/maghribi-3af7c385.woff2',
+  './fonts/maghribi-fac34eaf.woff2',
   './fonts/reemkufi-num-0c339200.woff2',
   './fonts/reemkufi-num-02a01064.woff2',
   './fonts/naskh.woff2',
-  './fonts/naskh-tashkeel-376737ed.woff2',
+  './fonts/naskh-tashkeel-e03ffc71.woff2',
   './fonts/kufi.woff2',
   './fonts/cairo.woff2',
   './fonts/tajawal.woff2',
