@@ -1855,6 +1855,7 @@
   #s-azkar .riwaya-quick button{color:#fff; border-radius:999px; padding:5px 12px; font-size:12.5px; font-weight:600;}
   #s-azkar .riwaya-quick button.on{background:#fff; color:#063D30;}
   #s-azkar .prayerbar, #s-azkar .qp-open, #s-azkar .inst-row{border-radius:20px; box-shadow:var(--shadow-1); border:1px solid var(--line);}
+  #s-azkar.az-solo :is(#qp-open,#tools-open,#inst-row,#time-seg,#az-scope,.riwaya-quick){display:none!important;}
   #s-azkar #time-seg{background:transparent; padding:2px 0; gap:8px; margin:18px 16px 8px; border-radius:0;}
   #s-azkar #time-seg button{flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--text-2); font-weight:700; font-size:14.5px;
     padding:9px 18px; border-radius:20px; min-height:44px; box-shadow:none;}
@@ -2881,6 +2882,8 @@ function loadArticle(id){
 }
 function renderArticle(id){
   const a=ARTICLES[id], meta=catMeta(id);
+  /* صفحةٌ مستقلّة (وصايا النبي ﷺ…): بلا تذكيرٍ ولا أدواتٍ ولا تبويبات الأذكار (أمرُ فريد، 6 ديسمبر 2026) */
+  { const sec=$('#s-azkar'); if(sec) sec.classList.toggle('az-solo', !!meta.hidden); }
   const wrap=$('#az-list'); if(!wrap) return;
   $('#az-title').textContent=meta.title;
   $('#az-source').textContent=a.sub;
@@ -2910,6 +2913,7 @@ function renderArticle(id){
 
 function renderAzkar(){
   if(ARTICLES[currentTab]) return renderArticle(currentTab);
+  { const sec=$('#s-azkar'); if(sec) sec.classList.remove('az-solo'); }
   $('.progressbar').style.display=''; $('.progresslabel').style.display='';
   { const r=$('#azs-row'); if(r){ r.style.display=''; const tg=$('#azs-toggle'); if(tg) tg.checked=!!settings.azSlide; } }
   const list = azkarList(currentTab);
@@ -3908,6 +3912,7 @@ $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
   }
   if(t.dataset.s==='s-listen') openListen();
   if(t.dataset.s==='s-adhan'){ try{ tickPrayerBar(); adhPaintDate(); }catch(e){} }
+  if(t.dataset.s==='s-azkar' && !window.__drNav){ try{ if(catMeta(currentTab).hidden) showAzkarPage('fadl'); }catch(e){} }
   if(t.dataset.s==='s-azkar' && !__wasOn) setTimeout(azsGuideMaybe, 1100);
   if(t.dataset.s==='s-settings'){ try{ renderBackupStatus(); }catch(e){} try{ renderQdlBar(); }catch(e){} }
   if(t.dataset.s==='s-tasbih'){
