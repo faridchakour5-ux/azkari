@@ -2960,7 +2960,8 @@ function renderAzkar(){
       }
       if(e.target.closest('.share-btn')){
         e.stopPropagation();
-        openShareSheet(()=> dhikrShotHTML(d), meta.title, null, 'salaty-dhikr');
+        openShareSheet(()=> dhikrShotHTML(d), meta.title, null, 'salaty-dhikr',
+          {url:shareUrl({go:'dhikr', c:currentTab, i:d.id}), text:'من «'+meta.title+'»:\n'+clipTxt(text, 260)});
         return;
       }
       if(e.target.closest('.fadl')) return;
@@ -4924,17 +4925,68 @@ async function sharePdfShot(innerHTML, title, sub, fname){
   }
   if(saveFile(file)) showToast('حُفظ ملفّ PDF في هاتفك', 3800);
 }
-function openShareSheet(getHTML, title, sub, fname){
+/* ===== «أرسِل لصديق»: رابطٌ يفتح التطبيقَ على الذكر أو الآية أو باب الفقه نفسِه (أمرُ فريد، 6 ديسمبر 2026) =====
+   الرابط https://salatee.org/?go=… يُفتح في التطبيق عبر App Links (المسار «/» نفسُه المعتمَد لروابط التحدّي)، وفي الموقع إن لم يكن مثبَّتًا. */
+const SHARE_BASE='https://salatee.org/';
+const SHARE_NUDGE='«مَن دلَّ على خيرٍ فله مثلُ أجرِ فاعلِه» (رواه مسلم)\nاقرأه ثم أرسِله لغيرك ليعمّ الخير.';
+function shareUrl(o){ return SHARE_BASE+'?'+Object.keys(o).map(k=>k+'='+encodeURIComponent(o[k])).join('&'); }
+function clipTxt(t, n){ t=String(t||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(); return t.length>n ? t.slice(0,n).replace(/\s+\S*$/,'')+'…' : t; }
+async function shareLinkNow(link){
+  const text=(link.text ? link.text+'\n\n' : '')+'افتحه في تطبيق «صلاتي»:\n'+link.url+'\n\n'+SHARE_NUDGE;
+  try{
+    if(isNative()){ const SH=(window.Capacitor&&Capacitor.Plugins||{}).Share; if(SH){ await SH.share({ title:'صلاتي', text, dialogTitle:'أرسِل لصديق' }); return; } }
+    if(navigator.share){ await navigator.share({ title:'صلاتي', text }); return; }
+  }catch(e){ if(e && (e.name==='AbortError' || /cancel/i.test(String(e.message||'')))) return; }
+  try{ await navigator.clipboard.writeText(text); showToast('نُسخ النصُّ والرابط — الصقه في واتساب أو أيّ تطبيق', 4200); return; }catch(e){}
+  const u='https://wa.me/?text='+encodeURIComponent(text);
+  try{ const w=window.open(u,'_blank','noopener'); if(!w) location.href=u; }catch(e){ location.href=u; }
+}
+/* فتحُ ما في الرابط: go=dhikr|aya|fiqh */
+async function openDeepLink(q){
+  try{
+    const go=q.get('go'); if(!go) return false;
+    const tab=sid=>{ const t=document.querySelector('.tab[data-s="'+sid+'"]'); if(t && !t.classList.contains('on')) t.click(); };
+    if(go==='dhikr'){
+      const c=q.get('c'), i=q.get('i'); if(!CATS.some(x=>x.id===c)) return false;
+      tab('s-azkar'); currentTab=c; window.__userPickedTime=true;
+      try{ $$('#time-seg button').forEach(b=>b.classList.toggle('on', b.dataset.t===c)); }catch(e){}
+      renderAzkar();
+      const idx=azkarList(c).findIndex(d=>String(d.id)===String(i));
+      setTimeout(()=>azsOpen(idx<0?0:idx), 450);
+      return true;
+    }
+    if(go==='aya'){
+      let ai=parseInt(q.get('ai'),10); const r=q.get('r')==='warsh'?'warsh':'hafs'; if(!(ai>=0)) return false;
+      tab('s-wird');
+      await waitFor(mushafReady, 15000);
+      const to=settings.riwaya==='warsh'?'warsh':'hafs';
+      if(to!==r){ if(!window.RIW_W2H) await loadScript('riwmap.js').catch(()=>{}); const c2=riwConvert(ai, r, to); if(c2!=null) ai=c2; }
+      jumpToAyaFromSearch(ai);
+      return true;
+    }
+    if(go==='fiqh'){
+      const c=q.get('c'), b=parseInt(q.get('b'),10);
+      tab('s-tasbih'); applyTasbihMode('fiqh');
+      await waitFor(()=>!!window.FIQH, 12000);
+      if(window.FIQH && FIQH[b] && FIQH[b].cat===c){ __fqCat=c; __fqCur=b; renderFiqh(); window.scrollTo(0,0); }
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+function openShareSheet(getHTML, title, sub, fname, link){
   let html='';
   try{ html=getHTML()||''; }catch(e){ html=''; }
   if(!html){ showToast('لا يوجد ما يُشارَك', 2500); return; }
   prepareShot(html, title, sub, fname);          // تُحضَّر أثناء اختيار المستخدم
   openLabelOverlay(
+    (link ? [ {id:'link', label:'رابط — أرسِله لصديق يقرؤه في «صلاتي»'} ] : []).concat(
     [ {id:'img', label:'صورة — أرسِلها في واتساب'},
-      {id:'pdf', label:'PDF — ملفّ للحفظ أو الإرسال'} ],
-    'img',
+      {id:'pdf', label:'PDF — ملفّ للحفظ أو الإرسال'} ]),
+    link ? 'link' : 'img',
     id=>{ closeSuraOverlay();
-          if(id==='img') shareShotNow();
+          if(id==='link') shareLinkNow(link);
+          else if(id==='img') shareShotNow();
           else sharePdfShot(html, title, sub, fname); },
     'شارِك أو احفظ');
 }
@@ -5715,7 +5767,9 @@ async function openQuizChallenge(q){
 }
 (function(){
   try{
-    const q=new URLSearchParams(location.search); if(q.get('quiz')!=='1') return;
+    const q=new URLSearchParams(location.search);
+    if(q.get('go')){ setTimeout(()=>openDeepLink(q), 900); try{ history.replaceState(null,'',location.pathname); }catch(e){} return; }
+    if(q.get('quiz')!=='1') return;
     openQuizChallenge(q);
     try{ history.replaceState(null,'',location.pathname); }catch(e){}
   }catch(e){}
@@ -5730,7 +5784,7 @@ async function openQuizChallenge(q){
         const u=new URL(url);
         if(u.hostname!=='salatee.org' || Date.now()-lastAt<3000 && url===last) return;
         last=url; lastAt=Date.now();
-        openQuizChallenge(u.searchParams);
+        if(u.searchParams.get('go')) setTimeout(()=>openDeepLink(u.searchParams), 600); else openQuizChallenge(u.searchParams);
       }catch(e){}
     };
     if(A.addListener) A.addListener('appUrlOpen', e=> go(e && e.url));
@@ -6042,7 +6096,8 @@ function renderFiqh(){
   const sb=$('#fq-share-btn');
   if(sb) sb.addEventListener('click', ()=>{
     vibrate(6);
-    openShareSheet(()=> cardShotHTML('#fiqh-body .fq-card'), cur.t, cur.sub||'', 'salaty-fiqh');
+    openShareSheet(()=> cardShotHTML('#fiqh-body .fq-card'), cur.t, cur.sub||'', 'salaty-fiqh',
+      {url:shareUrl({go:'fiqh', c:__fqCat, b:__fqCur}), text:'«'+cur.t+'»'+(cur.sub?' — '+cur.sub:'')});
   });
 }
 async function openFiqh(){
@@ -6147,7 +6202,8 @@ async function openTafsir(ai){
   const sb=$('#tf-share-btn');
   if(sb) sb.addEventListener('click', ()=>{
     vibrate(6);
-    openShareSheet(()=> aya + main, 'سورة '+WIRD.sur[si].n+' — آية '+AR(no), null, 'salaty-aya');
+    openShareSheet(()=> aya + main, 'سورة '+WIRD.sur[si].n+' — آية '+AR(no), null, 'salaty-aya',
+      {url:shareUrl({go:'aya', r:curRiw(), ai}), text:'آيةٌ من سورة '+WIRD.sur[si].n+' (الآية '+AR(no)+') مع تفسيرها الميسّر.'});
   });
 }
 document.addEventListener('click', e=>{
