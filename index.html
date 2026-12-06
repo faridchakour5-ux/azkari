@@ -2955,7 +2955,7 @@ function applyRiwaya(){
   document.body.classList.toggle('riw-warsh', settings.riwaya==='warsh');
   document.body.classList.toggle('riw-hafs', settings.riwaya==='hafs');
   if(currentTab==='evening'||currentTab==='morning') renderAzkar();
-  if(window.__wirdReady){ WIRD=null; if($('#s-wird').classList.contains('active')) qsalHold(async()=>{ openWird(); await waitFor(mushafReady, 12000); }, 1100); }
+  if(window.__wirdReady){ WIRD=null; if($('#s-wird').classList.contains('active')) qsalHold(async()=>{ openWird(); await waitFor(mushafReady, 6000); }, 900); }
   if(typeof syncRiwayaPills==='function') syncRiwayaPills();
   document.body.classList.toggle('qtashkeel', settings.riwaya!=='warsh');
 }
@@ -4091,7 +4091,9 @@ $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
   $('#'+t.dataset.s).classList.add('active');
   if(t.dataset.s!=='s-wird'){ ['#mushaf-jump','#q-zoom-float','#riwaya-float','#mark-float'].forEach(x=>{ const e=$(x); if(e) e.classList.remove('show'); }); }
   if(t.dataset.s==='s-wird'){
-    if(!__wasOn) qsalHold(async()=>{ openWird(); await waitFor(mushafReady, 12000); }, nextPrayerInfo()?2700:1300, true).then(quranHint);
+    /* «صلِّ على الحبيب ﷺ» تزول حين يجهز المصحفُ، بعد حدٍّ أدنى قصير (كانت 2.7ث مع سطر الصلاة القادمة فبدت طويلةً على الهاتف — شكوى فريد، 6 ديسمبر 2026)،
+       والانتظارُ الأقصى 6ث بدل 12 */
+    if(!__wasOn) qsalHold(async()=>{ openWird(); await waitFor(mushafReady, 6000); }, nextPrayerInfo()?1500:1000, true).then(quranHint);
     else openWird();
   }
   if(t.dataset.s==='s-listen') openListen();
@@ -4145,11 +4147,11 @@ function qsalShow(withNext){
   try{
     const o=qsalEl(), np=o.querySelector('.qs-np');
     if(np){ const h=withNext ? qsalNextHtml() : ''; if(np.innerHTML!==h) np.innerHTML=h; }
-    if(o.classList.contains('go') && !o.classList.contains('out') && Date.now()-__qsAt<2000){ clearTimeout(window.__qsalT); window.__qsalT=setTimeout(()=>qsalHide(0), 15000); return; }   // ظهرت عند اللمس: لا تُعاد
+    if(o.classList.contains('go') && !o.classList.contains('out') && Date.now()-__qsAt<2000){ clearTimeout(window.__qsalT); window.__qsalT=setTimeout(()=>qsalHide(0), 8000); return; }   // ظهرت عند اللمس: لا تُعاد
     if(o.classList.contains('go')){ o.classList.remove('go','out','block'); requestAnimationFrame(()=>o.classList.add('go')); }   // إعادةٌ أثناء التلاشي: بلا إجبار التخطيط (كان offsetWidth يُخطِّط المصحفَ كلَّه)
     else o.classList.add('go');
     __qsAt=Date.now();
-    clearTimeout(window.__qsalT); window.__qsalT=setTimeout(()=>qsalHide(0), 15000);   // حارس: لا تبقى الطبقةُ أبدًا
+    clearTimeout(window.__qsalT); window.__qsalT=setTimeout(()=>qsalHide(0), 8000);   // حارس: لا تبقى الطبقةُ أبدًا
   }catch(e){}
 }
 /* تُخفى بعد أن تكون قد ظهرت minMs على الأقلّ (فتُقرأ)، بتلاشٍ قصير */
