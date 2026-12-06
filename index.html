@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-bg="white">
+<html lang="ar" dir="rtl" data-bg="white" data-bgs="soft">
 <head>
-<script>/* لونُ الخلفية قبل أوّل رسم: لا ومضةَ لونٍ آخر عند الفتح */try{var __s=JSON.parse(localStorage.getItem('az_settings')||'{}')||{},__b=__s.bgPicked?__s.bg:'white';var __r=document.documentElement;if(__b==='soft'){__r.setAttribute('data-bg','white');__r.setAttribute('data-bgs','soft');}else if(__b==='dark'||__b==='sepia'||__b==='white')__r.setAttribute('data-bg',__b);}catch(e){}</script>
+<script>/* لونُ الخلفية قبل أوّل رسم: لا ومضةَ لونٍ آخر عند الفتح */try{var __s=JSON.parse(localStorage.getItem('az_settings')||'{}')||{},__b=__s.bgPicked?__s.bg:'soft';var __r=document.documentElement;if(__b==='soft'){__r.setAttribute('data-bg','white');__r.setAttribute('data-bgs','soft');}else if(__b==='dark'||__b==='sepia'||__b==='white'){__r.setAttribute('data-bg',__b);__r.removeAttribute('data-bgs');}}catch(e){}</script>
 <meta charset="utf-8">
 <!-- سياسة أمان المحتوى: كل الموارد من نطاق التطبيق فقط، والاتصال الخارجي محصور في mp3quran -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' https: blob:; connect-src 'self' https://*.mp3quran.net https://archive.org https://*.archive.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- لا تكبيرَ بالأصبعين: يُزيح الصفحةَ عن موضعها ويُفسد القراءة. وعِوَضُه
      شريطُ «حجم الكتابة» في كلّ صفحة — تكبيرٌ وتصغيرٌ بنسبةٍ ظاهرة. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#F2F2F7">
+<meta name="theme-color" content="#F6F3EB">
 <meta name="description" content="صلاتي — أذكار الصباح والمساء، المصحف كامل برواية حفص وورش، المسبحة ومواقيت الصلاة. يعمل دون إنترنت عدا صفحة الاستماع.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2797,7 +2797,7 @@ try{ localStorage.removeItem('az_zakat'); }catch(e){}
 /* الخطُّ المغربيُّ لورشٍ وحدَها: هو خطُّها الأصيل. وحفصٌ بخطّ مصحف الملك
    فهد وحدَه — إذ لا يرسم المغربيُّ رموزَ حفص كما هي: الفاءُ نقطتُها تحتها،
    والقافُ نقطةٌ واحدة، وسكونُ حفص (رأسُ الخاء) لا مِحرفَ له فيه أصلًا. */
-const SETTINGS_DEFAULTS = { riwaya:'warsh', bg:'white', font:'1.1', notif:true, salat:true, adhan:true, duaFont:'plex', wirdAmount:'lines4', quranScale:1.2, reciter:'ghamdi', quranColor:'g5', autoReadLevel:1.6, bgPicked:false };
+const SETTINGS_DEFAULTS = { riwaya:'warsh', bg:'soft', font:'1.1', notif:true, salat:true, adhan:true, duaFont:'plex', wirdAmount:'lines4', quranScale:1.2, reciter:'ghamdi', quranColor:'g5', autoReadLevel:1.6, bgPicked:false };
 /* هل للتطبيق إعداداتٌ محفوظةٌ من قبل؟ يُسأل قبل الدمج، ويُبنى عليه في
    ترقية ‎__d12‎: من كان يستعمل التطبيقَ لا يُغيَّر عليه لونُه. */
 const __hadSettings = store.get('az_settings', null) !== null;
@@ -2863,7 +2863,7 @@ const BG_LIST = [
 ];
 /* الافتراضيُّ لكلّ من يُثبّت التطبيق: الأبيض (أمرُ فريد، 6 ديسمبر 2026؛ كان الورقيّ)، أيًّا كان وضعُ هاتفه. والداكنُ باختيار المستخدم وحدَه. */
 const __darkMQ = (window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null);
-function systemBg(){ return 'white'; }
+function systemBg(){ return 'soft'; }   // الافتراضيّ «أبيض لطيف» (أمرُ فريد، 7 ديسمبر 2026)
 /* ما لم يختر المستخدمُ لونًا بنفسه، يتبع لونُ التطبيق وضعَ الهاتف — ويتبعه
    حيًّا، فمن قلَب هاتفَه إلى الليل وهو يقرأ انقلب معه بلا إعادة فتح. */
 function syncBgWithSystem(){
@@ -2879,7 +2879,7 @@ if(__darkMQ){
   if(__darkMQ.addEventListener) __darkMQ.addEventListener('change', on);
   else if(__darkMQ.addListener) __darkMQ.addListener(on);
 }
-if(!settings.bgPicked) settings.bg = systemBg();
+if(!settings.bgPicked && settings.bg!==systemBg()){ settings.bg = systemBg(); try{ store.set('az_settings', settings); }catch(e){} }
 function applyBg(){
   const b = settings.bg || 'white';
   /* «أبيض لطيف» (soft): هو الأبيضُ بقواعده كلّها، بخلفيّةٍ وبطاقاتٍ أدفأ قليلًا (data-bgs) */
