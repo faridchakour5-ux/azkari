@@ -60,7 +60,7 @@
     return { clean:uniq.filter(y=>!inBox(y)), soft:uniq };
   }
 
-  async function snapshot(){
+  async function snapshot(root){
     const css=await pageCss();
     const W=620;
     const wrap=document.createElement('div');
@@ -70,12 +70,13 @@
     wrap.style.cssText='position:fixed;top:0;left:-30000px;width:'+W+'px;padding:18px 14px 10px;box-sizing:border-box;background:'+bg+';color:'+getComputedStyle(document.body).color+';';
     /* متغيّراتُ الألوان معرَّفةٌ على <html> (وتتغيّر بالثيم)؛ تُنسخ إلى الجذر فتبقى داخل الصورة */
     { const rs=getComputedStyle(document.documentElement); let v=''; for(let i=0;i<rs.length;i++){ const k=rs[i]; if(k.startsWith('--')) v+=k+':'+rs.getPropertyValue(k)+';'; } wrap.style.cssText+=v; }
-    const main=$('main'); if(!main) throw new Error('no main');
+    const main=root||$('main'); if(!main) throw new Error('no main');
     const c=main.cloneNode(true);
-    c.querySelectorAll('input,.srch,.pills,[role="tablist"],.pp-btn,audio,video,script,.prog').forEach(x=>x.remove());
+    if(root) c.classList.add('open');
+    c.querySelectorAll('input,.srch,.pills,[role="tablist"],.pp-btn,.pp-one,.pp-row,audio,video,script,.prog').forEach(x=>x.remove());
     /* أزرارُ الأفعال القصيرة (نسخ، استمع، ردِّد وقارِن…) تُحذف؛ وما بقي من أزرار (رؤوسُ الأبواب) يصير كتلةً عاديّة */
     c.querySelectorAll('button, a').forEach(x=>{ if((x.textContent||'').trim().length<=14) x.remove(); });
-    { const orig=[...main.querySelectorAll('button')].filter(x=>(x.textContent||'').trim().length>14);
+    { const orig=[...main.querySelectorAll('button')].filter(x=>!x.classList.contains('pp-one') && (x.textContent||'').trim().length>14);
       c.querySelectorAll('button').forEach((x,i)=>{ const d=document.createElement('div'); d.className=x.className; d.innerHTML=x.innerHTML;
         const o=orig[i]; if(o){ const cs=getComputedStyle(o); ['display','align-items','justify-content','flex-direction','gap','padding','width','box-sizing','text-align','color','font-size','font-weight'].forEach(k=>d.style.setProperty(k, cs.getPropertyValue(k))); }
         x.replaceWith(d); }); }
@@ -177,6 +178,39 @@
     }catch(e){ toast(T().fail, 3500); }
     busy=false;
   }
+  /* PDF لموضوعٍ واحد (بابٌ من أبواب الخير، حديثٌ قدسيّ، بطاقةُ درس) ليُرسَل وحدَه — طلبُ فريد، 6 ديسمبر 2026 */
+  async function makeOne(el, itemTitle, n){
+    if(busy) return; busy=true; toast(T().wait, 3000);
+    try{
+      try{ await document.fonts.ready; }catch(e){}
+      const page=(($('#h1')||$('h1')||{}).textContent||document.title||'').trim();
+      const sh=await snapshot(el);
+      const pg=pages(sh, itemTitle ? itemTitle+' — '+page : page);
+      const base=(location.pathname.split('/').pop()||'salatee').replace(/\.html?$/,'');
+      await share(new File([pdfBlob(pg)], 'salatee-'+base+'-'+(n||1)+'.pdf', {type:'application/pdf'}));
+    }catch(e){ toast(T().fail, 3500); }
+    busy=false;
+  }
+  const ITEM_IC='<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9.5 15.5 12 18l2.5-2.5"/></svg>';
+  function itemTitle(el){
+    const h=el.querySelector('.hd b, h2, h3'); return h ? (h.textContent||'').trim() : '';
+  }
+  function addItemBtns(){
+    document.querySelectorAll('main .door, main .card').forEach(el=>{
+      if(el.querySelector('.pp-one')) return;
+      if(el.parentElement && el.parentElement.closest('.card, .door')) return;      // بطاقةٌ داخل بطاقة
+      const t=itemTitle(el); if(!t) return;
+      const b=document.createElement('button'); b.type='button'; b.className='pp-one';
+      b.innerHTML=ITEM_IC+'<span>'+(lang()==='ar'?'PDF هذا الموضوع':lang()==='fr'?'PDF de ce sujet':'PDF of this topic')+'</span>';
+      const n=[...document.querySelectorAll('main .door, main .card')].indexOf(el)+1;
+      b.addEventListener('click', e=>{ e.stopPropagation(); makeOne(el, itemTitle(el), n); });
+      const ac=el.querySelector('.ac');
+      if(ac){ ac.appendChild(b); return; }
+      const host=el.classList.contains('door') ? el.querySelector('.body') : el;
+      if(!host) return;
+      const row=document.createElement('div'); row.className='pp-row'; row.appendChild(b); host.appendChild(row);
+    });
+  }
   window.SalPagePdf={ make, render: async()=>{ const title=(($('#h1')||$('h1')||{}).textContent||'').trim(); return pages(await snapshot(), title); } };
 
   function init(){
@@ -188,6 +222,11 @@
     const b=document.createElement('button'); b.type='button'; b.className='pp-btn'; b.setAttribute('aria-label','PDF');
     b.innerHTML='<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9.5 15.5 12 18l2.5-2.5"/></svg><span>'+T().btn+'</span>';
     b.addEventListener('click', make);
+    st.textContent+='.pp-row{display:flex;justify-content:flex-start;margin-top:12px}'+
+      '.pp-one{display:inline-flex;align-items:center;gap:6px;border:0;font:700 13.5px PlexAr,sans-serif;padding:8px 15px;border-radius:999px;min-height:38px;cursor:pointer;background:var(--accent-bg,rgba(11,87,66,.1));color:var(--accent,#0B5742)}'+
+      '.pp-one svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pp-one:active{transform:scale(.96)}';
+    addItemBtns();
+    const mn=$('main'); if(mn) new MutationObserver(()=>{ clearTimeout(init._t); init._t=setTimeout(addItemBtns,60); }).observe(mn,{childList:true,subtree:true});
     const langs=top.querySelector('.langs'); top.insertBefore(b, langs||null);
     /* «العودة»: رجوعٌ في السجلّ إن جئنا من التطبيق، فتعود القائمةُ أو الصفحةُ كما كانت */
     const bk=$('#back');

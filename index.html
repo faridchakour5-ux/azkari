@@ -2035,6 +2035,12 @@
   .mz-del{width:34px; height:34px; border-radius:50%; background:var(--fill-2)!important; color:var(--text-3)!important; display:flex; align-items:center; justify-content:center;}
   .mz-del svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
 
+  /* زرُّ PDF لكلّ موضوع */
+  .wa-pdf-row{display:flex; justify-content:flex-start; margin-top:10px;}
+  .share-shot .wa-pdf-row, .share-shot .pdf-one{display:none!important;}
+  #az-list .card .meta{flex-wrap:wrap; gap:6px;}
+  #az-list .card .meta .pdf-one{padding-inline:12px;}
+
 </style>
 </head>
 <body>
@@ -3018,6 +3024,7 @@ function renderArticle(id){
   wrap.innerHTML='<div class="fq-card az-fadl">'+window[a.g].map(fqBlock).join('')+
     '<div class="fq-share"><button class="share-btn" id="art-share-btn">'+SHARE_IC+'شارِك هذه الصفحة</button></div>'+
     '</div>';
+  waPdfBtns(wrap, meta.title, a.file);
   const sb=$('#art-share-btn');
   if(sb) sb.addEventListener('click', ()=>{
     vibrate(6);
@@ -3060,6 +3067,7 @@ function renderAzkar(){
         (AZKAR_AUDIO[pid] ? '<button class="dhikr-play" data-pid="'+pid+'" aria-label="استماع">'+ICON_PLAY+'</button>':'')+
         '<button class="sharh-btn" aria-label="شرح الذكر">'+SHARH_IC+'الشرح</button>'+
         '<button class="share-btn" aria-label="مشاركة">'+SHARE_IC+'شارِك</button>'+
+        '<button class="share-btn pdf-one" aria-label="PDF">'+PDF_IC+'PDF</button>'+
       '</div>'+
       (d.fadl||d.source ? '<div class="fadl">'+
         (d.fadl  ?'<p><span class="lbl">الفضل</span> '+escapeHtml(d.fadl)+'</p>':'')+
@@ -3071,6 +3079,10 @@ function renderAzkar(){
       if(e.target.closest('.dhikr-play')){ toggleDhikrAudio(pid); return; }
       if(e.target.closest('.sharh-btn')){
         e.stopPropagation(); vibrate(6); openSharh(currentTab, d, text, meta.title); return;
+      }
+      if(e.target.closest('.pdf-one')){
+        e.stopPropagation(); vibrate(6);
+        sharePdfShot(dhikrShotHTML(d), meta.title, null, 'salaty-dhikr-'+currentTab+'-'+d.id); return;
       }
       if(e.target.closest('.share-btn')){
         e.stopPropagation();
@@ -4670,6 +4682,21 @@ async function openStories(){
 /* ==================== المشاركة: صورة أو PDF لأيّ شيء ====================
    يُلتقط المحتوى كما هو معروضٌ بخطوطه وألوانه عبر SVG/foreignObject —
    بلا أيّ مكتبةٍ خارجيّة، فيبقى التطبيق يعمل دون إنترنت. */
+const PDF_IC='<svg class="gh-ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9.5 15.5 12 18l2.5-2.5"/></svg>';
+/* PDF لكلّ وصيّةٍ أو حديثٍ وحدَه ليُرسَل موضوعًا خاصًّا (طلبُ فريد، 6 ديسمبر 2026) */
+function waPdfBtns(box, pageTitle, fname){
+  if(!box) return;
+  box.querySelectorAll('.wa-i').forEach((w,idx)=>{
+    if(w.querySelector('.wa-pdf')) return;
+    const b=document.createElement('button'); b.type='button'; b.className='share-btn wa-pdf';
+    b.innerHTML=PDF_IC+'PDF هذا الموضوع';
+    b.addEventListener('click', e=>{ e.stopPropagation(); vibrate(6);
+      const c=w.cloneNode(true); c.querySelectorAll('.wa-pdf').forEach(x=>x.remove());
+      const t=((w.querySelector('.wa-t')||{}).textContent||'').trim();
+      sharePdfShot('<div class="fq-card">'+c.outerHTML+'</div>', t||pageTitle, t?pageTitle:null, (fname||'salaty')+'-'+(idx+1)); });
+    const row=document.createElement('div'); row.className='wa-pdf-row'; row.appendChild(b); w.appendChild(row);
+  });
+}
 const SHARE_IC='<svg class="gh-ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
 const SHARH_IC='<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
 /* ==================== شرحُ الأذكار ====================
@@ -5027,7 +5054,7 @@ async function printShot(innerHTML, title, sub){
 function cardShotHTML(sel){
   const src=document.querySelector(sel); if(!src) return '';
   const c=src.cloneNode(true);
-  c.querySelectorAll('.fq-share, .share-btn, .info-btn, .dhikr-play, .tick').forEach(x=> x.remove());
+  c.querySelectorAll('.fq-share, .share-btn, .wa-pdf-row, .info-btn, .dhikr-play, .tick').forEach(x=> x.remove());
   c.classList.remove('az-fadl');
   return c.outerHTML;
 }
@@ -6237,6 +6264,7 @@ function renderFiqh(){
       fqSrcBlock(cur.id, cur.cat)+
       '<div class="fq-share"><button class="share-btn" id="fq-share-btn">'+SHARE_IC+'شارِك هذا الباب</button></div>'+
     '</div>';
+  waPdfBtns(box.querySelector('.fq-card'), cur.t, 'salaty-fiqh');
   $('#fq-cat-btn').addEventListener('click', ()=>{
     vibrate(6);
     openLabelOverlay(CATS.map(c=>({id:c.id,label:c.name})), __fqCat, id=>{
