@@ -1836,15 +1836,20 @@
 
   /* ===== أذكار: بتصميم الصفحتين المرجعيّتين (الوقف والابتداء، أبواب الخير) =====
      قاعدةٌ ثابتةٌ من فريد (15 أكتوبر 2026): ترويسةٌ خضراءٌ متدرّجةٌ بخطٍّ ذهبيّ، أقراصٌ للتبويبات، بطاقاتٌ بزوايا 20 وظلٍّ ناعم. */
-  :is(#s-adhan,#s-azkar,#s-listen,#s-settings) .head{background:linear-gradient(160deg,#0E6B52 0%,#0A5441 48%,#063D30 100%); color:#fff; margin:0 0 4px;
+  :is(#s-adhan,#s-azkar,#s-listen,#s-settings,#s-tasbih) .head{background:linear-gradient(160deg,#0E6B52 0%,#0A5441 48%,#063D30 100%); color:#fff; margin:0 0 4px;
     padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 26px; overflow:hidden;}
-  :is(#s-adhan,#s-azkar,#s-listen,#s-settings) .head::before{content:''; position:absolute; inset-inline-end:0; top:-30px; width:300px; height:300px; background:url(icons/drawer-zellige.png) no-repeat center/contain; pointer-events:none;}
-  html[lang="ar"] :is(#s-adhan,#s-azkar,#s-listen,#s-settings) .head::before{transform:scaleX(-1);}
-  :is(#s-adhan,#s-azkar,#s-listen,#s-settings) .head::after{content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent);}
+  :is(#s-adhan,#s-azkar,#s-listen,#s-settings,#s-tasbih) .head::before{content:''; position:absolute; inset-inline-end:0; top:-30px; width:300px; height:300px; background:url(icons/drawer-zellige.png) no-repeat center/contain; pointer-events:none;}
+  html[lang="ar"] :is(#s-adhan,#s-azkar,#s-listen,#s-settings,#s-tasbih) .head::before{transform:scaleX(-1);}
+  :is(#s-adhan,#s-azkar,#s-listen,#s-settings,#s-tasbih) .head::after{content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent);}
   #s-azkar .head h1{position:relative; color:#fff; margin:38px 0 6px; font-size:clamp(26px,7.4vw,34px); line-height:1.35; font-weight:800; letter-spacing:0;}
-  :is(#s-listen,#s-settings) .head h1{position:relative; color:#fff; margin:20px 0 4px; font-size:clamp(26px,7.4vw,34px); line-height:1.35; font-weight:800; letter-spacing:0;}
-  :is(#s-listen,#s-settings) .head .sub{position:relative; color:rgba(255,255,255,.86); font-size:14.5px; font-weight:500; margin-top:0;}
-  #s-listen .head, #s-settings .head{margin:0 0 14px;}
+  :is(#s-listen,#s-settings,#s-tasbih) .head h1{position:relative; color:#fff; margin:20px 0 4px; font-size:clamp(26px,7.4vw,34px); line-height:1.35; font-weight:800; letter-spacing:0;}
+  :is(#s-listen,#s-settings,#s-tasbih) .head .sub{position:relative; color:rgba(255,255,255,.86); font-size:14.5px; font-weight:500; margin-top:0;}
+  #s-listen .head, #s-settings .head, #s-tasbih .head{margin:0 0 14px;}
+  /* زرُّ الرجوع في الترويسة الخضراء (أمرُ فريد، 6 ديسمبر 2026) */
+  .hd-back{position:relative; z-index:2; display:none; width:40px; height:40px; margin:0 0 -6px; border:0; border-radius:50%; background:rgba(255,255,255,.16); color:#fff; font:inherit; font-size:21px; line-height:1; align-items:center; justify-content:center; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);}
+  .hd-back.on{display:flex;}
+  .hd-back:active{background:rgba(255,255,255,.28);}
+  .head:has(.hd-back.on) h1{margin-top:12px!important;}
   #s-azkar .az-source{position:relative; color:rgba(255,255,255,.86); font-size:14.5px; font-weight:500; margin-top:0;}
   #s-azkar .riwaya-quick{top:calc(env(safe-area-inset-top,0px) + 16px); background:rgba(255,255,255,.12); border-radius:999px; padding:3px;}
   #s-azkar .riwaya-quick button{color:#fff; border-radius:999px; padding:5px 12px; font-size:12.5px; font-weight:600;}
@@ -3847,6 +3852,8 @@ $('#salat-toast') && $('#salat-toast').addEventListener('click', ()=> $('#salat-
     if(__azs){ azsClose(); history.pushState({az:1},''); return; }
     // 0) أدوات المسلم مفتوحة → ارجع خطوةً
     if(window.SalTools && SalTools.back()){ history.pushState({az:1},''); return; }
+    // 0ب) صفحةٌ فُتحت من القائمة → ارجع إلى القائمة
+    if(window.__fromDrawer && window.__drOpen && !document.querySelector('.tab.on[data-s="s-adhan"]')){ window.__fromDrawer=0; hdBackSync(); window.__drOpen(); history.pushState({az:1},''); return; }
     // 1) قائمة اختيار السورة مفتوحة → أغلقها
     const ov=$('#sura-overlay');
     if(ov && ov.classList.contains('show')){
@@ -3872,8 +3879,20 @@ $('#salat-toast') && $('#salat-toast').addEventListener('click', ()=> $('#salat-
   });
 })();
 
+/* زرُّ رجوعٍ في ترويسة الصفحات غير الرئيسيّة: يعمل كزرّ الرجوع في الهاتف (فيعود إلى القائمة إن فُتحت منها) */
+function hdBackSync(){
+  const t=document.querySelector('.tab.on'), sid=t&&t.dataset.s;
+  ['s-listen','s-azkar','s-settings','s-tasbih'].forEach(id=>{
+    const sec=document.getElementById(id), h=sec&&sec.querySelector('.head'); if(!h) return;
+    let b=h.querySelector('.hd-back');
+    if(!b){ b=document.createElement('button'); b.type='button'; b.className='hd-back'; b.setAttribute('aria-label','رجوع'); b.textContent='→';
+      b.addEventListener('click', ()=>{ vibrate(6); history.back(); }); h.insertBefore(b, h.firstChild); }
+    b.classList.toggle('on', sid===id && (id==='s-settings' || id==='s-tasbih' || !!window.__fromDrawer));
+  });
+}
 /* ---------- tab switching ---------- */
 $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
+  if(!window.__drNav) window.__fromDrawer=0;
   const __wasOn=t.classList.contains('on');
   $$('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
   { const tm=document.getElementById('tab-menu'); if(tm) tm.classList.toggle('on', t.dataset.s==='s-tasbih'||t.dataset.s==='s-settings'); }
@@ -3897,6 +3916,7 @@ $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
   }
   if(t.dataset.s!=='s-wird'){ try{ stopAutoRead(); }catch(e){} }
   try{ renderFollowPill(); renderAutoReadPill(); }catch(e){}
+  setTimeout(hdBackSync, 0);
 }));
 
 let __splashTimer=null;
@@ -3994,7 +4014,8 @@ function pressShow(el, withNext, when){
   setTimeout(()=>{ try{ qsalEl(); if(document.fonts && document.fonts.load) document.fonts.load("48px 'Maghribi'","صلِّ على الحبيب ﷺ"); }catch(e){} }, 600);
 })();
 /* الرجوعُ إلى التطبيق من صفحةٍ مستقلّة (ذاكرة المتصفّح): لا تبقى الطبقةُ ظاهرة */
-window.addEventListener('pageshow', ()=>{ try{ qsalHide(0); }catch(e){} });
+window.addEventListener('pageshow', ()=>{ try{ qsalHide(0); }catch(e){}
+  try{ if(sessionStorage.getItem('az_drret')){ sessionStorage.removeItem('az_drret'); setTimeout(()=>{ if(window.__drOpen) window.__drOpen(); }, 250); } }catch(e){} });
 function waitFor(cond, maxMs){
   return new Promise(res=>{ const t0=Date.now(); (function chk(){ let ok=false; try{ ok=!!cond(); }catch(e){} if(ok || Date.now()-t0>(maxMs||10000)) return res(ok); setTimeout(chk, 60); })(); });
 }
@@ -5729,10 +5750,11 @@ function loadTools(){
   return __toolsLoading || (__toolsLoading=loadScriptOnce('tools.js').then(ok=>{ if(!ok) __toolsLoading=null; return ok; }));
 }
 async function openTools(page){
+  const fromDr=!!window.__drNav;
   let ok=!!window.SalTools;
   if(!ok) await qsalHold(async()=>{ ok=await loadTools(); }, 900);   // أوّلُ تحميلٍ للأدوات: «صلِّ على الحبيب ﷺ» تُغطّيه
   if(!ok){ showToast('تعذّر تحميل الأدوات — جرّب ثانيةً', 3200); return; }
-  vibrate(6); SalTools.open(page);
+  vibrate(6); const dn=window.__drNav; window.__drNav=fromDr; SalTools.open(page); window.__drNav=dn;
 }
 /* ===== القائمة الجانبيّة (هامبورغر): كلُّ صفحاتِ التطبيق وأدواتِه في مكانٍ واحد ===== */
 (function(){
@@ -5772,7 +5794,8 @@ async function openTools(page){
   const drRiwaya=r=>{ if(settings.riwaya===r) return; const b=document.querySelector('#riwaya-seg button[data-r="'+r+'"]'); if(b) b.click(); try{ syncRiwayaPills(); }catch(e){} };
   const close=()=>{ sc.classList.remove('show'); dr.classList.remove('show'); dr.setAttribute('aria-hidden','true'); document.body.classList.remove('dr-open'); tabM.classList.remove('on'); };
   const isOpen=()=>dr.classList.contains('show');
-  const later=fn=>{ close(); setTimeout(fn,190); };
+  /* ما يُفتح من القائمة يعود إليها بالرجوع (أمرُ فريد، 6 ديسمبر 2026): __fromDrawer */
+  const later=fn=>{ close(); setTimeout(()=>{ window.__drNav=true; window.__fromDrawer=1; try{ fn(); }finally{ setTimeout(()=>{ window.__drNav=false; try{ hdBackSync(); }catch(e){} },120); } },190); };
   const goTab=(sid,fn)=>()=>later(()=>{ const t=document.querySelector('.tab[data-s="'+sid+'"]'); if(t) t.click(); if(fn) setTimeout(fn,70); });
   const tool=p=>()=>later(()=>openTools(p));
   const A={
@@ -5829,11 +5852,12 @@ async function openTools(page){
     const v=document.getElementById('app-ver'); h+='<div class="dr-ver">'+(v?v.textContent:'')+'</div></div>';
     dr.innerHTML=h;
     dr.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{ vibrate(6); const f=A[b.dataset.a]; if(f) f(); }));
-    dr.querySelectorAll('a.dr-i').forEach(a=>a.addEventListener('click',()=>{ vibrate(5); qsalShow(false); }));   // صفحةٌ مستقلّة: «صلِّ على الحبيب ﷺ» حتى تُفتح
+    dr.querySelectorAll('a.dr-i').forEach(a=>a.addEventListener('click',()=>{ vibrate(5); try{ sessionStorage.setItem('az_drret','1'); }catch(e){} qsalShow(false); }));   // صفحةٌ مستقلّة: «صلِّ على الحبيب ﷺ» حتى تُفتح
     dr.querySelectorAll('#dr-lang button').forEach(b=>b.addEventListener('click',()=>{ const v2=b.dataset.l; if(v2===lang) return; settings.lang=v2; saveSettings(); vibrate(6); location.reload(); }));
     // التاريخ الهجريّ: يأتي بعد تحميل tools.js (صغير ومُخزَّن)
     loadTools().then(ok=>{ const el=document.getElementById('dr-hj'); if(ok && el && window.SalTools && SalTools.hijriOk()) el.textContent=SalTools.hLabel(SalTools.hijri(new Date())); });
   }
+  window.__drOpen=()=>open();
   function open(){ render(); sc.classList.add('show'); dr.classList.add('show'); dr.setAttribute('aria-hidden','false'); document.body.classList.add('dr-open'); tabM.classList.add('on'); vibrate(6); }
   tabM.addEventListener('click',()=> isOpen()? close() : open());
   sc.addEventListener('click',close);

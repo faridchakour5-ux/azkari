@@ -192,16 +192,18 @@ const IC = {
   bell:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>'
 };
 
-let ov=null, page='hub', cleanup=null;
+let ov=null, page='hub', cleanup=null, fromDr=false, startPage='hub';
+/* أداةٌ فُتحت من القائمة: الرجوعُ منها يُغلقها ويُعيد القائمة (أمرُ فريد، 6 ديسمبر 2026) */
+function backStep(){ if(page==='hub' || (fromDr && page===startPage)){ const d=fromDr; T.close(); if(d && window.__drOpen){ window.__fromDrawer=0; window.__drOpen(); } } else T.go('hub'); }
 function ensureOv(){
   if(ov) return ov;
   ov=document.createElement('div'); ov.className='tl-ov'; ov.id='tl-ov';
   ov.innerHTML='<div class="tl-top"><button class="tl-back" id="tl-back" aria-label="رجوع">→</button><div class="tl-title" id="tl-title">أدوات المسلم</div></div><div class="tl-body" id="tl-body"></div>';
   document.body.appendChild(ov);
-  ov.querySelector('#tl-back').addEventListener('click', ()=>{ vib(6); if(page==='hub') T.close(); else T.go('hub'); });
+  ov.querySelector('#tl-back').addEventListener('click', ()=>{ vib(6); backStep(); });
   return ov;
 }
-T.open = function(p){ ensureOv(); ov.classList.add('show'); T.go(p||'hub'); };
+T.open = function(p){ fromDr=!!window.__drNav; startPage=p||'hub'; ensureOv(); ov.classList.add('show'); T.go(p||'hub'); };
 T.close = function(){ if(cleanup){ try{ cleanup(); }catch(e){} cleanup=null; } if(ov) ov.classList.remove('show'); };
 const PAGES = {};
 T.go = function(p){
@@ -212,7 +214,7 @@ T.go = function(p){
 };
 T.isOpen = () => !!(ov && ov.classList.contains('show'));
 /* زرُّ الرجوع في أندرويد/المتصفّح */
-T.back = function(){ if(!T.isOpen()) return false; if(page==='hub') T.close(); else T.go('hub'); return true; };
+T.back = function(){ if(!T.isOpen()) return false; backStep(); return true; };
 
 /* ============ الصفحة الرئيسيّة للأدوات ============ */
 function fridayHtml(){
