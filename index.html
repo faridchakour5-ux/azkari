@@ -814,6 +814,13 @@
   .azs .azs-head::before{content:''; position:absolute; inset-inline-end:-10px; top:-60px; width:210px; height:210px; background:url(icons/drawer-zellige.png) no-repeat center/contain; opacity:.85; pointer-events:none;}
   html[dir="rtl"] .azs .azs-head::before{transform:scaleX(-1);}
   .azs .azs-top{position:relative; display:flex; align-items:center; gap:10px;}
+  .azs .azs-pdf{flex:0 0 auto; height:34px; padding:0 12px; border:1px solid rgba(217,177,92,.55); border-radius:17px; background:rgba(255,255,255,.12); color:#FBF3DF; font:inherit; font-size:12.5px; font-weight:800; display:inline-flex; align-items:center; gap:5px;}
+  .azs .azs-pdf svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+  .azs .azs-pm{position:absolute; z-index:5; top:62px; inset-inline-end:14px; min-width:190px; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.25); padding:6px; display:flex; flex-direction:column; gap:4px;}
+  .azs .azs-pm[hidden]{display:none;}
+  .azs .azs-pm button{border:0; background:transparent; color:var(--rd-ink,var(--text)); font:inherit; font-size:14px; font-weight:800; text-align:start; padding:11px 12px; border-radius:11px;}
+  .azs .azs-pm button:active{background:var(--accent-bg);}
+  body:has(.azs.show) .salat-toast{z-index:140;}
   .azs .azs-ttl{flex:1 1 auto; font-size:18px; font-weight:800;}
   .azs .azs-n{font-size:13px; font-weight:700; opacity:.9; font-variant-numeric:tabular-nums;}
   .azs .azs-x{flex:0 0 auto; width:34px; height:34px; border:0; border-radius:50%; background:rgba(255,255,255,.14); color:#FBF3DF; font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center;}
@@ -3216,7 +3223,9 @@ function azsOpen(startIdx){
   const old=$('#az-slide'); if(old) old.remove();
   const P=document.createElement('div'); P.className='azs'; P.id='az-slide'; P.setAttribute('role','dialog'); P.setAttribute('aria-modal','true');
   P.innerHTML='<div class="azs-card"><div class="azs-head"><div class="azs-top"><div class="azs-ttl"></div><div class="azs-n"></div>'+
+    '<button class="azs-pdf" type="button" aria-label="PDF">'+PDF_IC+'PDF</button>'+
     '<button class="azs-x" type="button" aria-label="إغلاق">×</button></div><div class="azs-bar"><i></i></div></div>'+
+    '<div class="azs-pm" hidden><button type="button" data-w="one">هذا الذكر وحدَه</button><button type="button" data-w="all"></button></div>'+
     '<div class="azs-stage"></div>'+
     '<div class="azs-foot"><button class="azs-nav azs-prev" type="button" aria-label="السابق">›</button>'+
     '<button class="azs-cnt" type="button" aria-label="عُدّ"><svg viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="32"/><circle class="fg" cx="38" cy="38" r="32"/></svg><b></b></button>'+
@@ -3225,6 +3234,18 @@ function azsOpen(startIdx){
   __azs={P, list, i, cat:currentTab, title:catMeta(currentTab).title, busy:false};
   P.querySelector('.azs-ttl').textContent=__azs.title;
   P.querySelector('.azs-x').onclick=()=>{ vibrate(6); azsClose(); };
+  /* PDF من العرض المتتالي (طلبُ فريد، 7 ديسمبر 2026): الذكرُ الظاهرُ وحدَه، أو القسمُ كلُّه */
+  const pm=P.querySelector('.azs-pm');
+  pm.querySelector('[data-w="all"]').textContent='«'+__azs.title+'» كاملةً';
+  P.querySelector('.azs-pdf').onclick=e=>{ e.stopPropagation(); vibrate(6); pm.hidden=!pm.hidden; };
+  pm.onclick=e=>{
+    e.stopPropagation(); const b=e.target.closest('button[data-w]'); if(!b) return;
+    pm.hidden=true; vibrate(6); const z=__azs; if(!z) return;
+    if(b.dataset.w==='all'){ sharePdfShot(z.list.map(dhikrShotHTML).join(''), z.title, null, 'salaty-'+z.cat); return; }
+    const d=z.list[z.i] || z.list[z.list.length-1];
+    sharePdfShot(dhikrShotHTML(d), z.title, null, 'salaty-dhikr-'+z.cat+'-'+d.id);
+  };
+  P.querySelector('.azs-card').addEventListener('click', e=>{ if(!e.target.closest('.azs-pm,.azs-pdf')) pm.hidden=true; }, true);
   P.querySelector('.azs-prev').onclick=e=>{ e.stopPropagation(); vibrate(6); azsGo(__azs.i-1, 'prev'); };
   P.querySelector('.azs-next').onclick=e=>{ e.stopPropagation(); vibrate(6); azsGo(__azs.i+1, 'next'); };
   P.querySelector('.azs-cnt').onclick=e=>{ e.stopPropagation(); azsTap(); };
