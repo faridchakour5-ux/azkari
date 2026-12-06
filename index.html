@@ -2078,6 +2078,21 @@
   .tab.on span,.tab-m.on span{position:relative;}
   .tab.on span::after,.tab-m.on span::after{content:''; position:absolute; left:50%; bottom:-5px; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:#D9B15C;}
 
+  /* أقسامُ الأذكار كلُّها ظاهرةٌ في شبكةٍ بأيقونات (طلبُ فريد، 7 ديسمبر 2026) — بدل الصفّ الذي يُمرَّر أفقيًّا */
+  #s-azkar #time-seg.az-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; overflow:visible;
+    -webkit-mask-image:none; mask-image:none; margin:16px 16px 8px; padding:0;}
+  #s-azkar #time-seg.az-grid button{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+    min-height:74px; padding:10px 3px 8px; border-radius:18px; border:1px solid var(--line); background:var(--card);
+    color:var(--rd-ink,var(--text)); font-size:12.5px; font-weight:800; line-height:1.25; white-space:normal; text-align:center;
+    box-shadow:var(--shadow-1); transition:transform .12s, background .2s;}
+  #s-azkar #time-seg.az-grid button:active{transform:scale(.96);}
+  #s-azkar #time-seg.az-grid .ag-ic{width:34px; height:34px; border-radius:50%; display:grid; place-items:center;
+    background:var(--accent-bg); color:var(--accent-txt,var(--accent));}
+  #s-azkar #time-seg.az-grid .ag-ic svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+  #s-azkar #time-seg.az-grid button.on{background:linear-gradient(160deg,#0E6B52,#0A5441 55%,#063D30); border-color:#063D30; color:#fff;
+    box-shadow:0 4px 12px rgba(6,61,48,.28), inset 0 -2px 0 #D9B15C;}
+  #s-azkar #time-seg.az-grid button.on .ag-ic{background:rgba(255,255,255,.14); color:#E8C77A;}
+  @media (max-width:340px){ #s-azkar #time-seg.az-grid{gap:6px;} #s-azkar #time-seg.az-grid button{font-size:11.5px; min-height:68px;} }
 </style>
 </head>
 <body>
@@ -2981,17 +2996,32 @@ const CATS = [
 const catMeta = id => CATS.find(c=>c.id===id) || CATS[0];
 let currentTab = 'fadl';     // الصفحة الأولى عند الفتح: فضل الذكر
 
+/* أيقوناتُ أقسام الأذكار (خطوطٌ بسيطة بلون التطبيق) */
+const CAT_ICONS={
+  fadl:'<path d="M12 3l2.3 4.9 5.2.7-3.8 3.6.9 5.2L12 15l-4.6 2.4.9-5.2-3.8-3.6 5.2-.7z"/>',
+  morning:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
+  evening:'<path d="M5 17a7 7 0 0114 0"/><path d="M2.5 17h19M12 6v2.5M5.3 9.3l1.6 1.6M18.7 9.3l-1.6 1.6M7 20.5h10"/>',
+  baad:'<path d="M4 20V11.5a8 8 0 0116 0V20"/><path d="M2.5 20h19M12 3.5V2M9.5 20v-4a2.5 2.5 0 015 0v4"/>',
+  sleep:'<path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/><path d="M16 4h3l-3 3.5h3"/>',
+  wakeup:'<path d="M5 18a7 7 0 0114 0"/><path d="M2.5 18h19M12 11V4M9 7l3-3 3 3"/>',
+  amma:'<path d="M7 11V5.5a1.5 1.5 0 013 0V11M10 9V4a1.5 1.5 0 013 0v5M13 9.5V5.5a1.5 1.5 0 013 0V13c0 4-2.5 7-6 7s-5.5-2.5-6-5l-1-3.5a1.4 1.4 0 012.6-1L7 13"/>',
+  istiqama:'<path d="M12 21V4M7 9l5-5 5 5"/><path d="M5 21h14"/>',
+  shidda:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 13l2 2 4-4.5"/>',
+  travel:'<path d="M10.5 13.5L3 11l1.5-1.5 8 1L17 6c1-1 2.6-1.4 3.2-.8s.2 2.2-.8 3.2L15 13l1 8-1.5 1.5-2.5-7.5-3 3V20l-1.5 1.5-1-3.5-3.5-1L4.5 15.5H7z"/>',
+  riding:'<path d="M3 16.5v-3l2-4.5A2 2 0 016.8 8h10.4a2 2 0 011.8 1l2 4.5v3H3z"/><path d="M5.5 13h13"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
+};
 function buildCats(){
-  const seg=$('#time-seg'); seg.innerHTML='';
+  const seg=$('#time-seg'); seg.innerHTML=''; seg.classList.add('az-grid');
   CATS.forEach(c=>{
     if(c.hidden) return;
     const b=document.createElement('button');
-    b.dataset.t=c.id; b.textContent=c.name;
+    b.dataset.t=c.id;
+    b.innerHTML='<span class="ag-ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+(CAT_ICONS[c.id]||CAT_ICONS.fadl)+'</svg></span><span class="ag-nm"></span>';
+    b.querySelector('.ag-nm').textContent=c.name;
     b.classList.toggle('on', c.id===currentTab);
     b.addEventListener('click', ()=>{
       $$('#time-seg button').forEach(x=>x.classList.remove('on'));
       b.classList.add('on'); currentTab=c.id; window.__userPickedTime=true; renderAzkar();
-      b.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
     });
     seg.appendChild(b);
   });
