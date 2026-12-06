@@ -818,6 +818,23 @@
   .azs .azs-pdf svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
   .azs .azs-pm{position:absolute; z-index:5; top:62px; inset-inline-end:14px; min-width:190px; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.25); padding:6px; display:flex; flex-direction:column; gap:4px;}
   .azs .azs-pm[hidden]{display:none;}
+  .azs .azs-pm-h{display:block; font-size:12px; font-weight:800; color:var(--text-3); padding:6px 10px 2px;}
+  .azs .azs-pm-r{display:flex; gap:6px; padding:0 4px 4px;}
+  .azs .azs-pm-r button{flex:1; text-align:center; border:1px solid var(--line); background:var(--rd-box,var(--fill-2)); padding:9px 8px;}
+  .share-shot .azsx{padding:30px 14px 26px; text-align:center;}
+  .share-shot .azsx + .azsx{border-top:1px solid var(--line);}
+  .share-shot .azsx-orn{display:block; width:62%; height:1px; margin:0 auto; background:linear-gradient(90deg,transparent,#C9A04F 30%,#C9A04F 70%,transparent); position:relative;}
+  .share-shot .azsx-orn::after{content:''; position:absolute; left:50%; top:50%; width:8px; height:8px; background:#C9A04F; transform:translate(-50%,-50%) rotate(45deg);}
+  .share-shot .azsx .card{background:transparent!important; border:0!important; box-shadow:none!important; padding:20px 0!important; margin:0!important; border-radius:0;}
+  .share-shot .azsx .card .txt{font-size:30px; line-height:2.15; text-align:center; text-align-last:center; background:transparent!important; border:0!important; padding:0!important;}
+  .share-shot .azsx .card.long .txt{font-size:25px; line-height:2.05;}
+  .share-shot .azsx .card.xlong .txt{font-size:21px; line-height:2;}
+  .share-shot .azsx .card:not(.quran) .txt{color:#0A5441;}
+  :root[data-bg="dark"] .share-shot .azsx .card:not(.quran) .txt{color:#35B087;}
+  .share-shot .azsx .card.quran .txt{font-size:31px; line-height:2.5;}
+  .share-shot .azsx .card.quran.long .txt{font-size:26px;}
+  .share-shot .azsx-cnt{display:inline-block; margin-top:16px; padding:4px 16px; border-radius:20px; font-size:14px; font-weight:800; color:var(--c-repeat); background:var(--c-repeat-bg);}
+  .share-shot .azsx-src{margin-top:10px; font-size:13px; line-height:1.8; color:var(--text-3);}
   .azs .azs-pm button{border:0; background:transparent; color:var(--rd-ink,var(--text)); font:inherit; font-size:14px; font-weight:800; text-align:start; padding:11px 12px; border-radius:11px;}
   .azs .azs-pm button:active{background:var(--accent-bg);}
   body:has(.azs.show) .salat-toast{z-index:140;}
@@ -3225,7 +3242,8 @@ function azsOpen(startIdx){
   P.innerHTML='<div class="azs-card"><div class="azs-head"><div class="azs-top"><div class="azs-ttl"></div><div class="azs-n"></div>'+
     '<button class="azs-pdf" type="button" aria-label="PDF">'+PDF_IC+'PDF</button>'+
     '<button class="azs-x" type="button" aria-label="إغلاق">×</button></div><div class="azs-bar"><i></i></div></div>'+
-    '<div class="azs-pm" hidden><button type="button" data-w="one">هذا الذكر وحدَه</button><button type="button" data-w="all"></button></div>'+
+    '<div class="azs-pm" hidden><b class="azs-pm-h">هذا الذكر</b><div class="azs-pm-r"><button type="button" data-w="one" data-f="img">صورة</button><button type="button" data-w="one" data-f="pdf">PDF</button></div>'+
+    '<b class="azs-pm-h azs-pm-all"></b><div class="azs-pm-r"><button type="button" data-w="all" data-f="img">صورة</button><button type="button" data-w="all" data-f="pdf">PDF</button></div></div>'+
     '<div class="azs-stage"></div>'+
     '<div class="azs-foot"><button class="azs-nav azs-prev" type="button" aria-label="السابق">›</button>'+
     '<button class="azs-cnt" type="button" aria-label="عُدّ"><svg viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="32"/><circle class="fg" cx="38" cy="38" r="32"/></svg><b></b></button>'+
@@ -3236,14 +3254,17 @@ function azsOpen(startIdx){
   P.querySelector('.azs-x').onclick=()=>{ vibrate(6); azsClose(); };
   /* PDF من العرض المتتالي (طلبُ فريد، 7 ديسمبر 2026): الذكرُ الظاهرُ وحدَه، أو القسمُ كلُّه */
   const pm=P.querySelector('.azs-pm');
-  pm.querySelector('[data-w="all"]').textContent='«'+__azs.title+'» كاملةً';
+  pm.querySelector('.azs-pm-all').textContent='«'+__azs.title+'» كاملةً';
   P.querySelector('.azs-pdf').onclick=e=>{ e.stopPropagation(); vibrate(6); pm.hidden=!pm.hidden; };
+  /* الملفُّ بشكل العرض المتتالي نفسِه (طلبُ فريد، 7 ديسمبر 2026): الذكرُ كبيرٌ في الوسط بين زخرفتين ذهبيّتين — صورةً أو PDF */
   pm.onclick=e=>{
     e.stopPropagation(); const b=e.target.closest('button[data-w]'); if(!b) return;
     pm.hidden=true; vibrate(6); const z=__azs; if(!z) return;
-    if(b.dataset.w==='all'){ sharePdfShot(z.list.map(dhikrShotHTML).join(''), z.title, null, 'salaty-'+z.cat); return; }
-    const d=z.list[z.i] || z.list[z.list.length-1];
-    sharePdfShot(dhikrShotHTML(d), z.title, null, 'salaty-dhikr-'+z.cat+'-'+d.id);
+    const all=b.dataset.w==='all', d=z.list[z.i] || z.list[z.list.length-1];
+    const html= all ? z.list.map(azsShotHTML).join('') : azsShotHTML(d);
+    const fname= all ? 'salaty-'+z.cat : 'salaty-dhikr-'+z.cat+'-'+d.id;
+    if(b.dataset.f==='pdf'){ sharePdfShot(html, z.title, null, fname); return; }
+    prepareShot(html, z.title, null, fname); shareShotNow();
   };
   P.querySelector('.azs-card').addEventListener('click', e=>{ if(!e.target.closest('.azs-pm,.azs-pdf')) pm.hidden=true; }, true);
   P.querySelector('.azs-prev').onclick=e=>{ e.stopPropagation(); vibrate(6); azsGo(__azs.i-1, 'prev'); };
@@ -3252,6 +3273,14 @@ function azsOpen(startIdx){
   P.querySelector('.azs-stage').addEventListener('click', e=>{ if(e.target.closest('.azs-done')) return; azsTap(); });
   azsRender(null);
   requestAnimationFrame(()=> requestAnimationFrame(()=> P.classList.add('show')));
+}
+function azsShotHTML(d){
+  const t=azsText(d), len=String(t||'').length;
+  return '<div class="azsx"><span class="azsx-orn"></span>'+
+    '<div class="card'+(d.quran?' quran':'')+(len>520?' xlong':len>260?' long':'')+'"><div class="txt">'+dhikrHtml(t)+'</div></div>'+
+    '<span class="azsx-orn"></span>'+
+    '<div class="azsx-cnt">'+(d.count>1?('تكرار '+AR(d.count)):'مرّة')+'</div>'+
+    (d.source ? '<div class="azsx-src">'+escapeHtml(d.source)+'</div>' : '')+'</div>';
 }
 function azsClose(){
   if(!__azs) return; const P=__azs.P; __azs=null;
