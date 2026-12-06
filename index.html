@@ -94,7 +94,7 @@
     --sep:rgba(43,43,43,.16); --fill:rgba(120,120,128,.16); --fill-2:rgba(120,120,128,.1);
     --blur:rgba(242,242,247,.82); --accent:#2E9E4F; --accent-bg:rgba(46,158,79,.15); --accent-txt:#1E7A3B;
   }
-  :root[data-bg="white"][data-bgs="soft"]{ --bg:#F8F6F1; --group:#F8F6F1; --card:#FFFEFB; --card-2:#FFFEFB; --blur:rgba(248,246,241,.84); }
+  :root[data-bg="white"][data-bgs="soft"]{ --bg:#F6F3EB; --group:#F6F3EB; --card:#FBF9F3; --card-2:#FBF9F3; --blur:rgba(246,243,235,.84); }
   :root[data-bg="dark"]{
     --bg:#121212; --group:#121212; --card:#1E1E1E; --card-2:#262626;
     --text:#E6E1D6; --text-2:rgba(230,225,214,.6); --text-3:rgba(230,225,214,.3);
@@ -1966,6 +1966,7 @@
      والمصدرُ رماديٌّ صغير، والأزرارُ أقراص. نصُّ القرآن يبقى بلون المستخدم وخطّه. */
   :root{--rd-ink:#063D30; --rd-bar:#0A5441; --rd-box:rgba(120,105,80,.11); --rd-gold:#A8741A; --rd-gold-bg:rgba(168,116,26,.13);}
   html[data-bg="white"]{--rd-box:rgba(120,120,128,.09);}
+  html[data-bg="white"][data-bgs="soft"]{--rd-box:rgba(150,128,84,.08);}
   html[data-bg="dark"]{--rd-ink:#CDEFE0; --rd-bar:#34C77B; --rd-box:rgba(200,200,200,.07); --rd-gold:#E3B25A; --rd-gold-bg:rgba(227,178,90,.14);}
   /* وصايا وأحاديث وسيرة */
   :is(#az-list,#fiqh-body) .wa-i{background:var(--card); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow-1,0 1px 2px rgba(58,53,46,.05),0 4px 14px rgba(58,53,46,.06)); padding:16px 15px 14px; margin:12px 0 0;}
@@ -2151,7 +2152,7 @@
   <div class="muez" id="adh-muez">
     <div class="mz-note"><span class="mz-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></span><span><b>استمع ثم حمِّل</b><span id="mz-note-tx">استمع إلى المؤذّن، فإن أعجبك فحمِّله مرّةً واحدة على هاتفك: يُرفَع به الأذانُ في وقته ويعمل بعدها بلا إنترنت.</span></span></div>
     <div id="adhan-dl-list"></div>
-    <div class="mz-per native-only" id="mz-per" style="display:none">
+    <div class="mz-per" id="mz-per" style="display:none">
       <div class="mz-per-h"><b>مؤذّنٌ لكلّ صلاة</b><small>اختر لكلّ صلاةٍ مؤذّنًا ممّا حمّلتَه، أو اتركها على الصوت العامّ.</small></div>
       <div id="mz-per-list"></div>
     </div>
@@ -2829,12 +2830,12 @@ if(!settings.__d19){ settings.__d19=1; if(parseFloat(settings.quranScale)===1.4)
 if(!settings.__d20){ settings.__d20=1; if(!settings.quranColor||settings.quranColor==='g4') settings.quranColor='g5'; store.set('az_settings', settings); }
 
 /* ترقية: الخلفيّاتُ ثلاثٌ فقط (أبيض، ورقي، أسود). من كان على خلفيّةٍ محذوفةٍ نُقل إلى الورقيّ الافتراضيّ. */
-if(!settings.__d16){ settings.__d16=1; if(!['white','sepia','dark'].includes(settings.bg)) settings.bg='sepia'; store.set('az_settings', settings); }
+if(!settings.__d16){ settings.__d16=1; if(!['white','soft','sepia','dark'].includes(settings.bg)) settings.bg='sepia'; store.set('az_settings', settings); }
 
-const BG_COLORS = { white:'#F2F2F7', soft:'#F8F6F1', sepia:'#EFE6D4', dark:'#121212' };
+const BG_COLORS = { white:'#F2F2F7', soft:'#F6F3EB', sepia:'#EFE6D4', dark:'#121212' };
 const BG_LIST = [
   {id:'white',  name:'أبيض',  c:'#F2F2F7'},
-  {id:'soft',   name:'أبيض لطيف', c:'#F8F6F1'},
+  {id:'soft',   name:'أبيض لطيف', c:'#F6F3EB'},
   {id:'sepia',  name:'ورقي',  c:'#EFE6D4'},
   {id:'dark',   name:'أسود',  c:'#121212'},
 ];
@@ -9954,8 +9955,15 @@ function adhanVoiceFor(k){
 function paintPerPrayer(){
   const box=$('#mz-per'), list=$('#mz-per-list'); if(!box||!list) return;
   const st=__adhanState||{}, have=st.voices||[];
-  if(!adhanPlugin()){ box.style.display='none'; return; }
   box.style.display='';
+  /* في الموقع: تظهر القائمةُ للتعريف بالميزة، واختيارُها في تطبيق أندرويد (هو وحدَه يرفع الأذان في وقته) */
+  if(!adhanPlugin()){
+    const ALL=[['','الصوت العامّ'],['wadee','وادي اليمني']].concat(ADHAN_DL.map(d=>['dl_'+d.id, d.name.split(' — ')[0]]));
+    list.innerHTML=PRAYER_KEYS.map(([k,nm])=>'<div class="mz-pr"><span>'+nm+'</span><div class="selectwrap"><select disabled>'+
+      ALL.map(([v,t])=>'<option>'+escapeHtml(t)+'</option>').join('')+'</select></div></div>').join('')+
+      '<div class="mz-per-empty">اختيارُ مؤذّنٍ لكلّ صلاةٍ في تطبيق «صلاتي» على أندرويد، بعد تحميل المؤذّنين على هاتفك.</div>';
+    return;
+  }
   const opts=[['','الصوت العامّ'],['wadee','وادي اليمني']];
   if(ADHAN_ALT_NAME && st.altAvailable) opts.push(['alt',ADHAN_ALT_NAME]);
   ADHAN_DL.forEach(d=>{ if(have.includes(d.id)) opts.push(['dl_'+d.id, d.name.split(' — ')[0]]); });
