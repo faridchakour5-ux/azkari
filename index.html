@@ -1836,11 +1836,11 @@
 
   /* ===== أذكار: بتصميم الصفحتين المرجعيّتين (الوقف والابتداء، أبواب الخير) =====
      قاعدةٌ ثابتةٌ من فريد (15 أكتوبر 2026): ترويسةٌ خضراءٌ متدرّجةٌ بخطٍّ ذهبيّ، أقراصٌ للتبويبات، بطاقاتٌ بزوايا 20 وظلٍّ ناعم. */
-  :is(#s-azkar,#s-listen,#s-settings) .head{background:linear-gradient(160deg,#0E6B52 0%,#0A5441 48%,#063D30 100%); color:#fff; margin:0 0 4px;
+  :is(#s-adhan,#s-azkar,#s-listen,#s-settings) .head{background:linear-gradient(160deg,#0E6B52 0%,#0A5441 48%,#063D30 100%); color:#fff; margin:0 0 4px;
     padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 26px; overflow:hidden;}
-  :is(#s-azkar,#s-listen,#s-settings) .head::before{content:''; position:absolute; inset-inline-end:0; top:-30px; width:300px; height:300px; background:url(icons/drawer-zellige.png) no-repeat center/contain; pointer-events:none;}
-  html[lang="ar"] :is(#s-azkar,#s-listen,#s-settings) .head::before{transform:scaleX(-1);}
-  :is(#s-azkar,#s-listen,#s-settings) .head::after{content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent);}
+  :is(#s-adhan,#s-azkar,#s-listen,#s-settings) .head::before{content:''; position:absolute; inset-inline-end:0; top:-30px; width:300px; height:300px; background:url(icons/drawer-zellige.png) no-repeat center/contain; pointer-events:none;}
+  html[lang="ar"] :is(#s-adhan,#s-azkar,#s-listen,#s-settings) .head::before{transform:scaleX(-1);}
+  :is(#s-adhan,#s-azkar,#s-listen,#s-settings) .head::after{content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent);}
   #s-azkar .head h1{position:relative; color:#fff; margin:38px 0 6px; font-size:clamp(26px,7.4vw,34px); line-height:1.35; font-weight:800; letter-spacing:0;}
   :is(#s-listen,#s-settings) .head h1{position:relative; color:#fff; margin:20px 0 4px; font-size:clamp(26px,7.4vw,34px); line-height:1.35; font-weight:800; letter-spacing:0;}
   :is(#s-listen,#s-settings) .head .sub{position:relative; color:rgba(255,255,255,.86); font-size:14.5px; font-weight:500; margin-top:0;}
@@ -1854,12 +1854,45 @@
   #s-azkar #time-seg button{flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--text-2); font-weight:700; font-size:14.5px;
     padding:9px 18px; border-radius:20px; min-height:44px; box-shadow:none;}
   #s-azkar #time-seg button.on{background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:none;}
-  #s-azkar .np-row{display:flex; align-items:center; gap:8px; margin-top:6px;}
-  #s-azkar .np-row .geo-refresh{margin-top:0;}
-  #s-azkar .qb-mini{display:inline-flex; align-items:center; gap:6px; border:0; background:var(--fill-2); color:var(--text-2); font:inherit; height:34px; padding:0 11px 0 6px; border-radius:999px; font-size:12px; font-weight:700;}
-  #s-azkar .qb-mini b{color:var(--c-repeat); font-weight:800; font-size:12.5px;}
-  #s-azkar .qb-mini svg{width:26px; height:26px; flex:none;}
-  #s-azkar .qb-mini.ok{background:var(--accent); color:#fff;} #s-azkar .qb-mini.ok b{color:#fff;}
+  :is(#s-azkar,#s-adhan) .np-row{display:flex; align-items:center; gap:8px; margin-top:6px;}
+  :is(#s-azkar,#s-adhan) .np-row .geo-refresh{margin-top:0;}
+  :is(#s-azkar,#s-adhan) .qb-mini{display:inline-flex; align-items:center; gap:6px; border:0; background:var(--fill-2); color:var(--text-2); font:inherit; height:34px; padding:0 11px 0 6px; border-radius:999px; font-size:12px; font-weight:700;}
+  :is(#s-azkar,#s-adhan) .qb-mini b{color:var(--c-repeat); font-weight:800; font-size:12.5px;}
+  :is(#s-azkar,#s-adhan) .qb-mini svg{width:26px; height:26px; flex:none;}
+  :is(#s-azkar,#s-adhan) .qb-mini.ok{background:var(--accent); color:#fff;} :is(#s-azkar,#s-adhan) .qb-mini.ok b{color:#fff;}
+  /* ===== صفحة الأذان (أمرٌ من فريد، 6 ديسمبر 2026): الصلاةُ القادمةُ بعدٍّ تنازليّ، والصلواتُ الخمس، وإعداداتُ الأذان ===== */
+  #s-adhan .head h1{position:relative; color:#fff; margin:30px 0 6px; font-size:clamp(28px,8vw,36px); line-height:1.3; font-weight:800;}
+  #s-adhan .az-source{position:relative; color:rgba(255,255,255,.88); font-size:14px; font-weight:500;}
+  #s-adhan .head{margin:0 0 6px; padding-bottom:34px;}
+  #s-adhan .locbtn{position:relative; z-index:1; margin:-22px 12px 0; width:calc(100% - 24px); padding:15px; border-radius:18px; font-size:15px; font-weight:700; background:var(--card); box-shadow:var(--shadow-1);}
+  #s-adhan .prayerbar[style*="flex"]{display:block!important;}
+  #s-adhan .prayerbar{margin:-24px 12px 0; padding:0; background:transparent; position:relative; z-index:1;}
+  #s-adhan .prayerbar .next{position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:24px; box-shadow:0 10px 30px rgba(6,61,48,.14); padding:20px 16px 16px; overflow:hidden;}
+  #s-adhan .prayerbar .next::before{content:''; position:absolute; inset-inline:0; top:0; height:3px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent);}
+  #s-adhan .prayerbar .next > span:first-of-type{order:-1; font-size:13px; color:var(--text-3);}
+  #s-adhan .prayerbar .next .next-lbl{color:var(--text-3); font-weight:600;}
+  #s-adhan .prayerbar .next b{font-size:clamp(30px,9vw,40px); line-height:1.25; color:var(--accent); font-weight:800;}
+  #s-adhan .prayerbar .next .next-time{font-size:15px; color:var(--c-repeat); font-weight:800;}
+  #s-adhan .prayerbar .next .next-clock{display:block; margin:6px 0 2px; font-family:'ReemKufiNum','PlexAr',sans-serif; font-size:clamp(34px,11vw,46px); font-weight:700; letter-spacing:2px; color:var(--c-repeat); direction:ltr; font-variant-numeric:tabular-nums;}
+  #s-adhan .prayerbar .next .next-left{display:none;}
+  #s-adhan .prayerbar .next .qb-mini b{font-size:13px; line-height:1; color:var(--c-repeat); font-weight:800;}
+  #s-adhan .np-row{justify-content:center; margin-top:10px;}
+  #s-adhan .prayerbar .times{display:flex; flex-direction:column; gap:0; margin-top:12px; background:var(--card); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow-1); overflow:hidden;}
+  #s-adhan .prayerbar .t{flex-direction:row; justify-content:space-between; align-items:center; min-width:0; padding:15px 18px; border-top:1px solid var(--line);}
+  #s-adhan .prayerbar .t:first-child{border-top:0;}
+  #s-adhan .prayerbar .t .nm{font-size:16px; font-weight:700; color:var(--text);}
+  #s-adhan .prayerbar .t .vl{font-size:17px; font-weight:800; color:var(--text-2); font-variant-numeric:tabular-nums;}
+  #s-adhan .prayerbar .t[data-k="sunrise"] .nm, #s-adhan .prayerbar .t[data-k="sunrise"] .vl{font-size:14px; font-weight:600; color:var(--text-3);}
+  #s-adhan .prayerbar .t.next-p{background:linear-gradient(90deg,rgba(11,87,66,.10),rgba(11,87,66,.04));}
+  :root[data-bg="dark"] #s-adhan .prayerbar .t.next-p{background:rgba(52,199,123,.12);}
+  #s-adhan .prayerbar .t.next-p .nm{color:var(--accent); font-weight:800;}
+  #s-adhan .prayerbar .t.next-p .vl{color:var(--c-repeat);}
+  #s-adhan .prayerbar .t.next-p .nm::before{content:''; display:inline-block; width:8px; height:8px; margin-inline-end:9px; border-radius:50%; background:#D9B15C; vertical-align:2px;}
+  #s-adhan .pt-note{margin:10px 22px 0; text-align:center;}
+  #s-adhan .gtitle{margin-top:22px;}
+  .adh-live{display:flex; align-items:center; gap:12px; margin:14px 12px 0; padding:14px 16px; border-radius:20px; color:#FBF3DF; background:linear-gradient(160deg,#0E6B52,#063D30); box-shadow:inset 0 -3px 0 #D9B15C, 0 8px 24px rgba(6,61,48,.25);}
+  .adh-live .al-t{flex:1; line-height:1.4;} .adh-live b{display:block; font-size:16px;} .adh-live small{font-size:12.5px; opacity:.85;}
+  .adh-live button{border:0; border-radius:14px; padding:11px 18px; font:inherit; font-weight:800; font-size:15px; background:#FBF3DF; color:#063D30;}
   .adl{margin:6px 16px 4px; border:1px solid var(--line); border-radius:16px; background:var(--card); overflow:hidden;}
   .adl-h{padding:11px 14px 9px; font-weight:800; font-size:14px; color:var(--text);}
   .adl-h small{display:block; font-weight:500; font-size:12px; color:var(--text-2); margin-top:2px;}
@@ -1911,9 +1944,6 @@
     <h1 id="az-title">أذكار الصباح</h1>
     <div class="az-source" id="az-source"></div>
   </div>
-  <button class="locbtn b-blue" id="loc-btn"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>تفعيل مواقيت الصلاة حسب موقعك</button>
-  <div id="prayer-bar" class="prayerbar" style="display:none"></div>
-  <div id="pt-note" class="pt-note" style="display:none"></div>
   <div class="qp-open" id="qp-open" role="button" tabindex="0">
     <svg class="gh-ic" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
     <span class="qo-t">تذكيرك<small>ذكر · صلاة على الحبيب ﷺ · ربع صفحة</small></span>
@@ -1945,8 +1975,65 @@
   <div class="list" id="az-list"></div>
 </section>
 
+<!-- ===== الأذان: الصفحة الأولى (أمرٌ من فريد، 6 ديسمبر 2026) ===== -->
+<section id="s-adhan" class="screen active">
+  <div class="head"><h1>الأذان</h1><div class="az-source" id="adh-date"></div></div>
+  <button class="locbtn b-blue" id="loc-btn"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>تفعيل مواقيت الصلاة حسب موقعك</button>
+  <div id="prayer-bar" class="prayerbar" style="display:none"></div>
+  <div class="adh-live" id="adh-live" style="display:none">
+    <div class="al-t"><b>الأذانُ يُرفَع الآن</b><small>اضغط لإيقافه</small></div>
+    <button type="button" id="adh-stop">إيقاف الأذان</button>
+  </div>
+  <div id="pt-note" class="pt-note" style="display:none"></div>
+  <div class="gtitle">الأذان</div>
+  <div class="group">
+    <div class="row native-only" style="display:none"><span class="k">الأذان عند دخول الوقت</span>
+      <label class="sw"><input type="checkbox" id="adhan-toggle"><span class="track"></span><span class="knob"></span></label>
+    </div>
+    <div class="selectrow ptrow" id="adhan-voice-row" style="display:none">
+      <span class="k">صوت الأذان</span>
+      <div class="selectwrap">
+        <select id="adhan-voice">
+          <option value="wadee">أذان وادي (الافتراضي)</option>
+          <option value="alt"></option>
+        </select>
+      </div>
+    </div>
+    <div class="adl native-only" id="adhan-dl" style="display:none">
+      <div class="adl-h">مؤذّنون آخرون<small>يُنزَّل المؤذّنُ على هاتفك فيعمل بلا إنترنت</small></div>
+      <div id="adhan-dl-list"></div>
+    </div>
+    <div class="row native-only" style="display:none"><span class="k">زرّ «خفض الصوت» يوقف الأذان</span>
+      <label class="sw"><input type="checkbox" id="adhan-volstop-toggle"><span class="track"></span><span class="knob"></span></label>
+    </div>
+    <div class="gnote native-only" id="adhan-note" style="display:none"></div>
+    <div class="gnote web-only" id="adhan-web-note">الأذانُ بصوته كاملًا لا يرفعه المتصفّحُ والتطبيقُ مغلقٌ — وهو قيدٌ في المتصفّح نفسِه لا في التطبيق. وبإمكانك أن يصلك إشعارٌ نصّيٌّ عند دخول كلّ وقتٍ بالخيار أدناه.</div>
+    <div class="gnote" id="adhan-exact" style="display:none">تنبيه: لم يُسمَح للتطبيق باستعمال المنبّهات الدقيقة، فقد يتأخّر الأذانُ دقائق عن وقته. <b id="adhan-exact-btn" style="color:var(--accent); cursor:pointer; text-decoration:underline">اسمح بها الآن</b></div>
+    <div class="gnote" id="adhan-batt" style="display:none">لأعلى موثوقيّةٍ للأذان: اختر «عدم التحسين» للتطبيق في إعدادات البطارية، وتأكّد ألّا يكون في «التطبيقات النائمة» (سامسونغ) أو «حماية التطبيقات» (شاومي/هواوي). <b id="adhan-batt-btn" style="color:var(--accent); cursor:pointer; text-decoration:underline">افتح إعداد البطارية</b></div>
+    <div class="btn-row b-blue svc-only" id="adhan-try" style="display:none">تجربة الأذان الآن</div>
+    <div class="btn-row svc-only" id="adhan-log" style="display:none">سجلّ الأذان الأخير (للتشخيص)</div>
+  </div>
+  <div class="gtitle">مواقيت الصلاة</div>
+  <div class="group">
+    <div class="selectrow ptrow">
+      <span class="k">طريقة الحساب</span>      <div class="selectwrap"><select id="ptm-select"></select></div>
+    </div>
+    <div class="selectrow ptrow">
+      <span class="k">العصر</span>
+      <div class="selectwrap">
+        <select id="pta-select">
+          <option value="auto">تلقائي (حسب بلدك)</option>
+          <option value="shafi">شافعي (ظلّ المثل)</option>
+          <option value="hanafi">حنفي (ظلّ المثلين)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="gnote" id="pt-set-note"></div>
+</section>
+
 <!-- ===== القرآن (كان يُسمّى «الوِرد») ===== -->
-<section id="s-wird" class="screen active">
+<section id="s-wird" class="screen">
   <div class="head">
     <h1 id="wird-h1">المصحف الكريم</h1>
     <div class="sub" id="wird-sub">المصحف كامل</div>
@@ -2394,24 +2481,7 @@
   </div>
   <div class="gnote" id="install-note">ثبِّت التطبيق ليعمل كتطبيق مستقلّ بدون متصفّح — والأذكارُ والمصحفُ يعملان دون إنترنت.</div>
 
-  <div class="gtitle">مواقيت الصلاة</div>
-  <div class="group">
-    <div class="selectrow ptrow">
-      <span class="k">طريقة الحساب</span>
-      <div class="selectwrap"><select id="ptm-select"></select></div>
-    </div>
-    <div class="selectrow ptrow">
-      <span class="k">العصر</span>
-      <div class="selectwrap">
-        <select id="pta-select">
-          <option value="auto">تلقائي (حسب بلدك)</option>
-          <option value="shafi">شافعي (ظلّ المثل)</option>
-          <option value="hanafi">حنفي (ظلّ المثلين)</option>
-        </select>
-      </div>
-    </div>
-  </div>
-  <div class="gnote" id="pt-set-note"></div>
+
 
   <div class="gtitle">التنبيهات</div>
   <div class="group">
@@ -2422,30 +2492,9 @@
       <label class="sw"><input type="checkbox" id="salat-toggle"><span class="track"></span><span class="knob"></span></label>
     </div>
     <div class="gnote">التذكيراتُ تصل من بعد الفجر بخمسين دقيقة إلى العاشرة ليلًا فقط: أذكارُ الصباح عند بدء هذه النافذة، والمساء بعد العصر، والصلاةُ على النبيّ ﷺ كلَّ ساعتين، وتنبيهٌ قبل الصلاة بعشر دقائق. أمّا الأذانُ فيرتفع في وقته دائمًا.</div>
-    <div class="row native-only" style="display:none"><span class="k">الأذان عند دخول الوقت</span>
-      <label class="sw"><input type="checkbox" id="adhan-toggle"><span class="track"></span><span class="knob"></span></label>
-    </div>
-    <div class="selectrow ptrow" id="adhan-voice-row" style="display:none">
-      <span class="k">صوت الأذان</span>
-      <div class="selectwrap">
-        <select id="adhan-voice">
-          <option value="wadee">أذان وادي (الافتراضي)</option>
-          <option value="alt"></option>
-        </select>
-      </div>
-    </div>
-    <div class="adl native-only" id="adhan-dl" style="display:none">
-      <div class="adl-h">مؤذّنون آخرون<small>يُنزَّل المؤذّنُ على هاتفك فيعمل بلا إنترنت</small></div>
-      <div id="adhan-dl-list"></div>
-    </div>
-    <div class="row native-only" style="display:none"><span class="k">زرّ «خفض الصوت» يوقف الأذان</span>
-      <label class="sw"><input type="checkbox" id="adhan-volstop-toggle"><span class="track"></span><span class="knob"></span></label>
-    </div>
     <div class="row native-only" style="display:none"><span class="k">تذكيرٌ إن مضى يومٌ بلا قراءة القرآن</span>
       <label class="sw"><input type="checkbox" id="readrem-toggle"><span class="track"></span><span class="knob"></span></label>
     </div>
-    <div class="gnote native-only" id="adhan-note" style="display:none"></div>
-    <div class="gnote web-only" id="adhan-web-note">الأذانُ بصوته كاملًا لا يرفعه المتصفّحُ والتطبيقُ مغلقٌ — وهو قيدٌ في المتصفّح نفسِه لا في التطبيق. وبإمكانك أن يصلك إشعارٌ نصّيٌّ عند دخول كلّ وقتٍ بالخيار أدناه.</div>
     <div class="row web-only" id="push-row"><span class="k">تصلني التذكيرات والتطبيق مغلق</span>
       <label class="sw"><input type="checkbox" id="push-toggle"><span class="track"></span><span class="knob"></span></label>
     </div>
@@ -2454,10 +2503,6 @@
     </div>
     <div class="gnote web-only" id="push-note"></div>
     <div class="btn-row b-blue web-only" id="push-test" style="display:none">تجربة الإشعار من الخادم الآن</div>
-    <div class="gnote" id="adhan-exact" style="display:none">تنبيه: لم يُسمَح للتطبيق باستعمال المنبّهات الدقيقة، فقد يتأخّر الأذانُ دقائق عن وقته. <b id="adhan-exact-btn" style="color:var(--accent); cursor:pointer; text-decoration:underline">اسمح بها الآن</b></div>
-    <div class="gnote" id="adhan-batt" style="display:none">لأعلى موثوقيّةٍ للأذان: اختر «عدم التحسين» للتطبيق في إعدادات البطارية، وتأكّد ألّا يكون في «التطبيقات النائمة» (سامسونغ) أو «حماية التطبيقات» (شاومي/هواوي). <b id="adhan-batt-btn" style="color:var(--accent); cursor:pointer; text-decoration:underline">افتح إعداد البطارية</b></div>
-    <div class="btn-row b-blue svc-only" id="adhan-try" style="display:none">تجربة الأذان الآن</div>
-    <div class="btn-row svc-only" id="adhan-log" style="display:none">سجلّ الأذان الأخير (للتشخيص)</div>
     <div class="btn-row b-blue" id="notif-test">تجربة الإشعار الآن</div>
   </div>
 
@@ -2507,8 +2552,12 @@
   <span class="ub-go">حدِّث</span>
 </div>
 <nav class="tabbar">
-  <!-- الترتيب: الوِرد (البداية)، ثمّ الاستماع، ثمّ الأذكار، ثمّ الإعدادات، ثمّ القائمة. الفقهُ والتسبيح والاختبار في القائمة الجانبيّة (زرُّ الفقه مخفيٌّ يعمل برمجيًّا فقط). -->
-  <button class="tab on" data-s="s-wird">
+  <!-- الترتيب (أمرُ فريد، 6 ديسمبر 2026): الأذان (البداية)، القرآن، الاستماع، الأذكار، القائمة؛ والإعداداتُ في القائمة (زرُّها مخفيٌّ يعمل برمجيًّا). الفقهُ والتسبيح والاختبار في القائمة الجانبيّة (زرُّ الفقه مخفيٌّ يعمل برمجيًّا فقط). -->
+  <button class="tab on" data-s="s-adhan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="M7 10a5 5 0 0 1 10 0v8H7z"/><path d="M5 18h14"/><path d="M4 22h16"/><path d="M10 14h4"/></svg>
+    <span>الأذان</span>
+  </button>
+  <button class="tab" data-s="s-wird">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><line x1="9" y1="7" x2="15" y2="7"/></svg>
     <span>القرآن</span>
   </button>
@@ -2524,7 +2573,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 8h7"/><path d="M8 12h7"/><path d="M8 16h4"/></svg>
     <span>الفقه</span>
   </button>
-  <button class="tab" data-s="s-settings">
+  <button class="tab tab-off" data-s="s-settings" tabindex="-1" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 8.3 19a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H2a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 3.6 8.3a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H8a1.6 1.6 0 0 0 1-1.5V2a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V8a1.6 1.6 0 0 0 1.5 1H22a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
     <span>الإعدادات</span>
   </button>
@@ -3808,10 +3857,10 @@ $('#salat-toast') && $('#salat-toast').addEventListener('click', ()=> $('#salat-
     if(tf && tf.classList.contains('show')){
       closeTafsir(); history.pushState({az:1},''); return;
     }
-    // 3) لست في الصفحة الرئيسيّة (الوِرد) → ارجع إليها
+    // 3) لست في الصفحة الرئيسيّة (الأذان) → ارجع إليها
     const active=document.querySelector('.tab.on');
-    if(active && active.dataset.s!=='s-wird'){
-      const homeTab=document.querySelector('.tab[data-s="s-wird"]');
+    if(active && active.dataset.s!=='s-adhan'){
+      const homeTab=document.querySelector('.tab[data-s="s-adhan"]');
       if(homeTab) homeTab.click();
       history.pushState({az:1},''); return;
     }
@@ -3827,7 +3876,7 @@ $('#salat-toast') && $('#salat-toast').addEventListener('click', ()=> $('#salat-
 $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
   const __wasOn=t.classList.contains('on');
   $$('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
-  { const tm=document.getElementById('tab-menu'); if(tm) tm.classList.toggle('on', t.dataset.s==='s-tasbih'); }
+  { const tm=document.getElementById('tab-menu'); if(tm) tm.classList.toggle('on', t.dataset.s==='s-tasbih'||t.dataset.s==='s-settings'); }
   $$('.screen').forEach(s=>s.classList.remove('active'));
   $('#'+t.dataset.s).classList.add('active');
   /* صفحةُ الوِرد تُموضِع نفسَها بعدُ على آخر موضعٍ بلغه القارئ، فلا تُصفَّر
@@ -3839,6 +3888,7 @@ $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
     else openWird();
   }
   if(t.dataset.s==='s-listen') openListen();
+  if(t.dataset.s==='s-adhan'){ try{ tickPrayerBar(); adhPaintDate(); }catch(e){} }
   if(t.dataset.s==='s-azkar' && !__wasOn) setTimeout(azsGuideMaybe, 1100);
   if(t.dataset.s==='s-settings'){ try{ renderBackupStatus(); }catch(e){} try{ renderQdlBar(); }catch(e){} }
   if(t.dataset.s==='s-tasbih'){
@@ -5718,7 +5768,7 @@ async function openTools(page){
     shield:I('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'),
     photo:I('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>')
   };
-  IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.rlog=IC.wird;
+  IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.rlog=IC.wird; IC.adhan=IC.bell;
   const drRiwaya=r=>{ if(settings.riwaya===r) return; const b=document.querySelector('#riwaya-seg button[data-r="'+r+'"]'); if(b) b.click(); try{ syncRiwayaPills(); }catch(e){} };
   const close=()=>{ sc.classList.remove('show'); dr.classList.remove('show'); dr.setAttribute('aria-hidden','true'); document.body.classList.remove('dr-open'); tabM.classList.remove('on'); };
   const isOpen=()=>dr.classList.contains('show');
@@ -5726,6 +5776,7 @@ async function openTools(page){
   const goTab=(sid,fn)=>()=>later(()=>{ const t=document.querySelector('.tab[data-s="'+sid+'"]'); if(t) t.click(); if(fn) setTimeout(fn,70); });
   const tool=p=>()=>later(()=>openTools(p));
   const A={
+    adhan:goTab('s-adhan'),
     wird:goTab('s-wird'),
     /* اختصاران تحت «القرآن»: يفتحان المصحفَ بالرواية المختارة (بالضغط على زرّ الرواية نفسِه فيجري كلُّ ما يجري عند تبديلها) */
     wirdw:goTab('s-wird',()=>drRiwaya('warsh')), wirdh:goTab('s-wird',()=>drRiwaya('hafs')),
@@ -5739,16 +5790,16 @@ async function openTools(page){
     settings:goTab('s-settings'), info:()=>later(async()=>{ if(await loadTools()) SalTools.onboard(true); })
   };
   const GROUPS=[
-    [null,[['wird','القرآن برواية حفص ورواية ورش'],['wirdw','رواية ورش'],['wirdh','رواية حفص'],['listen','الاستماع'],['azkar','الأذكار'],['fiqh','الفقه'],['tasbih','المسبحة']]],
+    [null,[['adhan','الأذان ومواقيت الصلاة'],['wird','القرآن برواية حفص ورواية ورش'],['wirdw','رواية ورش'],['wirdh','رواية حفص'],['listen','الاستماع'],['azkar','الأذكار'],['fiqh','الفقه'],['tasbih','المسبحة'],['settings','الإعدادات']]],
     ['أدوات المسلم',[['qibla','القبلة'],['rlog','سجلّ القراءة'],['cal','التقويم الهجريّ'],['pt','صلواتي'],['fast','الصيام'],['rev','مراجعة الحفظ'],['sleep','مؤقّت النوم'],['bell','تذكيراتي']]],
     ['التعلّم والاستماع',[['hifz','التحفيظ'],['seera','السيرة النبوية'],['stories','قصص الأنبياء'],['hadith','الأحاديث الصحيحة'],['duat','الدعاة'],['wasaya','وصايا النبي ﷺ'],['waqf','الوقف والابتداء','waqf.html'],['khayr','أبواب الخير','khayr.html'],['qudsi','الأحاديث القدسية الصحيحة','qudsi.html'],['tajweed','تعلّم التجويد','tajweed.html'],['quiz','اختبار الثقافة الإسلامية']]],
-    ['المزيد',[['settings','الإعدادات'],['info','الجولة التعريفيّة'],['shield','سياسة الخصوصية','privacy.html'],['photo','صور القرّاء (النَّسب والتراخيص)','credits.html']]]
+    ['المزيد',[['info','الجولة التعريفيّة'],['shield','سياسة الخصوصية','privacy.html'],['photo','صور القرّاء (النَّسب والتراخيص)','credits.html']]]
   ];
   const curKey=()=>{
     const t=document.querySelector('.tab.on'); if(!t) return '';
     const sid=t.dataset.s;
     if(sid==='s-tasbih'){ const b=document.querySelector('#tasbih-mode-seg button.on'); const m=b&&b.dataset.t; return m==='tasbih'?'tasbih':m==='quiz'?'quiz':'fiqh'; }
-    return {'s-wird':'wird','s-listen':'listen','s-azkar':'azkar','s-settings':'settings'}[sid]||'';
+    return {'s-adhan':'adhan','s-wird':'wird','s-listen':'listen','s-azkar':'azkar','s-settings':'settings'}[sid]||'';
   };
   const dueCount=()=>{ try{ const t=new Date(), k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); return (store.get('az_hifzrev',[])||[]).filter(x=>x.due<=k).length; }catch(e){ return 0; } };
   const NAMES={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
@@ -8648,7 +8699,7 @@ function listenTitle(){
       try{ if(__hz) hzStop(); }catch(e){}
       __adhanHold=null; __yReasons.clear(); __kaOn=false;
     }); }catch(e){}
-    try{ P.addListener('adhanState', ev=>{ adhanYield(!!(ev&&ev.on)); }); }catch(e){}
+    try{ P.addListener('adhanState', ev=>{ adhanYield(!!(ev&&ev.on)); try{ adhLive(!!(ev&&ev.on)); }catch(e){} }); }catch(e){}
     try{ P.addListener('callState', ev=>{ const k=(ev&&ev.kind)||'cell'; if(k==='voip' && __hzMic) return; audioYield('call-'+k, !!(ev&&ev.on)); }); }catch(e){}   // مكالمةٌ هاتفيّة (cell) أو من تطبيق (voip؛ يُتجاهَل أثناء تسجيل «ردِّد وقارِن» لأنّ الميكروفون نفسَه يرفع وضعَ الصوت)
   }
   /* عاد الاتّصال: نستأنف فورًا بدل انتظار مهلة إعادة المحاولة */
@@ -9714,9 +9765,10 @@ function renderPrayers(){
   if(npi){ nextName=npi.name; nextKey=npi.key; nextTime=fmtTime(npi.at); nextLeft=fmtLeft(npi.at-new Date()); }
   const cur = (()=>{ try{ return pt.currentPrayer(); }catch(e){ return null; } })();
   let times='';
-  PRAYERS.forEach(([k,nm])=>{ const tv=pt[k]; if(!tv) return; const isCur=cur===k; const isNext=(k===nextKey); times+='<div class="t'+(isCur?' cur':'')+(isNext?' next-p':'')+'"><span class="nm">'+nm+'</span><span class="vl">'+fmtTime(tv)+'</span></div>'; });
+  PRAYERS.forEach(([k,nm])=>{ const tv=pt[k]; if(!tv) return; const isCur=cur===k; const isNext=(k===nextKey); times+='<div class="t'+(isCur?' cur':'')+(isNext?' next-p':'')+'" data-k="'+k+'"><span class="nm">'+nm+'</span><span class="vl">'+fmtTime(tv)+'</span></div>'; });
   bar.innerHTML='<div class="next"><b>'+nextName+'</b><span><span class="next-lbl">الصلاة القادمة</span> <span class="next-time">'+nextTime+'</span></span>'+
     (nextLeft?'<span class="next-left" data-noi18n>'+nextLeft+'</span>':'')+
+    '<span class="next-clock" data-noi18n></span>'+
     '<div class="np-row"><button class="geo-refresh" id="geo-refresh" title="تحديث موقعي" aria-label="تحديث موقعي">'+
     '<svg class="gh-ic" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></button>'+
     miniQiblaHtml(g)+'</div></div><div class="times">'+times+'</div>';
@@ -9743,6 +9795,32 @@ function tickPrayerBar(){
   }catch(e){}
 }
 setInterval(tickPrayerBar, 30000);
+/* صفحةُ الأذان: عدٌّ تنازليٌّ بالثواني للصلاة القادمة (ما دامت الصفحةُ ظاهرة) */
+function adhClock(){
+  try{
+    const sc=$('#s-adhan'); if(!sc || !sc.classList.contains('active') || document.hidden) return;
+    const np=window.__np, el=document.querySelector('#prayer-bar .next-clock'); if(!np||!el) return;
+    let s=Math.max(0, Math.floor((np.at-new Date())/1000)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+    el.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');
+    if(s===0) setTimeout(renderPrayers, 1500);
+  }catch(e){}
+}
+setInterval(adhClock, 1000);
+function adhPaintDate(){
+  const el=$('#adh-date'); if(!el) return;
+  const d=new Date(), L=uiLang(), loc=(L==='fr'?'fr-FR':L==='en'?'en-GB':'ar-MA')+'-u-nu-latn';
+  let g='', h='';
+  try{ g=new Intl.DateTimeFormat(loc,{weekday:'long',day:'numeric',month:'long'}).format(d); }catch(e){}
+  try{ h=new Intl.DateTimeFormat((L==='fr'?'fr':L==='en'?'en':'ar')+'-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(d); }catch(e){}
+  el.textContent=g+(h?' · '+h:'');
+}
+/* الأذانُ يُرفَع: شريطٌ في صفحة الأذان بزرّ إيقاف (يعمل وإن لم يظهر زرُّ الإشعار) */
+function adhLive(on){
+  const b=$('#adh-live'); if(b) b.style.display=on?'':'none';
+}
+(function(){ const b=document.getElementById('adh-stop'); if(b) b.addEventListener('click', async()=>{
+  vibrate(10); try{ const P=adhanPlugin(); if(P && P.stop) await P.stop(); }catch(e){} adhLive(false); showToast('أُوقف الأذان', 2000); }); })();
+setTimeout(()=>{ try{ adhPaintDate(); }catch(e){} }, 0);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tickPrayerBar(); });
 function autoTimeByPrayer(pt){
   // لا نُبدّل التبويب إلا إذا كان المستخدم في الصباح أو المساء أصلًا
