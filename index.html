@@ -1923,6 +1923,17 @@
   .sinfo .acts{display:flex; gap:8px; margin-top:12px;}
   .sinfo .acts button{flex:1; border:0; border-radius:14px; padding:12px; font:inherit; font-weight:800; font-size:14px; background:var(--fill-2); color:var(--accent);}
   .sinfo .acts button.pri{background:var(--accent); color:#fff;}
+  /* ===== قراءةٌ أرحب: مسافاتٌ أوسع بين الأسطر والكتل في الفقه والأذكار والمقالات (أمرُ فريد، 6 ديسمبر 2026) ===== */
+  :is(#fiqh-body,#az-list) .fq-card{padding-top:24px; padding-bottom:24px;}
+  :is(#fiqh-body,#az-list) .fq-card :is(p,.fq-sub,.fq-note,.fq-ul li,.fq-step .s,.fq-step .b i,.fq-fn .v b,.fq-fn .v span,.fq-tn .c,.fq-tn .e,.fq-tn .r,.fq-kh){line-height:2.2;}
+  :is(#fiqh-body,#az-list) .fq-card p{margin-block:0 14px;}
+  :is(#fiqh-body,#az-list) .fq-card .fq-ul li{padding-block:10px;}
+  :is(#fiqh-body,#az-list) .fq-card .fq-bt{margin:30px 0 14px;}
+  :is(#fiqh-body,#az-list) .fq-card :is(.fq-note,.fq-kh,.fq-tn,.fq-fn,.fq-step,.fq-col){margin-block:14px;}
+  #az-list .card{margin:20px 0; padding:26px 20px 18px;}
+  #az-list .card:not(.quran) .txt{line-height:2.35; word-spacing:2px;}
+  #az-list .card .fadl{margin-top:14px;} #az-list .card .fadl p{line-height:2.05; margin:8px 0;}
+  .az-all{margin:22px 0 8px; text-align:center;}
 </style>
 </head>
 <body>
@@ -2970,6 +2981,15 @@ function renderAzkar(){
     });
     wrap.appendChild(card);
   });
+  /* الأذكارُ كلُّها في ملفّ PDF أو صورة أو رابط (أمرُ فريد، 6 ديسمبر 2026: «PDF في كلّ صفحات القراءة») */
+  if(list.length){
+    const all=document.createElement('div'); all.className='fq-share az-all';
+    all.innerHTML='<button class="share-btn" type="button">'+SHARE_IC+'شارِك «'+escapeHtml(meta.title)+'» كاملةً (PDF أو صورة)</button>';
+    all.querySelector('button').addEventListener('click', ()=>{ vibrate(6);
+      openShareSheet(()=> list.map(dhikrShotHTML).join(''), meta.title, $('#az-source').textContent||null, 'salaty-'+currentTab,
+        {url:shareUrl({go:'dhikr', c:currentTab, i:list[0].id}), text:'«'+meta.title+'» كاملةً، ذكرًا بعد ذكر.'}); });
+    wrap.appendChild(all);
+  }
   updateProgressBar(doneCount, list.length);
   if(!window.__azsGuided && $('#s-azkar').classList.contains('active')) setTimeout(azsGuideMaybe, 900);
 }
@@ -4691,6 +4711,7 @@ async function shotToCanvas(innerHTML, title, sub){
   document.body.appendChild(el);
   await new Promise(r=> requestAnimationFrame(()=> requestAnimationFrame(r)));
   const W=el.offsetWidth||620, H=el.offsetHeight||420;
+  const brk=shotBreaks(el, H);
   // تُنزع أنماط الإخفاء قبل التسلسل، وإلا رُسم العنصر خارج الصورة فخرجت فارغة
   el.style.cssText=shotVarStyle();
   const xml=new XMLSerializer().serializeToString(el);
@@ -4706,7 +4727,30 @@ async function shotToCanvas(innerHTML, title, sub){
   const c=cv.getContext('2d'); c.scale(S,S);
   c.fillStyle=cssVar('--bg','#F7F3E8'); c.fillRect(0,0,W,H);
   c.drawImage(img,0,0,W,H);
+  cv.__brk={ clean:brk.clean.map(y=>Math.round(y*S)), soft:brk.soft.map(y=>Math.round(y*S)) };
   return cv;
+}
+/* مواضعُ قطع صفحات PDF (أمرُ فريد، 6 ديسمبر 2026: «PDF ليس متقنًا»): كان القطعُ بالبحث عن صفٍّ فارغٍ في الصورة فيشقّ البطاقاتِ
+   ذاتَ الحدود نصفين. الآن تُحسب من التخطيط نفسِه: «نظيفٌ» = أسفلُ كتلةٍ لا يقع داخل صندوقٍ مُحدَّدٍ أو ملوَّنٍ (بين البطاقات)،
+   و«ليّنٌ» = أسفلُ سطرٍ/فقرةٍ داخل بطاقة (يُستعمل إن لم يوجد نظيف). */
+function shotBreaks(el, H){
+  const top=el.getBoundingClientRect().top, boxes=[], cand=[];
+  el.querySelectorAll('*').forEach(n=>{
+    let cs; try{ cs=getComputedStyle(n); }catch(e){ return; }
+    if(cs.display==='inline'||cs.display==='none'||cs.display==='contents'||cs.position==='absolute') return;
+    const r=n.getBoundingClientRect(); if(r.height<6) return;
+    const t=r.top-top, b=r.bottom-top;
+    const bg=cs.backgroundColor, hasBg=bg && bg!=='transparent' && !/rgba\(\d+, \d+, \d+, 0\)/.test(bg);
+    const hasBd=['Top','Bottom','Left','Right'].some(k=>parseFloat(cs['border'+k+'Width'])>0 && cs['border'+k+'Style']!=='none');
+    if((hasBg||hasBd) && (b-t)<H*0.92) boxes.push([t,b]);
+    /* لا قطعَ بعد عنوانٍ مباشرةً فيبقى وحدَه أسفلَ الصفحة بعيدًا عمّا تحته */
+    const head = /^H[1-6]$/.test(n.tagName) || ((parseInt(cs.fontWeight,10)||400)>=700 && (b-t)<48 && !hasBd && n.children.length<=2);
+    cand.push({y:b + Math.max(0, Math.min(14, parseFloat(cs.marginBottom)||0))/2, head});
+  });
+  const heads=new Set(cand.filter(c=>c.head).map(c=>Math.round(c.y)));
+  const uniq=[...new Set(cand.map(c=>Math.round(c.y)))].filter(y=>!heads.has(y)).sort((a,b)=>a-b);
+  const inBox=y=>boxes.some(([t,b])=> t<y-1 && b>y+1);
+  return { clean:uniq.filter(y=>!inBox(y)), soft:uniq };
 }
 function saveFile(file, name){
   if(isNative()){ nativeShareBlob(file, name||file.name); return true; }
@@ -4781,6 +4825,7 @@ function findCutRow(ctx, W, from, to){
   }
   return to;
 }
+let __pdfTitle='';
 /* ترويسةٌ وتذييلٌ في كلّ صفحة من PDF، فيهما اسم الموقع */
 function drawPdfBands(g, W, pageH, HEAD, FOOT, S, no, total){
   const bg=cssVar('--bg','#F7F3E8'), acc=cssVar('--accent','#2F9E44'),
@@ -4788,13 +4833,17 @@ function drawPdfBands(g, W, pageH, HEAD, FOOT, S, no, total){
   const PAD=Math.round(22*S);
   g.save();
   g.direction='rtl'; g.textBaseline='alphabetic';
-  // الترويسة
-  g.fillStyle=bg; g.fillRect(0,0,W,HEAD);
+  // الترويسة: شريطٌ أخضرُ كترويسات التطبيق، بخطٍّ ذهبيٍّ سفليّ
+  { const gr=g.createLinearGradient(0,0,W*0.6,HEAD); gr.addColorStop(0,'#0E6B52'); gr.addColorStop(.48,'#0A5441'); gr.addColorStop(1,'#063D30');
+    g.fillStyle=gr; g.fillRect(0,0,W,HEAD);
+    g.fillStyle='#D9B15C'; g.fillRect(0,HEAD-Math.max(2,Math.round(2*S)),W,Math.max(2,Math.round(2*S))); }
   g.strokeStyle=sep; g.lineWidth=Math.max(1,Math.round(S));
-  g.beginPath(); g.moveTo(PAD,HEAD-0.5*S); g.lineTo(W-PAD,HEAD-0.5*S); g.stroke();
-  g.font='700 '+Math.round(13*S)+"px 'PlexAr',sans-serif";
-  g.textAlign='right'; g.fillStyle=t2;
-  g.fillText('صلاتي salatee', W-PAD, HEAD-Math.round(12*S));
+  g.font='700 '+Math.round(14*S)+"px 'PlexAr',sans-serif";
+  g.textAlign='right'; g.fillStyle='#FBF3DF';
+  g.fillText('صلاتي salatee', W-PAD, HEAD-Math.round(15*S));
+  if(__pdfTitle){ g.font='500 '+Math.round(12*S)+"px 'PlexAr',sans-serif"; g.textAlign='left'; g.fillStyle='rgba(251,243,223,.82)';
+    let tt=__pdfTitle; while(tt.length>4 && g.measureText(tt).width>W*0.55) tt=tt.slice(0,-2); if(tt!==__pdfTitle) tt+='…';
+    g.fillText(tt, PAD, HEAD-Math.round(15*S)); }
   // التذييل
   const fy=pageH-FOOT;
   g.fillStyle=bg; g.fillRect(0,fy,W,FOOT);
@@ -4821,16 +4870,22 @@ async function shotToPages(innerHTML, title, sub, fmt){
   // أقصر بقليلٍ من نسبة A4 حتى لا تفيض الصورة فتُولّد صفحةً بيضاء بعد كلّ صفحة
   const pageH=Math.floor(W*297/210)-2;
   const S=W/620;                              // البطاقة تُبنى بعرض 620 نقطة
-  const HEAD=Math.round(36*S), FOOT=Math.round(40*S);
-  const bodyH=pageH-HEAD-FOOT;
+  const HEAD=Math.round(44*S), FOOT=Math.round(44*S), TOPGAP=Math.round(10*S);
+  __pdfTitle=title||'';
+  const bodyH=pageH-HEAD-FOOT-TOPGAP;
   const g0=cv.getContext('2d');
   const bg=g0.getImageData(2,2,1,1).data;
   const bgcss='rgb('+bg[0]+','+bg[1]+','+bg[2]+')';
   // تمريرٌ أوّل: مواضع القطع، لنعرف عدد الصفحات قبل الرسم
-  const cuts=[]; let y=0;
+  const cuts=[]; let y=0; const B=cv.__brk||{clean:[],soft:[]};
+  const pick=(arr,lo,hi)=>{ let v=-1; for(const q of arr){ if(q>lo && q<=hi) v=q; } return v; };
   while(y<H && cuts.length<40){
     let end=Math.min(y+bodyH,H);
-    if(end<H) end=findCutRow(g0,W,y+Math.round(bodyH*0.55),end);
+    if(end<H){
+      let c=pick(B.clean, y+Math.round(bodyH*0.5), end);
+      if(c<0) c=pick(B.soft, y+Math.round(bodyH*0.6), end);
+      end = c>0 ? c : findCutRow(g0,W,y+Math.round(bodyH*0.55),end);
+    }
     cuts.push([y,end]); y=end;
   }
   // تمريرٌ ثانٍ: الرسم مع الترويسة والتذييل
@@ -4839,7 +4894,7 @@ async function shotToPages(innerHTML, title, sub, fmt){
     const c2=document.createElement('canvas'); c2.width=W; c2.height=pageH;
     const g=c2.getContext('2d');
     g.fillStyle=bgcss; g.fillRect(0,0,W,pageH);
-    g.drawImage(cv, 0,a,W,(z-a), 0,HEAD,W,(z-a));
+    g.drawImage(cv, 0,a,W,(z-a), 0,HEAD+TOPGAP,W,(z-a));
     drawPdfBands(g, W, pageH, HEAD, FOOT, S, i+1, cuts.length);
     pages.push(fmt==='jpeg' ? c2.toDataURL('image/jpeg',0.92) : c2.toDataURL('image/png'));
   });
