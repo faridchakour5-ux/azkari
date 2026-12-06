@@ -41,7 +41,7 @@
   @font-face{font-family:'PlexAr'; src:url('fonts/ui-600.woff2') format('woff2'); font-weight:600; font-display:swap;}
   @font-face{font-family:'PlexAr'; src:url('fonts/ui-700.woff2') format('woff2'); font-weight:700; font-display:swap;}
   @font-face{font-family:'AmiriQuran'; src:url('fonts/amiri-quran.woff2') format('woff2'); font-display:swap;}
-  @font-face{font-family:'Maghribi'; src:url('fonts/maghribi-5c3428a3.woff2') format('woff2'); font-display:swap;}
+  @font-face{font-family:'Maghribi'; src:url('fonts/maghribi-3af7c385.woff2') format('woff2'); font-display:swap;}
   /* أرقام الآيات فقط (0-9) بخطّ Reem Kufi (SIL OFL) — اختاره فريد، 19 أكتوبر 2026 */
   @font-face{font-family:'ReemKufiNum'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'fNaskh'; src:url('fonts/naskh.woff2') format('woff2'); font-display:swap;}
@@ -50,7 +50,7 @@
   @font-face{font-family:'fTajawal'; src:url('fonts/tajawal.woff2') format('woff2'); font-display:swap;}
   @font-face{font-family:'fRuqaa'; src:url('fonts/ruqaa.woff2') format('woff2'); font-display:swap;}
   /* حفص/نسخ (خط مجمع الملك فهد العثماني KFGQPC HAFS) بتشكيل أخضر: خط ملوّن (COLR) تُطبع فيه الحركات فقط بلون من لوحة الألوان */
-  @font-face{font-family:'NotoNaskhTashkeel'; src:url('fonts/naskh-tashkeel.woff2') format('woff2'); font-display:swap;}
+  @font-face{font-family:'NotoNaskhTashkeel'; src:url('fonts/naskh-tashkeel-376737ed.woff2') format('woff2'); font-display:swap;}
   /* الأرقام اللاتينيّة 0-9 في كلّ التطبيق بخطّ Reem Kufi (اختيار فريد 19 أكتوبر 2026؛ SIL OFL): تُعلَن بعد الخطوط الأصليّة فتغلب في نطاق الأرقام وحدَه ولا تمسّ حرفًا آخر */
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:400; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:600; font-display:swap; unicode-range:U+0030-0039;}
@@ -2051,6 +2051,30 @@
   .reset{color:var(--text-2); background:var(--rd-box); border:1px solid var(--line); border-radius:999px; padding:9px 20px; font-size:14.5px;}
   .reset:active{background:var(--accent-bg);}
 
+  /* مؤذّنُ كلّ صلاة */
+  .mz-per{margin:4px 12px 12px; padding:12px 13px 6px; border-radius:16px; background:var(--rd-box); border:1px solid var(--line);}
+  .mz-per-h b{display:block; font-size:15px; font-weight:800; color:var(--rd-ink);} .mz-per-h small{display:block; font-size:12.5px; color:var(--text-3); font-weight:600; margin:2px 0 6px;}
+  .mz-pr{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--line);}
+  .mz-pr > span{font-weight:800; font-size:15px; color:var(--rd-ink);}
+  .mz-pr select{max-width:190px; text-overflow:ellipsis;}
+  .mz-per-empty{font-size:12.5px; color:var(--text-3); padding:6px 0 4px;}
+
+  .adh-bg{margin:10px 12px 0; padding:12px 14px 10px; border:1px solid var(--line); border-radius:20px; background:var(--card); box-shadow:var(--shadow-1);}
+  .adh-bg-h{font-size:14.5px; font-weight:800; color:var(--rd-ink); margin-bottom:6px;}
+
+  /* شريطُ التبويب بألوان التطبيق (طلبُ فريد، 6 ديسمبر 2026): زمرّديٌّ بدل الرصاصيّ، وذهبيٌّ للتبويب المختار.
+     متغيّراتٌ خاصّةٌ به (‎--tb-*‎) لا ‎--tab-on-bg‎ الذي تستعمله دوائرُ أرقام الآيات في المصحف — فالمصحفُ لا يُمَسّ */
+  :root{ --tb-idle:rgba(6,61,48,.62); --tb-on:#0A5441; --tb-on-bg:rgba(11,87,66,.12); }
+  :root[data-bg="dark"]{ --tb-idle:rgba(205,239,224,.58); --tb-on:#34C77B; --tb-on-bg:rgba(52,199,123,.16); }
+  .tabbar{background:var(--card); border-top:0; box-shadow:0 -6px 18px rgba(6,61,48,.07);}
+  .tabbar::before{content:''; position:absolute; inset-inline:0; top:0; height:1.5px; background:linear-gradient(90deg,transparent,#D9B15C 25%,#D9B15C 75%,transparent); opacity:.75;}
+  .tab,.tab-m{color:var(--tb-idle);}
+  .tab span,.tab-m span{font-weight:700;}
+  .tab.on,.tab-m.on{color:var(--tb-on);}
+  .tab.on svg,.tab-m.on svg{background:var(--tb-on-bg); box-shadow:inset 0 0 0 1px rgba(217,177,92,.45);}
+  .tab.on span,.tab-m.on span{position:relative;}
+  .tab.on span::after,.tab-m.on span::after{content:''; position:absolute; left:50%; bottom:-5px; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:#D9B15C;}
+
 </style>
 </head>
 <body>
@@ -2120,10 +2144,15 @@
   </div>
   <div id="pt-note" class="pt-note" style="display:none"></div>
   <button type="button" class="adh-qibla" id="adh-qibla"><span class="aq-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z"/></svg></span><span class="aq-tx"><b>اتجاه القبلة</b><small>بوصلةٌ تدلّك على الكعبة المشرّفة</small></span><svg class="aq-go" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <div class="adh-bg"><div class="adh-bg-h">لون الخلفية</div><div class="swatches" id="bg-swatches-adh"></div></div>
   <div class="gtitle">المؤذّنون</div>
   <div class="muez" id="adh-muez">
     <div class="mz-note"><span class="mz-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></span><span><b>استمع ثم حمِّل</b><span id="mz-note-tx">استمع إلى المؤذّن، فإن أعجبك فحمِّله مرّةً واحدة على هاتفك: يُرفَع به الأذانُ في وقته ويعمل بعدها بلا إنترنت.</span></span></div>
     <div id="adhan-dl-list"></div>
+    <div class="mz-per native-only" id="mz-per" style="display:none">
+      <div class="mz-per-h"><b>مؤذّنٌ لكلّ صلاة</b><small>اختر لكلّ صلاةٍ مؤذّنًا ممّا حمّلتَه، أو اتركها على الصوت العامّ.</small></div>
+      <div id="mz-per-list"></div>
+    </div>
   </div>
   <div class="gtitle">الأذان</div>
   <div class="group">
@@ -3376,7 +3405,9 @@ function syncSeg(sel,key){ $$(sel+' button').forEach(b=> b.classList.toggle('on'
 bindSeg('#riwaya-seg','riwaya', applyRiwaya);
 bindSeg('#qcolor-seg','quranColor', applyQuranColor);
 function renderSwatches(){
-  const wrap=$('#bg-swatches'); if(!wrap) return; wrap.innerHTML='';
+  /* في الإعدادات وفي صفحة الأذان تحت زرّ القبلة (طلبُ فريد، 6 ديسمبر 2026) */
+  ['#bg-swatches','#bg-swatches-adh'].forEach(sel=>{
+  const wrap=$(sel); if(!wrap) return; wrap.innerHTML='';
   BG_LIST.forEach(b=>{
     const el=document.createElement('button');
     el.className='swatch'+(settings.bg===b.id?' on':'');
@@ -3384,6 +3415,7 @@ function renderSwatches(){
     /* اختيارٌ صريحٌ من صاحب الجهاز: يُثبَّت ولا يُنقض بوضع الهاتف بعدُ */
     el.onclick=()=>{ settings.bg=b.id; settings.bgPicked=true; saveSettings(); applyBg(); renderSwatches(); vibrate(6); };
     wrap.appendChild(el);
+  });
   });
 }
 /* كان ‎#font-seg‎ ثلاثَ درجاتٍ (صغير/متوسط/كبير) في الإعدادات وحدَها، وحلّ
@@ -4766,8 +4798,8 @@ $('#sharh-overlay') && $('#sharh-overlay').addEventListener('click', e=>{ if(e.t
 let __shotCss=null, __shotKey='';
 function quranFontFile(){
   const b=document.body;
-  if(b.classList.contains('qtashkeel')) return { f:'NotoNaskhTashkeel', u:'fonts/naskh-tashkeel.woff2' };
-  if(settings.riwaya==='warsh') return { f:'Maghribi', u:'fonts/maghribi-5c3428a3.woff2' };
+  if(b.classList.contains('qtashkeel')) return { f:'NotoNaskhTashkeel', u:'fonts/naskh-tashkeel-376737ed.woff2' };
+  if(settings.riwaya==='warsh') return { f:'Maghribi', u:'fonts/maghribi-3af7c385.woff2' };
   return { f:'AmiriQuran', u:'fonts/amiri-quran.woff2' };
 }
 async function fontDataUrl(u){
@@ -9826,7 +9858,7 @@ async function scheduleNativeNotifs(){
         /* الأذانُ عند دخول الوقت نفسِه — وهو المقصودُ الأوّل من التطبيق
            الأصليّ: يُرفع والتطبيقُ مغلقٌ والهاتفُ نائمٌ وبلا إنترنت. */
         /* الجدولُ يُسلَّم دائمًا إلى النظام (ويدجتُ الشاشة الرئيسيّة يقرؤه)؛ وعلَمُ enabled وحدَه يقرّر أيُسلَّح الأذانُ أم لا */
-        if(ADHAN_SVC) adhanTimes.push({ at:at.getTime(), name:nm, fajr:k==='fajr', label:fmtTime(at) });
+        if(ADHAN_SVC) adhanTimes.push({ at:at.getTime(), name:nm, fajr:k==='fajr', label:fmtTime(at), voice:adhanVoiceFor(k) });
         if(settings.adhan!==false){
           if(!ADHAN_SVC){
             notifs.push({ id:id++, channelId:'adhan_wadee', sound:'adhan_wadee',
@@ -9891,6 +9923,29 @@ const ADHAN_DL=[
   {id:'deghreri', name:'حمد الدغريري', mb:'2.0'},
   {id:'menshawy', name:'محمد المنشاوي', mb:'3.0'}
 ];
+/* مؤذّنُ كلّ صلاةٍ على حدة (طلبُ فريد، 6 ديسمبر 2026): settings.adhanVoiceBy = {fajr:'dl_makkah', …}؛ فارغٌ = الصوتُ العامّ */
+const PRAYER_KEYS=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+function adhanVoiceFor(k){
+  const v=(settings.adhanVoiceBy||{})[k]; if(!v) return '';
+  const st=__adhanState||{};
+  if(v==='wadee') return 'wadee';
+  if(v==='alt') return (ADHAN_ALT_NAME && st.altAvailable) ? 'alt' : '';
+  if(/^dl_[a-z0-9]{3,24}$/.test(v)) return (st.voices||[]).includes(v.slice(3)) ? v : '';
+  return '';
+}
+function paintPerPrayer(){
+  const box=$('#mz-per'), list=$('#mz-per-list'); if(!box||!list) return;
+  const st=__adhanState||{}, have=st.voices||[];
+  if(!adhanPlugin()){ box.style.display='none'; return; }
+  box.style.display='';
+  const opts=[['','الصوت العامّ'],['wadee','وادي اليمني']];
+  if(ADHAN_ALT_NAME && st.altAvailable) opts.push(['alt',ADHAN_ALT_NAME]);
+  ADHAN_DL.forEach(d=>{ if(have.includes(d.id)) opts.push(['dl_'+d.id, d.name.split(' — ')[0]]); });
+  const by=settings.adhanVoiceBy||{};
+  list.innerHTML=PRAYER_KEYS.map(([k,nm])=>'<div class="mz-pr"><span>'+nm+'</span><div class="selectwrap"><select data-k="'+k+'">'+
+    opts.map(([v,t])=>'<option value="'+v+'"'+((adhanVoiceFor(k)||'')===v?' selected':'')+'>'+escapeHtml(t)+'</option>').join('')+'</select></div></div>').join('')+
+    (have.length? '' : '<div class="mz-per-empty">حمِّل مؤذّنًا أو أكثر من القائمة أعلاه ليظهر هنا.</div>');
+}
 function adhanPref(){ const v=settings.adhanVoice; return v==='alt' ? 'alt' : (/^dl_[a-z0-9]{3,24}$/.test(v||'') ? v : 'wadee'); }
 function adhanVoice(){
   const v=adhanPref(), st=__adhanState||{};
@@ -9911,6 +9966,7 @@ function paintVoiceRow(){
     const nt=$('#mz-note-tx'); if(nt) nt.textContent = nat
       ? 'استمع إلى المؤذّن، فإن أعجبك فحمِّله مرّةً واحدة على هاتفك: يُرفَع به الأذانُ في وقته ويعمل بعدها بلا إنترنت.'
       : 'استمع إلى المؤذّنين هنا. واختيارُ المؤذّن وتحميلُه في تطبيق «صلاتي» على أندرويد، فيُرفَع به الأذانُ في وقته بلا إنترنت.';
+    try{ paintPerPrayer(); }catch(_){}
     list.innerHTML='';
     const rows=[{id:'wadee', name:'وادي اليمني', sub:'الصوتُ الافتراضيّ — في التطبيق دائمًا', src:'audio/adhan-wadee.mp3', base:true}]
       .concat(ADHAN_DL.map(d=>{ const [n,c]=d.name.split(' — '); return {id:d.id, name:n, city:c, mb:d.mb, src:(nat?'https://salatee.org/':'')+'adhan/'+d.id+'.m4a'}; }));
@@ -9940,6 +9996,14 @@ function paintVoiceRow(){
     try{ scheduleNativeNotifs(); }catch(e){}      // يُحفَظ الصوتُ في الجدول الأصليّ
     const P=adhanPlugin(); if(P) P.preview({ name:'', voice:adhanVoice() }).then(()=>showToast('يُرفع الأذان الآن — اضغط «إيقاف» في الإشعار لإسكاته', 4200)).catch(()=>{});
   });
+  const per=$('#mz-per-list');
+  if(per) per.addEventListener('change', e=>{
+    const sel=e.target.closest('select[data-k]'); if(!sel) return;
+    const by=Object.assign({}, settings.adhanVoiceBy||{}); if(sel.value) by[sel.dataset.k]=sel.value; else delete by[sel.dataset.k];
+    settings.adhanVoiceBy=by; saveSettings(); vibrate(6);
+    try{ scheduleNativeNotifs(); }catch(_){}
+    showToast('حُفظ: '+(PRAYER_KEYS.find(x=>x[0]===sel.dataset.k)||['',''])[1]+' — '+sel.options[sel.selectedIndex].text, 2600);
+  });
   const list=$('#adhan-dl-list'); if(!list) return;
   let mzAud=null, mzBtn=null;
   const mzStop=()=>{ if(mzAud){ try{ mzAud.pause(); }catch(_){} } if(mzBtn) mzBtn.classList.remove('playing'); mzBtn=null; };
@@ -9960,7 +10024,9 @@ function paintVoiceRow(){
     try{
       if(b.classList.contains('del')){
         __adhanState=await P.deleteVoice({id});
-        if(settings.adhanVoice==='dl_'+id){ settings.adhanVoice='wadee'; saveSettings(); try{ scheduleNativeNotifs(); }catch(_){} }
+        if(settings.adhanVoice==='dl_'+id){ settings.adhanVoice='wadee'; saveSettings(); }
+        { const by=settings.adhanVoiceBy||{}; Object.keys(by).forEach(k=>{ if(by[k]==='dl_'+id) delete by[k]; }); settings.adhanVoiceBy=by; saveSettings(); }
+        try{ scheduleNativeNotifs(); }catch(_){}
         paintVoiceRow(); showToast('حُذف المؤذّن من هاتفك',2500); return;
       }
       b.disabled=true; b.textContent='…جارٍ التحميل';

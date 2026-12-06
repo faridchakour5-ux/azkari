@@ -22,6 +22,7 @@ public class AdhanReceiver extends BroadcastReceiver {
 
   public static final String ACTION_FIRE = "app.salaty.twa.ADHAN_FIRE";
   public static final String EXTRA_NAME  = "name";
+  public static final String EXTRA_VOICE = "voice";   // مؤذّنُ هذه الصلاة إن اختاره المستخدم لها
   public static final String EXTRA_FAJR  = "fajr";
   public static final String EXTRA_KIND  = "kind";     // "pre" = تذكيرُ ما قبل الصلاة (لا أذان)
   public static final String EXTRA_TITLE = "title";
@@ -52,6 +53,8 @@ public class AdhanReceiver extends BroadcastReceiver {
             .setAction(AdhanService.ACTION_PLAY)
             .putExtra(AdhanService.EXTRA_NAME, name == null ? "" : name)
             .putExtra(AdhanService.EXTRA_FAJR, fajr);
+        String pv = intent == null ? null : intent.getStringExtra(EXTRA_VOICE);
+        if (pv != null && !pv.isEmpty()) svc.putExtra(AdhanService.EXTRA_VOICE, AdhanService.cleanVoice(pv));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
           ContextCompat.startForegroundService(app, svc);

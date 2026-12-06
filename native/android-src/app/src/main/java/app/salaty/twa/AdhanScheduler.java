@@ -68,14 +68,15 @@ public final class AdhanScheduler {
   }
 
   private static PendingIntent pending(Context c, String name, boolean fajr) {
-    return pending(c, name, fajr, null, null, null);
+    return pending(c, name, fajr, null, null, null, null);
   }
 
-  private static PendingIntent pending(Context c, String name, boolean fajr, String kind, String title, String body) {
+  private static PendingIntent pending(Context c, String name, boolean fajr, String kind, String title, String body, String voice) {
     Intent i = new Intent(c, AdhanReceiver.class)
         .setAction(AdhanReceiver.ACTION_FIRE)
         .putExtra(AdhanReceiver.EXTRA_NAME, name)
         .putExtra(AdhanReceiver.EXTRA_FAJR, fajr);
+    if (voice != null && !voice.isEmpty()) i.putExtra(AdhanReceiver.EXTRA_VOICE, voice);
     if (kind != null) {
       i.putExtra(AdhanReceiver.EXTRA_KIND, kind).putExtra(AdhanReceiver.EXTRA_TITLE, title == null ? "" : title)
           .putExtra(AdhanReceiver.EXTRA_BODY, body == null ? "" : body);
@@ -97,7 +98,7 @@ public final class AdhanScheduler {
     long bestAt = Long.MAX_VALUE;
     String bestName = "";
     boolean bestFajr = false;
-    String bestKind = null, bestTitle = null, bestBody = null;
+    String bestKind = null, bestTitle = null, bestBody = null, bestVoice = null;
 
     if (enabled(c)) {
       JSONArray list = times(c);
@@ -110,6 +111,7 @@ public final class AdhanScheduler {
         bestAt   = at;
         bestName = o.optString("name", "");
         bestFajr = o.optBoolean("fajr", false);
+        bestVoice = o.optString("voice", "");
       }
     }
     /* تذكيرُ ما قبل الصلاة بعشر دقائق: مستقلٌّ عن تفعيل الأذان، وأقربُ المنبّهين يُسلَّح أوّلًا. كان يمرّ عبر
@@ -120,12 +122,12 @@ public final class AdhanScheduler {
       if (o == null) continue;
       long at = o.optLong("at", 0L);
       if (at <= now + 1000L || at >= bestAt) continue;
-      bestAt = at; bestKind = "pre"; bestName = ""; bestFajr = false;
+      bestAt = at; bestKind = "pre"; bestName = ""; bestFajr = false; bestVoice = null;
       bestTitle = o.optString("title", ""); bestBody = o.optString("body", "");
     }
     if (bestAt == Long.MAX_VALUE) return;
 
-    PendingIntent p = pending(c, bestName, bestFajr, bestKind, bestTitle, bestBody);
+    PendingIntent p = pending(c, bestName, bestFajr, bestKind, bestTitle, bestBody, bestVoice);
     try {
       if (canExact(c)) {
         /* setAlarmClock أقوى منبّهٍ في أندرويد: يوقظ الهاتفَ من الخمول العميق، ولا تُؤخّره

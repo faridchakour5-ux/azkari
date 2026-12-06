@@ -86,6 +86,8 @@ public class AdhanPlugin extends Plugin {
         e.put("name", o.optString("name", ""));
         e.put("fajr", o.optBoolean("fajr", false));
         e.put("label", o.optString("label", ""));      // الوقتُ كما يعرضه التطبيق (للويدجت)
+        String pv = o.optString("voice", "");           // مؤذّنُ هذه الصلاة (فارغ = الصوتُ العامّ)
+        if (!pv.isEmpty()) e.put("voice", AdhanService.cleanVoice(pv));
         clean.put(e);
       }
 
