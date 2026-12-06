@@ -30,6 +30,7 @@ public class AdhanReceiver extends BroadcastReceiver {
   @Override
   public void onReceive(Context context, Intent intent) {
     Context app = context.getApplicationContext();
+    if (intent != null && AdhanService.ACTION_STOP.equals(intent.getAction())) { AdhanService.stopNow(app); return; }   // زرُّ «إيقاف» في الإشعار
     if (intent != null && "pre".equals(intent.getStringExtra(EXTRA_KIND))) {
       try { showPre(app, intent.getStringExtra(EXTRA_TITLE), intent.getStringExtra(EXTRA_BODY)); } catch (Exception ignored) {}
       try { AdhanScheduler.arm(app); } catch (Exception ignored) {}

@@ -170,8 +170,7 @@ public class AdhanPlugin extends Plugin {
   @PluginMethod
   public void stop(PluginCall call) {
     try {
-      getContext().startService(new Intent(getContext(), AdhanService.class)
-          .setAction(AdhanService.ACTION_STOP));
+      AdhanService.stopNow(getContext());
     } catch (Exception ignored) {}
     call.resolve();
   }

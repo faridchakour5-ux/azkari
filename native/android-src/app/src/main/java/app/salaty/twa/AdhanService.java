@@ -63,6 +63,17 @@ public class AdhanService extends Service {
   private int busyTicks = 0, stallTicks = 0, lastPos = -1, snapTicks = 0;
   private android.content.BroadcastReceiver screenRx;
 
+  /* الخدمةُ الجارية: يوقفها زرُّ «إيقاف» في الإشعار (عبر AdhanReceiver) وزرُّ صفحة الأذان مباشرةً،
+     بلا إعادة تشغيلٍ للخدمة (كان زرُّ الإشعار لا يعمل على بعض الهواتف — شكوى فريد، 6 ديسمبر 2026) */
+  private static AdhanService running;
+  static void stopNow(Context c) {
+    log(c, "stop-btn");
+    final AdhanService s = running;
+    if (s != null) { s.handler.post(() -> { try { s.stopEverything(); } catch (Exception ignored) {} }); return; }
+    try { c.stopService(new Intent(c, AdhanService.class)); } catch (Exception ignored) {}
+    try { android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE); if (nm != null) nm.cancel(NOTIF_ID); } catch (Exception ignored) {}
+  }
+
   /** سجلُّ تشخيصٍ قصير (آخر 40 سطرًا) يُعرَض في الإعدادات: لمعرفة سببِ انقطاعِ الأذان على بعض الهواتف */
   static void log(Context c, String m) {
     try {
@@ -89,6 +100,7 @@ public class AdhanService extends Service {
       stopEverything();
       return START_NOT_STICKY;
     }
+    running = this;
 
     String name = intent == null ? "" : intent.getStringExtra(EXTRA_NAME);
     voiceOverride = intent == null ? null : intent.getStringExtra(EXTRA_VOICE);
@@ -136,12 +148,12 @@ public class AdhanService extends Service {
 
     Intent open = new Intent(this, MainActivity.class)
         .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-    Intent stop = new Intent(this, AdhanService.class).setAction(ACTION_STOP);
+    Intent stop = new Intent(this, AdhanReceiver.class).setAction(ACTION_STOP);
 
     int f = PendingIntent.FLAG_UPDATE_CURRENT;
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) f |= PendingIntent.FLAG_IMMUTABLE;
     PendingIntent piOpen = PendingIntent.getActivity(this, 1, open, f);
-    PendingIntent piStop = PendingIntent.getService(this, 2, stop, f);
+    PendingIntent piStop = PendingIntent.getBroadcast(this, 2, stop, f);
 
     String title = name.isEmpty() ? "الأذان" : ("حان وقتُ صلاة " + name);
     String body  = (fajr ? "الصلاةُ خيرٌ من النوم" : "حيَّ على الصلاة · حيَّ على الفلاح") + (volStop() ? " — اضغط «خفض الصوت» للإيقاف" : "");
@@ -450,6 +462,7 @@ public class AdhanService extends Service {
 
   @Override
   public void onDestroy() {
+    if (running == this) running = null;
     stopEverything();
     super.onDestroy();
   }
