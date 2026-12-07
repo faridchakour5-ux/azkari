@@ -1899,6 +1899,8 @@
   #s-adhan .locbtn{position:relative; z-index:1; margin:-22px 12px 0; width:calc(100% - 24px); padding:15px; border-radius:18px; font-size:15px; font-weight:700; background:var(--card); box-shadow:var(--shadow-1);}
   #s-adhan .prayerbar[style*="flex"]{display:block!important;}
   #s-adhan .prayerbar{margin:-24px 12px 0; padding:0; background:transparent; position:relative; z-index:1;}
+  #s-adhan .adh-since{margin:-24px 12px 0; z-index:2;}
+  #s-adhan .adh-since:not([style*="none"]) + .prayerbar{margin-top:12px;}
   #s-adhan .prayerbar .next{position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:24px; box-shadow:0 10px 30px rgba(6,61,48,.14); padding:20px 16px 16px; overflow:hidden;}
   #s-adhan .prayerbar .next::before{content:''; position:absolute; inset-inline:0; top:0; height:3px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent);}
   #s-adhan .prayerbar .next > span:first-of-type{order:-1; font-size:13px; color:var(--text-3);}
@@ -1922,6 +1924,21 @@
   #s-adhan .prayerbar .t.next-p .nm::before{content:''; display:inline-block; width:8px; height:8px; margin-inline-end:9px; border-radius:50%; background:#D9B15C; vertical-align:2px;}
   #s-adhan .pt-note{margin:10px 22px 0; text-align:center;}
   #s-adhan .gtitle{margin-top:22px;}
+  /* عدٌّ تنازليٌّ لنصف الساعة الأولى من وقت الصلاة (طلبُ فريد، 7 ديسمبر 2026) */
+  .adh-since{position:relative; margin:14px 12px 0; padding:16px 16px 14px; border-radius:22px; background:var(--card); border:1px solid rgba(201,160,79,.45); box-shadow:var(--shadow-1); text-align:center; overflow:hidden;}
+  .adh-since::before{content:''; position:absolute; inset:0 0 auto 0; height:3px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent);}
+  .adh-since .as-top{display:flex; align-items:center; gap:14px; text-align:start;}
+  .adh-since .as-ring{position:relative; flex:0 0 auto; width:86px; height:86px;}
+  .adh-since .as-ring svg{width:86px; height:86px; transform:rotate(-90deg);}
+  .adh-since .as-ring circle{fill:none; stroke-width:6;} .adh-since .as-ring .bg{stroke:rgba(201,160,79,.18);} .adh-since .as-ring .fg{stroke:#C9A04F; stroke-linecap:round; transition:stroke-dashoffset 1s linear;}
+  .adh-since .as-clock{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'ReemKufiNum','PlexAr',sans-serif; font-size:21px; font-weight:700; color:var(--rd-ink,#0A5441); direction:ltr; font-variant-numeric:tabular-nums;}
+  .adh-since .as-t{flex:1; min-width:0;} .adh-since .as-t b{display:block; font-size:17px; color:var(--rd-ink,#0A5441); font-weight:800;}
+  .adh-since .as-t small{display:block; margin-top:3px; font-size:13px; color:var(--text-2); font-weight:600;}
+  .adh-since .as-t .as-pill{display:inline-block; margin-top:7px; padding:3px 11px; border-radius:20px; font-size:12px; font-weight:800; color:var(--c-repeat); background:var(--c-repeat-bg);}
+  .adh-since .as-aya{margin:12px 0 0; padding-top:10px; border-top:1px solid var(--line); font-family:'AmiriQuran',serif; font-size:19px; line-height:2; color:#0A5441;}
+  body.riw-warsh .adh-since .as-aya{font-family:'Maghribi','AmiriQuran',serif; font-size:22px;}
+  :root[data-bg="dark"] .adh-since .as-aya{color:#35B087;}
+  .adh-since .as-aya small{display:block; font-family:'PlexAr',sans-serif; font-size:11.5px; color:var(--text-3); line-height:1.4;}
   .adh-live{display:flex; align-items:center; gap:12px; margin:14px 12px 0; padding:14px 16px; border-radius:20px; color:#FBF3DF; background:linear-gradient(160deg,#0E6B52,#063D30); box-shadow:inset 0 -3px 0 #D9B15C, 0 8px 24px rgba(6,61,48,.25);}
   .adh-live .al-t{flex:1; line-height:1.4;} .adh-live b{display:block; font-size:16px;} .adh-live small{font-size:12.5px; opacity:.85;}
   .adh-live button{border:0; border-radius:14px; padding:11px 18px; font:inherit; font-weight:800; font-size:15px; background:#FBF3DF; color:#063D30;}
@@ -2179,6 +2196,7 @@
 <section id="s-adhan" class="screen active">
   <div class="head"><h1>الأذان</h1><div class="az-source" id="adh-date"></div></div>
   <button class="locbtn b-blue" id="loc-btn"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>تفعيل مواقيت الصلاة حسب موقعك</button>
+  <div class="adh-since" id="adh-since" style="display:none" aria-live="polite"></div>
   <div id="prayer-bar" class="prayerbar" style="display:none"></div>
   <div class="adh-live" id="adh-live" style="display:none">
     <div class="al-t"><b>الأذانُ يُرفَع الآن</b><small>اضغط لإيقافه</small></div>
@@ -10290,6 +10308,40 @@ function adhClock(){
   }catch(e){}
 }
 setInterval(adhClock, 1000);
+/* «دخل وقتُ الصلاة»: عدٌّ تنازليٌّ لنصف الساعة الأولى بعد الأذان، ثم يختفي (طلبُ فريد، 7 ديسمبر 2026).
+   «إنّ الصلاة كانت على المؤمنين كتابًا موقوتًا» — النساء 103، مقتطعةٌ حرفيًّا من نصّ المصحف في التطبيق. */
+const ADH_SINCE_MIN=30;
+const AYA_MAWQUT={"hafs": "إِنَّ ٱلصَّلَوٰةَ كَانَتۡ عَلَى ٱلۡمُؤۡمِنِينَ كِتَٰبٗا مَّوۡقُوتٗا", "warsh": "إِنَّ اَ۬لصَّلَوٰةَ كَانَتْ عَلَى اَ۬لْمُومِنِينَ كِتَٰباٗ مَّوْقُوتاٗ"};
+const SINCE_NAMES={fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+function adhSince(){
+  const box=$('#adh-since'); if(!box) return;
+  let hit=null;
+  try{
+    const g=geoStore(); const now=new Date();
+    if(g){
+      const pt=prayerToday || computePrayers(g.lat,g.lng,now);
+      for(const k of ['fajr','dhuhr','asr','maghrib','isha']){ const t=pt&&pt[k]; if(t && now>=t && now-t < ADH_SINCE_MIN*60000) hit={k, t}; }
+    }
+  }catch(e){ hit=null; }
+  if(!hit){ if(box.style.display!=='none'){ box.style.display='none'; box.innerHTML=''; delete box.dataset.k; } return; }
+  const now=new Date(), el=now-hit.t, left=Math.max(0, ADH_SINCE_MIN*60000-el);
+  if(box.dataset.k!==hit.k+'|'+hit.t.getTime()){
+    box.dataset.k=hit.k+'|'+hit.t.getTime();
+    const ar=settings.riwaya==='warsh' ? AYA_MAWQUT.warsh : AYA_MAWQUT.hafs, L=uiLang();
+    const FR_N={fajr:'Fajr',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'}, EN_N=FR_N;
+    box.innerHTML='<div class="as-top"><div class="as-ring"><svg viewBox="0 0 86 86"><circle class="bg" cx="43" cy="43" r="37"/><circle class="fg" cx="43" cy="43" r="37"/></svg><span class="as-clock" data-noi18n></span></div>'+
+      '<div class="as-t"><b data-noi18n>'+(L==='fr'?'C’est l’heure de '+FR_N[hit.k]:L==='en'?'It is time for '+EN_N[hit.k]:'دخل وقتُ صلاة '+SINCE_NAMES[hit.k])+'</b><small class="as-ago" data-noi18n></small><span class="as-pill" data-noi18n>'+(L==='fr'?'La prière à son heure':L==='en'?'Prayer on time':'الصلاةُ في أوّل وقتها')+'</span></div></div>'+
+      '<div class="as-aya" data-noi18n>﴿'+escapeHtml(ar)+'﴾<small>النساء 103</small></div>';
+    box.style.display='';
+  }
+  const C=2*Math.PI*37, fg=box.querySelector('.fg');
+  if(fg){ fg.style.strokeDasharray=C; fg.style.strokeDashoffset=C*(1-left/(ADH_SINCE_MIN*60000)); }
+  const s=Math.ceil(left/1000), mm=Math.floor(s/60), ss=s%60;
+  const ck=box.querySelector('.as-clock'); if(ck) ck.textContent=String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+  const m=Math.floor(el/60000), L=uiLang(), ag=box.querySelector('.as-ago');   // اللغةُ تُقرأ هنا وفي الرسم
+  if(ag) ag.textContent = L==='fr' ? (m<1?'L’adhan vient d’être appelé':'Adhan il y a '+m+' min') : L==='en' ? (m<1?'The adhan was just called':'Adhan '+m+' min ago') : (m<1?'رُفع الأذانُ الآن':'مضت '+(m===1?'دقيقةٌ واحدة':m===2?'دقيقتان':(m+' '+(m<=10?'دقائق':'دقيقة')))+' على الأذان');
+}
+setInterval(()=>{ try{ if($('#s-adhan').classList.contains('active') && !document.hidden) adhSince(); }catch(e){} }, 1000);
 function adhPaintDate(){
   const el=$('#adh-date'); if(!el) return;
   const d=new Date(), L=uiLang(), loc=(L==='fr'?'fr-FR':L==='en'?'en-GB':'ar-MA')+'-u-nu-latn';
