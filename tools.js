@@ -76,6 +76,9 @@ html[lang="ar"] .tl-top::before{transform:scaleX(-1);}
 .tl-top .tl-title{position:relative; color:#fff; font-size:20px;}
 .tl-back{border:1px solid var(--line); background:var(--card); color:var(--text); width:40px; height:40px; border-radius:50%; font:inherit; font-size:20px; display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
 .tl-title{font-size:18px; font-weight:800; color:var(--text); flex:1;}
+.tl-ov::after{content:''; position:absolute; top:96px; left:0; right:0; height:min(118vw,620px); z-index:5; pointer-events:none; mix-blend-mode:multiply; background-color:#B8892E; opacity:.12; -webkit-mask:url(icons/adhan-zellige-mask.webp) center top/100% auto no-repeat; mask:url(icons/adhan-zellige-mask.webp) center top/100% auto no-repeat;}
+html[data-bg="sepia"] .tl-ov::after{background-color:#A8792A;}
+html[data-bg="dark"] .tl-ov::after{background-color:#D9B15C; opacity:.09; mix-blend-mode:screen;}
 .tl-body{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px max(10px, env(safe-area-inset-left), env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom,0px));}
 .tl-card{background:var(--card); border-radius:18px; padding:15px 14px; margin:0 0 12px; border:1px solid var(--line); box-shadow:var(--shadow-1);}
 .tl-card h3{margin:0 0 8px; font-size:15.5px; font-weight:800; color:var(--accent);}
