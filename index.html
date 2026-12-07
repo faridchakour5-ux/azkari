@@ -1903,9 +1903,9 @@
   /* رسمةُ الزليج (تصميمُ فريد) خلفيّةً خفيفةً بلونٍ واحد لصفحة الأذان */
   #s-adhan{position:relative; isolation:isolate;}
   #s-adhan::before{content:''; position:absolute; top:150px; left:0; right:0; height:min(118vw,620px); z-index:5; pointer-events:none; mix-blend-mode:multiply;
-    background-color:#0A5441; opacity:.07;
+    background-color:#B8892E; opacity:.12;
     -webkit-mask:url(icons/adhan-zellige-mask.webp) center top/100% auto no-repeat; mask:url(icons/adhan-zellige-mask.webp) center top/100% auto no-repeat;}
-  html[data-bg="sepia"] #s-adhan::before{background-color:#5A3E1B; opacity:.07;}
+  html[data-bg="sepia"] #s-adhan::before{background-color:#A8792A; opacity:.12;}
   html[data-bg="dark"] #s-adhan::before{background-color:#D9B15C; opacity:.09; mix-blend-mode:screen;}
   #s-adhan .adh-since:not([style*="none"]) + .prayerbar{margin-top:12px;}
   #s-adhan .prayerbar .next{position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; background:var(--card); border:1px solid var(--line); border-radius:24px; box-shadow:0 10px 30px rgba(6,61,48,.14); padding:20px 16px 16px; overflow:hidden;}
