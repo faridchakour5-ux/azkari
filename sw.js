@@ -1,5 +1,5 @@
 /* صلاتي — service worker v256 */
-const CACHE = 'azkari-v406';
+const CACHE = 'azkari-v407';
 const ASSETS = [
   './',
   './index.html',
@@ -81,6 +81,7 @@ const ASSETS = [
   './fonts/ruqaa.woff2',
   './icons/icon-192.png',
   './icons/drawer-zellige.png',
+  './icons/adhan-zellige-mask.webp',
   './icons/icon-512.png',
   './icons/icon-180.png',
   './icons/maskable-512.png'
