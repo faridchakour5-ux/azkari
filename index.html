@@ -1895,6 +1895,10 @@
   /* ===== صفحة الأذان (أمرٌ من فريد، 6 ديسمبر 2026): الصلاةُ القادمةُ بعدٍّ تنازليّ، والصلواتُ الخمس، وإعداداتُ الأذان ===== */
   #s-adhan .head h1{position:relative; color:#fff; margin:30px 0 6px; font-size:clamp(28px,8vw,36px); line-height:1.3; font-weight:800;}
   #s-adhan .az-source{position:relative; color:rgba(255,255,255,.88); font-size:14px; font-weight:500;}
+  #s-adhan #adh-date{color:#E6C377; font-weight:600;}
+  #s-adhan #adh-date .ad-sep{opacity:.6;}
+  #s-adhan #adh-date .ad-ev{display:flex; width:fit-content; align-items:center; gap:6px; margin-top:9px; padding:5px 12px; border-radius:999px; background:rgba(217,177,92,.16); box-shadow:inset 0 0 0 1px rgba(217,177,92,.45); color:#F1D58F; font-size:13px; font-weight:700;}
+  #s-adhan #adh-date .ad-ev svg{flex:none; color:#D9B15C;}
   #s-adhan .head{margin:0 0 6px; padding-bottom:34px;}
   #s-adhan .locbtn{position:relative; z-index:1; margin:-22px 12px 0; width:calc(100% - 24px); padding:15px; border-radius:18px; font-size:15px; font-weight:700; background:var(--card); box-shadow:var(--shadow-1);}
   #s-adhan .prayerbar[style*="flex"]{display:block!important;}
@@ -10317,7 +10321,7 @@ function adhClock(){
 setInterval(adhClock, 1000);
 /* «دخل وقتُ الصلاة»: عدٌّ تنازليٌّ لنصف الساعة الأولى بعد الأذان، ثم يختفي (طلبُ فريد، 7 ديسمبر 2026).
    «إنّ الصلاة كانت على المؤمنين كتابًا موقوتًا» — النساء 103، مقتطعةٌ حرفيًّا من نصّ المصحف في التطبيق. */
-const ADH_SINCE_MIN=30;
+const ADH_SINCE_MIN=45;
 const AYA_MAWQUT={"hafs": "إِنَّ ٱلصَّلَوٰةَ كَانَتۡ عَلَى ٱلۡمُؤۡمِنِينَ كِتَٰبٗا مَّوۡقُوتٗا", "warsh": "إِنَّ اَ۬لصَّلَوٰةَ كَانَتْ عَلَى اَ۬لْمُومِنِينَ كِتَٰباٗ مَّوْقُوتاٗ"};
 const SINCE_NAMES={fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
 function adhSince(){
@@ -10355,8 +10359,32 @@ function adhPaintDate(){
   let g='', h='';
   try{ g=new Intl.DateTimeFormat(loc,{weekday:'long',day:'numeric',month:'long'}).format(d); }catch(e){}
   try{ h=new Intl.DateTimeFormat((L==='fr'?'fr':L==='en'?'en':'ar')+'-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(d); }catch(e){}
-  el.textContent=g+(h?' · '+h:'');
+  el.innerHTML='<span class="ad-g">'+escapeHtml(g)+'</span>'+(h?'<span class="ad-sep"> · </span><span class="ad-h">'+escapeHtml(h)+'</span>':'')+adhNextOccasion(L);
 }
+/* المناسبةُ القادمة تحت التاريخ (طلبُ فريد، 7 ديسمبر 2026): بتقويم أمّ القرى مع «تعديل اليوم الهجريّ» (az_hj_adj) */
+function adhNextOccasion(L){
+  let adj=0; try{ const v=store.get('az_hj_adj',0); adj=(v===-1||v===1)?v:0; }catch(e){}
+  let fmt; try{ fmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric'}); }catch(e){ return ''; }
+  const hmd=dt=>{ const p={}; fmt.formatToParts(new Date(dt.getTime()+adj*864e5)).forEach(x=>{ if(x.type==='day'||x.type==='month') p[x.type]=parseInt(x.value,10); }); return p; };
+  const EV=[[9,1,'رمضان','Ramadan','Ramadan'],[10,1,'عيد الفطر','l’Aïd al-Fitr','Eid al-Fitr'],[12,9,'يوم عرفة','le jour de ‘Arafa','the Day of Arafah'],
+            [12,10,'عيد الأضحى','l’Aïd al-Adha','Eid al-Adha'],[1,1,'رأس السنة الهجريّة','le Nouvel An de l’Hégire','the Islamic New Year'],[1,10,'عاشوراء','‘Achoura','Ashura']];
+  const nm=e=>L==='fr'?e[3]:L==='en'?e[4]:e[2];
+  const base=new Date(); base.setHours(12,0,0,0);
+  const t=hmd(base); let pre='';
+  if(t.month===9){ pre=L==='fr'?('Jour '+t.day+' de Ramadan'):L==='en'?('Day '+t.day+' of Ramadan'):('اليوم '+t.day+' من رمضان'); }
+  for(let i=0;i<400;i++){
+    const d=new Date(base.getTime()+i*864e5), h=hmd(d), e=EV.find(x=>x[0]===h.month&&x[1]===h.day);
+    if(!e) continue;
+    if(i===0 && e[0]===9) continue;
+    let txt;
+    if(i===0) txt=L==='fr'?('Aujourd’hui : '+nm(e)):L==='en'?('Today: '+nm(e)):('اليوم '+nm(e));
+    else if(i===1) txt=L==='fr'?('Demain : '+nm(e)):L==='en'?('Tomorrow: '+nm(e)):('غدًا '+nm(e));
+    else txt=L==='fr'?(i+' jours avant '+nm(e)):L==='en'?(i+' days until '+nm(e)):('بقي '+i+' '+(i<=10?'أيّام':'يومًا')+' على '+nm(e));
+    return '<span class="ad-ev">'+CRESCENT_SVG+'<span>'+escapeHtml(pre?pre+' · '+txt:txt)+'</span></span>';
+  }
+  return '';
+}
+const CRESCENT_SVG='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M14.5 2.5a9.5 9.5 0 1 0 7 15.9A8 8 0 1 1 14.5 2.5z"/></svg>';
 /* الأذانُ يُرفَع: شريطٌ في صفحة الأذان بزرّ إيقاف (يعمل وإن لم يظهر زرُّ الإشعار) */
 function adhLive(on){
   const b=$('#adh-live'); if(b) b.style.display=on?'':'none';
@@ -10364,6 +10392,7 @@ function adhLive(on){
 (function(){ const b=document.getElementById('adh-stop'); if(b) b.addEventListener('click', async()=>{
   vibrate(10); try{ const P=adhanPlugin(); if(P && P.stop) await P.stop(); }catch(e){} adhLive(false); showToast('أُوقف الأذان', 2000); }); })();
 setTimeout(()=>{ try{ adhPaintDate(); }catch(e){} }, 0);
+try{ new MutationObserver(()=>{ try{ adhPaintDate(); }catch(e){} }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']}); }catch(e){}
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tickPrayerBar(); });
 function autoTimeByPrayer(pt){
   // لا نُبدّل التبويب إلا إذا كان المستخدم في الصباح أو المساء أصلًا
