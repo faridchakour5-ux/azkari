@@ -7,7 +7,7 @@ const OUT = 'store/screenshots-ar/', BASE = 'http://localhost:8123/';
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] });
 const ctx = await b.newContext({ viewport: { width: 412, height: 824 }, deviceScaleFactor: 2, locale: 'ar-MA', timezoneId: 'Africa/Casablanca',
   geolocation: { latitude: 33.5731, longitude: -7.5898 }, permissions: ['geolocation'] });
-await ctx.addInitScript(() => { try { localStorage.setItem('az_onb', 'true'); Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} });   // standalone: لا تظهر بطاقةُ «ثبِّت التطبيق»
+await ctx.addInitScript(() => { try { localStorage.setItem('az_onb', 'true'); localStorage.setItem('az_qhint', '99'); Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} });   // standalone: لا تظهر بطاقةُ «ثبِّت التطبيق»
 const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
 const wait = ms => p.waitForTimeout(ms);
 const shot = async n => { await p.screenshot({ path: OUT + n + '.png' }); console.log('✓', n); };
@@ -16,7 +16,7 @@ const Q = '#042A21';
 const qcss = `:root{--qtext:${Q} !important}`;
 
 await p.goto(BASE + 'index.html'); await wait(2500);
-await p.evaluate(() => { store.set('az_geo', { lat: 33.5731, lng: -7.5898, t: Date.now() }); settings.riwaya = 'warsh'; settings.wirdMode = 'mushaf'; saveSettings(); });
+await p.evaluate(() => { store.set('az_geo', { lat: 33.5731, lng: -7.5898, t: Date.now() }); settings.riwaya = 'warsh'; settings.wirdMode = 'mushaf'; settings.bg = 'soft'; settings.bgPicked = true; saveSettings(); });
 await p.reload(); await wait(3000);
 // 1) القرآن بورش
 await tab('s-wird'); await wait(2500);
@@ -44,5 +44,5 @@ await p.goto(BASE + 'khayr.html'); await wait(1500);
 await p.addStyleTag({ content: qcss + '.q{color:' + Q + ' !important}' }); await wait(300); await shot('07-khayr');
 // 8) الوقف والابتداء
 await p.goto(BASE + 'waqf.html#warsh'); await wait(1500);
-await p.addStyleTag({ content: qcss }); await wait(300); await shot('08-waqf');
+await p.addStyleTag({ content: qcss }); await wait(300); await p.screenshot({ path: 'store/screenshots-extra/08-waqf.png' }); console.log('✓ 08-waqf (extra: حدُّ Play ثماني لقطات)');
 console.log(errs); await b.close();
