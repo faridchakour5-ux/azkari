@@ -1905,6 +1905,9 @@
   #s-adhan .prayerbar{margin:-24px 12px 0; padding:0; background:transparent; position:relative; z-index:1;}
   #s-adhan .adh-since{margin:-24px 12px 0; z-index:2;}
   /* رسمةُ الزليج (تصميمُ فريد) خلفيّةً خفيفةً بلونٍ واحد لصفحة الأذان */
+  /* الخطُّ الذهبيّ المتلاشي على بطاقة المشغّل وبطاقة الآية وشريط التحفيظ (طلبُ فريد، 8 ديسمبر 2026) */
+  .reciter-player,.hz-aya,#hz-dock .hifz-pill{position:relative;}
+  :is(.reciter-player,.hz-aya,.hifz-pill)::before{content:''; position:absolute; top:0; left:18px; right:18px; height:2.5px; border-radius:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent); pointer-events:none; z-index:1;}
   :is(#s-adhan,#s-azkar){position:relative; isolation:isolate;}
   :is(#s-adhan,#s-azkar)::before{content:''; position:absolute; top:150px; left:0; right:0; height:min(118vw,620px); z-index:5; pointer-events:none; mix-blend-mode:multiply;
     background-color:#B8892E; opacity:.12;
@@ -3780,7 +3783,7 @@ adhanToggle.addEventListener('change', ()=>{
 
 const volStopToggle = $('#adhan-volstop-toggle');
 if(volStopToggle){
-  volStopToggle.checked = settings.adhanVolStop!==false;      // افتراضًا: «خفض الصوت» يوقف الأذان (أمرٌ من فريد، 21 أكتوبر 2026)
+  volStopToggle.checked = settings.adhanVolStop===true;      // افتراضًا: «خفض الصوت» يخفّض صوتَ الأذان ولا يوقفه (أمرٌ من فريد، 8 ديسمبر 2026)
   volStopToggle.addEventListener('change', ()=>{
     settings.adhanVolStop = volStopToggle.checked; saveSettings(); vibrate(6);
     try{ scheduleNativeNotifs(); }catch(e){}
@@ -10028,7 +10031,7 @@ async function scheduleNativeNotifs(){
       /* المواقيتُ تُحسَب هنا بـ adhan.min.js — مصدرٌ واحدٌ لا يَختلف عمّا يَراه
          المستخدمُ في شريط المواقيت — وتُسلَّم إلى النظام أرقامًا مطلقة. */
       try{
-        __adhanState = await ADHAN_SVC.setSchedule({ times: adhanTimes, pre: preList, enabled: settings.adhan!==false, volStop: settings.adhanVolStop!==false, voice: adhanPref() });
+        __adhanState = await ADHAN_SVC.setSchedule({ times: adhanTimes, pre: preList, enabled: settings.adhan!==false, volStop: settings.adhanVolStop===true, voice: adhanPref() });
         paintAdhanNote(); paintVoiceRow();
       }catch(e){}
     }

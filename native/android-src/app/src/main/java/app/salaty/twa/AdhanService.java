@@ -351,7 +351,7 @@ public class AdhanService extends Service {
      (الجلسةُ تُنشأ دائمًا، وإلّا ذهب الزرُّ إلى صوت الوسائط ولم يتغيّر الأذان — شكوى فريد، 4 ديسمبر 2026). */
   /** خيارٌ في الإعدادات (مفعَّلٌ افتراضيًّا): خفضُ الصوت يوقف الأذان بدل أن يخفّضه. */
   private boolean volStop() {
-    try { return AdhanScheduler.prefs(this).getBoolean("vol_stop", true); } catch (Exception e) { return true; }
+    try { return AdhanScheduler.prefs(this).getBoolean("vol_stop", false); } catch (Exception e) { return false; }
   }
 
   /* حارسُ الاستمرار: لا نُوقف الأذانَ مؤقّتًا أبدًا (لا زرَّ إيقافٍ مؤقّت)، فإن وُجد المُشغِّلُ واقفًا وهو لم يَنتهِ فالسببُ من النظام
