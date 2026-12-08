@@ -73,7 +73,7 @@
     --tscale:1;
     /* default palette: sepia (ورقية) */
     --bg:#EFE6D4; --group:#EFE6D4; --card:#F6EDDB; --card-2:#F6EDDB;
-    --text:#3A352E; --text-2:rgba(58,53,46,.58); --text-3:rgba(58,53,46,.3);
+    --text:#3A352E; --text-2:rgba(58,53,46,.73); --text-3:rgba(58,53,46,.56);
     --sep:rgba(58,53,46,.16); --fill:rgba(120,105,80,.18); --fill-2:rgba(120,105,80,.12);
     --blur:rgba(239,230,212,.82); --accent:#2F9E44; --accent-2:#28893B; --accent-bg:rgba(47,158,68,.15); --accent-txt:#1F7A33;
     /* design tokens: élévation, lignes, tab bar */
@@ -90,14 +90,14 @@
   }
   :root[data-bg="white"]{
     --bg:#F2F2F7; --group:#F2F2F7; --card:#FAFAF8; --card-2:#FAFAF8;
-    --text:#2B2B2B; --text-2:rgba(43,43,43,.55); --text-3:rgba(43,43,43,.3);
+    --text:#2B2B2B; --text-2:rgba(43,43,43,.68); --text-3:rgba(43,43,43,.5);
     --sep:rgba(43,43,43,.16); --fill:rgba(120,120,128,.16); --fill-2:rgba(120,120,128,.1);
     --blur:rgba(242,242,247,.82); --accent:#2E9E4F; --accent-bg:rgba(46,158,79,.15); --accent-txt:#1E7A3B;
   }
   :root[data-bg="white"][data-bgs="soft"]{ --bg:#F6F3EB; --group:#F6F3EB; --card:#FBF9F3; --card-2:#FBF9F3; --blur:rgba(246,243,235,.84); }
   :root[data-bg="dark"]{
     --bg:#121212; --group:#121212; --card:#1E1E1E; --card-2:#262626;
-    --text:#E6E1D6; --text-2:rgba(230,225,214,.6); --text-3:rgba(230,225,214,.3);
+    --text:#E6E1D6; --text-2:rgba(230,225,214,.66); --text-3:rgba(230,225,214,.42);
     --sep:rgba(230,225,214,.14); --fill:rgba(200,200,200,.12); --fill-2:rgba(200,200,200,.07);
     --blur:rgba(18,18,18,.82); --accent:#34C77B; --accent-bg:rgba(52,199,123,.16); --accent-txt:#34C77B;
     --line:rgba(255,255,255,.07);
@@ -1741,7 +1741,7 @@
   /* كتابةُ صفحتَي الأذكار والفقه بالزمرّديّ الأغمق في التطبيق (#063D30) لتتّحد هويّةُ التطبيق.
      المتغيّراتُ تُعرَّف على الشاشتين فتنسحب على كلّ ما فيهما، وللخلفيّة الداكنة حبرُها الفاتح كما هو. */
   :root[data-bg]:not([data-bg="dark"]) :is(#s-azkar, #s-tasbih){
-    --text:#063D30; --text-2:#2D5B4C; --text-3:#5F8374; --text-em:#063D30; color:#063D30; }
+    --text:#063D30; --text-2:#2D5B4C; --text-3:#4F7466; --text-em:#063D30; color:#063D30; }
 
   /* العناوين الكبيرة (أقسامُ الباب وعناوينُ الأحاديث والأسئلة والجداول) بذهبيّ أرقام الآيات نفسِه */
   :is(#s-azkar, #s-tasbih) :is(.fq-bt, .wa-t, .fq-ki .q, .fq-tbl th, .fq-src-h, .fadl .lbl, .wa-s .lbl){ color:var(--c-repeat); }
@@ -1908,6 +1908,10 @@
   /* الخطُّ الذهبيّ المتلاشي على بطاقة المشغّل وبطاقة الآية وشريط التحفيظ (طلبُ فريد، 8 ديسمبر 2026) */
   .reciter-player,.hz-aya,#hz-dock .hifz-pill{position:relative;}
   :is(.reciter-player,.hz-aya,.hifz-pill)::before{content:''; position:absolute; top:0; left:18px; right:18px; height:2.5px; border-radius:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent); pointer-events:none; z-index:1;}
+  /* أهدافُ لمسٍ 44px على الأقلّ دون تغيير الشكل: مساحةُ لمسٍ خفيّةٌ حول الأزرار الصغيرة (طلبُ فريد، 8 ديسمبر 2026) */
+  :is(.sura-sheet-head button,.mz-play,.ls-dl,.ar-spd,#q-minus,#q-plus,.tz-minus,.tz-plus,#reciter-sura-btn,#autoread-toggle,label.sw){position:relative;}
+  :is(.sura-sheet-head button,.mz-play,.ls-dl,.ar-spd,#q-minus,#q-plus,.tz-minus,.tz-plus,#reciter-sura-btn,#autoread-toggle,label.sw)::after{content:''; position:absolute; left:50%; top:50%; width:max(100%,44px); height:max(100%,44px); transform:translate(-50%,-50%); background:transparent; z-index:1;}
+  .selectwrap select{min-height:44px;}
   :is(#s-adhan,#s-azkar){position:relative; isolation:isolate;}
   :is(#s-adhan,#s-azkar)::before{content:''; position:absolute; top:150px; left:0; right:0; height:min(118vw,620px); z-index:5; pointer-events:none; mix-blend-mode:multiply;
     background-color:#B8892E; opacity:.12;
