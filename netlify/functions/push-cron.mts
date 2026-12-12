@@ -5,7 +5,9 @@ import { subsStore } from "./_lib/store.mts";
 
 declare const Netlify: any;
 
-/* تدور كلَّ دقيقة: تقرأ المشتركين وتُرسل لمن حان له حدثٌ. والمنطقُ كلُّه في
+/* تدور كلَّ دقيقتين (كانت كلَّ دقيقة: نحو 43 ألفَ تشغيلٍ في الشهر؛ الآن نصفُها — المراجعة الشاملة، المشكلة 5).
+   نوافذُ الإطلاق في push-core (3 دقائق فأكثر) أوسعُ من دورتين، فلا يفوت تنبيه، وأقصى تأخّرٍ دقيقتان،
+   ولا يُرسَل تنبيهٌ قبل وقته أبدًا. تقرأ المشتركين وتُرسل لمن حان له حدثٌ. والمنطقُ كلُّه في
    _lib/cron-run.mts حيث يُختبَر بمخزنٍ ومُرسِلٍ مُحاكَيين (tools/test-push.mjs). */
 export default async () => {
   const pub = Netlify.env.get("VAPID_PUBLIC_KEY");
@@ -22,4 +24,4 @@ export default async () => {
   }
 };
 
-export const config: Config = { schedule: "* * * * *" };
+export const config: Config = { schedule: "*/2 * * * *" };

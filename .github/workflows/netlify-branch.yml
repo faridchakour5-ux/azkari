@@ -19,6 +19,16 @@ on:
   push:
     branches:
       - claude/dreamy-tesla-jorpcc
+    # لا نسخَ ولا بناءَ للموقع حين لا يتغيّر فيه شيء (المراجعة الشاملة، المشكلة 5: كلفةُ Netlify):
+    # ملفّاتُ أندرويد والأدوات والمتجر والملاحظات لا يخدمها salatee.org. وأوّلُ دفعٍ يمسّ الموقعَ بعدها ينقلها كلَّها.
+    paths-ignore:
+      - 'CLAUDE.md'
+      - 'docs/**'
+      - 'store/**'
+      - 'tools/**'
+      - 'native/**'
+      - '.claude/**'
+      - '.github/workflows/play-test.yml'
   workflow_dispatch:
 
 permissions:

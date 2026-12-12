@@ -251,6 +251,18 @@ for (const code of [410, 404]) {
   eq([r2.sent, r2.skipped], [0, 130], "نفادُ الميزانيّة: يُؤجَّل الباقي للدقيقة التالية ولا يضيع");
 }
 
+console.log("— الجدولُ كلَّ دقيقتين (push-cron \"*/2\"): لا يفوت تنبيهٌ ولا يُرسَل قبل وقته (يومُ جمعة كامل)");
+{
+  const fr = rec(); const day0 = Date.UTC(2026, 9, 9, 0, 0);   // الجمعة 2026-10-09، المغرب على UTC
+  const run = step => { const r = rec(); const got = {}; for (let t = day0; t < day0 + 86400e3; t += step * 60e3) {
+    const due = dueEvents(r, new Date(t)); for (const e of due) got[e.id] = t; markSent(r, due.map(e => e.id), new Date(t)); } return got; };
+  const g1 = run(1), g2 = run(2);
+  eq(Object.keys(g2).sort(), Object.keys(g1).sort(), "كلُّ ما يُرسَل بدورةِ دقيقةٍ يُرسَل بدورةِ دقيقتين (" + Object.keys(g1).length + " تنبيهًا)");
+  eq(Object.keys(g1).every(id => g2[id] - g1[id] < 2 * 60e3 && g2[id] >= g1[id]), true, "وأقصى تأخّرٍ أقلُّ من دقيقتين، ولا شيء قبل وقته");
+  const ptF = prayerTimes(fr.lat, fr.lng, 2026, 10, 9);
+  eq(["fajr", "dhuhr", "asr", "maghrib", "isha"].every(k => g2["p-" + k] >= +ptF[k]), true, "تنبيهُ «حان وقتُ الصلاة» لا يصل قبل دخول الوقت أبدًا");
+}
+
 console.log("— التشفير وترويسةُ VAPID (web-push الحقيقيّة، بمفتاحِ «جهازٍ» مولَّد)");
 {
   const webpush = fnRequire("web-push"), ece = fnRequire("http_ece");

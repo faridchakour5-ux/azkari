@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' https: blob:; connect-src 'self' https://*.mp3quran.net https://archive.org https://*.archive.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- لا تكبيرَ بالأصبعين: يُزيح الصفحةَ عن موضعها ويُفسد القراءة. وعِوَضُه
      شريطُ «حجم الكتابة» في كلّ صفحة — تكبيرٌ وتصغيرٌ بنسبةٍ ظاهرة. -->
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F6F3EB">
 <meta name="description" content="صلاتي — أذكار الصباح والمساء، المصحف كامل برواية حفص وورش، المسبحة ومواقيت الصلاة. يعمل دون إنترنت عدا صفحة الاستماع.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2154,6 +2154,15 @@
     box-shadow:0 4px 12px rgba(6,61,48,.28), inset 0 -2px 0 #D9B15C;}
   #s-azkar #time-seg.az-grid button.on .ag-ic{background:rgba(255,255,255,.14); color:#E8C77A;}
   @media (max-width:340px){ #s-azkar #time-seg.az-grid{gap:6px;} #s-azkar #time-seg.az-grid button{font-size:11.5px; min-height:68px;} }
+  /* اختيارُ المدينة يدويًّا (لمن رفض مشاركةَ الموقع أو تعذّر تحديدُه) */
+  .locbtn.city-btn{margin-top:10px; color:var(--accent);}
+  #city-list button{display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:start;}
+  #city-list button small{font-size:12px; font-weight:600; color:var(--text-3); white-space:nowrap;}
+  #city-list .city-h{display:block; padding:10px 20px 6px; font-size:12.5px; font-weight:800; color:var(--c-repeat); background:var(--fill-2);}
+  #city-list .city-gps{color:var(--c-read);}
+  #city-list .city-empty{padding:18px 20px; color:var(--text-3); font-size:14px;}
+  .city-row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .city-row small{color:var(--text-3); font-weight:600; font-size:13px;}
 </style>
 </head>
 <body>
@@ -2216,6 +2225,7 @@
 <section id="s-adhan" class="screen active">
   <div class="head"><h1>الأذان</h1><div class="az-source" id="adh-date"></div></div>
   <button class="locbtn b-blue" id="loc-btn"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>تفعيل مواقيت الصلاة حسب موقعك</button>
+  <button class="locbtn city-btn" id="city-btn" type="button" style="display:none"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V8l5-3v16"/><path d="M14 21V11l5 2v8"/></svg>أو اختر مدينتك من القائمة</button>
   <div class="adh-since" id="adh-since" style="display:none" aria-live="polite"></div>
   <div id="prayer-bar" class="prayerbar" style="display:none"></div>
   <div class="adh-live" id="adh-live" style="display:none">
@@ -2260,6 +2270,7 @@
   </div>
   <div class="gtitle">مواقيت الصلاة</div>
   <div class="group">
+    <div class="btn-row city-row" id="city-row" data-noi18n></div>
     <div class="selectrow ptrow">
       <span class="k">طريقة الحساب</span>      <div class="selectwrap"><select id="ptm-select"></select></div>
     </div>
@@ -2432,6 +2443,19 @@
   </div>
 </div>
 
+<div class="sura-overlay" id="city-overlay">
+  <div class="sura-sheet">
+    <div class="sura-sheet-head">
+      <span id="city-title">اختر مدينتك</span>
+      <button id="city-close" aria-label="إغلاق"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sura-search show">
+      <input type="search" id="city-q" inputmode="search" autocomplete="off" placeholder="ابحث عن مدينة…" aria-label="ابحث عن مدينة">
+    </div>
+    <div class="sura-list" id="city-list" data-noi18n></div>
+  </div>
+</div>
+
 <div class="sura-overlay" id="sharh-overlay">
   <div class="sura-sheet">
     <div class="sura-sheet-head">
@@ -2537,7 +2561,7 @@
       <p class="at-txt" data-s="2">اضغط «فعّل الأذان الآن»، واسمح للتطبيق بتحديد الموقع والإشعارات؛ فيحسب لك مواقيتَ مدينتك بدقّة.</p>
       <p class="at-txt" data-s="3">يعمل الأذانُ وحدَه كلَّ يوم، بلا إنترنت. وتختار صوتَ المؤذّن، أو توقفُه متى شئتَ، من الإعدادات.</p>
       <p class="at-txt" data-s="ok">جزاك الله خيرًا. سيرتفع الأذانُ في وقته بإذن الله.</p>
-      <p class="at-txt" data-s="err">اسمح للتطبيق بالوصول إلى الموقع من إعدادات الهاتف، ثم أعد المحاولة.</p>
+      <p class="at-txt" data-s="err">اسمح للتطبيق بالوصول إلى الموقع من إعدادات الهاتف ثم أعد المحاولة، أو اختر مدينتك من القائمة دون مشاركة موقعك.</p>
       <div class="at-dots" id="at-dots"><i></i><i></i><i></i></div>
       <div class="at-act">
         <button class="at-yes" id="at-yes" type="button">فعّل الأذان الآن</button>
@@ -9815,6 +9839,7 @@ function refreshGeo(force, cb){
   if(__geoBusy || !navigator.geolocation) { cb && cb(false); return; }
   const g=geoStore();
   if(!g && !force){ cb && cb(false); return; }
+  if(!force && g && g.manual){ cb && cb(false); return; }   // مدينةٌ اختارها المستخدمُ بنفسه: لا تُستبدَل تلقائيًّا
   if(!force && g && g.t && (Date.now()-g.t) < 3*3600*1000){ cb && cb(false); return; }  // أحدث من 3 ساعات
   __geoBusy=true;
   navigator.geolocation.getCurrentPosition(pos=>{
@@ -10280,6 +10305,7 @@ function bindMiniQibla(g){
 }
 function renderPrayers(){
   const g=geoStore(); const bar=$('#prayer-bar'); const btn=$('#loc-btn');
+  const cbtn=$('#city-btn'); if(cbtn) cbtn.style.display = g ? 'none' : 'block';
   if(!g){ bar.style.display='none'; btn.style.display='block'; return; }
   const pt=computePrayers(g.lat,g.lng); if(!pt){ bar.style.display='none'; return; }
   btn.style.display='none'; bar.style.display='flex'; prayerToday=pt;
@@ -10415,17 +10441,110 @@ function autoTimeByPrayer(pt){
   }catch(e){}
 }
 const LOC_PIN_SVG='<svg class="gh-ic" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
-$('#loc-btn').addEventListener('click', ()=>{
-  if(!navigator.geolocation){ alert('الموقع غير مدعوم على هذا المتصفح.'); return; }
-  $('#loc-btn').textContent='…جارٍ تحديد الموقع';
+$('#loc-btn').addEventListener('click', ()=>{ locateNow($('#loc-btn')); });
+
+/* ===== اختيارُ المدينة يدويًّا (المراجعة الشاملة، المشكلة 1؛ 12 ديسمبر 2026) =====
+   من رفض مشاركةَ موقعه أو تعذّر تحديدُه كان لا يرى مواقيتَ ولا يسمع أذانًا. الآن يختار مدينتَه من قائمةٍ (cities.js، تُحمَّل عند الطلب)
+   فتُحفظ في az_geo كالموقع تمامًا مع {manual:true, city:[ar,fr,en], cc}؛ ولا يُحدِّثها التحديثُ التلقائيّ للموقع (refreshGeo)،
+   ويستبدلها المستخدمُ متى شاء بزرّ «تحديث موقعي» أو باختيار مدينةٍ أخرى. */
+const CITY_TX={
+  ar:{title:'اختر مدينتك', q:'ابحث عن مدينة…', gps:'استعمل موقعي الحاليّ', none:'لا توجد مدينةٌ بهذا الاسم في القائمة. جرّب اسمًا آخر، أو استعمل موقعك.',
+      rowSet:'المدينة', change:'تغيير', rowGps:'المواقيتُ حسب موقعك', rowPick:'اختر مدينةً من القائمة', fail:'تعذّر تحديد الموقع، فاختر مدينتك من القائمة', load:'تعذّر تحميل قائمة المدن — تحقّق من الاتصال', saved:'المواقيتُ الآن لمدينة '},
+  fr:{title:'Choisissez votre ville', q:'Rechercher une ville…', gps:'Utiliser ma position actuelle', none:'Aucune ville de ce nom dans la liste. Essayez un autre nom ou utilisez votre position.',
+      rowSet:'Ville', change:'Changer', rowGps:'Horaires selon votre position', rowPick:'Choisir une ville dans la liste', fail:'Position introuvable : choisissez votre ville dans la liste', load:'Impossible de charger la liste des villes — vérifiez la connexion', saved:'Horaires de '},
+  en:{title:'Choose your city', q:'Search for a city…', gps:'Use my current location', none:'No city by that name in the list. Try another name, or use your location.',
+      rowSet:'City', change:'Change', rowGps:'Times based on your location', rowPick:'Choose a city from the list', fail:'Could not get your location, so choose your city from the list', load:'Could not load the city list — check your connection', saved:'Prayer times now for '}
+};
+const cityTx=k=>(CITY_TX[uiLang()]||CITY_TX.ar)[k];
+const cityIx=()=>{ const L=uiLang(); return L==='fr'?1:(L==='en'?2:0); };
+function cityLabel(g){ return (g && g.city) ? (g.city[cityIx()]||g.city[0]) : ''; }
+function cityNorm(t){
+  return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[ً-ٰٟ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/[’'`\-.\s]+/g,' ').trim();
+}
+function geoApply(g){
+  store.set('az_geo', g);
+  try{ renderPrayers(); }catch(e){}
+  try{ scheduleNativeNotifs(); }catch(e){}
+  try{ pushSyncSoon(); }catch(e){}
+  try{ renderCityRow(); }catch(e){}
+  vibrate(15);
+}
+function renderCityRow(){
+  const r=$('#city-row'); if(!r) return;
+  const g=geoStore();
+  let main, sub='';
+  if(g && g.manual && g.city){ main=cityTx('rowSet')+': '+cityLabel(g); sub=cityTx('change'); }
+  else if(g){ main=cityTx('rowGps'); sub=cityTx('change'); }
+  else { main=cityTx('rowPick'); }
+  r.innerHTML='<span></span>'+(sub?'<small></small>':'');
+  r.firstChild.textContent=main; if(sub) r.lastChild.textContent=sub;
+  const cb=$('#city-btn'); if(cb) cb.style.display = g ? 'none' : 'block';
+}
+function cityListRender(){
+  const C=window.SAL_CITIES; const box=$('#city-list'); if(!C||!box) return;
+  const ix=cityIx(), q=cityNorm(($('#city-q')||{}).value);
+  const cur=geoStore();
+  const frag=document.createDocumentFragment();
+  if(!q){
+    const b=document.createElement('button'); b.type='button'; b.className='city-gps'; b.dataset.gps='1';
+    b.innerHTML='<span></span>'; b.firstChild.textContent='📍 '+cityTx('gps'); frag.appendChild(b);
+  }
+  let lastCc=null, n=0;
+  C.list.forEach((c,i)=>{
+    const cn=C.countries[c[3]]||[c[3],c[3],c[3]];
+    if(q){ const hay=cityNorm([c[0],c[1],c[2],cn[0],cn[1],cn[2]].join(' ')); if(hay.indexOf(q)<0) return; }
+    if(!q && c[3]!==lastCc){ const h=document.createElement('div'); h.className='city-h'; h.textContent=cn[ix]||cn[0]; frag.appendChild(h); lastCc=c[3]; }
+    const b=document.createElement('button'); b.type='button'; b.dataset.i=String(i);
+    if(cur && cur.manual && cur.city && cur.city[0]===c[0]) b.className='cur';
+    b.innerHTML='<span></span><small></small>';
+    b.firstChild.textContent=c[ix]||c[0]; b.lastChild.textContent=q ? (cn[ix]||cn[0]) : '';
+    frag.appendChild(b); n++;
+  });
+  if(q && !n){ const e=document.createElement('div'); e.className='city-empty'; e.textContent=cityTx('none'); frag.appendChild(e); }
+  box.innerHTML=''; box.appendChild(frag);
+}
+function closeCityPicker(){ const o=$('#city-overlay'); if(o) o.classList.remove('show'); }
+function openCityPicker(){
+  const o=$('#city-overlay'); if(!o) return;
+  $('#city-title').textContent=cityTx('title');
+  const q=$('#city-q'); q.value=''; q.placeholder=cityTx('q'); q.setAttribute('aria-label', cityTx('q'));
+  loadScript('cities.js').then(()=>{
+    cityListRender(); o.classList.add('show'); $('#city-list').scrollTop=0;
+  }, ()=> showToast(cityTx('load'), 3500));
+}
+function locateNow(btn){
+  if(!navigator.geolocation){ openCityPicker(); return; }
+  if(btn) btn.textContent='…جارٍ تحديد الموقع';
   navigator.geolocation.getCurrentPosition(p=>{
-    store.set('az_geo',{lat:p.coords.latitude,lng:p.coords.longitude,t:Date.now()});
-    renderPrayers(); vibrate(15); scheduleNativeNotifs();
-  }, err=>{
-    $('#loc-btn').innerHTML=LOC_PIN_SVG+'تفعيل مواقيت الصلاة حسب موقعك';
-    alert('تعذّر تحديد الموقع. تأكّد من السماح بالوصول للموقع.');
+    if(btn) btn.innerHTML=LOC_PIN_SVG+'تفعيل مواقيت الصلاة حسب موقعك';
+    geoApply({lat:p.coords.latitude, lng:p.coords.longitude, t:Date.now()});
+  }, ()=>{
+    if(btn) btn.innerHTML=LOC_PIN_SVG+'تفعيل مواقيت الصلاة حسب موقعك';
+    showToast(cityTx('fail'), 3500); openCityPicker();
   }, {enableHighAccuracy:false, timeout:10000});
-});
+}
+(function cityPicker(){
+  const o=$('#city-overlay'); if(!o) return;
+  $('#city-close').addEventListener('click', closeCityPicker);
+  o.addEventListener('click', e=>{ if(e.target===o) closeCityPicker(); });
+  let tq=0; $('#city-q').addEventListener('input', ()=>{ clearTimeout(tq); tq=setTimeout(cityListRender, 90); });
+  $('#city-list').addEventListener('click', e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.gps){ closeCityPicker(); locateNow(null); return; }
+    const C=window.SAL_CITIES, c=C && C.list[+b.dataset.i]; if(!c) return;
+    closeCityPicker();
+    geoApply({lat:c[4], lng:c[5], t:Date.now(), manual:true, cc:c[3], city:[c[0],c[1],c[2]]});
+    showToast(cityTx('saved')+(c[cityIx()]||c[0]), 2600);
+    try{ const at=$('#adh-tour'); if(at) at.classList.remove('show'); }catch(e){}
+  });
+  $('#city-btn').addEventListener('click', ()=>{ vibrate(6); openCityPicker(); });
+  $('#city-row').addEventListener('click', ()=>{ vibrate(6); openCityPicker(); });
+  renderCityRow();
+  // اللغة قد تتغيّر بعد الإقلاع: أعِد كتابةَ السطر
+  try{ new MutationObserver(()=>renderCityRow()).observe(document.documentElement,{attributes:true, attributeFilter:['lang']}); }catch(e){}
+})();
 
 
 /* ===== جولة تفعيل الأذان (أمرٌ من فريد، 17 أكتوبر 2026) =====
@@ -10436,6 +10555,7 @@ $('#loc-btn').addEventListener('click', ()=>{
   let step=1, busy=false;
   const KEY='az_adhtour';
   const setStep=n=>{ step=n; T.dataset.s=String(n); const nx=$('#at-next');
+    if(n!=='err' && !busy){ const y=$('#at-yes'); if(y) y.textContent='فعّل الأذان الآن'; }
     if(nx) nx.textContent = (n===3 ? 'لاحقًا' : (n==='err' ? 'لاحقًا' : 'التالي')); };
   const close=snooze=>{ T.classList.remove('show'); if(snooze) try{ store.set(KEY, Date.now()); }catch(e){} };
   const open=()=>{ setStep(1); T.classList.add('show'); };
@@ -10448,9 +10568,10 @@ $('#loc-btn').addEventListener('click', ()=>{
     }catch(e){ return false; }
   }
   async function activate(){
+    if(step==='err'){ openCityPicker(); return; }   // تعذّر الموقع: اختيارُ المدينة من القائمة (تُغلَق الجولةُ عند الاختيار)
     if(busy) return; busy=true; vibrate(8);
     const yes=$('#at-yes'); const old=yes.textContent; yes.textContent='…جارٍ التفعيل';
-    const done=ok=>{ busy=false; yes.textContent=old; if(ok){ setStep('ok'); setTimeout(()=>close(false), 2600); } else { setStep('err'); } };
+    const done=ok=>{ busy=false; yes.textContent=old; if(ok){ setStep('ok'); setTimeout(()=>close(false), 2600); } else { setStep('err'); yes.textContent='اختر مدينتك من القائمة'; } };
     if(!navigator.geolocation){ done(false); return; }
     navigator.geolocation.getCurrentPosition(pos=>{
       try{ store.set('az_geo',{lat:pos.coords.latitude,lng:pos.coords.longitude,t:Date.now()}); }catch(e){}
