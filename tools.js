@@ -667,7 +667,8 @@ T.anyReminder = () => { const R=remGet(); return !!(R.fast||R.rev); };
 const onbCss=document.createElement('style');
 onbCss.textContent=`
 .onb{position:fixed; inset:0; z-index:300; background:var(--bg); display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top,0px) + 14px) 22px calc(22px + env(safe-area-inset-bottom,0px));}
-.onb .skip{align-self:flex-start; border:0; background:transparent; color:var(--text-2); font:inherit; font-size:14.5px; font-weight:700; padding:8px 4px;}
+.onb .skip{align-self:flex-start; border:1px solid var(--line); background:var(--card); color:var(--text-2); font:inherit; font-size:14.5px; font-weight:700; padding:8px 16px; border-radius:999px; min-height:40px;}
+.onb .skip:empty{visibility:hidden;}
 .onb .sl{flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; align-items:center; justify-content:safe center; text-align:center; gap:16px; animation:onbIn .35s ease;}
 @media (max-height:700px){ .onb .ico{width:80px; height:80px;} .onb .ico svg{width:40px; height:40px;} .onb h2{font-size:22px;} .onb p{font-size:15px; line-height:1.85;} }
 @keyframes onbIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;} }
@@ -694,7 +695,7 @@ T.onboard = function(force){
     {ic:'<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>', t:'التحفيظ ومراجعته',
      p:'اختر سورةً ومقطعًا ورواية (ورش أو حفص) فتتكرّر الآيات لتحفظها. وبطريقة «ردِّد وقارِن» يُسجَّل صوتُك على جهازك ثم يُعاد عليك لتقارنه بالقارئ. ومن «مراجعة الحفظ» تراجع ما حفظتَه مراجعةً متباعدة. وهذا لا يغني عن معلّمٍ يسمع قراءتك.'},
     {ic:'<svg viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>', t:'الأذكار والمسبحة',
-     p:'أذكار الصباح والمساء وبعد الصلاة والنوم والاستيقاظ وغيرها، مع «فضل الذكر». وفي «المسبحة» عدّادٌ للتسبيح بلمسة.'},
+     p:'أذكار الصباح والمساء وبعد الصلاة والنوم والاستيقاظ وغيرها، مع «فضل الذكر»، وتُفتح الصفحةُ على أذكار وقتك. وفي «المسبحة» عدّادٌ للتسبيح بلمسة.'},
     {ic:'<svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 8h7"/><path d="M8 12h7"/></svg>', t:'الفقه والثقافة الإسلاميّة',
      p:'الفقه المبسّط: الطهارة والصلاة وفقه النساء والصيام والزكاة والحجّ، مع التنبيه على مواضع الخلاف. وفيه «اختبار الثقافة الإسلاميّة»، و«وصايا النبي ﷺ». وهو عرضٌ تعليميّ لا يغني عن سؤال أهل العلم.'},
     {ic:'<svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg>', t:'التجويد والوقف وأبواب الخير',
