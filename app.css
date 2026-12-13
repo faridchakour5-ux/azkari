@@ -1920,6 +1920,22 @@
   body.riw-warsh .adh-since .as-aya{font-family:'Maghribi','AmiriQuran',serif; font-size:22px;}
   :root[data-bg="dark"] .adh-since .as-aya{color:#35B087;}
   .adh-since .as-aya small{display:block; font-family:'PlexAr',sans-serif; font-size:11.5px; color:var(--text-3); line-height:1.4;}
+  /* وضعُ رمضان: السحور والإفطار (13 ديسمبر 2026) */
+  .adh-ram{position:relative; margin:14px 12px 0; padding:14px 16px; border-radius:22px; background:var(--card); border:1px solid rgba(201,160,79,.45); box-shadow:var(--shadow-1); overflow:hidden;}
+  .adh-ram::before{content:''; position:absolute; inset:0 0 auto 0; height:3px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent);}
+  .adh-ram .ar-h{display:flex; align-items:center; gap:8px; color:var(--rd-ink,#0A5441);} .adh-ram .ar-h svg{color:#C9A04F; flex:none;}
+  .adh-ram .ar-h b{flex:1; font-size:16px; font-weight:800;}
+  .adh-ram .ar-x{border:0; background:transparent; color:var(--text-3); font:inherit; font-size:12.5px; padding:8px 4px; min-height:44px;}
+  .adh-ram .ar-cells{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;}
+  .adh-ram .ar-c{padding:10px 12px; border-radius:16px; background:var(--rd-box,var(--fill-2)); text-align:center;}
+  .adh-ram .ar-c.on{box-shadow:inset 0 0 0 1.5px #C9A04F;}
+  .adh-ram .ar-c span{display:block; font-size:13px; font-weight:800; color:var(--text-2);}
+  .adh-ram .ar-c b{display:block; margin:2px 0; font-family:'ReemKufiNum','PlexAr',sans-serif; font-size:22px; color:var(--rd-ink,#0A5441); direction:ltr;}
+  .adh-ram .ar-c small{display:block; font-size:11.5px; color:var(--text-3); line-height:1.4;}
+  .adh-ram .ar-cd{display:flex; align-items:center; justify-content:space-between; margin-top:10px; font-size:14px; font-weight:700; color:var(--text-2);}
+  .adh-ram .ar-cd b{font-family:'ReemKufiNum','PlexAr',sans-serif; font-size:20px; color:#A8792A; direction:ltr; font-variant-numeric:tabular-nums;}
+  :root[data-bg="dark"] .adh-ram .ar-cd b{color:#E6C377;}
+  .adh-ram .ar-fast{margin-top:10px; width:100%; min-height:44px; border:0; border-radius:14px; font:inherit; font-weight:800; font-size:14px; background:var(--accent-bg); color:var(--accent);}
   .adh-live{display:flex; align-items:center; gap:12px; margin:14px 12px 0; padding:14px 16px; border-radius:20px; color:#FBF3DF; background:linear-gradient(160deg,#0E6B52,#063D30); box-shadow:inset 0 -3px 0 #D9B15C, 0 8px 24px rgba(6,61,48,.25);}
   .adh-live .al-t{flex:1; line-height:1.4;} .adh-live b{display:block; font-size:16px;} .adh-live small{font-size:12.5px; opacity:.85;}
   .adh-live button{border:0; border-radius:14px; padding:11px 18px; font:inherit; font-weight:800; font-size:15px; background:#FBF3DF; color:#063D30;}

@@ -7676,6 +7676,57 @@ function adhNextOccasion(L){
   }
   return '';
 }
+/* ===== وضعُ رمضان (المراجعة الشاملة، 13 ديسمبر 2026) =====
+   في رمضان وحدَه (أمّ القرى مع «تعديل اليوم الهجريّ») تظهر في صفحة الأذان بطاقةٌ فيها آخرُ وقت السحور (أذانُ الفجر) والإفطار (أذانُ المغرب)
+   من مواقيت التطبيق نفسِها، وعدٌّ تنازليٌّ لأقربهما. لا تذكيرَ إضافيّ (نافذةُ التنبيهات كما هي)، و«إخفاء» يُسكتها بقيّةَ رمضانِ تلك السنة.
+   للتجربة خارج رمضان: localStorage.az_ram_test='1'. */
+function hijriParts(dt){
+  let adj=0; try{ const v=store.get('az_hj_adj',0); adj=(v===-1||v===1)?v:0; }catch(e){}
+  try{ const p={}; new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(dt.getTime()+adj*864e5)).forEach(x=>{ if(x.type==='day'||x.type==='month'||x.type==='year') p[x.type]=parseInt(x.value,10); }); return p; }catch(e){ return {}; }
+}
+function ramadanInfo(now){
+  const noon=new Date(now); noon.setHours(12,0,0,0);
+  const h=hijriParts(noon);
+  let test=false; try{ test=localStorage.getItem('az_ram_test')==='1'; }catch(e){}
+  if(h.month===9) return { day:h.day, year:h.year };
+  return test ? { day:1, year:h.year||0, test:true } : null;
+}
+const RAM_TX={
+  ar:{t:d=>'رمضان · اليوم '+d, sh:'السحور', shs:'آخرُ وقته أذانُ الفجر', ift:'الإفطار', ifts:'عند أذان المغرب', toI:'بقي على الإفطار', toS:'بقي على انتهاء السحور', fast:'سجلّ صيامك', hide:'إخفاء'},
+  fr:{t:d=>'Ramadan · jour '+d, sh:'Suhour', shs:'jusqu’à l’adhan du Fajr', ift:'Iftar', ifts:'à l’adhan du Maghrib', toI:'Avant l’iftar', toS:'Fin du suhour dans', fast:'Mon jeûne', hide:'Masquer'},
+  en:{t:d=>'Ramadan · day '+d, sh:'Suhoor', shs:'ends at the Fajr adhan', ift:'Iftar', ifts:'at the Maghrib adhan', toI:'Until iftar', toS:'Suhoor ends in', fast:'My fasting', hide:'Hide'}
+};
+function adhRamadan(){
+  const box=$('#adh-ramadan'); if(!box) return;
+  const now=new Date(), R=ramadanInfo(now), g=geoStore();
+  let hidden=false; try{ hidden=R && store.get('az_ram_hide',0)===R.year && !R.test; }catch(e){}
+  if(!R || !g || hidden){ if(box.style.display!=='none'){ box.style.display='none'; box.innerHTML=''; delete box.dataset.k; } return; }
+  const pt=computePrayers(g.lat,g.lng,now); if(!pt || !pt.fajr || !pt.maghrib) return;
+  let target, kind;
+  if(now<pt.fajr){ target=pt.fajr; kind='S'; }
+  else if(now<pt.maghrib){ target=pt.maghrib; kind='I'; }
+  else { const tm=new Date(now); tm.setDate(tm.getDate()+1); const p2=computePrayers(g.lat,g.lng,tm); target=p2&&p2.fajr; kind='S'; }
+  if(!target) return;
+  const L=uiLang(), X=RAM_TX[L]||RAM_TX.ar;
+  const sk=L+'|'+kind+'|'+target.getTime()+'|'+R.day;
+  if(box.dataset.k!==sk){
+    box.dataset.k=sk;
+    const fajrT = (kind==='S') ? target : pt.fajr;
+    box.innerHTML='<div class="ar-h">'+CRESCENT_SVG+'<b data-noi18n>'+escapeHtml(X.t(R.day))+'</b><button type="button" class="ar-x" data-noi18n>'+X.hide+'</button></div>'+
+      '<div class="ar-cells">'+
+        '<div class="ar-c'+(kind==='S'?' on':'')+'"><span data-noi18n>'+X.sh+'</span><b>'+escapeHtml(fmtTime(fajrT))+'</b><small data-noi18n>'+X.shs+'</small></div>'+
+        '<div class="ar-c'+(kind==='I'?' on':'')+'"><span data-noi18n>'+X.ift+'</span><b>'+escapeHtml(fmtTime(pt.maghrib))+'</b><small data-noi18n>'+X.ifts+'</small></div>'+
+      '</div>'+
+      '<div class="ar-cd"><span data-noi18n>'+(kind==='I'?X.toI:X.toS)+'</span><b class="ar-clock"></b></div>'+
+      '<button type="button" class="ar-fast" data-noi18n>'+X.fast+'</button>';
+    box.querySelector('.ar-x').onclick=()=>{ try{ store.set('az_ram_hide', R.year); }catch(e){} vibrate(6); box.style.display='none'; };
+    box.querySelector('.ar-fast').onclick=()=>{ try{ openTools('fast'); }catch(e){} };
+    box.style.display='';
+  }
+  let s=Math.max(0, Math.floor((target-now)/1000)); const hh=Math.floor(s/3600), mm=Math.floor(s%3600/60), ss=s%60;
+  const ck=box.querySelector('.ar-clock'); if(ck) ck.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+}
+setInterval(()=>{ try{ if($('#s-adhan').classList.contains('active') && !document.hidden) adhRamadan(); }catch(e){} }, 1000);
 const CRESCENT_SVG='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M14.5 2.5a9.5 9.5 0 1 0 7 15.9A8 8 0 1 1 14.5 2.5z"/></svg>';
 /* الأذانُ يُرفَع: شريطٌ في صفحة الأذان بزرّ إيقاف (يعمل وإن لم يظهر زرُّ الإشعار) */
 function adhLive(on){
