@@ -1,5 +1,5 @@
 /* صلاتي — service worker v256 */
-const CACHE = 'azkari-v416';
+const CACHE = 'azkari-v417';
 /* ما يُخزَّن عند التثبيت: الضروريُّ لفتح التطبيق دون إنترنت فقط (المراجعة الشاملة، 12 ديسمبر 2026).
    كان كلُّ شيءٍ (المصحفان والفقه والاختبار وصور القرّاء والخطوط كلّها ونحو 7.6MB) يُنزَّل في أوّل زيارة.
    الباقي يُخزَّن حين يُفتح أوّلَ مرّة (المخزونُ أوّلًا في الأسفل)، ومصحفُ روايةِ المستخدم وخطُّه
@@ -7,11 +7,12 @@ const CACHE = 'azkari-v416';
 const ASSETS = [
   './index.html',
   './app.css?v=927fcb09',
-  './app.js?v=1c92d071',
+  './app.js?v=92710bc0',
   './tools.js',
   './data.js',
   './adhan.min.js',
   './ma-habous.js',
+  './ma-border.js',
   './cities.js',
   './manifest.json',
   './fonts/ui-400.woff2',

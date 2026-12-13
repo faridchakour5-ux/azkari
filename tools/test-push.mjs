@@ -8,6 +8,8 @@
    (٤) رفضُ كلِّ عنوانٍ ليس خدمةَ دفعٍ معروفة (SSRF)، (٥) الموقعُ يُقرَّب. */
 import { createRequire } from "node:module";
 import { ptKey, ptParams } from "../netlify/functions/_lib/pt-regions.mts";
+import { inMoroccoBorder } from "../netlify/functions/_lib/ma-border.mts";
+import { MA_HABOUS } from "../netlify/functions/_lib/ma-habous.mts";
 import crypto from "node:crypto";
 import { dueEvents, markSent, prayerTimes, localParts, effectiveTz, parseSubscribe, validEndpoint, coarse, dayOfYear, SALAT_HOURS, SALAT_MSGS, FRIDAY_SALAT_TITLE, PRE_NOTES }
   from "../netlify/functions/_lib/push-core.mts";
@@ -87,6 +89,15 @@ console.log("— المغرب: مواقيتُ وزارة الأوقاف لكلّ
   eq([min(paris.dhuhr), min(paris.maghrib)], [min(raw.dhuhr), min(raw.maghrib)], "خارج المغرب (باريس): طريقةُ البلد بلا فروقٍ مغربيّة");
   const dak = prayerTimes(20.0, -16.5, 2026, 10, 6), rawD = viaRegion(20.0, -16.5);
   eq(min(dak.dhuhr), min(rawD.dhuhr), "نواكشوط/موريتانيا (جنوب خطّ 20.7): طريقةُ البلد بلا فروقٍ مغربيّة");
+  /* حدودُ المغرب الحقيقيّة (ma-border.mts) بدل المستطيل: ما كان داخله وليس مغربيًّا يأخذ طريقةَ بلده */
+  for (const [n, la, lo] of [["تلمسان", 34.88, -1.31], ["مغنية", 34.85, -1.73], ["بشّار", 31.62, -2.22], ["تندوف", 27.67, -8.15], ["نواذيبو", 20.94, -17.04], ["لاس بالماس", 28.12, -15.43]]) {
+    const p = prayerTimes(la, lo, 2026, 10, 6), r = viaRegion(la, lo);
+    eq([min(p.fajr), min(p.dhuhr), min(p.maghrib)], [min(r.fajr), min(r.dhuhr), min(r.maghrib)], n + ": خارج المغرب — طريقةُ بلده لا جدولُ الأوقاف");
+  }
+  for (const [n, la, lo] of [["وجدة", 34.6814, -1.9086], ["فجيج", 32.11, -1.23], ["الكويرة", 20.833, -17.089], ["طرفاية", 27.94, -12.925], ["سبتة", 35.89, -5.32], ["مليلية", 35.29, -2.94]])
+    eq(inMoroccoBorder(la, lo), true, n + ": داخل المغرب (جدولُ الأوقاف كما كان)");
+  { let out = 0; for (const c of MA_HABOUS.cities) if (!inMoroccoBorder(c[0], c[1])) out++;
+    eq(out, 0, "مدنُ جدول الأوقاف كلُّها (" + MA_HABOUS.cities.length + ") داخل المغرب: لا يتغيّر وقتُ أيّ مدينةٍ مغربيّة"); }
 }
 
 console.log("— الأذكار والصلاة على النبي ﷺ (بتوقيت المستخدم لا الخادم، من الفجر + 50 دقيقة إلى 22:00 فقط)");

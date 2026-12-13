@@ -785,7 +785,7 @@ fontSelect.addEventListener('change', ()=>{
   };
   fillPtSelect(); asr.value=settings.ptAsr||'auto';
   function refreshNote(){
-    const g=geoStore(); const inMA=g && g.lat>=20.7&&g.lat<=35.95&&g.lng>=-17.3&&g.lng<=-0.9;
+    const g=geoStore(); const inMA=g && inMoroccoGeo(g.lat,g.lng);
     /* داخل المغرب لا يُكتب شيءٌ هنا: مصدرُ المواقيت في سياسة الخصوصية (طلبُ فريد، 26 نوفمبر 2026) */
     note.textContent = inMA ? '' : 'الاختيار «تلقائي» يعتمد طريقةَ بلدك من موقعك. اختر طريقةً أخرى إن كان مسجدك يعتمدها.';
     note.style.display = inMA ? 'none' : '';
@@ -7057,6 +7057,13 @@ function fmtTime(d){
   catch(e){ const h=d.getHours(), m=d.getMinutes(); return String(h%12||12).padStart(2,'0')+':'+String(m).padStart(2,'0')+' '+(h<12?'ص':'م'); }   // احتياطٌ بأرقامٍ لاتينيّة دائمًا
 }
 
+/* داخل المغرب؟ بحدوده الحقيقيّة (ma-border.js: حدودُ المغرب والصحراء، وقربَ مدن جدول الأوقاف، والساحلُ وسبتة ومليلية)،
+   لا بالمستطيل القديم الذي كان يُدخل غربَ الجزائر وتندوف ونواذيبو وجزرَ الكناري. إن غاب الملفُّ رجع إلى المستطيل.
+   (نفس المنطق في netlify/functions/_lib/ma-border.mts) */
+function inMoroccoGeo(lat,lng){
+  if(typeof window.MA_IN==='function') return window.MA_IN(lat,lng);
+  return lat>=20.7 && lat<=35.95 && lng>=-17.3 && lng<=-0.9;
+}
 /* فروق المواقيت الرسميّة لأقرب مدينةٍ مغربيّة (≤ 40 كم)، وإلّا الوسيطُ العامّ لكلّ المدن */
 function maHabousAdj(lat,lng){
   const H=window.MA_HABOUS; if(!H) return { dhuhr:5, maghrib:5 };
@@ -7069,7 +7076,7 @@ function maHabousAdj(lat,lng){
 }
 /* سطرٌ صادقٌ تحت المواقيت خارج المغرب: بأيّ طريقةٍ حُسبت، وأنها قد تختلف بدقائق عن المسجد المحلّيّ. داخل المغرب: لا شيء. */
 function ptMethodNote(lat,lng){
-  if(lat>=20.7 && lat<=35.95 && lng>=-17.3 && lng<=-0.9) return '';
+  if(inMoroccoGeo(lat,lng)) return '';
   if(!window.PT_NOTE) return '';
   return window.PT_NOTE(window.PT_KEY(lat,lng,settings.ptMethod), settings.ptAsr);
 }
@@ -7087,7 +7094,7 @@ function computePrayers(lat,lng,date){
   try{
     const A=window.adhan; if(!A) return null;
     const coords=new A.Coordinates(lat,lng);
-    const inMorocco = lat>=20.7 && lat<=35.95 && lng>=-17.3 && lng<=-0.9;
+    const inMorocco = inMoroccoGeo(lat,lng);
     let params;
     if(inMorocco){
       /* المغرب (وزارة الأوقاف): الفجر 19° والعشاء 17° والعصر شافعي، ثمّ فروقٌ بالدقائق عن حسابنا مأخوذةٌ من جدول
