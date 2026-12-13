@@ -3481,7 +3481,8 @@ async function openTools(page){
       const isSub=(id==='wirdw'||id==='wirdh');
       const on=(isSub ? (cur==='wird' && settings.riwaya===(id==='wirdw'?'warsh':'hafs')) : (id===cur && id!=='wird')) ? ' on' : ''; const bdg=(id==='rev'&&due)?'<span class="dr-bdg">'+due+'</span>':'';
       const inner=IC[id]+'<span class="t">'+label+'</span>'+bdg;
-      return href ? '<a class="dr-i" href="'+href+'">'+inner+'</a>' : '<button type="button" class="dr-i'+(isSub?' sub':'')+on+'" data-a="'+id+'">'+inner+'</button>';
+      /* «hr'+'ef» مقسومةٌ عمدًا: كانت روبوتاتُ البحث تقرأ القالبَ في app.js رابطًا فتطلب المسارَ الحرفيّ «/'+href+'» (404) */
+      return href ? '<a class="dr-i" hr'+'ef="'+href+'">'+inner+'</a>' : '<button type="button" class="dr-i'+(isSub?' sub':'')+on+'" data-a="'+id+'">'+inner+'</button>';
     };
     let h='<div class="dr-head"><div class="dr-logo"><img src="icons/icon-192.png" alt="" width="46" height="46"></div><div class="dr-txt"><div class="dr-name"><span>صلاتي</span> <span class="lt-nm">salatee</span></div>'+
       '<div class="dr-sub" id="dr-np">'+nextPrayerHtml()+'</div><div class="dr-sub" id="dr-hj"></div></div></div><div class="dr-body">';
@@ -3886,8 +3887,8 @@ function renderHifzForm(body, picker, afterStart){
       (c.riw==='warsh'?'<div class="hz-hint">تلاوةٌ كاملةٌ بورش تُقتطَع آيةً آية بتوقيت mp3quran، وترقيمُها ترقيمُ مصحف ورش في التطبيق.</div>':'')+'</div>'+
     (picker?'<div class="hz-row"><div class="hz-lbl">السورة</div><button class="hz-sura" id="hz-sura" type="button"><span>'+HZD().sur[t.si].n+'</span><span>▾</span></button></div>':'')+
     '<div class="hz-row"><div class="hz-lbl">المقطع</div><div class="hz-range">'+
-      '<div class="hz-step"><button data-st="from-10" class="ten">−10</button><button data-st="from-">−</button><span>من <input class="hz-num" data-k="from" type="text" lang="en" dir="ltr" inputmode="numeric" pattern="[0-9]*" value="'+AR(t.from)+'"></span><button data-st="from+">+</button><button data-st="from+10" class="ten">+10</button></div>'+
-      '<div class="hz-step"><button data-st="to-10" class="ten">−10</button><button data-st="to-">−</button><span>إلى <input class="hz-num" data-k="to" type="text" lang="en" dir="ltr" inputmode="numeric" pattern="[0-9]*" value="'+AR(t.to)+'"></span><button data-st="to+">+</button><button data-st="to+10" class="ten">+10</button></div>'+
+      '<div class="hz-step"><button data-st="from-10" class="ten" aria-label="الآية الأولى: ناقص 10">−10</button><button data-st="from-" aria-label="الآية الأولى: ناقص 1">−</button><span>من <input class="hz-num" data-k="from" aria-label="من الآية" type="text" lang="en" dir="ltr" inputmode="numeric" pattern="[0-9]*" value="'+AR(t.from)+'"></span><button data-st="from+" aria-label="الآية الأولى: زائد 1">+</button><button data-st="from+10" class="ten" aria-label="الآية الأولى: زائد 10">+10</button></div>'+
+      '<div class="hz-step"><button data-st="to-10" class="ten" aria-label="الآية الأخيرة: ناقص 10">−10</button><button data-st="to-" aria-label="الآية الأخيرة: ناقص 1">−</button><span>إلى <input class="hz-num" data-k="to" aria-label="إلى الآية" type="text" lang="en" dir="ltr" inputmode="numeric" pattern="[0-9]*" value="'+AR(t.to)+'"></span><button data-st="to+" aria-label="الآية الأخيرة: زائد 1">+</button><button data-st="to+10" class="ten" aria-label="الآية الأخيرة: زائد 10">+10</button></div>'+
     '</div></div>'+
     '<div class="hz-row"><div class="hz-lbl">طريقة التحفيظ</div><div class="hz-presets">'+
       HZ_PRESETS.map(pr=>'<button type="button" class="hz-pre'+(isPre(pr)?' on':'')+'" data-p="'+pr.id+'"><b>'+pr.n+'</b><small>'+pr.d+'</small></button>').join('')+
@@ -5229,8 +5230,8 @@ function renderReciterChips(){
   wrap.innerHTML = RECITERS.map(r=>{
     const on = settings.reciter===r.id;
     const head = (r.qalun && !qHead) ? (qHead=true, '<div class="rc-sec">قالون عن نافع</div>') : '';
-    return head+'<button type="button" data-id="'+r.id+'" class="'+(on?'on':'')+'">'+
-      '<span class="rc-av'+(RC_PHOTO[r.id]?' ph':'')+'">'+ (on && playing && !RC_PHOTO[r.id] ? EQZ : escapeHtml(reciterMonogram(r.name))) +
+    return head+'<button type="button" data-id="'+r.id+'" class="'+(on?'on':'')+'" aria-pressed="'+(on?'true':'false')+'">'+
+      '<span aria-hidden="true" class="rc-av'+(RC_PHOTO[r.id]?' ph':'')+'">'+ (on && playing && !RC_PHOTO[r.id] ? EQZ : escapeHtml(reciterMonogram(r.name))) +
         (RC_PHOTO[r.id]?'<img class="rc-ph" '+'src'+'="reciters/'+RC_PHOTO[r.id]+'.webp" alt="" width="46" height="46" decoding="async" onerror="this.remove()">'+(on&&playing?'<span class="rc-eq">'+EQZ+'</span>':''):'')+
         (r.external?'<span class="ext">↗</span>':'')+'</span>'+
       '<span class="rc-nm">'+escapeHtml(r.name)+'</span>'+
@@ -8222,3 +8223,75 @@ if('serviceWorker' in navigator){
   });
 }
 document.addEventListener('input', e=>{ const el=e.target; if(!el||el.type==='password'||!/^(INPUT|TEXTAREA)$/.test(el.tagName)) return; const v=el.value; if(!/[\u0660-\u0669\u06F0-\u06F9]/.test(v)) return; const pos=el.selectionStart; el.value=v.replace(/[\u0660-\u0669\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)%16)); try{ el.setSelectionRange(pos,pos); }catch(_){} }, true);
+
+/* ===== إمكانيّةُ الوصول لقارئات الشاشة (المراجعة الشاملة، المشكلة 11؛ 13 ديسمبر 2026) =====
+   طبقةٌ عامّةٌ لا تغيّر شكلَ شيء: النوافذُ المنبثقة تُعلَن «نافذةً» باسمِ عنوانها ويُنقَل إليها التركيز ثم يعود عند إغلاقها؛
+   التبويبُ والقائمةُ يُعلنان الصفحةَ الحاليّة (aria-current)؛ أزرارُ الاختيار المتجاورة (ورش/حفص، 33/99، عددُ التكرار…)
+   تُعلن أيّها المختار (aria-pressed)؛ ونصُّ الأذكار والفقه يُعلَن عربيًّا (lang="ar") حين تكون الواجهةُ فرنسيّةً أو إنجليزيّة.
+   صفحةُ القرآن (#wird-body) لا تُمَسّ. */
+(function a11yLayer(){
+  try{
+    let n=0;
+    const DLG='.sura-overlay,.vid-overlay,#install-sheet,.adh-tour';
+    const prevFocus=new WeakMap();
+    function asDialog(el){
+      if(!el || el.__a11y) return; el.__a11y=1;
+      if(!el.getAttribute('role')) el.setAttribute('role','dialog');
+      if(!el.getAttribute('aria-modal')) el.setAttribute('aria-modal','true');
+      if(!el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')){
+        const h=el.querySelector('.sura-sheet-head > span, .vid-head > span, .ish-ttl');
+        if(h){ if(!h.id) h.id='dlg-t-'+(++n); el.setAttribute('aria-labelledby', h.id); }
+      }
+    }
+    function focusIn(el){
+      prevFocus.set(el, document.activeElement);
+      const t=el.querySelector('.sura-sheet, .vid-sheet, .ish-card, .at-card') || el;
+      if(!t.hasAttribute('tabindex')) t.setAttribute('tabindex','-1');
+      setTimeout(()=>{ try{ if(el.classList.contains('show') && !el.contains(document.activeElement)) t.focus({preventScroll:true}); }catch(e){} }, 60);
+    }
+    function focusBack(el){
+      const p=prevFocus.get(el); prevFocus.delete(el);
+      try{ if(p && p.isConnected && el.contains(document.activeElement)) p.focus({preventScroll:true}); }catch(e){}
+    }
+    const groups=new Set();
+    function sync(){
+      __t=0;
+      document.querySelectorAll(DLG).forEach(asDialog);
+      document.querySelectorAll('.tabbar .tab, .drawer .dr-i').forEach(b=>{
+        if(b.classList.contains('on')) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+      });
+      document.querySelectorAll('button.on').forEach(b=>{
+        const p=b.parentElement; if(!p || groups.has(p)) return;
+        if(p.closest('.tabbar,.drawer,#wird-body')) return;
+        const kids=p.children; if(kids.length<2) return;
+        for(const k of kids) if(k.tagName!=='BUTTON') return;
+        groups.add(p);
+      });
+      groups.forEach(p=>{
+        if(!p.isConnected){ groups.delete(p); return; }
+        if(!p.getAttribute('role')){ p.setAttribute('role','group');
+          const l=p.previousElementSibling; if(l && /(^|\s)(hz-lbl|k|lbl)(\s|$)/.test(l.className||'') && !p.getAttribute('aria-label')){ if(!l.id) l.id='grp-l-'+(++n); p.setAttribute('aria-labelledby', l.id); } }
+        for(const k of p.children) if(k.tagName==='BUTTON' && !k.getAttribute('role')){
+          const v=k.classList.contains('on')?'true':'false'; if(k.getAttribute('aria-pressed')!==v) k.setAttribute('aria-pressed', v);
+        }
+      });
+      if(document.documentElement.lang!=='ar'){
+        document.querySelectorAll('#az-list .txt:not([lang]), #fiqh-body:not([lang])').forEach(e=>e.setAttribute('lang','ar'));
+      }
+    }
+    let __t=0;
+    const later=()=>{ if(!__t) __t=setTimeout(sync, 150); };
+    new MutationObserver(recs=>{
+      for(const r of recs){
+        const el=r.target;
+        if(r.type==='attributes' && el.nodeType===1 && el.matches && el.matches(DLG)){
+          asDialog(el);
+          const on=el.classList.contains('show'), was=/(^|\s)show(\s|$)/.test(r.oldValue||'');
+          if(on && !was) focusIn(el); else if(!on && was) focusBack(el);
+        }
+      }
+      later();
+    }).observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:['class'], attributeOldValue:true });
+    sync();
+  }catch(e){}
+})();

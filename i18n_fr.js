@@ -485,7 +485,20 @@ add([
 [`سجلّ الأخطاء (للتشخيص)`,`Journal des erreurs (diagnostic)`],
 [`لا أخطاءَ مسجَّلة.`,`Aucune erreur enregistrée.`],
 [`نُسخ`,`Copié`],
-[`مسح`,`Effacer`]
+[`مسح`,`Effacer`],
+[`الآية الأولى: ناقص 10`,`Premier verset : moins 10`],
+[`الآية الأولى: ناقص 1`,`Premier verset : moins 1`],
+[`الآية الأولى: زائد 1`,`Premier verset : plus 1`],
+[`الآية الأولى: زائد 10`,`Premier verset : plus 10`],
+[`الآية الأخيرة: ناقص 10`,`Dernier verset : moins 10`],
+[`الآية الأخيرة: ناقص 1`,`Dernier verset : moins 1`],
+[`الآية الأخيرة: زائد 1`,`Dernier verset : plus 1`],
+[`الآية الأخيرة: زائد 10`,`Dernier verset : plus 10`],
+[`من الآية`,`À partir du verset`],
+[`إلى الآية`,`Jusqu’au verset`],
+[`العرض المتتالي عند لمس أيّ ذكر`,`Affichage continu en touchant une invocation`],
+[`التنقّل الرئيسيّ`,`Navigation principale`],
+[`عدد التسبيح`,`Nombre de tasbih`]
 ]);
 SURA.clear();   // أسماءُ السور تبقى بالعربيّة (القرآن بالعربيّة وحدَها)
 for(const k in GM) D.set(key(k), GM[k]);

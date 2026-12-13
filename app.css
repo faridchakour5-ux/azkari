@@ -2124,3 +2124,5 @@
   #city-list .city-empty{padding:18px 20px; color:var(--text-3); font-size:14px;}
   .city-row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
   .city-row small{color:var(--text-3); font-weight:600; font-size:13px;}
+  /* إمكانيّةُ الوصول: البطاقةُ التي يُنقَل إليها التركيزُ عند فتح نافذةٍ لا تُرسَم حولها حلقة (المشكلة 11) */
+  [role="dialog"] [tabindex="-1"]:focus, [role="dialog"][tabindex="-1"]:focus{outline:none;}

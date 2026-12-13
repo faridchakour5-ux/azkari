@@ -37,7 +37,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>صلاتي</title>
-<link rel="stylesheet" href="app.css?v=927fcb09">
+<link rel="stylesheet" href="app.css?v=3e3e1df3">
 </head>
 <body>
 <div class="sb-scrim" aria-hidden="true"></div>
@@ -90,7 +90,7 @@
   <div class="azs-row" id="azs-row" style="display:none">
     <button class="azs-go" id="azs-go" type="button" aria-label="ابدأ العرض المتتالي"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></button>
     <span class="azs-t">العرض المتتالي<small>ذكرٌ بعد ذكر على الشاشة كلّها</small></span>
-    <label class="sw"><input type="checkbox" id="azs-toggle"><span class="track"></span><span class="knob"></span></label>
+    <label class="sw"><input type="checkbox" id="azs-toggle" aria-label="العرض المتتالي عند لمس أيّ ذكر"><span class="track"></span><span class="knob"></span></label>
   </div>
   <div class="list" id="az-list"></div>
 </section>
@@ -466,7 +466,7 @@
   </div>
 </div>
 
-<div class="salat-toast" id="salat-toast">اللهم صلِّ وسلّم على سيّدنا محمد ﷺ</div>
+<div class="salat-toast" id="salat-toast" role="status" aria-live="polite">اللهم صلِّ وسلّم على سيّدنا محمد ﷺ</div>
 
 <audio id="dhikr-audio" preload="none"></audio>
 <audio id="hifz-audio" preload="auto"></audio>
@@ -500,11 +500,11 @@
       <div class="tapzone" id="tapzone"></div>
     </div>
     <div class="tap-hint">دورة كاملة تهتزّ تنبيهاً</div>
-    <div class="targets" id="targets">
+    <div class="targets" id="targets" role="group" aria-label="عدد التسبيح">
       <button data-g="33">33</button>
       <button data-g="99">99</button>
       <button data-g="100">100</button>
-      <button data-g="0">∞</button>
+      <button data-g="0" aria-label="بلا حدّ">∞</button>
     </div>
     <button class="reset" id="t-reset">تصفير العدّاد</button>
   </div>
@@ -695,7 +695,7 @@
   <span class="ub-t">تحديثٌ جديد جاهز<small>اضغط لتطبيقه الآن</small></span>
   <span class="ub-go">حدِّث</span>
 </div>
-<nav class="tabbar">
+<nav class="tabbar" aria-label="التنقّل الرئيسيّ">
   <!-- الترتيب (أمرُ فريد، 6 ديسمبر 2026): الأذان (البداية)، القرآن، الاستماع، الأذكار، القائمة؛ والإعداداتُ في القائمة (زرُّها مخفيٌّ يعمل برمجيًّا). الفقهُ والتسبيح والاختبار في القائمة الجانبيّة (زرُّ الفقه مخفيٌّ يعمل برمجيًّا فقط). -->
   <button class="tab on" data-s="s-adhan">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="M7 10a5 5 0 0 1 10 0v8H7z"/><path d="M5 18h14"/><path d="M4 22h16"/><path d="M10 14h4"/></svg>
@@ -733,6 +733,6 @@
 <script src="adhan.min.js"></script>
 <script src="ma-habous.js"></script>
 <script src="ma-border.js"></script>
-<script src="app.js?v=92710bc0"></script>
+<script src="app.js?v=9e28b9c5"></script>
 </body>
 </html>

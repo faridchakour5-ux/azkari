@@ -6,8 +6,8 @@ const CACHE = 'azkari-v417';
    يُنزَّلان بهدوءٍ بعد الإقلاع (prefetchQuran في index.html) فيبقى القرآنُ دون إنترنت. */
 const ASSETS = [
   './index.html',
-  './app.css?v=927fcb09',
-  './app.js?v=92710bc0',
+  './app.css?v=3e3e1df3',
+  './app.js?v=9e28b9c5',
   './tools.js',
   './data.js',
   './adhan.min.js',
