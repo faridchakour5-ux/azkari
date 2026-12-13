@@ -38,6 +38,28 @@ eq(ids(r1, dhuhr - 11 * 60e3), [], "قبل الظهر بـ11 دقيقة: لا ش
 eq(ids(r1, dhuhr - 9.5 * 60e3), ["r-dhuhr"], "قبل الظهر بتسع دقائق ونصف: تذكير «اقترب وقت الظهر» (داخل النافذة)");
 eq(dueEvents(r1, new Date(dhuhr - 9.5 * 60e3))[0].payload.body.startsWith("تبقّى 10 دقائق على صلاة الظهر. "), true, "نصُّ التذكير يبدأ بالوقت ثم عبارةٌ لطيفة");
 eq(PRE_NOTES.some(n => dueEvents(r1, new Date(dhuhr - 9.5 * 60e3))[0].payload.body.endsWith(n)), true, "ثم إحدى عبارات التفرّغ للصلاة");
+
+console.log("— مدّةُ التنبيه قبل الصلاة يختارها المستخدم");
+const r15 = rec({ prefs: { ...ALL, azkar: false, salat: false, kahf: false, preMin: 15 } });
+eq(ids(r15, dhuhr - 16 * 60e3), [], "اختار 15 دقيقة: قبل الظهر بـ16 دقيقة لا شيء");
+eq(ids(r15, dhuhr - 14.5 * 60e3), ["r-dhuhr"], "…وقبله بأربع عشرة دقيقة ونصف: التذكير");
+eq(ids(r15, dhuhr - 9.5 * 60e3), [], "…ولا يأتي ثانيةً عند العاشرة");
+eq(dueEvents(r15, new Date(dhuhr - 14.5 * 60e3))[0].payload.body.startsWith("تبقّى 15 دقيقة على صلاة الظهر. "), true, "…ونصُّه «15 دقيقة»");
+const r5 = rec({ prefs: { ...ALL, azkar: false, salat: false, kahf: false, preMin: 5 } });
+eq(ids(r5, dhuhr - 4.5 * 60e3), ["r-dhuhr"], "اختار 5 دقائق: التذكير قبل الظهر بأربع دقائق ونصف");
+eq(dueEvents(r5, new Date(dhuhr - 4.5 * 60e3))[0].payload.body.startsWith("تبقّى 5 دقائق على صلاة الظهر. "), true, "…ونصُّه «5 دقائق»");
+const r30 = rec({ prefs: { ...ALL, azkar: false, salat: false, kahf: false, preMin: 30 } });
+eq(ids(r30, fajr - 29.5 * 60e3), [], "اختار 30 دقيقة: لا تذكيرَ قبل الفجر (خارج النافذة)");
+eq(ids(r30, dhuhr - 29.5 * 60e3), ["r-dhuhr"], "…وقبل الظهر بنصف ساعة يصل");
+eq(ids(rec({ prefs: { ...ALL, azkar: false, salat: false, kahf: false, preMin: 7 } }), dhuhr - 9.5 * 60e3), ["r-dhuhr"], "قيمةٌ غيرُ مسموحة (7) تُعامَل كالافتراضيّ 10");
+{
+  const S = { endpoint: "https://fcm.googleapis.com/fcm/send/abc", keys: { p256dh: "AAAA", auth: "BBBB" } };
+  const P = (pm) => parseSubscribe({ subscription: S, lat: 33.6, lng: -7.6, tz: "Africa/Casablanca", prefs: { prayer: true, pre: true, azkar: true, salat: true, kahf: true, preMin: pm } }).rec.prefs;
+  eq([P(20).pre, P(20).preMin], [true, 20], "الاشتراك يحفظ المدّة المختارة (20)");
+  eq([P(0).pre, P(0).preMin], [false, 10], "المدّة 0 = بلا تنبيهٍ قبل الصلاة");
+  eq([P(undefined).pre, P(undefined).preMin], [true, 10], "تطبيقٌ قديمٌ بلا المدّة: 10 كما كان");
+  eq(P(999).preMin, 10, "قيمةٌ عابثة تُردّ إلى 10");
+}
 eq(ids(r1, fajr + 30e3), ["p-fajr"], "بعد الفجر بـ30 ثانية: «حان وقت الفجر»");
 eq(ids(r1, fajr + 2.9 * 60e3), ["p-fajr"], "بعده بدقيقتين وتسعين ثانية: ما زال في النافذة (دقيقةٌ فاتت لا تُضيّعه)");
 eq(ids(r1, fajr + 3.1 * 60e3), [], "بعده بأكثر من ثلاث دقائق: لا يصل متأخّرًا");

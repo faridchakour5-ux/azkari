@@ -869,7 +869,7 @@ function pushBody(sub){
     subscription: sub.toJSON(),
     lat: g ? g.lat : null, lng: g ? g.lng : null,
     tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    prefs: { prayer: settings.pushPrayer!==false, pre: !!settings.notif, azkar: !!settings.notif, salat: !!settings.salat, kahf: !!settings.notif }
+    prefs: { prayer: settings.pushPrayer!==false, pre: !!settings.notif && preMin()>0, preMin: preMin(), azkar: !!settings.notif, salat: !!settings.salat, kahf: !!settings.notif }
   };
 }
 async function pushPost(path, body){
@@ -1063,6 +1063,12 @@ setInterval(awakeTick, 2000);
 document.addEventListener('visibilitychange', awakeTick);
 const awakeSel=$('#awake-select');
 if(awakeSel){ awakeSel.value=settings.awake||'play'; awakeSel.addEventListener('change', ()=>{ settings.awake=awakeSel.value; saveSettings(); vibrate(6); awakeTick(); }); }
+
+const preMinSel=$('#premin-select');
+if(preMinSel){ preMinSel.value=String(preMin()); preMinSel.addEventListener('change', ()=>{
+  settings.preMin=Number(preMinSel.value); saveSettings(); vibrate(6);
+  try{ scheduleNativeNotifs(); }catch(e){} try{ pushSyncSoon(); }catch(e){}
+  showToast(settings.preMin ? 'سيصلك التنبيه قبل كلّ صلاةٍ بـ'+preMinTxt(settings.preMin) : 'لن يصلك تنبيهٌ قبل الصلاة، والأذانُ في وقته كما هو', 3200); }); }
 
 const markModeSel=$('#markmode-select');
 if(markModeSel){ markModeSel.value=settings.markMode||'read'; markModeSel.addEventListener('change', ()=>{
@@ -1284,8 +1290,12 @@ function salatMsg(d, slot, friday){
   const m=SALAT_MSGS[(dayOfYear(d)+slot)%SALAT_MSGS.length];
   return { title:(friday && m.fri) ? FRIDAY_SALAT_TITLE : m.t, body:m.b };
 }
-function preMsg(nm, d, idx){
-  return { title:'اقترب وقت صلاة '+nm, body:'تبقّى 10 دقائق على صلاة '+nm+'. '+PRE_NOTES[(dayOfYear(d)+idx)%PRE_NOTES.length] };
+/* مدّةُ التنبيه قبل الصلاة: يختارها المستخدم (0 = بلا تنبيه)، والافتراضيّ 10 — ومرآتُها في push-core.mts (preLeadMin) */
+function preMin(){ const n=(settings.preMin==null) ? 10 : Number(settings.preMin); return [0,5,10,15,20,30].includes(n) ? n : 10; }
+function preMinTxt(n){ return n<=10 ? n+' دقائق' : n+' دقيقة'; }
+function preMsg(nm, d, idx, n){
+  n=n||preMin()||10;
+  return { title:'اقترب وقت صلاة '+nm, body:'تبقّى '+preMinTxt(n)+' على صلاة '+nm+'. '+PRE_NOTES[(dayOfYear(d)+idx)%PRE_NOTES.length] };
 }
 /* خطّةُ تذكيرات يومٍ واحد — مصدرٌ واحدٌ للتطبيق الأصليّ (يجدولها على النظام) وللمتصفّح (يُطلقها وهو مفتوح).
    d: يومٌ محلّيّ، pt: مواقيتُه (أو null بلا موقع). كلُّ عنصر: {id, flag:'notif'|'salat', at:Date, title, body, data} */
@@ -1356,9 +1366,9 @@ function scheduleChecks(){
   check();
   window.__azTimer = setInterval(check, 60*1000);
 }
-/* تذكير قبل الأذان بـ10 دقائق (يحتاج تفعيل الموقع من صفحة الأذكار) */
-const PRAYER_REMIND_MIN=10;
+/* تذكير قبل الأذان بالمدّة التي اختارها المستخدم (10 دقائق افتراضًا؛ يحتاج الموقع) */
 function checkPrayerReminder(now){
+  const PRAYER_REMIND_MIN=preMin(); if(!PRAYER_REMIND_MIN) return;
   const g=geoStore(); if(!g) return;
   const pt=computePrayers(g.lat,g.lng); if(!pt) return;
   const list=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
@@ -1370,7 +1380,7 @@ function checkPrayerReminder(now){
     if(diffMin<=PRAYER_REMIND_MIN && diffMin>PRAYER_REMIND_MIN-1 && !fired[k]){
       fired[k]=1; changed=true;
       if(!inNotifWindow(Date.now(), pt)) return;     // قبل (الفجر + 50 دقيقة) أو بعد العاشرة ليلًا: لا تنبيه
-      const mg=preMsg(nm,new Date(),i);
+      const mg=preMsg(nm,new Date(),i,PRAYER_REMIND_MIN);
       fireNotification('🕌 '+mg.title, [mg.body]);
     }
   });
@@ -7259,9 +7269,9 @@ async function scheduleNativeNotifs(){
               schedule:{ at, allowWhileIdle:true }, smallIcon:'ic_stat_icon', largeIcon:'ic_notif_large' });
           }
         }
-        // تذكير قبل الأذان بـ10 دقائق (داخل نافذة 08:00–22:00 فقط، بعبارةٍ لطيفة)
-        if(settings.notif && day < DAYS_NOTIF){
-          const rem=new Date(at.getTime()-10*60000);
+        // تذكير قبل الأذان بالمدّة المختارة (داخل نافذة التنبيهات فقط، بعبارةٍ لطيفة)
+        if(settings.notif && day < DAYS_NOTIF && preMin()){
+          const rem=new Date(at.getTime()-preMin()*60000);
           if(rem.getTime() > nowMs+60000 && inNotifWindow(rem, pt)){
             const mg=preMsg(nm,d,prayers.findIndex(x=>x[0]===k));
             /* الأصليّ: بالمنبّه الدقيق نفسِه الذي يرفع الأذان — إشعاراتُ Capacitor كانت تتأخّر في الخمول العميق فيصل التذكيرُ وقتَ الأذان */

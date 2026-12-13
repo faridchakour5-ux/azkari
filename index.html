@@ -634,7 +634,20 @@
     <div class="row"><span class="k">تذكير بالصلاة على النبي ﷺ</span>
       <label class="sw"><input type="checkbox" id="salat-toggle"><span class="track"></span><span class="knob"></span></label>
     </div>
-    <div class="gnote">التذكيراتُ تصل من بعد الفجر بخمسين دقيقة إلى العاشرة ليلًا فقط: أذكارُ الصباح عند بدء هذه النافذة، والمساء بعد العصر، والصلاةُ على النبيّ ﷺ كلَّ ساعتين، وتنبيهٌ قبل الصلاة بعشر دقائق. أمّا الأذانُ فيرتفع في وقته دائمًا.</div>
+    <div class="gnote">التذكيراتُ تصل من بعد الفجر بخمسين دقيقة إلى العاشرة ليلًا فقط: أذكارُ الصباح عند بدء هذه النافذة، والمساء بعد العصر، والصلاةُ على النبيّ ﷺ كلَّ ساعتين، وتنبيهٌ قبل الصلاة بالمدّة التي تختارها أدناه (عشرُ دقائق افتراضًا). أمّا الأذانُ فيرتفع في وقته دائمًا.</div>
+    <div class="selectrow ptrow">
+      <span class="k">التنبيه قبل الصلاة</span>
+      <div class="selectwrap">
+        <select id="premin-select" aria-label="التنبيه قبل الصلاة">
+          <option value="0">بلا تنبيه</option>
+          <option value="5">قبلها بـ5 دقائق</option>
+          <option value="10">قبلها بـ10 دقائق (افتراضي)</option>
+          <option value="15">قبلها بـ15 دقيقة</option>
+          <option value="20">قبلها بـ20 دقيقة</option>
+          <option value="30">قبلها بـ30 دقيقة</option>
+        </select>
+      </div>
+    </div>
     <div class="row native-only" style="display:none"><span class="k">تذكيرٌ إن مضى يومٌ بلا قراءة القرآن</span>
       <label class="sw"><input type="checkbox" id="readrem-toggle"><span class="track"></span><span class="knob"></span></label>
     </div>
@@ -733,6 +746,6 @@
 <script src="adhan.min.js"></script>
 <script src="ma-habous.js"></script>
 <script src="ma-border.js"></script>
-<script src="app.js?v=14ecbed7"></script>
+<script src="app.js?v=ed3e0e10"></script>
 </body>
 </html>

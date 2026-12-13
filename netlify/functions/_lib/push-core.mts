@@ -12,7 +12,8 @@ import { inMoroccoBorder } from "./ma-border.mts";
 
 export interface Prefs {
   prayer: boolean;   // إشعارٌ عند دخول وقت الصلاة
-  pre: boolean;      // تذكيرٌ قبل الأذان بعشر دقائق
+  pre: boolean;      // تذكيرٌ قبل الأذان (بالمدّة preMin)
+  preMin?: number;   // مدّةُ التذكير قبل الأذان بالدقائق: 5/10/15/20/30 (غيابُها = 10، كالسجلّات القديمة)
   azkar: boolean;    // أذكار الصباح والمساء والنوم
   salat: boolean;    // الصلاة على النبي ﷺ
   kahf: boolean;     // سورة الكهف يوم الجمعة
@@ -69,7 +70,9 @@ const MIN = 60_000;
    حتى لا يصل تنبيهٌ متأخّرٌ كثيرًا عن وقته. */
 const WIN_PRAYER = 3 * MIN;
 const WIN_PRE = 3 * MIN;
-const PRE_LEAD = 10 * MIN;
+export const PRE_MIN_OPTS = [5, 10, 15, 20, 30];
+export function preLeadMin(p: Prefs): number { const n = Number(p.preMin); return PRE_MIN_OPTS.includes(n) ? n : 10; }
+const preMinTxt = (n: number) => (n <= 10 ? `${n} دقائق` : `${n} دقيقة`);
 
 export function validTz(tz: unknown): tz is string {
   if (typeof tz !== "string" || tz.length < 1 || tz.length > 64) return false;
@@ -157,11 +160,12 @@ export function dueEvents(rec: Rec, now: Date): Push[] {
           },
         });
       }
-      const pre = at - PRE_LEAD;
+      const lead = preLeadMin(pr);
+      const pre = at - lead * MIN;
       if (pr.pre && nowMs >= pre && nowMs < pre + WIN_PRE && inWin(minutesOf(new Date(pre), rec.tz))) {   // لا تنبيه خارج النافذة
         add({
           id: `r-${k}`, ttl: 300,
-          payload: { title: `🕌 اقترب وقت صلاة ${nm}`, body: `تبقّى 10 دقائق على صلاة ${nm}. ${PRE_NOTES[(dayOfYear(t.y, t.m, t.d) + PRAYERS.findIndex(x => x[0] === k)) % PRE_NOTES.length]}`, tag: `pre-${k}` },
+          payload: { title: `🕌 اقترب وقت صلاة ${nm}`, body: `تبقّى ${preMinTxt(lead)} على صلاة ${nm}. ${PRE_NOTES[(dayOfYear(t.y, t.m, t.d) + PRAYERS.findIndex(x => x[0] === k)) % PRE_NOTES.length]}`, tag: `pre-${k}` },
         });
       }
     }
@@ -254,7 +258,8 @@ export function parseSubscribe(body: any): { ok: true; rec: Omit<Rec, "sent" | "
   const p = body.prefs || {};
   const prefs: Prefs = {
     prayer: hasGeo && p.prayer !== false,
-    pre: hasGeo && !!p.pre,
+    pre: hasGeo && !!p.pre && Number(p.preMin) !== 0,
+    preMin: PRE_MIN_OPTS.includes(Number(p.preMin)) ? Number(p.preMin) : 10,
     azkar: !!p.azkar,
     salat: !!p.salat,
     kahf: !!p.kahf,
