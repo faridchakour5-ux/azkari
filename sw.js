@@ -7,7 +7,7 @@ const CACHE = 'azkari-v417';
 const ASSETS = [
   './index.html',
   './app.css?v=3e3e1df3',
-  './app.js?v=9e28b9c5',
+  './app.js?v=14ecbed7',
   './tools.js',
   './data.js',
   './adhan.min.js',

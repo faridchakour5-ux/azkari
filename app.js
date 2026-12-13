@@ -219,6 +219,24 @@ function prefetchQuran(){
     files.forEach(f=> fetch(f).catch(()=>{}));
   }catch(e){}
 }
+/* الصفحاتُ المستقلّة والفقهُ والاختبارُ دون إنترنت (13 ديسمبر 2026): لا تُخزَّن عند التثبيت
+   كي يبقى خفيفًا، فتُنزَّل هنا بهدوءٍ بعد دقيقةٍ من الإقلاع، ملفًّا بعد ملفّ، وما كان في المخزن لا يُطلَب.
+   ليس في التطبيق الأصليّ (ملفّاتُه في الحزمة) ولا مع «توفير البيانات» أو شبكة 2G. */
+const PREFETCH_LATER=['waqf.html','khayr.html','qudsi.html','tajweed.html','pagepdf.js',
+  'fiqh.js','thabat.js','sunna.js','fadl.js','wasaya.js','quiz.js','quiz2.js','sharh.js','mutash.js','riwmap.js'];
+async function prefetchPages(){
+  try{
+    if(prefetchPages.done || isNative() || !navigator.serviceWorker || !navigator.serviceWorker.controller || !window.caches) return;
+    const c=navigator.connection; if(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType||''))) return;
+    prefetchPages.done=1;
+    for(const f of PREFETCH_LATER){
+      if(document.hidden) await new Promise(r=>setTimeout(r, 5000));
+      try{ if(await caches.match(f, {ignoreSearch:true})) continue; }catch(e){}
+      try{ await fetch(f); }catch(e){ return; }      /* بلا شبكة: نتوقّف ونحاول في الفتحة التالية */
+      await new Promise(r=>setTimeout(r, 1500));
+    }
+  }catch(e){}
+}
 function applyRiwaya(){
   try{ paintQPreview(); }catch(e){}
   setTimeout(prefetchQuran, 4000);
@@ -479,7 +497,7 @@ function tapAzkar(card, d, pid){
     const list = azkarList(currentTab);
     const doneCount = list.filter(x=> (prog[currentTab+'_'+x.id]||0)>=x.count).length;
     updateProgressBar(doneCount, list.length);
-    if(doneCount>=list.length && (currentTab==='morning'||currentTab==='evening')) markDoneToday();
+    if(doneCount>=list.length && (currentTab==='morning'||currentTab==='evening')) markDoneToday(currentTab);
   }
 }
 
@@ -615,7 +633,7 @@ function azsTap(){
   if(done>=d.count){
     vibrate([15,40,15]);
     const doneN=z.list.filter(x=>(prog[z.cat+'_'+x.id]||0)>=x.count).length;
-    if(doneN>=z.list.length && (z.cat==='morning'||z.cat==='evening')) markDoneToday();
+    if(doneN>=z.list.length && (z.cat==='morning'||z.cat==='evening')) markDoneToday(z.cat);
     /* الانتقالُ وحدَه إلى أوّل ذكرٍ لم يكتمل بعده (أو إلى «أتممتَ» إن اكتملت كلُّها) */
     z.busy=true;
     setTimeout(()=>{ if(__azs!==z) return; z.busy=false;
@@ -1643,7 +1661,7 @@ function qreadData(){ return store.get(QREAD_KEY, {}); }
 function qreadToday(){ return !!qreadData()[todayKey()]; }
 function markQuranReadToday(){
   const d=qreadData(); const t=todayKey(); d[t]=1;
-  const keep={}; for(const k in d){ if(dayDiff(k,t)<14) keep[k]=1; }
+  const keep={}; for(const k in d){ if(dayDiff(k,t)<400) keep[k]=1; }   /* 400 يومًا لسلسلة «يومي» (كانت 14) */
   store.set(QREAD_KEY, keep); renderWirdKpi();
 }
 function renderWirdKpi(){
@@ -3432,7 +3450,7 @@ async function openTools(page){
     shield:I('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'),
     photo:I('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>')
   };
-  IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.rlog=IC.wird; IC.adhan=IC.bell;
+  IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.rlog=IC.wird; IC.hq=I('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'); IC.day=I('<rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M8.5 13l2.3 2.3 4.7-4.8"/>'); IC.adhan=IC.bell;
   const drRiwaya=r=>{ if(settings.riwaya===r) return; const b=document.querySelector('#riwaya-seg button[data-r="'+r+'"]'); if(b) b.click(); try{ syncRiwayaPills(); }catch(e){} };
   const close=()=>{ sc.classList.remove('show'); dr.classList.remove('show'); dr.setAttribute('aria-hidden','true'); document.body.classList.remove('dr-open'); tabM.classList.remove('on'); };
   const isOpen=()=>dr.classList.contains('show');
@@ -3448,7 +3466,7 @@ async function openTools(page){
     listen:goTab('s-listen'), azkar:goTab('s-azkar',()=>{ azAutoCat(catMeta(currentTab).hidden); }),
     wasaya:goTab('s-azkar',()=>showAzkarPage('wasaya')),
     fiqh:goTab('s-tasbih',()=>applyTasbihMode('fiqh')), tasbih:goTab('s-tasbih',()=>applyTasbihMode('tasbih')), quiz:goTab('s-tasbih',()=>applyTasbihMode('quiz')),
-    qibla:tool('qibla'), rlog:tool('rlog'), cal:tool('cal'), pt:tool('pt'), fast:tool('fast'), rev:tool('rev'), bell:tool('rem'),
+    qibla:tool('qibla'), day:tool('day'), rlog:tool('rlog'), cal:tool('cal'), pt:tool('pt'), fast:tool('fast'), rev:tool('rev'), hq:tool('hq'), bell:tool('rem'),
     sleep:goTab('s-listen',async()=>{ if(await loadTools()) SalTools.sleep(); }),
     hifz:goTab('s-listen',()=>applyListenMode('hifz')), seera:goTab('s-listen',()=>applyListenMode('seera')), stories:goTab('s-listen',()=>applyListenMode('stories')),
     hadith:goTab('s-listen',()=>applyListenMode('hadith')), duat:goTab('s-listen',()=>applyListenMode('duat')),
@@ -3456,7 +3474,7 @@ async function openTools(page){
   };
   const GROUPS=[
     [null,[['adhan','الأذان ومواقيت الصلاة'],['wird','القرآن برواية حفص ورواية ورش'],['wirdw','رواية ورش'],['wirdh','رواية حفص'],['listen','الاستماع'],['azkar','الأذكار'],['fiqh','الفقه'],['tasbih','المسبحة'],['settings','الإعدادات']]],
-    ['أدوات المسلم',[['qibla','القبلة'],['rlog','سجلّ القراءة'],['cal','التقويم الهجريّ'],['pt','صلواتي'],['fast','الصيام'],['rev','مراجعة الحفظ'],['sleep','مؤقّت النوم'],['bell','تذكيراتي']]],
+    ['أدوات المسلم',[['day','يومي'],['qibla','القبلة'],['rlog','سجلّ القراءة'],['cal','التقويم الهجريّ'],['pt','صلواتي'],['fast','الصيام'],['rev','مراجعة الحفظ'],['hq','اختبر حفظك'],['sleep','مؤقّت النوم'],['bell','تذكيراتي']]],
     ['التعلّم والاستماع',[['hifz','التحفيظ'],['seera','السيرة النبوية'],['stories','قصص الأنبياء'],['hadith','الأحاديث الصحيحة'],['duat','الدعاة'],['wasaya','وصايا النبي ﷺ'],['waqf','الوقف والابتداء','waqf.html'],['khayr','أبواب الخير','khayr.html'],['qudsi','الأحاديث القدسية الصحيحة','qudsi.html'],['tajweed','تعلّم التجويد','tajweed.html'],['quiz','اختبار الثقافة الإسلامية']]],
     ['المزيد',[['info','الجولة التعريفيّة'],['shield','سياسة الخصوصية','privacy.html'],['photo','صور القرّاء (النَّسب والتراخيص)','credits.html']]]
   ];
@@ -7010,7 +7028,10 @@ const FLAME_IC = '<svg class="gh-ic" viewBox="0 0 24 24"><path d="M12 21c3.3 0 6
 /* ================= STREAK & weekly ================= */
 function streakData(){ return store.get('az_streak', { last:null, count:0, days:{} }); }
 function dayDiff(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
-function markDoneToday(){
+function markDoneToday(cat){
+  /* صفحةُ «يومي» (13 ديسمبر 2026): أيُّ ذكرٍ أُتِمّ اليوم، على الجهاز وحدَه (az_daily، آخرُ 400 يوم) */
+  if(cat==='morning'||cat==='evening'){ try{ const D=store.get('az_daily',{}), tk=todayKey(); D[tk]=Object.assign({},D[tk]||{}); D[tk][cat==='morning'?'m':'e']=1;
+    const ks=Object.keys(D).sort(); while(ks.length>400) delete D[ks.shift()]; store.set('az_daily',D); }catch(e){} }
   const s=streakData(); const t=todayKey();
   if(s.last===t){ s.days[t]=1; store.set('az_streak',s); return; }
   if(s.last && dayDiff(s.last,t)===1) s.count++; else s.count=1;
@@ -8198,6 +8219,7 @@ if('serviceWorker' in navigator){
   });
   window.addEventListener('load', ()=>{
     setTimeout(prefetchQuran, 12000);
+    setTimeout(prefetchPages, 60000);
     navigator.serviceWorker.register('sw.js').then(reg=>{
       // نسخةٌ جاهزةٌ تنتظر من جلسةٍ سابقة
       if(reg.waiting && navigator.serviceWorker.controller) showUpdBar(reg.waiting);

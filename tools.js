@@ -146,6 +146,30 @@ html[data-bg="dark"] .tl-ov::after{background-color:#D9B15C; opacity:.09; mix-bl
 .pt-wd i{display:flex; width:34px; height:34px; border-radius:50%; margin:4px auto 0; align-items:center; justify-content:center; font-style:normal; font-weight:800; font-size:13px; background:var(--fill-2); color:var(--text-2);}
 .pt-wd.full i{background:var(--accent); color:#fff;}
 .pt-wd.today i{outline:2px solid var(--c-repeat); outline-offset:1px;}
+/* يومي: متابعةٌ يوميّة على الجهاز وحدَه */
+.dy-ring{display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:14px 16px; margin:0 0 12px;}
+.dy-ring svg{width:64px; height:64px; flex:0 0 auto; transform:rotate(-90deg);}
+.dy-ring b{display:block; font-size:19px; color:var(--accent);} .dy-ring small{color:var(--text-2); font-size:12.5px; line-height:1.7;}
+.dy-rows{display:grid; gap:7px;}
+.dy-r{display:flex; align-items:center; gap:11px; border:1.5px solid var(--line); border-radius:15px; background:var(--card); color:var(--text); font:inherit; font-size:14px; font-weight:700; padding:11px 12px; text-align:start; min-height:48px;}
+.dy-r i{width:26px; height:26px; flex:0 0 auto; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-style:normal; color:#fff;}
+.dy-r small{display:block; font-size:11.5px; color:var(--text-3); font-weight:600;}
+.dy-r.on{border-color:var(--accent); color:var(--accent); background:var(--fill-2);} .dy-r.on i{background:var(--accent); border-color:var(--accent);}
+.hq-cue{margin:0 0 10px;} .hq-cue .lbl,.hq-q .lbl{font-size:12px; color:var(--text-3); font-weight:700; margin:0 0 4px; display:block;}
+.tl-ov .hz-aya.show{max-height:none; box-shadow:none; background:var(--card);}
+.hq-q{position:relative;}
+.hq-q .hz-aya.hid .wird-text{filter:blur(10px); -webkit-user-select:none; user-select:none; pointer-events:none;}
+.hq-show{position:absolute; inset:28px 0 0 0; margin:auto; width:max-content; height:48px; padding:0 22px; border-radius:24px; border:0; background:var(--accent); color:#fff; font:inherit; font-weight:800; font-size:15px; box-shadow:var(--shadow-1);}
+.hq-acts{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
+.hq-seg{display:flex; gap:3px; background:var(--fill-2); border-radius:12px; padding:3px;}
+.hq-seg button{border:0; background:transparent; font:inherit; font-size:13.5px; font-weight:700; color:var(--text-2); padding:8px 14px; border-radius:10px; min-height:40px;}
+.hq-seg button.on{background:var(--card); color:var(--accent); box-shadow:0 1px 3px rgba(0,0,0,.12);}
+.tl-row select,.tl-row input[type=number]{font:inherit; font-size:14px; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:12px; padding:8px 10px; min-height:44px; max-width:60%;}
+.tl-row input[type=number]{width:90px; text-align:center;}
+.hq-bar{height:6px; border-radius:3px; background:var(--fill-2); overflow:hidden; margin:0 0 12px;} .hq-bar i{display:block; height:100%; background:var(--accent); border-radius:3px;}
+.hq-res{text-align:center; padding:6px 0 4px;} .hq-res b{display:block; font-size:30px; color:var(--accent);}
+.hq-miss{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:10px 0 0;} .hq-miss span{background:var(--fill-2); border-radius:12px; padding:4px 10px; font-size:13px;}
+.dy-r .go{margin-inline-start:auto; font-size:12px; color:var(--accent); font-weight:700;}
 .us-hero{background:linear-gradient(135deg,var(--accent),#0a4a39); color:#fff; border-radius:22px; padding:20px 18px 18px; margin:0 0 12px; box-shadow:var(--shadow-1); position:relative; overflow:hidden;}
 .us-hero:after{content:''; position:absolute; inset-inline-end:-40px; top:-40px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,.08);}
 .us-hero small{display:block; opacity:.85; font-size:12.5px; font-weight:600;}
@@ -198,6 +222,8 @@ const IC = {
   fast:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
   rev:'<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg>',
   clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>',
+  hq:'<svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+  day:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M8.5 13l2.3 2.3 4.7-4.8"/></svg>',
   bell:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>'
 };
 
@@ -243,11 +269,13 @@ PAGES.hub = { title:'أدوات المسلم', render(body){
   } else hd='<div class="tl-date"><div class="gr">'+gLabel(now,true)+'</div></div>';
   const due=T.reviewDue().length;
   const tiles=[
+    ['day','يومي','day','صلواتك وأذكارك وقراءتك اليوم'],
     ['qibla','القبلة','qibla','بوصلةٌ نحو الكعبة'],
     ['rlog','سجلّ القراءة','rev','كم قرأتَ ومتى'],
     ['cal','التقويم الهجريّ','cal','الأيّام والمناسبات'],
     ['pt','صلواتي','pray','تابِع صلواتك اليوم'],
     ['fast','الصيام','fast','التطوّع ووقت الفجر'],
+    ['hq','اختبر حفظك','hq','أخفِ الآية ثم أظهِرها'],
     ['rev','مراجعة الحفظ','rev',due?('عندك '+AR(due)+' للمراجعة'):'تذكيرٌ متباعد'],
     ['use','وقتي','clock','يوميًّا وأسبوعيًّا وشهريًّا'],
     ['rem','تذكيراتي','bell','الجمعة والمراجعة']
@@ -471,6 +499,131 @@ PAGES.pt = { title:'صلواتي', render(body){
     });
   };
   draw();
+}};
+
+/* ============ يومي: متابعةٌ يوميّة بلا إزعاج (المراجعة الشاملة، 13 ديسمبر 2026) ============
+   الصلواتُ الخمس (az_ptrack، نفسُ «صلواتي») وأذكارُ الصباح والمساء (az_daily، تُكتَب حين تُتَمّ في التطبيق)
+   وقراءةُ القرآن (az_qread، تُكتَب حين تقرأ في المصحف). يُعلَّم باليد أيضًا لمن صلّى أو ذكر أو قرأ خارج التطبيق.
+   كلُّه على الهاتف وحدَه، لا يُرسَل ولا يُقارَن. والسلسلةُ اختياريّة (az_day_opt.streak، ظاهرةٌ افتراضيًّا) ولا إشعارَ فيها. */
+const DY_EXTRA=[['m','أذكار الصباح'],['e','أذكار المساء'],['q','قراءة القرآن']];
+function dyRec(d){
+  const k=lk(d), P=ptData()[k]||{}, A=sget('az_daily',{})[k]||{}, Q=sget('az_qread',{})[k];
+  const r={}; PK.forEach(p=>{ if(P[p[0]]) r[p[0]]=1; }); if(A.m) r.m=1; if(A.e) r.e=1; if(Q) r.q=1;
+  return r;
+}
+const dyCount = r => Object.keys(r).length;   // من 8
+function dyStreak(){
+  let n=0, d=new Date();
+  if(dyCount(dyRec(d))<8) d=addDays(d,-1);   // اليومُ الجاري لم يكتمل بعد: لا يقطع السلسلة
+  for(let i=0;i<400 && dyCount(dyRec(d))===8;i++){ n++; d=addDays(d,-1); }
+  return n;
+}
+PAGES.day = { title:'يومي', render(body){
+  const draw=()=>{
+    const now=new Date(), r=dyRec(now), c=dyCount(r), opt=sget('az_day_opt',{streak:true});
+    const g=sget('az_geo',null); let pt=null; try{ if(g) pt=computePrayers(g.lat,g.lng); }catch(e){}
+    const C=2*Math.PI*26, off=C*(1-c/8);
+    let wk=''; for(let i=6;i>=0;i--){ const d=addDays(now,-i), n=dyCount(dyRec(d)); wk+='<div class="pt-wd'+(n===8?' full':'')+(i===0?' today':'')+'">'+['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'][d.getDay()]+'<i>'+AR(n)+'</i></div>'; }
+    const st=opt.streak?dyStreak():0;
+    body.innerHTML=
+      '<div class="dy-ring" role="img" aria-label="'+AR(c)+' من 8 اليوم"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--fill-2)" stroke-width="7"/>'+
+        '<circle cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>'+
+        '<div><b>'+AR(c)+' / 8</b><small>'+gLabel(now,true)+(opt.streak&&st?'<br>أيّامٌ كاملةٌ متتالية: <b style="display:inline;font-size:inherit">'+AR(st)+'</b>':'')+'</small></div></div>'+
+      '<div class="tl-card"><h3>الصلوات</h3><div class="pt-day">'+PK.map(p=>'<button class="pt-p'+(r[p[0]]?' on':'')+'" data-k="'+p[0]+'" aria-pressed="'+(r[p[0]]?'true':'false')+'"><i>'+(r[p[0]]?'✓':'')+'</i>'+p[1]+(pt&&pt[p[0]]?'<small>'+fmtTime(pt[p[0]])+'</small>':'')+'</button>').join('')+'</div></div>'+
+      '<div class="tl-card"><h3>الأذكار والقرآن</h3><div class="dy-rows">'+DY_EXTRA.map(x=>'<button class="dy-r'+(r[x[0]]?' on':'')+'" data-x="'+x[0]+'" aria-pressed="'+(r[x[0]]?'true':'false')+'"><i>'+(r[x[0]]?'✓':'')+'</i><span>'+x[1]+'<small>'+(x[0]==='q'?'يُعلَّم وحدَه حين تقرأ في المصحف':'يُعلَّم وحدَه حين تُتمّها في التطبيق')+'</small></span></button>').join('')+'</div>'+
+        '<div class="tl-note">وإن صلّيتَ أو ذكرتَ أو قرأتَ من غير التطبيق فاضغط لتعليمه بنفسك.</div></div>'+
+      '<div class="tl-card"><h3>آخر 7 أيّام</h3><div class="pt-week">'+wk+'</div></div>'+
+      '<div class="tl-card"><div class="tl-row"><span>إظهار سلسلة الأيّام<div class="tl-note" style="margin:2px 0 0">عددُ الأيّام المتتالية التي أتممتَ فيها الثمانية. لا إشعارَ ولا إلحاح.</div></span><button class="tl-sw'+(opt.streak?' on':'')+'" id="dy-st" aria-label="إظهار سلسلة الأيّام" aria-pressed="'+(opt.streak?'true':'false')+'"></button></div>'+
+        '<div class="tl-note">هذا سجلٌّ بينك وبين نفسك: محفوظٌ على هاتفك فقط، لا يُرسَل ولا يُقارَن بأحد. والعبادةُ لله، والسجلُّ عونٌ على المداومة لا غير.</div></div>';
+    body.querySelectorAll('.pt-p').forEach(b=>b.onclick=()=>{
+      const D=ptData(), k=lk(new Date()), rr=Object.assign({},D[k]||{}); rr[b.dataset.k]=rr[b.dataset.k]?0:1;
+      if(!PK.some(p=>rr[p[0]])) delete D[k]; else D[k]=rr;
+      const ks=Object.keys(D).sort(); while(ks.length>400) delete D[ks.shift()];
+      sset('az_ptrack',D); vib(rr[b.dataset.k]?12:5); draw();
+    });
+    body.querySelectorAll('.dy-r').forEach(b=>b.onclick=()=>{
+      const x=b.dataset.x, k=lk(new Date());
+      if(x==='q'){ const Q=sget('az_qread',{}); if(Q[k]) delete Q[k]; else Q[k]=1; sset('az_qread',Q); try{ if(typeof renderWirdKpi==='function') renderWirdKpi(); }catch(e){} }
+      else { const D=sget('az_daily',{}); const rr=Object.assign({},D[k]||{}); if(rr[x]) delete rr[x]; else rr[x]=1;
+        if(Object.keys(rr).length) D[k]=rr; else delete D[k]; const ks=Object.keys(D).sort(); while(ks.length>400) delete D[ks.shift()]; sset('az_daily',D); }
+      vib(8); draw();
+    });
+    const sb=body.querySelector('#dy-st'); if(sb) sb.onclick=()=>{ const o=sget('az_day_opt',{streak:true}); o.streak=!o.streak; sset('az_day_opt',o); vib(6); draw(); };
+  };
+  draw();
+}};
+
+/* ============ اختبر حفظك (المراجعة الشاملة، 13 ديسمبر 2026) ============
+   تُعرَض الآيةُ السابقة، ويتلو المستخدمُ التاليةَ من حفظه، ثم يُظهرها ليقارن. بورش أو حفص.
+   نصُّ الآية من بيانات المصحف في التطبيق كما يُعرَض في المصحف وبطاقة التحفيظ (qFix وQWFIX نفسُهما)،
+   والإخفاءُ تمويهٌ بالأسلوب فقط: لا يُقتطَع من النصّ حرفٌ ولا يُغيَّر. لا يُحفَظ شيءٌ خارج الجهاز. */
+async function hqData(riw){
+  const g=riw==='warsh'?'WIRD_WARSH':'WIRD_HAFS';
+  if(!window[g]){ try{ await loadScript(riw==='warsh'?'wird_warsh.js':'wird_hafs.js'); }catch(e){} }
+  return window[g]||null;
+}
+function hqText(D, riw, ai){
+  let x=qFix(D.a[ai].t);
+  if(riw==='warsh' && settings.riwaya!=='warsh'){ try{ for(const [re,rep] of QWFIX) x=x.replace(re,rep); }catch(e){} }
+  return x;
+}
+function hqAyaBox(D, riw, si, ai, hid){
+  return '<div class="hz-aya show '+(riw==='warsh'?'w':'h')+(hid?' hid':'')+'"><span class="n">'+escapeHtml(D.sur[si].n)+'</span>'+
+    '<div class="wird-text"><span class="aya-t">'+hqText(D,riw,ai)+'</span><span class="wird-num circ">'+AR(ai-D.sur[si].i+1)+'</span></div></div>';
+}
+PAGES.hq = { title:'اختبر حفظك', render(body){
+  const cfg=Object.assign({riw:(settings.riwaya==='hafs'?'hafs':'warsh'), si:0, from:1, to:0, ord:'seq'}, sget('az_hq',{}));
+  let D=null, Q=null;
+  const nAyat=si=>{ const nx=D.sur[si+1]; return (nx?nx.i:D.a.length)-D.sur[si].i; };
+  const setup=async()=>{
+    body.innerHTML='<div class="tl-card"><div class="tl-note">جارٍ التحميل…</div></div>';
+    D=await hqData(cfg.riw); if(!D){ body.innerHTML='<div class="tl-card"><div class="tl-note">تعذّر تحميل بيانات المصحف. تحقّق من الإنترنت ثم أعد المحاولة.</div></div>'; return; }
+    if(cfg.si>=D.sur.length) cfg.si=0;
+    const N=nAyat(cfg.si); if(!cfg.to||cfg.to>N) cfg.to=N; if(cfg.from<1||cfg.from>cfg.to) cfg.from=1;
+    body.innerHTML='<div class="tl-card"><h3>كيف يعمل؟</h3><div class="tl-note" style="margin:0">تظهر لك الآيةُ السابقة، فتتلو التاليةَ من حفظك، ثم تُظهرها لتقارن. هذا بينك وبين نفسك، ولا يغني عن معلّمٍ يسمعك.</div></div>'+
+      '<div class="tl-card">'+
+        '<div class="tl-row"><span>الرواية</span><div class="hq-seg" id="hq-riw" role="group" aria-label="الرواية"><button data-r="warsh" aria-pressed="'+(cfg.riw==='warsh')+'" class="'+(cfg.riw==='warsh'?'on':'')+'">ورش</button><button data-r="hafs" aria-pressed="'+(cfg.riw==='hafs')+'" class="'+(cfg.riw==='hafs'?'on':'')+'">حفص</button></div></div>'+
+        '<div class="tl-row"><span>السورة</span><select id="hq-sura" aria-label="السورة">'+D.sur.map((x,i)=>'<option value="'+i+'"'+(i===cfg.si?' selected':'')+'>'+AR(x.s)+' · '+escapeHtml(x.n)+'</option>').join('')+'</select></div>'+
+        '<div class="tl-row"><span>من الآية</span><input id="hq-from" type="number" inputmode="numeric" min="1" max="'+N+'" value="'+cfg.from+'" aria-label="من الآية"></div>'+
+        '<div class="tl-row"><span>إلى الآية</span><input id="hq-to" type="number" inputmode="numeric" min="1" max="'+N+'" value="'+cfg.to+'" aria-label="إلى الآية"></div>'+
+        '<div class="tl-row"><span>الترتيب</span><div class="hq-seg" id="hq-ord" role="group" aria-label="الترتيب"><button data-o="seq" aria-pressed="'+(cfg.ord==='seq')+'" class="'+(cfg.ord==='seq'?'on':'')+'">بالتسلسل</button><button data-o="rnd" aria-pressed="'+(cfg.ord==='rnd')+'" class="'+(cfg.ord==='rnd'?'on':'')+'">عشوائيّ</button></div></div>'+
+        '<button class="tl-btn" id="hq-go">ابدأ الاختبار</button></div>';
+    const save=()=>sset('az_hq',{riw:cfg.riw,si:cfg.si,from:cfg.from,to:cfg.to,ord:cfg.ord});
+    body.querySelectorAll('#hq-riw button').forEach(b=>b.onclick=()=>{ if(cfg.riw===b.dataset.r) return; cfg.riw=b.dataset.r; cfg.to=0; save(); setup(); });
+    body.querySelectorAll('#hq-ord button').forEach(b=>b.onclick=()=>{ cfg.ord=b.dataset.o; save(); body.querySelectorAll('#hq-ord button').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-pressed',x===b); }); });
+    body.querySelector('#hq-sura').onchange=e=>{ cfg.si=+e.target.value; cfg.from=1; cfg.to=0; save(); setup(); };
+    const num=v=>{ v=String(v||'').replace(/[\u0660-\u0669\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)%16)); return parseInt(v,10)||0; };   /* الأرقامُ الهنديّة تُحوَّل (والمستمعُ العامّ يحوّلها أيضًا) */
+    body.querySelector('#hq-go').onclick=()=>{
+      const N2=nAyat(cfg.si); let a=Math.max(1,Math.min(N2,num(body.querySelector('#hq-from').value))), z=Math.max(1,Math.min(N2,num(body.querySelector('#hq-to').value)));
+      if(z<a){ const t=a; a=z; z=t; } cfg.from=a; cfg.to=z; save();
+      let L=[]; for(let k=a;k<=z;k++) L.push(D.sur[cfg.si].i+k-1);
+      if(cfg.ord==='rnd'){ for(let k=L.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); [L[k],L[j]]=[L[j],L[k]]; } if(L.length>10) L=L.slice(0,10); }
+      Q={L, k:0, ok:0, miss:[], shown:false}; vib(8); ask();
+    };
+  };
+  const ask=()=>{
+    const ai=Q.L[Q.k], si=cfg.si, first=ai===D.sur[si].i;
+    body.innerHTML='<div class="hq-bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+Q.L.length+'" aria-valuenow="'+Q.k+'"><i style="width:'+(Q.k*100/Q.L.length)+'%"></i></div>'+
+      '<div class="tl-card hq-cue"><span class="lbl">'+(first?'أوّلُ السورة: اتلُ الآيةَ الأولى':'الآية السابقة')+'</span>'+(first?'<div class="hz-aya show '+(cfg.riw==='warsh'?'w':'h')+'"><span class="n" style="font-size:15px;text-align:center">'+escapeHtml(D.sur[si].n)+'</span></div>':hqAyaBox(D,cfg.riw,si,ai-1,false))+'</div>'+
+      '<div class="tl-card hq-q"><span class="lbl">اتلُ الآيةَ '+AR(ai-D.sur[si].i+1)+' من حفظك، ثم أظهِرها</span>'+hqAyaBox(D,cfg.riw,si,ai,!Q.shown)+
+        (Q.shown?'':'<button class="hq-show" id="hq-show">أظهِر الآية</button>')+'</div>'+
+      (Q.shown?'<div class="hq-acts"><button class="tl-btn" id="hq-ok">أتقنتُها</button><button class="tl-btn alt" id="hq-no">أحتاج مراجعة</button></div>':'')+
+      '<div class="tl-note" style="text-align:center">'+AR(Q.k+1)+' / '+AR(Q.L.length)+'</div>';
+    const sh=body.querySelector('#hq-show'); if(sh) sh.onclick=()=>{ Q.shown=true; vib(6); ask(); const b=body.querySelector('#hq-ok'); if(b) b.focus({preventScroll:true}); };
+    const nx=good=>{ if(good) Q.ok++; else Q.miss.push(Q.L[Q.k]); Q.k++; Q.shown=false; vib(good?10:5); body.scrollTop=0; if(Q.k>=Q.L.length) done(); else ask(); };
+    const ok=body.querySelector('#hq-ok'); if(ok) ok.onclick=()=>nx(true);
+    const no=body.querySelector('#hq-no'); if(no) no.onclick=()=>nx(false);
+  };
+  const done=()=>{
+    const si=cfg.si, n=Q.L.length;
+    body.innerHTML='<div class="tl-card hq-res"><b>'+AR(Q.ok)+' / '+AR(n)+'</b>'+(Q.ok===n?'أحسنتَ، أتقنتَها كلَّها. بارك الله فيك.':'بارك الله فيك. راجِع الآياتِ التي تحتاج مراجعة ثم أعِد الاختبار.')+
+      (Q.miss.length?'<div class="hq-miss">'+Q.miss.map(ai=>'<span>'+escapeHtml(D.sur[si].n)+' '+AR(ai-D.sur[si].i+1)+'</span>').join('')+'</div>':'')+'</div>'+
+      (Q.miss.length?'<button class="tl-btn" id="hq-again">أعِد ما يحتاج مراجعة</button>':'')+
+      '<button class="tl-btn alt" id="hq-new">اختبارٌ جديد</button>';
+    const ag=body.querySelector('#hq-again'); if(ag) ag.onclick=()=>{ Q={L:Q.miss.slice(), k:0, ok:0, miss:[], shown:false}; ask(); };
+    body.querySelector('#hq-new').onclick=()=>setup();
+  };
+  setup();
 }};
 
 /* ============ وقتي في التطبيق ============ */
@@ -701,7 +854,7 @@ T.onboard = function(force){
     {ic:'<svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg>', t:'التجويد والوقف وأبواب الخير',
      p:'«تعلّم التجويد»: درسٌ في النون الساكنة والتنوين بحفص وورش مع استماع وترديد. و«الوقف والابتداء»: أين تقف وأين تبدأ. و«أبواب الخير»: أعمالٌ بسيطة تعملها يومًا بيوم وتسجّل أنّك فعلتَها. وكلّها في «القائمة».'},
     {ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z"/></svg>', t:'أدوات المسلم',
-     p:'القِبلة، والتقويم الهجريّ، و«صلواتي» لمتابعة صلواتك، والصيام، و«مؤقّت النوم» لإيقاف الاستماع بعد مدّة، و«تذكيراتي» لضبط التنبيهات. وتجدها كلّها في «القائمة».'},
+     p:'«يومي» لمتابعة صلواتك وأذكارك وقراءتك على هاتفك وحدَه، والقِبلة، والتقويم الهجريّ، و«صلواتي»، والصيام، و«مؤقّت النوم» لإيقاف الاستماع بعد مدّة، و«تذكيراتي» لضبط التنبيهات. وتجدها كلّها في «القائمة».'},
     {ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>', t:'الإعدادات وخصوصيّتك',
      p:'من «الإعدادات»: الرواية، وحجمُ الخطّ ولونُ القرآن، والخلفيّة، والأذان وتذكيراتك. المصحفُ والأذكارُ والأدواتُ تعمل دون إنترنت، والاستماعُ يحتاجه إلا ما نزّلتَه، وتقدّمُك محفوظٌ على هاتفك. ويمكنك إعادة هذه الجولة من «القائمة ← الجولة التعريفيّة».'},
   ];
