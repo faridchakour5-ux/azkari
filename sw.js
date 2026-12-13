@@ -1,71 +1,19 @@
 /* صلاتي — service worker v256 */
-const CACHE = 'azkari-v415';
+const CACHE = 'azkari-v416';
+/* ما يُخزَّن عند التثبيت: الضروريُّ لفتح التطبيق دون إنترنت فقط (المراجعة الشاملة، 12 ديسمبر 2026).
+   كان كلُّ شيءٍ (المصحفان والفقه والاختبار وصور القرّاء والخطوط كلّها ونحو 7.6MB) يُنزَّل في أوّل زيارة.
+   الباقي يُخزَّن حين يُفتح أوّلَ مرّة (المخزونُ أوّلًا في الأسفل)، ومصحفُ روايةِ المستخدم وخطُّه
+   يُنزَّلان بهدوءٍ بعد الإقلاع (prefetchQuran في index.html) فيبقى القرآنُ دون إنترنت. */
 const ASSETS = [
-  './',
   './index.html',
-  './privacy.html',
-  './credits.html',
-  './waqf.html',
-  './khayr.html',
-  './qudsi.html',
-  './pagepdf.js',
-  './tajweed.html',
+  './app.css?v=927fcb09',
+  './app.js?v=1c92d071',
   './tools.js',
-  './i18n_core.js',
-  './i18n_fr.js',
-  './i18n_en.js',
   './data.js',
   './adhan.min.js',
   './ma-habous.js',
-  './pt-regions.js',
-  './wird_hafs.js',
-  './wird_warsh.js',
-  './hifz_warsh.js',
-  './qalun.js',
-  './hifz_tajweed.js',
-  './riwmap.js',
-  './quiz.js',
-  './quiz2.js',
-  './mutash.js',
-  './fiqh.js',
-  './fadl.js',
-  './wasaya.js',
-  './thabat.js',
-  './sunna.js',
-  './sharh.js',
+  './cities.js',
   './manifest.json',
-  './reciters/ghamdi.webp',
-  './reciters/hzza.webp',
-  './reciters/koshi.webp',
-  './reciters/maher.webp',
-  './reciters/minshawi.webp',
-  './reciters/qtami.webp',
-  './reciters/shur.webp',
-  './reciters/turki.webp',
-  './reciters/sudais.webp',
-  './reciters/saadi.webp',
-  './reciters/harraz.webp',
-  './reciters/souilis.webp',
-  './reciters/qzabri.webp',
-  './reciters/abdulbasit.webp',
-  './reciters/maarouf.webp',
-  './reciters/mhmd-lfkyh.webp',
-  './reciters/jaleel.webp',
-  './reciters/yassin-j.webp',
-  './reciters/sahim.webp',
-  './reciters/alijaber.webp',
-  './reciters/ydosari.webp',
-  './reciters/ayyub.webp',
-  './reciters/qalun-munir.webp',
-  './reciters/qalun-gardelli.webp',
-  './reciters/qalun-snina.webp',
-  './reciters/qalun-kthiri.webp',
-  './reciters/qalun-saadaoui.webp',
-  './reciters/bleila.webp',
-  './reciters/ajmi.webp',
-  './reciters/juhani.webp',
-  './reciters/barrak.webp',
-  './reciters/hudhaifi.webp',
   './fonts/ui-400.woff2',
   './fonts/ui-600.woff2',
   './fonts/ui-700.woff2',
@@ -73,18 +21,10 @@ const ASSETS = [
   './fonts/maghribi-fac34eaf.woff2',
   './fonts/reemkufi-num-0c339200.woff2',
   './fonts/reemkufi-num-02a01064.woff2',
-  './fonts/naskh.woff2',
-  './fonts/naskh-tashkeel-e03ffc71.woff2',
-  './fonts/kufi.woff2',
-  './fonts/cairo.woff2',
-  './fonts/tajawal.woff2',
   './fonts/ruqaa.woff2',
   './icons/icon-192.png',
-  './icons/drawer-zellige.png',
-  './icons/adhan-zellige-mask.webp',
-  './icons/icon-512.png',
-  './icons/icon-180.png',
-  './icons/maskable-512.png'
+  './icons/drawer-zellige.webp',
+  './icons/adhan-zellige-mask.webp'
 ];
 
 self.addEventListener('install', e => {
@@ -93,9 +33,12 @@ self.addEventListener('install', e => {
     // حتى لا تُعاد الصفحة تلقائيًّا أثناء الاستماع أو القراءة.
     /* cache:'reload' — نطلب كلَّ ملفٍّ من الخادم لا من مخزن المتصفّح. فالخطوطُ
        مخزَّنةٌ «immutable» سنةً، ولو أخذنا منه لبقيت نسخةٌ قديمةٌ حبيسةً إلى
-       الأبد مهما تجدّد التطبيق — وهكذا بقي خطٌّ يرسم تنوينَ الضمّ ألفًا. */
+       الأبد مهما تجدّد التطبيق — وهكذا بقي خطٌّ يرسم تنوينَ الضمّ ألفًا.
+       صار 'no-cache' (12 ديسمبر 2026): يسأل الخادمَ دائمًا هل تغيّر الملفّ، فإن لم يتغيّر
+       ردَّ 304 بلا جسم وأُخذ من مخزن المتصفّح — فلا يُنزَّل مرّةً ثانيةً ما نزّلته الصفحةُ للتوّ
+       (index.html والخطوط)، ولا يبقى قديمٌ حبيسًا لأنّ الخادمَ يُسأل في كلّ مرّة. */
     caches.open(CACHE)
-      .then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))
+      .then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'no-cache' }))))
   );
 });
 

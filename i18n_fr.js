@@ -481,7 +481,11 @@ add([
 [`اختر مدينتك من القائمة`,`Choisir ma ville dans la liste`],
 [`اختر مدينتك`,`Choisissez votre ville`],
 [`ابحث عن مدينة…`,`Rechercher une ville…`],
-[`ابحث عن مدينة`,`Rechercher une ville`]
+[`ابحث عن مدينة`,`Rechercher une ville`],
+[`سجلّ الأخطاء (للتشخيص)`,`Journal des erreurs (diagnostic)`],
+[`لا أخطاءَ مسجَّلة.`,`Aucune erreur enregistrée.`],
+[`نُسخ`,`Copié`],
+[`مسح`,`Effacer`]
 ]);
 SURA.clear();   // أسماءُ السور تبقى بالعربيّة (القرآن بالعربيّة وحدَها)
 for(const k in GM) D.set(key(k), GM[k]);

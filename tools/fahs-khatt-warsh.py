@@ -30,7 +30,8 @@ def fail(m): errs.append(m); print('  ✘', m)
 def ok(m): print('  ✓', m)
 
 # ١) الخطّ الذي يُحمِّله التطبيق
-html = io.open('index.html', encoding='utf-8').read()
+# الأسلوبُ والسكربت فُصلا إلى app.css وapp.js (12 ديسمبر 2026)
+html = ''.join(io.open(f, encoding='utf-8').read() for f in ('index.html', 'app.css', 'app.js'))
 m = re.search(r"font-family:'Maghribi';\s*src:url\('([^']+)'\)", html)
 if not m: print('✘ لم أجد @font-face للخطّ المغربيّ في index.html'); sys.exit(1)
 path = m.group(1)

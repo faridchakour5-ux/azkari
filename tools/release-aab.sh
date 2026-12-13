@@ -102,7 +102,7 @@ if grep -rlaE 'BEGIN (RSA |EC |)PRIVATE KEY|VAPID_PRIVATE|storepass|signing\.key
 ok "لا أسرار داخل الحزمة"
 bad=0
 for f in $(grep -o "'\./[^']*'" "$ROOT/sw.js" | tr -d "'" | grep -v '^\./$'); do
-  g="${f#./}"; cmp -s "$X/base/assets/public/$g" "$ROOT/$g" || { echo "  ✗ مختلف/غائب: $g"; bad=1; }
+  g="${f#./}"; g="${g%%\?*}"; cmp -s "$X/base/assets/public/$g" "$ROOT/$g" || { echo "  ✗ مختلف/غائب: $g"; bad=1; }
 done
 [ "$bad" = 0 ] || die "ملفّات الويب داخل الحزمة لا تطابق المستودع"
 ok "ملفّات الويب داخل الحزمة = المستودع"
