@@ -13,9 +13,18 @@
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 
+# سياسةُ المحتوى لصفحة التطبيق رأسًا من الخادم (أقوى من وسم meta: تشمل frame-ancestors وتصل قبل أيّ سطر).
+# وسمُ meta في index.html باقٍ بالسياسة نفسِها لتطبيق أندرويد (لا رؤوسَ خادمٍ هناك). عدِّلهما معًا.
+# 'unsafe-inline' باقٍ: Capacitor يحقن جسرَه سكربتًا مضمَّنًا، وفي index.html سكربتُ الثيم الأوّل.
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' https: blob:; connect-src 'self' https://*.mp3quran.net https://archive.org https://*.archive.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'
+/index.html
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' https: blob:; connect-src 'self' https://*.mp3quran.net https://archive.org https://*.archive.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'
+
 # حمايةٌ عامّة
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(self), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000

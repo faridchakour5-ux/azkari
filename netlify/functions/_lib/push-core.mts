@@ -8,6 +8,7 @@ import * as ADHAN from "adhan";
 import { Coordinates, CalculationParameters, PrayerTimes, Madhab } from "adhan";
 import { ptKey, ptParams } from "./pt-regions.mts";
 import { MA_HABOUS } from "./ma-habous.mts";
+import { inMorocco } from "./ma-border.mts";
 
 export interface Prefs {
   prayer: boolean;   // إشعارٌ عند دخول وقت الصلاة
@@ -111,9 +112,8 @@ export function maHabousAdj(lat: number, lng: number) {
 }
 
 export function prayerTimes(lat: number, lng: number, y: number, m: number, d: number) {
-  const inMorocco = lat >= 20.7 && lat <= 35.95 && lng >= -17.3 && lng <= -0.9;
   let params: any;
-  if (inMorocco) {
+  if (inMorocco(lat, lng)) {   /* المغربُ وصحراؤه دون الجزائر وموريتانيا (ma-border.mts) */
     /* المغرب: الأوقاف (الفجر 19° والعشاء 17°) وفروقُ جدولها لأقرب مدينةٍ (≤ 40 كم) — يطابق computePrayers/maHabousAdj في index.html */
     params = new CalculationParameters("Other", 19, 17);
     params.madhab = Madhab.Shafi;

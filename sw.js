@@ -7,11 +7,12 @@ const CACHE = 'azkari-v416';
 const ASSETS = [
   './index.html',
   './app.css?v=927fcb09',
-  './app.js?v=1c92d071',
+  './app.js?v=2011228b',
   './tools.js',
   './data.js',
   './adhan.min.js',
   './ma-habous.js',
+  './ma-border.js',
   './cities.js',
   './manifest.json',
   './fonts/ui-400.woff2',

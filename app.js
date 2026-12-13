@@ -785,7 +785,7 @@ fontSelect.addEventListener('change', ()=>{
   };
   fillPtSelect(); asr.value=settings.ptAsr||'auto';
   function refreshNote(){
-    const g=geoStore(); const inMA=g && g.lat>=20.7&&g.lat<=35.95&&g.lng>=-17.3&&g.lng<=-0.9;
+    const g=geoStore(); const inMA=g && inMorocco(g.lat,g.lng);
     /* داخل المغرب لا يُكتب شيءٌ هنا: مصدرُ المواقيت في سياسة الخصوصية (طلبُ فريد، 26 نوفمبر 2026) */
     note.textContent = inMA ? '' : 'الاختيار «تلقائي» يعتمد طريقةَ بلدك من موقعك. اختر طريقةً أخرى إن كان مسجدك يعتمدها.';
     note.style.display = inMA ? 'none' : '';
@@ -3481,7 +3481,7 @@ async function openTools(page){
       const isSub=(id==='wirdw'||id==='wirdh');
       const on=(isSub ? (cur==='wird' && settings.riwaya===(id==='wirdw'?'warsh':'hafs')) : (id===cur && id!=='wird')) ? ' on' : ''; const bdg=(id==='rev'&&due)?'<span class="dr-bdg">'+due+'</span>':'';
       const inner=IC[id]+'<span class="t">'+label+'</span>'+bdg;
-      return href ? '<a class="dr-i" href="'+href+'">'+inner+'</a>' : '<button type="button" class="dr-i'+(isSub?' sub':'')+on+'" data-a="'+id+'">'+inner+'</button>';
+      return href ? '<a class="dr-i" href='+JSON.stringify(href)+'>'+inner+'</a>' :   /* بلا نصٍّ يشبه وسمَ رابطٍ تامًّا: كانت روبوتاتُ البحث تقرأ القالبَ القديم رابطًا فتطلب مسارًا حرفيًّا (404) */ '<button type="button" class="dr-i'+(isSub?' sub':'')+on+'" data-a="'+id+'">'+inner+'</button>';
     };
     let h='<div class="dr-head"><div class="dr-logo"><img src="icons/icon-192.png" alt="" width="46" height="46"></div><div class="dr-txt"><div class="dr-name"><span>صلاتي</span> <span class="lt-nm">salatee</span></div>'+
       '<div class="dr-sub" id="dr-np">'+nextPrayerHtml()+'</div><div class="dr-sub" id="dr-hj"></div></div></div><div class="dr-body">';
@@ -7067,9 +7067,15 @@ function maHabousAdj(lat,lng){
   }
   return { fajr:best[0], sunrise:best[1], dhuhr:best[2], asr:best[3], maghrib:best[4], isha:best[5] };
 }
+/* المغربُ وصحراؤه دون مدن الجزائر وموريتانيا المجاورة (ma-border.js؛ ومرآتُه inMorocco في push-core.mts).
+   إن لم يُحمَّل الملفّ فالمستطيلُ القديم احتياطًا. */
+function inMorocco(lat,lng){
+  if(window.MA_IN) return window.MA_IN(lat,lng);
+  return lat>=20.7 && lat<=35.95 && lng>=-17.3 && lng<=-0.9;
+}
 /* سطرٌ صادقٌ تحت المواقيت خارج المغرب: بأيّ طريقةٍ حُسبت، وأنها قد تختلف بدقائق عن المسجد المحلّيّ. داخل المغرب: لا شيء. */
 function ptMethodNote(lat,lng){
-  if(lat>=20.7 && lat<=35.95 && lng>=-17.3 && lng<=-0.9) return '';
+  if(inMorocco(lat,lng)) return '';
   if(!window.PT_NOTE) return '';
   return window.PT_NOTE(window.PT_KEY(lat,lng,settings.ptMethod), settings.ptAsr);
 }
@@ -7087,9 +7093,8 @@ function computePrayers(lat,lng,date){
   try{
     const A=window.adhan; if(!A) return null;
     const coords=new A.Coordinates(lat,lng);
-    const inMorocco = lat>=20.7 && lat<=35.95 && lng>=-17.3 && lng<=-0.9;
     let params;
-    if(inMorocco){
+    if(inMorocco(lat,lng)){
       /* المغرب (وزارة الأوقاف): الفجر 19° والعشاء 17° والعصر شافعي، ثمّ فروقٌ بالدقائق عن حسابنا مأخوذةٌ من جدول
          الأوقاف لأقرب مدينةٍ (ma-habous.js، مواقيت 167 مدينة). لا يدخله اختيارُ المستخدم ولا مناطقُ pt-regions أبدًا.
          (نفس المنطق في netlify/functions/_lib/push-core.mts) */

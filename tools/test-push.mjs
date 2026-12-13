@@ -9,6 +9,9 @@
 import { createRequire } from "node:module";
 import { ptKey, ptParams } from "../netlify/functions/_lib/pt-regions.mts";
 import crypto from "node:crypto";
+import fs from "node:fs";
+import { inMorocco } from "../netlify/functions/_lib/ma-border.mts";
+import { MA_HABOUS } from "../netlify/functions/_lib/ma-habous.mts";
 import { dueEvents, markSent, prayerTimes, localParts, effectiveTz, parseSubscribe, validEndpoint, coarse, dayOfYear, SALAT_HOURS, SALAT_MSGS, FRIDAY_SALAT_TITLE, PRE_NOTES }
   from "../netlify/functions/_lib/push-core.mts";
 import { runCron, GIVE_UP_AFTER_FAILS } from "../netlify/functions/_lib/cron-run.mts";
@@ -87,6 +90,20 @@ console.log("— المغرب: مواقيتُ وزارة الأوقاف لكلّ
   eq([min(paris.dhuhr), min(paris.maghrib)], [min(raw.dhuhr), min(raw.maghrib)], "خارج المغرب (باريس): طريقةُ البلد بلا فروقٍ مغربيّة");
   const dak = prayerTimes(20.0, -16.5, 2026, 10, 6), rawD = viaRegion(20.0, -16.5);
   eq(min(dak.dhuhr), min(rawD.dhuhr), "نواكشوط/موريتانيا (جنوب خطّ 20.7): طريقةُ البلد بلا فروقٍ مغربيّة");
+  /* حدودُ المغرب (ma-border): مدنُ الجوار داخل المستطيل القديم لا تأخذ جدولَ الأوقاف، ومدنُ الجدول كلُّها مغربيّة */
+  for (const [n, la, lo] of [["تلمسان/الجزائر", 34.88, -1.31], ["مغنية/الجزائر", 34.85, -1.73], ["الغزوات/الجزائر", 35.10, -1.86], ["بشّار/الجزائر", 31.62, -2.22],
+                             ["تندوف/الجزائر", 27.67, -8.15], ["الزويرات/موريتانيا", 22.73, -12.47], ["نواذيبو/موريتانيا", 20.94, -17.04], ["بئر أم كرين/موريتانيا", 25.23, -11.58]])
+    eq(inMorocco(la, lo), false, `${n}: خارج المغرب`);
+  for (const [n, la, lo] of [["وجدة", 34.68, -1.91], ["فجيج", 32.11, -1.23], ["بوعرفة", 32.53, -1.96], ["السعيدية", 35.09, -2.23], ["العيون", 27.15, -13.20],
+                             ["السمارة", 26.74, -11.67], ["الداخلة", 23.70, -15.95], ["الكركرات", 21.37, -16.96], ["الدار البيضاء", 33.6, -7.6]])
+    eq(inMorocco(la, lo), true, `${n}: في المغرب`);
+  eq(MA_HABOUS.cities.filter(c => !inMorocco(c[0], c[1])).length, 0, `مدنُ جدول الأوقاف الـ${MA_HABOUS.cities.length} كلُّها في المغرب`);
+  const tlem = prayerTimes(34.88, -1.31, 2026, 10, 6), rawT = viaRegion(34.88, -1.31);
+  eq([min(tlem.fajr), min(tlem.dhuhr), min(tlem.isha)], [min(rawT.fajr), min(rawT.dhuhr), min(rawT.isha)], "تلمسان: طريقةُ البلد (رابطة العالم الإسلامي) لا جدولُ الأوقاف");
+  /* التطبيق والخادم نسخةٌ واحدة: ma-border.js وma-border.mts من مولِّدٍ واحد */
+  { const ctx = { window: { MA_HABOUS } }; new Function("window", fs.readFileSync(new URL("../ma-border.js", import.meta.url), "utf8"))(ctx.window);
+    let diff = 0; for (let la = 20.7; la <= 35.95; la += 0.05) for (let lo = -17.3; lo <= -0.9; lo += 0.05) if (ctx.window.MA_IN(la, lo) !== inMorocco(la, lo)) diff++;
+    eq(diff, 0, "ma-border.js (التطبيق) وma-border.mts (الخادم) يتطابقان على شبكةٍ كلَّ 0.05 درجة"); }
 }
 
 console.log("— الأذكار والصلاة على النبي ﷺ (بتوقيت المستخدم لا الخادم، من الفجر + 50 دقيقة إلى 22:00 فقط)");
