@@ -75,6 +75,10 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;height:100%;}
   button{touch-action:manipulation;}
+  /* ومضةُ الصفحة عند لمس الآية أو التنقّل (شكوى فريد، 13 ديسمبر 2026): منذ سُمح بالتكبير بالإصبعين (2.0.140) صار WebView
+     يكبّر بلمستين متتاليتين ثم يعود، فتبدو الصفحةُ كأنّها تدخل وتعود. «manipulation» يُبقي التكبيرَ بالإصبعين والتمرير
+     ويمنع تكبيرَ اللمسة المزدوجة (ويُلغي انتظارَ 300ms قبل اللمسة). بلا وزنٍ (:where) كي تغلبه أيُّ قاعدةٍ خاصّة. */
+  :where(*){touch-action:manipulation;}
   ::selection{background:rgba(47,158,68,.22);}
   button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible{
     outline:2px solid var(--accent); outline-offset:2px;}
