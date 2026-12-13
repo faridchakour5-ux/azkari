@@ -16,13 +16,6 @@ public class MainActivity extends BridgeActivity {
     // الأشرطةُ شفّافة، وملحقُ SystemBars في Capacitor يمرّر المساحاتِ الآمنة إلى
     // الصفحة فتقرؤها بـ env(safe-area-inset-*) — أو يحشو حولها في WebView القديم.
     EdgeToEdge.enable(this);
-    // التكبيرُ بالإصبعين (المراجعة الشاملة، المشكلة 4؛ 12 ديسمبر 2026): لضعاف البصر، كما في المتصفّح.
-    // الصفحةُ لم تعد تمنعه (viewport بلا user-scalable=no)، وWebView لا يسمح به إلا بهذه الإعدادات؛ بلا أزرار تكبيرٍ ظاهرة.
-    try {
-      android.webkit.WebSettings ws = getBridge().getWebView().getSettings();
-      ws.setSupportZoom(true);
-      ws.setBuiltInZoomControls(true);
-      ws.setDisplayZoomControls(false);
-    } catch (Exception ignored) {}
+    // التكبيرُ بالإصبعين أُزيل بطلب فريد (13 ديسمبر 2026): لم يُعجب أكثرَ المستخدمين. الـviewport يمنعه (user-scalable=no) وWebView لا يُفعّله.
   }
 }
