@@ -505,6 +505,22 @@ function tapAzkar(card, d, pid){
    نافذةٌ بحجم الشاشة تقريبًا بتصميم التطبيق (ترويسةٌ خضراءُ بالزليج وخطٌّ ذهبيّ): ذكرٌ واحدٌ في الوسط بخطٍّ كبير،
    كلُّ لمسةٍ تعدّ مرّة، فإذا تمّ العددُ انتقل إلى الذكر التالي وحدَه. يفتحها زرُّ «العرض المتتالي»، ولمسُ أيّ ذكرٍ إن فُعِّل المفتاح
    (settings.azSlide، مطفأٌ افتراضيًّا: الاختيارُ للمستخدم). العدُّ نفسُه الذي في القائمة (progressState). */
+/* التقليبُ بالإصبع (طلبُ فريد، 13 ديسمبر 2026): سحبٌ أفقيٌّ واضح يقلب الصفحة كالسهمين، والتطبيقُ عربيّ (rtl):
+   الإصبعُ إلى اليمين = التالي (يدخل من اليسار كما في الحركة)، وإلى اليسار = السابق. السحبُ لا يُعدّ لمسةً (تُلغى الضغطةُ التي تليه)،
+   واللمسةُ لا تقلب. التمريرُ العموديّ داخل الذكر الطويل يبقى كما هو. */
+function swipeNav(el, onNext, onPrev){
+  if(!el) return;
+  let sx=null, sy=0, st=0, kill=0;
+  el.addEventListener('touchstart', e=>{ if(e.touches.length!==1){ sx=null; return; } sx=e.touches[0].clientX; sy=e.touches[0].clientY; st=Date.now(); }, {passive:true});
+  el.addEventListener('touchcancel', ()=>{ sx=null; }, {passive:true});
+  el.addEventListener('touchend', e=>{
+    if(sx==null) return; const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; sx=null;
+    if(Math.abs(dx)>10 || Math.abs(dy)>10) kill=Date.now();   /* أيُّ حركةٍ ليست لمسةً للعدّ */
+    if(Math.abs(dx)<50 || Math.abs(dx)<Math.abs(dy)*1.4 || Date.now()-st>900) return;
+    vibrate(6); (dx>0 ? onNext : onPrev)();
+  }, {passive:true});
+  el.addEventListener('click', e=>{ if(Date.now()-kill<450){ e.stopPropagation(); e.preventDefault(); } }, true);
+}
 let __azs=null;
 function azsText(d){ return d.quran ? qFix(settings.riwaya==='warsh'? d.warsh : d.hafs) : d.text; }
 function azsOpen(startIdx){
@@ -547,6 +563,7 @@ function azsOpen(startIdx){
   P.querySelector('.azs-next').onclick=e=>{ e.stopPropagation(); vibrate(6); azsGo(__azs.i+1, 'next'); };
   P.querySelector('.azs-cnt').onclick=e=>{ e.stopPropagation(); azsTap(); };
   P.querySelector('.azs-stage').addEventListener('click', e=>{ if(e.target.closest('.azs-done')) return; azsTap(); });
+  swipeNav(P.querySelector('.azs-stage'), ()=>{ if(__azs) azsGo(__azs.i+1,'next'); }, ()=>{ if(__azs) azsGo(__azs.i-1,'prev'); });
   azsRender(null);
   requestAnimationFrame(()=> requestAnimationFrame(()=> P.classList.add('show')));
 }
@@ -5485,6 +5502,7 @@ function guidePop(steps, opt){
   P.querySelector('.at-yes').onclick=()=>{ vibrate(6); if(k<steps.length-1){ k++; draw(); } else close(true); };
   P.querySelector('.at-next').onclick=()=>{ vibrate(6); if(k>0){ k--; draw(); } else close(false); };
   P.addEventListener('click', e=>{ if(e.target===P) close(false); });
+  swipeNav(P.querySelector('.at-body'), ()=>{ if(k<steps.length-1){ k++; draw(); } }, ()=>{ if(k>0){ k--; draw(); } });
   draw();
   requestAnimationFrame(()=> requestAnimationFrame(()=> P.classList.add('show')));
 }

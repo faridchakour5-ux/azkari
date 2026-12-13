@@ -869,6 +869,8 @@ T.onboard = function(force){
     el.querySelector('#onb-next').onclick=()=>{ vib(6); if(i<SL.length-1){ i++; draw(); } else done(); };
   };
   draw();
+  /* التقليبُ بالإصبع كالأزرار (طلبُ فريد، 13 ديسمبر 2026) */
+  if(typeof swipeNav==='function') swipeNav(el, ()=>{ if(i<SL.length-1){ i++; draw(); } }, ()=>{ if(i>0){ i--; draw(); } });
 };
 
 })();

@@ -813,6 +813,8 @@
   .azs .azs-slide.in-next{transform:translateX(-36%); opacity:0;} .azs .azs-slide.in-prev{transform:translateX(36%); opacity:0;}
   .azs .azs-slide.out-next{transform:translateX(36%); opacity:0;} .azs .azs-slide.out-prev{transform:translateX(-36%); opacity:0;}
   .azs .azs-slide.azs-leaving{pointer-events:none;}
+  /* التقليبُ بالإصبع: السحبُ الأفقيّ لنا، والعموديّ للتمرير (13 ديسمبر 2026) */
+  .azs .azs-stage, .azs .azs-slide, .onb, .sg-pop .at-body{touch-action:pan-y;}
   .azs .azs-mid{margin:auto 0; padding:6px 0;}
   .azs .azs-orn{display:block; width:62%; height:1px; margin:0 auto; background:linear-gradient(90deg,transparent,#C9A04F 30%,#C9A04F 70%,transparent); position:relative;}
   .azs .azs-orn::after{content:''; position:absolute; left:50%; top:50%; width:8px; height:8px; background:#C9A04F; transform:translate(-50%,-50%) rotate(45deg);}
