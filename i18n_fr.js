@@ -161,7 +161,7 @@ add([[`الأحاديث القدسية الصحيحة`,`Hadiths qudsi authentiqu
 [`لأعلى موثوقيّةٍ للأذان: اختر «عدم التحسين» للتطبيق في إعدادات البطارية، وتأكّد ألّا يكون في «التطبيقات النائمة» (سامسونغ) أو «حماية التطبيقات» (شاومي/هواوي).`,`Pour une fiabilité maximale de l’adhan : choisissez « Ne pas optimiser » pour l’application dans les réglages de batterie, et vérifiez qu’elle ne figure pas dans les « applications en veille » (Samsung) ni dans la « protection des applications » (Xiaomi/Huawei).`],
 [`الأذانُ بصوته كاملًا لا يرفعه المتصفّحُ والتطبيقُ مغلقٌ — وهو قيدٌ في المتصفّح نفسِه لا في التطبيق. وبإمكانك أن يصلك إشعارٌ نصّيٌّ عند دخول كلّ وقتٍ بالخيار أدناه.`,`Le navigateur ne peut pas faire retentir l’adhan en entier application fermée — c’est une limite du navigateur, pas de l’application. Vous pouvez recevoir une notification écrite à chaque entrée d’heure avec l’option ci-dessous.`],
 [`مفعَّل: تصلك التذكيراتُ وإشعارُ كلّ صلاةٍ حتى والتطبيقُ مغلق.`,`Activé : vous recevez les rappels et la notification de chaque prière même application fermée.`],
-[`مفعَّل: تصلك أذكارُ الصباح والمساء والصلاةُ على النبيّ ﷺ والتطبيقُ مغلق. ولإشعار أوقات الصلاة فعِّل الموقع من صفحة الأذكار.`,`Activé : vous recevez les invocations du matin et du soir et la prière sur le Prophète ﷺ application fermée. Pour les notifications des heures de prière, activez la localisation depuis la page des invocations.`],
+[`مفعَّل: تصلك أذكارُ الصباح والمساء والصلاةُ على النبيّ ﷺ والتطبيقُ مغلق. ولإشعار أوقات الصلاة فعِّل الموقع من صفحة الأذان.`,`Activé : vous recevez les invocations du matin et du soir et la prière sur le Prophète ﷺ application fermée. Pour les notifications des heures de prière, activez la localisation depuis la page de l’adhan.`],
 [`التلاوات المُنزَّلة والتخزين`,`Récitations téléchargées et stockage`], [`على جهازك`,`Sur votre appareil`], [`المساحة التي تشغلها`,`Espace occupé`], [`المتاح في الجهاز (تقريبًا)`,`Disponible sur l’appareil (approx.)`], [`احذف كلّ التلاوات المُنزَّلة`,`Supprimer toutes les récitations téléchargées`], [`لا شيء`,`Aucune`],
 [`التلاوات التي نزّلتَها من صفحة «الاستماع» تُسمَع دون إنترنت. يمكنك حذفها من هنا لتوفير المساحة.`,`Les récitations téléchargées depuis la page « Écoute » s’écoutent hors ligne. Vous pouvez les supprimer ici pour libérer de l’espace.`],
 [`النسخ الاحتياطي`,`Sauvegarde`], [`حفظ تقدّمي في ملف`,`Enregistrer ma progression dans un fichier`], [`حفظ تقدّمي في ملف`,`Enregistrer ma progression dans un fichier`], [`استعادة من ملف`,`Restaurer depuis un fichier`],
@@ -540,7 +540,9 @@ add([
 [`سيصلك التنبيه قبل كلّ صلاةٍ بـ15 دقيقة`,`Tu recevras un rappel 15 minutes avant chaque prière`],
 [`سيصلك التنبيه قبل كلّ صلاةٍ بـ20 دقيقة`,`Tu recevras un rappel 20 minutes avant chaque prière`],
 [`سيصلك التنبيه قبل كلّ صلاةٍ بـ30 دقيقة`,`Tu recevras un rappel 30 minutes avant chaque prière`],
-[`لن يصلك تنبيهٌ قبل الصلاة، والأذانُ في وقته كما هو`,`Plus de rappel avant la prière ; l’adhan reste à son heure`]
+[`لن يصلك تنبيهٌ قبل الصلاة، والأذانُ في وقته كما هو`,`Plus de rappel avant la prière ; l’adhan reste à son heure`],
+[`مفعَّل: تصلك التذكيراتُ وإشعارُ كلّ صلاةٍ حتى والتطبيقُ مغلق. وعلى الآيفون يصل الإشعارُ بنغمة الهاتف المعتادة لا بصوت الأذان.`,`Activé : vous recevez les rappels et la notification de chaque prière même application fermée. Sur iPhone, la notification arrive avec la sonnerie habituelle du téléphone, pas avec la voix de l’adhan.`],
+[`مفعَّل: تصلك أذكارُ الصباح والمساء والصلاةُ على النبيّ ﷺ بنغمة الهاتف المعتادة والتطبيقُ مغلق. ولإشعار أوقات الصلاة فعِّل الموقع من صفحة الأذان.`,`Activé : vous recevez les invocations du matin et du soir et la prière sur le Prophète ﷺ avec la sonnerie habituelle, application fermée. Pour les notifications des heures de prière, activez la localisation depuis la page de l’adhan.`]
 ]);
 SURA.clear();   // أسماءُ السور تبقى بالعربيّة (القرآن بالعربيّة وحدَها)
 for(const k in GM) D.set(key(k), GM[k]);

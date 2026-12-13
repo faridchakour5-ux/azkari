@@ -274,7 +274,7 @@ add([[`الأحاديث القدسية الصحيحة`,`Authentic Hadith Qudsi`]
 [`لأعلى موثوقيّةٍ للأذان: اختر «عدم التحسين» للتطبيق في إعدادات البطارية، وتأكّد ألّا يكون في «التطبيقات النائمة» (سامسونغ) أو «حماية التطبيقات» (شاومي/هواوي).`,`For the most reliable adhan: choose “Don’t optimize” for the app in battery settings, and make sure it is not among “sleeping apps” (Samsung) or “app protection” (Xiaomi/Huawei).`],
 [`الأذانُ بصوته كاملًا لا يرفعه المتصفّحُ والتطبيقُ مغلقٌ — وهو قيدٌ في المتصفّح نفسِه لا في التطبيق. وبإمكانك أن يصلك إشعارٌ نصّيٌّ عند دخول كلّ وقتٍ بالخيار أدناه.`,`A browser cannot play the full adhan while the app is closed — that is a browser limitation, not the app’s. You can receive a text notification at each prayer time with the option below.`],
 [`مفعَّل: تصلك التذكيراتُ وإشعارُ كلّ صلاةٍ حتى والتطبيقُ مغلق.`,`Enabled: you receive reminders and a notification for each prayer even when the app is closed.`],
-[`مفعَّل: تصلك أذكارُ الصباح والمساء والصلاةُ على النبيّ ﷺ والتطبيقُ مغلق. ولإشعار أوقات الصلاة فعِّل الموقع من صفحة الأذكار.`,`Enabled: you receive the morning and evening adhkar and the reminder to send blessings upon the Prophet ﷺ even when the app is closed. For prayer-time notifications, enable location from the Adhkar page.`],
+[`مفعَّل: تصلك أذكارُ الصباح والمساء والصلاةُ على النبيّ ﷺ والتطبيقُ مغلق. ولإشعار أوقات الصلاة فعِّل الموقع من صفحة الأذان.`,`Enabled: you receive the morning and evening adhkar and the reminder to send blessings upon the Prophet ﷺ even when the app is closed. For prayer-time notifications, enable location from the Adhan page.`],
 [`التلاوات المُنزَّلة والتخزين`,`Downloaded recitations and storage`],
 [`على جهازك`,`On your device`],
 [`المساحة التي تشغلها`,`Space used`],
@@ -936,7 +936,9 @@ add([
 [`سيصلك التنبيه قبل كلّ صلاةٍ بـ15 دقيقة`,`You will get a reminder 15 minutes before each prayer`],
 [`سيصلك التنبيه قبل كلّ صلاةٍ بـ20 دقيقة`,`You will get a reminder 20 minutes before each prayer`],
 [`سيصلك التنبيه قبل كلّ صلاةٍ بـ30 دقيقة`,`You will get a reminder 30 minutes before each prayer`],
-[`لن يصلك تنبيهٌ قبل الصلاة، والأذانُ في وقته كما هو`,`No more reminder before prayer; the adhan still sounds on time`]
+[`لن يصلك تنبيهٌ قبل الصلاة، والأذانُ في وقته كما هو`,`No more reminder before prayer; the adhan still sounds on time`],
+[`مفعَّل: تصلك التذكيراتُ وإشعارُ كلّ صلاةٍ حتى والتطبيقُ مغلق. وعلى الآيفون يصل الإشعارُ بنغمة الهاتف المعتادة لا بصوت الأذان.`,`Enabled: you receive reminders and a notification for each prayer even when the app is closed. On iPhone the notification uses the phone’s usual tone, not the adhan voice.`],
+[`مفعَّل: تصلك أذكارُ الصباح والمساء والصلاةُ على النبيّ ﷺ بنغمة الهاتف المعتادة والتطبيقُ مغلق. ولإشعار أوقات الصلاة فعِّل الموقع من صفحة الأذان.`,`Enabled: you receive the morning and evening adhkar and the blessings reminder ﷺ with the phone’s usual tone even when the app is closed. For prayer-time notifications, enable location from the Adhan page.`]
 ]);
 SURA.clear();   // أسماءُ السور تبقى بالعربيّة (القرآن بالعربيّة وحدَها)
 for(const k in GM) D.set(key(k), GM[k]);
