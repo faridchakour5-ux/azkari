@@ -8368,16 +8368,29 @@ document.addEventListener('input', e=>{ const el=e.target; if(!el||el.type==='pa
     }
     let __t=0;
     const later=()=>{ if(!__t) __t=setTimeout(sync, 150); };
+    /* لا يُعاد الفحصُ إلّا لتغييرٍ يعنيه (طلبُ فريد «جدّ سريع»، 13 ديسمبر 2026): كان كلُّ تغييرٍ في الصفحة —
+       عدّادُ الأذان كلَّ ثانية، وبناءُ المصحف، وتتبّعُ الآية أثناء الاستماع — يُطلق فحصَ الوثيقة كلِّها.
+       الآن: نصٌّ يتغيّر وحدَه لا يعنيه، ولا ما في صفحة القرآن، ولا صنفٌ يتغيّر في غير زرٍّ أو نافذةٍ أو تبويب. */
+    const WATCH='button,.tab,.dr-i,'+DLG;
     new MutationObserver(recs=>{
+      let need=false;
       for(const r of recs){
         const el=r.target;
-        if(r.type==='attributes' && el.nodeType===1 && el.matches && el.matches(DLG)){
-          asDialog(el);
-          const on=el.classList.contains('show'), was=/(^|\s)show(\s|$)/.test(r.oldValue||'');
-          if(on && !was) focusIn(el); else if(!on && was) focusBack(el);
+        if(!el || el.nodeType!==1) continue;
+        if(r.type==='attributes'){
+          if(!el.matches || !el.matches(WATCH)) continue;
+          if(el.matches(DLG)){
+            asDialog(el);
+            const on=el.classList.contains('show'), was=/(^|\s)show(\s|$)/.test(r.oldValue||'');
+            if(on && !was) focusIn(el); else if(!on && was) focusBack(el);
+          }
+          if(!need && !(el.closest && el.closest('#wird-body'))) need=true;
+        } else if(!need){
+          if(el.closest && el.closest('#wird-body')) continue;
+          for(const a of r.addedNodes){ if(a.nodeType===1){ need=true; break; } }
         }
       }
-      later();
+      if(need) later();
     }).observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:['class'], attributeOldValue:true });
     sync();
   }catch(e){}

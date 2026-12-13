@@ -1,5 +1,9 @@
 /* صلاتي — service worker v256 */
-const CACHE = 'azkari-v419';
+const CACHE = 'azkari-v420';
+/* في تطبيق أندرويد (Capacitor: https://localhost) ملفّاتُ التطبيق على الجهاز أصلًا، فلا نخزّن منها نسخةً ثانيةً
+   ولا نمرّر طلباتِها بالعامل (طلبُ فريد «جدّ سريع»، 13 ديسمبر 2026): كان فتحُ القرآن يكتب نسخةَ المصحف
+   (نحو 1.5 ميغابايت) في المخزن كلَّ مرّة. التلاواتُ المُنزَّلة (مخزنُ azkari-qdl) تبقى كما هي. */
+const NATIVE = self.location.protocol === 'https:' && self.location.hostname === 'localhost' && !self.location.port;
 /* ما يُخزَّن عند التثبيت: الضروريُّ لفتح التطبيق دون إنترنت فقط (المراجعة الشاملة، 12 ديسمبر 2026).
    كان كلُّ شيءٍ (المصحفان والفقه والاختبار وصور القرّاء والخطوط كلّها ونحو 7.6MB) يُنزَّل في أوّل زيارة.
    الباقي يُخزَّن حين يُفتح أوّلَ مرّة (المخزونُ أوّلًا في الأسفل)، ومصحفُ روايةِ المستخدم وخطُّه
@@ -7,7 +11,7 @@ const CACHE = 'azkari-v419';
 const ASSETS = [
   './index.html',
   './app.css?v=c7155505',
-  './app.js?v=c020a30d',
+  './app.js?v=da633c8c',
   './tools.js',
   './data.js',
   './adhan.min.js',
@@ -29,6 +33,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
+  if (NATIVE) return;
   e.waitUntil(
     // لا نستعمل skipWaiting: تبقى النسخة الجديدة في الانتظار حتى يُغلق المستخدم التطبيق،
     // حتى لا تُعاد الصفحة تلقائيًّا أثناء الاستماع أو القراءة.
@@ -56,7 +61,7 @@ self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
       .then(keys => Promise.all(keys
-        .filter(k => k !== CACHE && k !== QDL)
+        .filter(k => k !== QDL && (NATIVE || k !== CACHE))
         .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
@@ -107,6 +112,7 @@ self.addEventListener('fetch', e => {
       return;
     }
   } catch (err) { return; }
+  if (NATIVE) return;
   const isNav  = e.request.mode === 'navigate' || /\.html(\?|$)/.test(url);
   const isData = /\/(data|wird_hafs|wird_warsh|adhan\.min)\.js/.test(url);
 
