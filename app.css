@@ -828,6 +828,18 @@
   .azs .card.quran .txt{font-size:calc(26px * var(--tscale)); text-align:justify;}
   body.riw-warsh .azs .card.quran .txt{font-size:calc(28px * var(--tscale)); line-height:2.6;}
   .azs .card.quran.long .txt{font-size:calc(22.5px * var(--tscale));} body.riw-warsh .azs .card.quran.long .txt{font-size:calc(24px * var(--tscale));}
+  /* عدٌّ على مراحل في الذكر الواحد (13 ديسمبر 2026): الكلمةُ الجاريةُ مُبرَزة */
+  .azs .azs-steps{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:16px 4px 2px;}
+  .azs .azs-st{flex:1 1 0; min-width:0; max-width:120px; display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 6px 7px; border-radius:16px; border:1px solid var(--line); background:var(--fill-1,transparent); opacity:.62; transition:opacity .2s, transform .2s, background .2s, border-color .2s;}
+  .azs .azs-st b{font-size:15px; font-weight:700; color:#0A5441; white-space:nowrap; line-height:1.5;}
+  .azs .azs-st i{font-style:normal; font-size:12px; font-weight:700; color:var(--text-3); font-variant-numeric:tabular-nums;}
+  .azs .azs-st.on{opacity:1; border-color:#C9A04F; background:rgba(10,84,65,.07); box-shadow:0 0 0 1px #C9A04F inset; transform:translateY(-2px);}
+  .azs .azs-st.on i{color:var(--c-repeat);}
+  .azs .azs-st.ok{opacity:.85;} .azs .azs-st.ok i{color:#0A5441;}
+  :root[data-bg="dark"] .azs .azs-st b, :root[data-bg="dark"] .azs .azs-st.ok i{color:#35B087;}
+  :root[data-bg="dark"] .azs .azs-st.on{background:rgba(53,176,135,.1);}
+  .azs .azs-st.pop{animation:azsPulse .4s ease;}
+  .card .meta .az-stepl{font-size:12.5px; font-weight:700; color:var(--c-repeat); white-space:nowrap;}
   .azs .azs-fadl{margin-top:14px; font-size:12.5px; line-height:1.8; color:var(--text-3); text-align:center;}
   .azs .azs-fadl b{color:var(--c-repeat); font-weight:700;}
   .azs .azs-foot{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line);}

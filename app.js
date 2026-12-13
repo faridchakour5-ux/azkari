@@ -348,8 +348,35 @@ function isSahihayn(s){
       || /البخاري\s*مع/.test(s)
       || /مسلم\s*[،:(]\s*\d/.test(s);
 }
+/* عدٌّ على مراحلَ في الذكر الواحد (طلبُ فريد، 13 ديسمبر 2026): ذكرٌ نصُّه يجمع أعدادًا — كالتسبيح والتحميد والتكبير عند النوم
+   (33 و33 و34) — كان يُعَدّ «مرّةً» واحدة. المراحلُ بياناتٌ هنا فقط: نصُّ الذكر في data.js لا يتغيّر حرفًا،
+   والتسمياتُ كلماتٌ منقولةٌ من النصّ نفسِه. والعدُّ المحفوظُ واحدٌ (المجموع)، والمرحلةُ تُحسب منه. */
+const AZ_META = {
+  sleep_6: {steps:[{w:'سُبْحَانَ اللَّهِ',n:33},{w:'الْحَمْدُ لِلَّهِ',n:33},{w:'اللَّهُ أَكْبَرُ',n:34}]},
+  /* نصُّ الحديث: «يفعل ذلك ثلاث مرّات» */
+  sleep_1: {count:3},
+};
+function azMeta(cat, d){
+  const m=AZ_META[cat+'_'+d.id]; if(!m) return d;
+  const o=Object.assign({}, d);
+  if(m.steps){ o.steps=m.steps; o.count=m.steps.reduce((a,s)=>a+s.n,0); }
+  if(m.count) o.count=m.count;
+  return o;
+}
+/* المرحلةُ الجاريةُ من عددٍ مُنجَز: {k رقمُ المرحلة، at ما عُدَّ فيها، n عددُها} */
+function azStep(d, done){
+  let base=0;
+  for(let k=0;k<d.steps.length;k++){ const n=d.steps[k].n; if(done<base+n) return {k, at:done-base, n}; base+=n; }
+  const k=d.steps.length-1; return {k, at:d.steps[k].n, n:d.steps[k].n};
+}
+function azStepsLbl(d){ return d.steps.map(s=>AR(s.n)).join(' · '); }
+function azStepLine(d, done){
+  if(!d.steps) return '';
+  if(done>=d.count) return azStepsLbl(d);
+  const s=azStep(d, done); return d.steps[s.k].w+' · '+AR(s.at)+' / '+AR(s.n);
+}
 function azkarList(cat){
-  let list = AZKAR[cat] || [];
+  let list = (AZKAR[cat] || []).map(d=>azMeta(cat, d));
   // الصباح/المساء: افتراضيًّا القرآن (آية الكرسي والمعوذات) + الصحيح من البخاري ومسلم،
   // وعند اختيار «جميع الأذكار» تُعرض كاملةً (حصن المسلم).
   if((cat==='morning' || cat==='evening') && (settings.azkarScope||'sahih')!=='all'){
@@ -439,6 +466,7 @@ function renderAzkar(){
       '<div class="txt">'+dhikrHtml(text)+'</div>'+
       '<div class="meta">'+
         '<span class="badge"><span class="rem">'+AR(Math.max(d.count-done,0))+'</span> '+(d.count>1?('تكرار '+AR(d.count)):'مرّة\u200c')+'</span>'+
+        (d.steps ? '<span class="az-stepl">'+azStepLine(d, done)+'</span>' : '')+
         (AZKAR_AUDIO[pid] ? '<button class="dhikr-play" data-pid="'+pid+'" aria-label="استماع">'+ICON_PLAY+'</button>':'')+
         '<button class="sharh-btn" aria-label="شرح الذكر">'+SHARH_IC+'الشرح</button>'+
         '<button class="share-btn" aria-label="مشاركة">'+SHARE_IC+'شارِك</button>'+
@@ -492,6 +520,8 @@ function tapAzkar(card, d, pid){
   vibrate(8);
   const rem = card.querySelector('.rem');
   rem.textContent = AR(Math.max(d.count-done,0));
+  if(d.steps){ const sl=card.querySelector('.az-stepl'); if(sl) sl.textContent=azStepLine(d, done);
+    if(done<d.count && azStep(d,done).at===0) vibrate([12,40,12]); }
   if(done>=d.count){
     card.classList.add('done'); vibrate([15,40,15]);
     const list = azkarList(currentTab);
@@ -572,7 +602,7 @@ function azsShotHTML(d){
   return '<div class="azsx"><span class="azsx-orn"></span>'+
     '<div class="card'+(d.quran?' quran':'')+(len>520?' xlong':len>260?' long':'')+'"><div class="txt">'+dhikrHtml(t)+'</div></div>'+
     '<span class="azsx-orn"></span>'+
-    '<div class="azsx-cnt">'+(d.count>1?('تكرار '+AR(d.count)):'مرّة')+'</div>'+
+    '<div class="azsx-cnt">'+(d.steps?azStepsLbl(d):d.count>1?('تكرار '+AR(d.count)):'مرّة')+'</div>'+
     (d.source ? '<div class="azsx-src">'+escapeHtml(d.source)+'</div>' : '')+'</div>';
 }
 function azsClose(){
@@ -585,10 +615,21 @@ function azsPaintCount(){
   const d=z.list[z.i]; if(!d) return;
   const done=Math.min(progressState()[z.cat+'_'+d.id]||0, d.count), rem=d.count-done;
   const C=2*Math.PI*32, b=z.P.querySelector('.azs-cnt'), fg=b.querySelector('.fg');
-  fg.style.strokeDasharray=C; fg.style.strokeDashoffset=C*(1-done/d.count);
+  /* بالمراحل: الحلقةُ والرقمُ للمرحلة الجارية، والكلمةُ الجاريةُ مُبرَزةٌ فوقها */
+  const st = d.steps && rem>0 ? azStep(d, done) : null;
+  fg.style.strokeDasharray=C; fg.style.strokeDashoffset=C*(1-(st ? st.at/st.n : done/d.count));
   b.classList.toggle('ok', rem<=0);
   b.querySelector('b').innerHTML = rem<=0 ? '<svg viewBox="0 0 24 24" style="position:static;transform:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+    : st ? AR(st.n-st.at)+'<small>من '+AR(st.n)+'</small>'
     : AR(rem)+'<small>'+(d.count>1?('من '+AR(d.count)):'مرّة')+'</small>';
+  if(d.steps){
+    const cur = st ? st.k : d.steps.length;
+    z.P.querySelectorAll('.azs-slide:not(.azs-leaving) .azs-st').forEach(el=>{
+      const k=+el.dataset.k, n=d.steps[k].n, base=d.steps.slice(0,k).reduce((a,x)=>a+x.n,0), at=Math.max(0,Math.min(n, done-base));
+      el.classList.toggle('on', k===cur); el.classList.toggle('ok', at>=n);
+      el.querySelector('i').textContent = at>=n ? '✓' : AR(at)+' / '+AR(n);
+    });
+  }
   const doneN=z.list.filter(x=>(progressState()[z.cat+'_'+x.id]||0)>=x.count).length;
   z.P.querySelector('.azs-bar i').style.width=(doneN/z.list.length*100)+'%';
 }
@@ -616,6 +657,7 @@ function azsRender(dir){
     S.innerHTML='<div class="azs-mid"><span class="azs-orn"></span>'+
       '<div class="card'+(d.quran?' quran':'')+(len>520?' xlong':len>260?' long':'')+'"><div class="txt">'+dhikrHtml(t)+'</div></div>'+
       '<span class="azs-orn"></span>'+
+      (d.steps ? '<div class="azs-steps">'+d.steps.map((x,k)=>'<span class="azs-st" data-k="'+k+'"><b>'+x.w+'</b><i></i></span>').join('')+'</div>' : '')+
       (d.source ? '<div class="azs-fadl">'+escapeHtml(d.source)+'</div>' : '')+
       '<div class="azs-hint">المسِ الشاشةَ للعدّ</div></div>';
     z.P.querySelector('.azs-n').textContent=AR(z.i+1)+' / '+AR(z.list.length);
@@ -647,6 +689,10 @@ function azsTap(){
   done++; prog[pid]=done; saveProgress(prog); vibrate(8);
   const b=z.P.querySelector('.azs-cnt'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
   azsPaintCount();
+  if(d.steps && done<d.count && azStep(d,done).at===0){
+    vibrate([12,40,12]);
+    const el=z.P.querySelector('.azs-slide:not(.azs-leaving) .azs-st.on'); if(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  }
   if(done>=d.count){
     vibrate([15,40,15]);
     const doneN=z.list.filter(x=>(prog[z.cat+'_'+x.id]||0)>=x.count).length;
@@ -2507,7 +2553,7 @@ function dhikrShotHTML(d){
   const text = d.quran ? qFix(settings.riwaya==='warsh'? d.warsh : d.hafs) : d.text;
   return '<div class="card'+(d.quran?' quran':'')+'">'+
       '<div class="txt">'+dhikrHtml(text)+'</div>'+
-      '<div class="meta"><span class="badge">'+(d.count>1?('تكرار '+AR(d.count)):'مرّة\u200c')+'</span></div>'+
+      '<div class="meta"><span class="badge">'+(d.steps?azStepsLbl(d):d.count>1?('تكرار '+AR(d.count)):'مرّة\u200c')+'</span></div>'+
       (d.fadl  ?'<div class="ss-note"><b>الفضل</b> '+escapeHtml(d.fadl)+'</div>':'')+
       (d.source?'<div class="ss-note"><b>المصدر</b> '+escapeHtml(d.source)+'</div>':'')+
     '</div>';
