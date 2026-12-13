@@ -24,5 +24,10 @@ for (const [n, c] of seen) if (c > 1) fail('دالّةٌ مكرَّرةٌ في i
 try { execFileSync(process.execPath, ['tools/stamp-app.mjs', '--check'], { stdio: 'pipe' }); }
 catch (e) { fail(String(e.stderr || e.stdout || e.message).trim()); }
 
+// سياسةُ المحتوى في ترويسة الموقع (_headers) هي نفسُها التي في <meta> بـ index.html
+{ const meta = (/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(fs.readFileSync('index.html', 'utf8')) || [])[1];
+  const hd = fs.readFileSync('_headers', 'utf8');
+  if (!meta || !hd.includes('Content-Security-Policy: ' + meta + "; frame-ancestors 'self'")) fail('سياسةُ المحتوى في _headers لا تطابق <meta> في index.html'); }
+
 if (bad) { console.error(bad + ' خطأ'); process.exit(1); }
 console.log('✓ النحوُ سليمٌ في ' + (blocks.length + js.length) + ' سكربتًا، ولا دوالَّ مكرَّرة');
