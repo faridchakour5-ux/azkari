@@ -10,8 +10,8 @@ const NATIVE = self.location.protocol === 'https:' && self.location.hostname ===
    يُنزَّلان بهدوءٍ بعد الإقلاع (prefetchQuran في index.html) فيبقى القرآنُ دون إنترنت. */
 const ASSETS = [
   './index.html',
-  './app.css?v=c7155505',
-  './app.js?v=da633c8c',
+  './app.css?v=b014b843',
+  './app.js?v=7a7cfb48',
   './tools.js',
   './data.js',
   './adhan.min.js',

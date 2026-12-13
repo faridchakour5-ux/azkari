@@ -1492,7 +1492,7 @@ let __splashTimer=null;
   /* بعد زوالها تُزال من العرض تمامًا، فلا تبقى نجمتُها تدور خفيّةً طوالَ الجلسة (تستهلك البطارية) */
   const off=()=>{ s.style.display='none'; };
   s.addEventListener('animationend', e=>{ if(e.target===s && (e.animationName==='splashAuto'||e.animationName==='splashOut')) off(); });
-  setTimeout(off, 5000);
+  setTimeout(off, 3000);
   s.addEventListener('click', ()=>{ s.classList.add('gone'); }, {once:true}); })();
 /* ===== «صلِّ على الحبيب ﷺ» عند فتح القرآن (طلبُ فريد، 20 أكتوبر 2026) =====
    نصٌّ بالخطّ المغربيّ بلونٍ أخضرَ مريميّ (vert sauge) ينزل من أعلى الشاشة إلى وسطها ثم يتلاشى، فلا يملّ المستخدمُ وهو ينتظر المصحف.
