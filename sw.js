@@ -1,5 +1,5 @@
 /* صلاتي — service worker v256 */
-const CACHE = 'azkari-v425';
+const CACHE = 'azkari-v426';
 /* في تطبيق أندرويد (Capacitor: https://localhost) ملفّاتُ التطبيق على الجهاز أصلًا، فلا نخزّن منها نسخةً ثانيةً
    ولا نمرّر طلباتِها بالعامل (طلبُ فريد «جدّ سريع»، 13 ديسمبر 2026): كان فتحُ القرآن يكتب نسخةَ المصحف
    (نحو 1.5 ميغابايت) في المخزن كلَّ مرّة. التلاواتُ المُنزَّلة (مخزنُ azkari-qdl) تبقى كما هي. */
@@ -11,7 +11,7 @@ const NATIVE = self.location.protocol === 'https:' && self.location.hostname ===
 const ASSETS = [
   './index.html',
   './app.css?v=65d07881',
-  './app.js?v=d62e9264',
+  './app.js?v=e4e2622d',
   './tools.js',
   './data.js',
   './adhan.min.js',
@@ -20,6 +20,7 @@ const ASSETS = [
   './cities.js',
   './wird_warsh_h1.js',
   './wird_hafs_h1.js',
+  './wird/idx.js',
   './manifest.json',
   './fonts/ui-400.woff2',
   './fonts/ui-600.woff2',
@@ -63,7 +64,7 @@ self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
       .then(keys => Promise.all(keys
-        .filter(k => k !== QDL && (NATIVE || k !== CACHE))
+        .filter(k => k !== QDL && (NATIVE || (k !== CACHE && k !== QURAN)))
         .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
@@ -73,6 +74,10 @@ self.addEventListener('activate', e => {
    والمخزونُ أوّلًا للخطوط والأيقونات. وكلُّ شيءٍ يبقى عاملًا دون إنترنت. */
 /* مخزنُ التلاواتِ المُنزَّلة — منفصلٌ عن مخزون التطبيق فلا تمحوه الترقية */
 const QDL = 'azkari-qdl';
+/* مخزنُ نصّ القرآن والتفسير (14 ديسمبر 2026): كان المصحفُ (1.5MB) والتفسيرُ (2.8MB) في مخزون النسخة
+   فيمحوهما كلُّ تحديثٍ ويُنزَّلان من جديد عند أوّل فتحٍ بعده. صارا في مخزنٍ ثابتٍ لا تمحوه الترقية،
+   ويُجدَّدان في الخلفيّة (سؤالُ الخادم: «هل تغيّر؟» فيردّ 304 بلا جسم إن لم يتغيّر). */
+const QURAN = 'azkari-quran';
 /* السورةُ المُنزَّلةُ تُقدَّم من الجهاز، فتُسمَع دون إنترنت ولا تُستهلَك بياناتٌ
    في كلّ مرّة. والطلبُ قد يأتي بمدًى (Range) لأنّ المستمعَ ينقل الشريط،
    فنقتطعُ له من المخزون ما طلب ونردُّه 206 كما يفعل الخادم. */
@@ -116,7 +121,25 @@ self.addEventListener('fetch', e => {
   } catch (err) { return; }
   if (NATIVE) return;
   const isNav  = e.request.mode === 'navigate' || /\.html(\?|$)/.test(url);
-  const isData = /\/(data|wird_hafs|wird_warsh|adhan\.min)\.js/.test(url);
+  const isData = /\/(data|adhan\.min)\.js/.test(url);
+  const isQuran = /\/(wird_hafs(_h1)?|wird_warsh(_h1)?|wird\/[a-z]+(-\d+)?|tafsir)\.js(\?|$)/.test(url);
+
+  if (isQuran) {
+    e.respondWith(
+      caches.match(e.request, { ignoreSearch: true }).then(cached => {
+        const net = fetch(e.request).then(res => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(QURAN).then(c => c.put(e.request, copy));
+          }
+          return res;
+        }).catch(() => cached);
+        if (cached) { e.waitUntil(net.then(() => {}, () => {})); return cached; }
+        return net;
+      })
+    );
+    return;
+  }
 
   if (isNav) {
     // صفحةُ التطبيق: الشبكةُ أوّلًا، ولا يُنتظر فوقَ ثانيتين ونصف — وإلّا

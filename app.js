@@ -243,7 +243,7 @@ function applyRiwaya(){
   document.body.classList.toggle('riw-warsh', settings.riwaya==='warsh');
   document.body.classList.toggle('riw-hafs', settings.riwaya==='hafs');
   if(currentTab==='evening'||currentTab==='morning') renderAzkar();
-  if(window.__wirdReady){ WIRD=null; if($('#s-wird').classList.contains('active')) qsalHold(async()=>{ openWird(); await waitFor(mushafReady, 6000); }, 900); }
+  if(window.__wirdReady){ WIRD=null; if($('#s-wird').classList.contains('active')) qsalHold(async()=>{ openWird({part:true}); await waitFor(()=>mushafReady()||$('#wird-body').dataset.mode==='first', 6000); }, 900); }
   if(typeof syncRiwayaPills==='function') syncRiwayaPills();
   document.body.classList.toggle('qtashkeel', settings.riwaya!=='warsh');
 }
@@ -434,7 +434,16 @@ function renderArticle(id){
   });
 }
 
+/* الأذكارُ تُرسَم حين تظهر صفحتُها فقط (14 ديسمبر 2026، «جدّ سريع»): التطبيقُ يُفتح على صفحة الأذان، وكانت قائمةُ الأذكار
+   تُبنى عند الإقلاع وعند كلّ عودةٍ إلى التطبيق وهي مخفيّة. الآن يُعلَّم أنّها تحتاج رسمًا، وتُرسَم لحظةَ تظهر الصفحةُ
+   (مراقبٌ على صنف #s-azkar، يعمل قبل أوّل رسمٍ للشاشة) — مهما كان الطريقُ إليها: التبويب أو القائمة أو إشعارٌ أو رابط. */
+let __azDirty=false;
+(function(){ try{ const sec=document.getElementById('s-azkar'); if(!sec || !window.MutationObserver) return;
+  new MutationObserver(()=>{ if(__azDirty && sec.classList.contains('active')){ try{ renderAzkar(); }catch(e){} } })
+    .observe(sec, {attributes:true, attributeFilter:['class']}); }catch(e){} })();
 function renderAzkar(){
+  { const sec=$('#s-azkar'); if(sec && !sec.classList.contains('active') && window.MutationObserver){ __azDirty=true; return; } }
+  __azDirty=false;
   if(ARTICLES[currentTab]) return renderArticle(currentTab);
   { const sec=$('#s-azkar'); if(sec) sec.classList.remove('az-solo'); }
   $('.progressbar').style.display=''; $('.progresslabel').style.display='';
@@ -1531,8 +1540,9 @@ $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
     /* «صلِّ على الحبيب ﷺ» تزول حين يجهز المصحفُ، بعد حدٍّ أدنى قصير (كانت 2.7ث مع سطر الصلاة القادمة فبدت طويلةً على الهاتف — شكوى فريد، 6 ديسمبر 2026)،
        والانتظارُ الأقصى 6ث بدل 12 */
     if(!__wasOn){
-      const qf=quranFirstUse() && !window.__wirdReady;   // أوّلُ فتحٍ للقرآن: الحزبُ الأوّل فورًا ونافذةُ الشرح
-      qsalHold(async()=>{ openWird(qf?{first:true}:null); await waitFor(()=>mushafReady()||$('#wird-body').dataset.mode==='first', 6000); },
+      const tg=window.__qTarget; window.__qTarget=null;   // رابطُ آيةٍ: حزبُها أوّلًا
+      const qf=tg==null && quranFirstUse() && !window.__wirdReady;   // أوّلُ فتحٍ للقرآن: الحزبُ الأوّل فورًا ونافذةُ الشرح
+      qsalHold(async()=>{ openWird(qf?{first:true}:{part:true, target:tg}); await waitFor(()=>mushafReady()||$('#wird-body').dataset.mode==='first', 6000); },
         qf ? 900 : (nextPrayerInfo()?1500:1000), true).then(qf ? quranIntro : quranHint);
     }
     else openWird();
@@ -1730,15 +1740,20 @@ function wirdFirstMore(){
   const L=uiLang();
   return L==='fr' ? 'Chargement du reste du Coran…' : L==='en' ? 'Loading the rest of the Quran…' : 'جارٍ تحميل بقيّة المصحف…';
 }
+/* الحزبُ الأوّل (أوّلُ استعمال) أو حزبُ الآية المطلوبة (14 ديسمبر 2026، «السورةُ المطلوبة أوّلًا»): رابطُ آيةٍ أو موضعٌ محفوظ
+   والمصحفُ لم يُنزَّل بعدُ على الجهاز ← يُنزَّل حزبُ تلك الآية وحدَه (wird/<الرواية>-NN.js، ~25KB) ويُرسَم فورًا، والباقي خلفه.
+   P.o أوّلُ آيةٍ في الجزء (0 للحزب الأوّل)، وP.sur السورُ التي تمسّه بفهرسها العامّ k؛ فأرقامُ الآيات وdata-tai كالمصحف الكامل تمامًا. */
 function renderWirdFirst(body, P){
-  const N=P.a.length;
-  const sOf=i=>{ let ans=0; for(let k=0;k<P.sur.length;k++){ if(P.sur[k].i<=i) ans=k; } return ans; };
-  const basm=si=>{ if(P.sur[si].s===9) return ''; const t=P.a[P.sur[si].i].t||''; if(/^بِس[ْۡ]مِ/.test(t)) return '';
+  const o=P.o||0, N=P.a.length;
+  const S=P.sur.map((s,k)=> s.k!=null ? s : Object.assign({k}, s));
+  const sOf=gi=>{ let ans=0; for(let k=0;k<S.length;k++){ if(S[k].i<=gi) ans=k; } return ans; };
+  const basm=si=>{ if(S[si].s===9) return ''; const t=P.a[S[si].i-o].t||''; if(/^بِس[ْۡ]مِ/.test(t)) return '';
     return '<div class="wird-basmala">'+(BASMALA[settings.riwaya]||BASMALA.hafs)+'</div>'; };
-  const parts=['<div class="wird-card">'];
-  let textOpen=false, pgOpen=false, curSura=-1, prevPage=parseInt(P.a[0].p);
+  const more='<div class="wird-more" data-noi18n role="status"><span class="wm-txt">'+wirdFirstMore()+'</span><i class="wm-bar"><b></b></i></div>';
+  const parts=[o>0 ? more : '', '<div class="wird-card">'];
+  let textOpen=false, pgOpen=false, curSura=-1, prevPage= o>0 ? -1 : parseInt(P.a[0].p);
   for(let i=0;i<N;i++){
-    const a=P.a[i], pg=parseInt(a.p), si=sOf(i);
+    const gi=o+i, a=P.a[i], pg=parseInt(a.p), si=sOf(gi);
     if(pg!==prevPage){
       if(textOpen){ parts.push('</div>'); textOpen=false; }
       if(pgOpen){ parts.push('</div>'); pgOpen=false; }
@@ -1749,18 +1764,58 @@ function renderWirdFirst(body, P){
     if(si!==curSura){
       curSura=si;
       if(textOpen){ parts.push('</div>'); textOpen=false; }
-      parts.push('<div class="wird-sura" id="msura-'+si+'" data-si="'+si+'">﴾ سورة '+P.sur[si].n+' ﴿</div>');
-      const b=basm(si); if(b) parts.push(b);
+      if(S[si].i>=o){   // السورةُ تبدأ في هذا الجزء: عنوانُها وبسملتُها كما في المصحف
+        parts.push('<div class="wird-sura" id="msura-'+S[si].k+'" data-si="'+S[si].k+'">﴾ سورة '+S[si].n+' ﴿</div>');
+        const b=basm(si); if(b) parts.push(b);
+      }
     }
     if(!textOpen){ parts.push('<div class="wird-text">'); textOpen=true; }
-    parts.push('<span class="aya-t" data-tai="'+i+'">'+qFix(a.t)+'</span>\u00A0<span class="wird-num circ" data-ai="'+i+'">'+(i-P.sur[si].i+1)+'</span> ');
+    parts.push('<span class="aya-t" data-tai="'+gi+'">'+qFix(a.t)+'</span> <span class="wird-num circ" data-ai="'+gi+'">'+(gi-S[si].i+1)+'</span> ');
   }
   if(textOpen) parts.push('</div>');
   if(pgOpen) parts.push('</div>');
-  parts.push('</div><div class="wird-more" data-noi18n role="status"><span class="wm-txt">'+wirdFirstMore()+'</span><i class="wm-bar"><b></b></i></div>');
+  parts.push('</div>'+more);
   body.innerHTML=parts.join('');
   body.dataset.mode='first';
-  window.scrollTo(0,0);
+  if(!o) window.scrollTo(0,0);
+}
+/* الآيةُ التي يُفتح عليها المصحف (بفهرس روايةِ العرض)، أو null */
+function wirdSavedAya(X){
+  const riw=settings.riwaya==='warsh'?'warsh':'hafs';
+  if(__riwayaKeep && X.s[__riwayaKeep.sura]!=null){
+    const st=X.s[__riwayaKeep.sura], en=__riwayaKeep.sura+1<X.s.length ? X.s[__riwayaKeep.sura+1] : X.h[60];
+    return st+Math.min(Math.max(__riwayaKeep.no,1), en-st)-1;
+  }
+  const sp=settings.mushafPos; if(sp && sp.ai!=null && (!sp.riw || sp.riw===riw)) return sp.ai;
+  const m=settings.mushafMark; if(m && m.ai!=null && (!m.riw || m.riw===riw)) return m.ai;
+  if(settings.mushafSura>0 && X.s[settings.mushafSura]!=null) return X.s[settings.mushafSura];
+  return null;
+}
+let __partY=null, __partDeep=false;
+async function wirdPartShow(target){
+  if(isNative() || wirdMode()!=='mushaf') return false;   // في التطبيق المصحفُ محلّيٌّ في الحزمة
+  try{ if(window.caches && await caches.match(wirdFile())) return false; }catch(e){}   // نزل من قبل: يُحمَّل كاملًا بسرعة
+  const riw=settings.riwaya==='warsh'?'warsh':'hafs';
+  await loadScript('wird/idx.js');
+  const X=window.WIRD_IDX && window.WIRD_IDX[riw]; if(!X) return false;
+  const ai = target!=null ? target : wirdSavedAya(X);
+  if(ai==null || !(ai>=0 && ai<X.h[60])) return false;
+  let h=1; while(h<60 && X.h[h]<=ai) h++;
+  if(wirdGlobal()) return false;
+  let P;
+  if(h===1){ await loadScript(wirdH1File()); P=wirdH1Global(); }
+  else { await loadScript('wird/'+riw+'-'+String(h).padStart(2,'0')+'.js');
+         P=(riw==='warsh'?window.WIRD_WARSH_P:window.WIRD_HAFS_P)||{}; P=P[h]; }
+  if(!P || !P.a || wirdGlobal() || !$('#s-wird').classList.contains('active')) return false;
+  const body=$('#wird-body');
+  renderWirdFirst(body, P);
+  body.dataset.part='1';
+  __partDeep = target!=null;
+  const sp=settings.mushafPos, num=body.querySelector('.wird-num[data-ai="'+ai+'"]');
+  if(!__partDeep && sp && sp.ai===ai) restoreMushafSpot();
+  else if(num) mushafGoto(num, -Math.round(window.innerHeight*0.42), false);
+  setTimeout(()=>{ __partY=window.scrollY; }, 300);
+  return true;
 }
 async function openWird(opt){
   if(WIRD && WIRD.__riwaya===settings.riwaya){ renderWirdKpi(); applyWirdMode(); return; }
@@ -1768,7 +1823,10 @@ async function openWird(opt){
   wirdLoading=true;
   let first=false;
   if(opt && opt.first && !wirdGlobal() && quranFirstUse()){
-    try{ await loadScript(wirdH1File()); const P=wirdH1Global(); if(P && P.a && P.a.length){ renderWirdFirst($('#wird-body'), P); first=true; } }catch(e){}
+    try{ await loadScript(wirdH1File()); const P=wirdH1Global(); if(P && P.a && P.a.length){ renderWirdFirst($('#wird-body'), P); $('#wird-body').dataset.qf='1'; first=true; } }catch(e){}
+  }
+  else if(opt && opt.part && !wirdGlobal()){
+    try{ first=await wirdPartShow(opt.target); }catch(e){ first=false; }
   }
   if(first) await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // يُرسَم الحزبُ الأوّل قبل تحليل الملفّ الكامل
   else $('#wird-body').innerHTML='<div class="khatma-done">…جارٍ تحميل المصحف</div>';
@@ -1995,11 +2053,20 @@ function buildMushaf(body){
   if(textOpen) parts.push('</div>');
   if(pgOpen) parts.push('</div>');
   parts.push('</div>');
-  const firstY = body.dataset.mode==='first' ? window.scrollY : null;   // كان الحزبُ الأوّلُ ظاهرًا: يبقى القارئ حيث وصل
+  const wasFirst = body.dataset.mode==='first', wasPart = wasFirst && body.dataset.part==='1', wasQf = wasFirst && body.dataset.qf==='1';
+  const firstY = wasFirst && !wasPart ? window.scrollY : null;   // كان الحزبُ الأوّلُ ظاهرًا: يبقى القارئ حيث وصل
+  /* كان حزبُ الآية المطلوبة ظاهرًا: إن حرّك القارئُ الصفحةَ أو جاء برابطٍ تبقى الآيةُ نفسُها في موضعها من الشاشة،
+     وإلّا فالمسارُ المعتاد (الموضعُ المحفوظ) كما كان */
+  let anchor=null;
+  if(wasPart && (__partDeep || (__partY!=null && Math.abs(window.scrollY-__partY)>30))){
+    const ai=currentAyaFromScroll(), el=ai!=null && body.querySelector('.aya-t[data-tai="'+ai+'"]');
+    if(el) anchor={ ai, d: Math.round(window.scrollY-((el.getClientRects()[0]||el.getBoundingClientRect()).top+window.scrollY)) };
+  }
+  if(wasPart){ __partY=null; __partDeep=false; }
   body.innerHTML=parts.join('');
-  body.dataset.mode='mushaf';
+  body.dataset.mode='mushaf'; delete body.dataset.part; delete body.dataset.qf;
   __mushafRenderedRiwaya=settings.riwaya;
-  if(firstY!=null){ try{ store.set('az_qseen',1); }catch(e){} }
+  if(wasQf){ try{ store.set('az_qseen',1); }catch(e){} }
   idleDo(prewarmSuraList);   // قائمةُ السور جاهزةٌ قبل أن يلمسها القارئ (انظر prewarmSuraList)
   $('#wird-sub').textContent='المصحف كامل — '+WIRD.sur.length+' سورة';
   try{ qsClearYCache(); }catch(e){}
@@ -2007,7 +2074,9 @@ function buildMushaf(body){
   markBookmarkedAya();
   collectSuraMarkers();
   requestAnimationFrame(()=>{
-    if(firstY!=null && firstY>40) window.scrollTo(0, firstY);
+    if(anchor){ __riwayaKeep=null; const e=body.querySelector('.aya-t[data-tai="'+anchor.ai+'"]');
+      if(e){ cvReveal(e); window.scrollTo(0, Math.max(0, Math.round((e.getClientRects()[0]||e.getBoundingClientRect()).top+window.scrollY+anchor.d))); } }
+    else if(firstY!=null && firstY>40) window.scrollTo(0, firstY);
     else if(__riwayaKeep){ const k=__riwayaKeep; __riwayaKeep=null; restoreRiwayaKeep(k); }
     else if(!restoreMushafSpot()) scrollToSura(settings.mushafSura||0, false);
   });
@@ -2692,10 +2761,11 @@ async function openDeepLink(q){
     }
     if(go==='aya'){
       let ai=parseInt(q.get('ai'),10); const r=q.get('r')==='warsh'?'warsh':'hafs'; if(!(ai>=0)) return false;
-      tab('s-wird');
-      await waitFor(mushafReady, 15000);
       const to=settings.riwaya==='warsh'?'warsh':'hafs';
       if(to!==r){ if(!window.RIW_W2H) await loadScript('riwmap.js').catch(()=>{}); const c2=riwConvert(ai, r, to); if(c2!=null) ai=c2; }
+      window.__qTarget=ai;   // يُرسَم حزبُ الآية فورًا إن لم يكن المصحفُ على الجهاز
+      tab('s-wird'); window.__qTarget=null;
+      await waitFor(mushafReady, 15000);
       jumpToAyaFromSearch(ai);
       return true;
     }
@@ -6624,7 +6694,7 @@ function saveMushafScroll(){
     const ai=currentAyaFromScroll();
     const el=(ai!=null)? document.querySelector('#wird-body .aya-t[data-tai="'+ai+'"]') : null;
     const top=el ? ((el.getClientRects()[0]||el.getBoundingClientRect()).top+window.scrollY) : null;
-    settings.mushafPos={ sura: settings.mushafSura||0, y: Math.round(window.scrollY),
+    settings.mushafPos={ sura: settings.mushafSura||0, y: Math.round(window.scrollY), riw: curRiw(),
                          ai: (top!=null? ai : null), d: (top!=null? Math.round(window.scrollY-top) : 0) };
     saveSettings();
   }, 350);
