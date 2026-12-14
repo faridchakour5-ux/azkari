@@ -988,6 +988,28 @@
   .mk-pill span{font-size:13px; font-weight:800; color:var(--accent); padding:0 10px;}
   .mk-pill b.a{animation:mkRing 1.6s ease-in-out infinite; color:#B8863B;}
   .mk-pill b.a2{animation:mkRing 1.6s ease-in-out .8s infinite; color:#B8863B;}
+  /* نافذةُ أوّل فتحٍ للقرآن: آيةٌ مُبرَزةٌ تُلمَس فتصعد ورقةُ التفسير، وسطرُ جاهزيّة المصحف */
+  .mk-ln i.mk-hl{background:#0A5441; opacity:.75; animation:mkAyaHl 3.2s ease-in-out infinite;}
+  :root[data-bg="dark"] .mk-ln i.mk-hl{background:#52CFA2;}
+  @keyframes mkAyaHl{0%,40%{box-shadow:none;} 50%,95%{box-shadow:0 0 0 4px rgba(217,177,92,.55);} 100%{box-shadow:none;}}
+  .mk-tsheet{position:absolute; inset-inline:10%; bottom:0; height:62px; background:var(--card); border-radius:14px 14px 0 0; border-top:3px solid transparent;
+    border-image:linear-gradient(90deg,transparent,#D9B15C 18%,#D9B15C 82%,transparent) 1; box-shadow:0 -6px 18px rgba(0,0,0,.12);
+    display:flex; flex-direction:column; gap:6px; padding:8px 12px; transform:translateY(100%); animation:mkSheet 3.2s ease-in-out infinite;}
+  .mk-tsheet b{font-size:11px; color:#0A5441; font-weight:800;}
+  :root[data-bg="dark"] .mk-tsheet b{color:#52CFA2;}
+  .mk-tsheet i{display:block; height:6px; border-radius:3px; background:var(--text-3); opacity:.35;}
+  @keyframes mkSheet{0%,48%{transform:translateY(100%);} 60%,92%{transform:none;} 100%{transform:translateY(100%);}}
+  .sg-foot{margin:-4px 0 14px; text-align:center; font-size:12.5px; font-weight:700; color:var(--text-2);}
+  .sg-foot::before{content:''; display:inline-block; width:10px; height:10px; margin-inline-end:7px; vertical-align:-1px; border-radius:50%; border:2px solid #D9B15C; border-top-color:transparent; animation:spin .9s linear infinite;}
+  .sg-foot.ok{color:#0A5441;} :root[data-bg="dark"] .sg-foot.ok{color:#52CFA2;}
+  .sg-foot.ok::before{display:none;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  /* المصحفُ عند أوّل فتح: الحزبُ الأوّل، ثم «جارٍ تحميل بقيّة المصحف…» */
+  .wird-more{margin:18px auto 40px; max-width:320px; text-align:center; color:var(--text-2); font-size:14px; font-weight:700;}
+  .wird-more .wm-bar{display:block; position:relative; height:5px; margin:12px auto 0; width:70%; border-radius:3px; background:var(--fill); overflow:hidden;}
+  .wird-more .wm-bar b{position:absolute; inset-block:0; width:35%; border-radius:3px; background:linear-gradient(90deg,#0A5441,#D9B15C); animation:wmBar 1.3s ease-in-out infinite;}
+  @keyframes wmBar{0%{inset-inline-start:-35%;} 100%{inset-inline-start:100%;}}
+  @media (prefers-reduced-motion: reduce){ .mk-tsheet,.mk-ln i.mk-hl,.wird-more .wm-bar b,.sg-foot::before{animation:none !important;} .mk-tsheet{transform:none;} }
   /* إبرازُ الزرّ الحقيقيّ بعد «أرِني» */
   .sg-spot{position:relative; z-index:2; animation:mkRing 1.4s ease-in-out 4; border-color:#D9B15C !important;}
 
@@ -2160,3 +2182,83 @@
   .city-row small{color:var(--text-3); font-weight:600; font-size:13px;}
   /* إمكانيّةُ الوصول: البطاقةُ التي يُنقَل إليها التركيزُ عند فتح نافذةٍ لا تُرسَم حولها حلقة (المشكلة 11) */
   [role="dialog"] [tabindex="-1"]:focus, [role="dialog"][tabindex="-1"]:focus{outline:none;}
+  /* ═══ كلُّ النوافذ بطراز العرض المتتالي للأذكار (طلبُ فريد، 14 ديسمبر 2026) ═══
+     بطاقةٌ في الوسط فوق غطاءٍ زمرّديّ، وترويسةٌ خضراءُ بالزليج وخطٍّ ذهبيٍّ متلاشٍ تتوسّطه معيّنةٌ ذهبيّة.
+     يشمل: نوافذَ الشرح (guidePop) وجولةَ الأذان وبطاقةَ التحديث ونافذةَ التأكيد المشتركة (uiDialog)
+     وتذكيرَك اليوم وبطاقةَ التثبيت وأوراقَ الاختيار والفيديو. نصُّ القرآن لا يُمَسّ. */
+  .adh-tour, .quick-pop, .install-sheet, .sura-overlay, .vid-overlay{background:rgba(4,22,17,.55);
+    -webkit-backdrop-filter:none; backdrop-filter:none;}
+  .adh-tour, .install-sheet, .sura-overlay{align-items:center;
+    padding:max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));}
+  .adh-tour .at-card, .install-sheet .ish-card, .sura-sheet, .quick-pop .qp-card, .vid-sheet{border-radius:26px;
+    box-shadow:0 18px 60px rgba(0,0,0,.4); transform:translateY(24px) scale(.98);
+    transition:transform .32s cubic-bezier(.2,.8,.3,1);}
+  .adh-tour .at-card{max-width:480px; max-height:calc(100vh - 32px); overflow-y:auto; padding-bottom:0;}
+  .adh-tour.show .at-card, .install-sheet.show .ish-card, .sura-overlay.show .sura-sheet,
+  .quick-pop.show .qp-card, .vid-overlay.show .vid-sheet{transform:none;}
+  .adh-tour .at-grip, .install-sheet .ish-grip, .sura-sheet::before{display:none;}
+  .adh-tour .at-head{padding:20px 22px 20px; min-height:80px;}
+  .adh-tour .at-body{position:relative;}
+  /* المعيّنةُ الذهبيّة في وسط الخطّ الذهبيّ تحت الترويسة */
+  .adh-tour .at-body::before, .install-sheet .ish-txt::before, .quick-pop .qp-sub::before{content:''; position:absolute; top:-6px; left:50%;
+    width:9px; height:9px; margin-left:-4.5px; background:#D9B15C; transform:rotate(45deg); box-shadow:0 0 0 3px var(--card); pointer-events:none;}
+  /* نافذةُ التأكيد والتنبيه */
+  .ui-dlg{z-index:140;}
+  .ui-dlg .at-card{max-width:400px;}
+  .ui-dlg .at-head{min-height:0; padding:18px 22px 16px; text-align:center;}
+  .ui-dlg .at-ttl{font-size:20px;}
+  .ui-dlg .at-txt{text-align:center; font-size:16.5px; line-height:1.95; color:var(--text); margin:6px 0 18px;}
+  .ui-dlg .at-act button{border-radius:16px;}
+  .ui-dlg.danger .at-yes{background:#A8321F; box-shadow:0 2px 10px rgba(168,50,31,.3);}
+  :root[data-bg="dark"] .ui-dlg.danger .at-yes{background:#C4452F;}
+  /* تذكيرك اليوم */
+  .quick-pop .qp-card{padding:0 18px 16px; position:relative;}
+  .quick-pop .qp-head{position:relative; overflow:hidden; margin:0 -18px 0; padding:16px 18px 15px;
+    background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); color:#FBF3DF;
+    border-bottom:3px solid #D9B15C; border-image:linear-gradient(90deg,transparent,#D9B15C 18%,#D9B15C 82%,transparent) 1;}
+  .quick-pop .qp-head::before{content:''; position:absolute; inset-inline-end:-10px; top:-70px; width:190px; height:190px;
+    background:url(icons/drawer-zellige.webp) no-repeat center/contain; opacity:.85; pointer-events:none;}
+  html[dir="rtl"] .quick-pop .qp-head::before, html:not([dir]) .quick-pop .qp-head::before{transform:scaleX(-1);}
+  .quick-pop .qp-head > *{position:relative;}
+  .quick-pop .qp-head .gh-ic{color:#E6C377;}
+  .quick-pop .qp-h1{color:#F3E6C4;}
+  .quick-pop .qp-riw{background:rgba(255,255,255,.14);}
+  .quick-pop .qp-riw button{color:#FBF3DF;}
+  .quick-pop .qp-riw button.on{background:#D9B15C; color:#063D30;}
+  .quick-pop .qp-sub{position:relative; padding-top:16px;}
+  .quick-pop .qp-sub:empty{min-height:14px; margin-bottom:0;}
+  .quick-pop .qp-act button{border-radius:16px;}
+  /* بطاقةُ التثبيت */
+  .install-sheet .ish-card{max-width:440px; padding:0 0 18px; overflow:hidden;}
+  .install-sheet .ish-top{position:relative; overflow:hidden; margin:0 0 0; padding:18px 20px 17px;
+    background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); color:#FBF3DF;
+    border-bottom:3px solid #D9B15C; border-image:linear-gradient(90deg,transparent,#D9B15C 18%,#D9B15C 82%,transparent) 1;}
+  .install-sheet .ish-top::before{content:''; position:absolute; inset-inline-end:-10px; top:-70px; width:190px; height:190px;
+    background:url(icons/drawer-zellige.webp) no-repeat center/contain; opacity:.85; pointer-events:none;}
+  html[dir="rtl"] .install-sheet .ish-top::before, html:not([dir]) .install-sheet .ish-top::before{transform:scaleX(-1);}
+  .install-sheet .ish-top > *{position:relative;}
+  .install-sheet .ish-ttl{color:#FBF3DF;} .install-sheet .ish-sub{color:rgba(251,243,223,.82);}
+  .install-sheet .ish-txt{position:relative; padding:18px 20px 0; margin-bottom:16px;}
+  .install-sheet .ish-act{padding:0 20px;}
+  .install-sheet .ish-act button{border-radius:16px;}
+  /* أوراقُ الاختيار (السور، القرّاء، الرواية، مؤقّت النوم…) */
+  .sura-sheet{max-width:480px; max-height:82vh; border-top:0;}
+  .sura-sheet-head{position:relative; overflow:hidden; padding:17px 18px 15px; color:#FBF3DF;
+    background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30);
+    border-bottom:3px solid #D9B15C; border-image:linear-gradient(90deg,transparent,#D9B15C 18%,#D9B15C 82%,transparent) 1;}
+  .sura-sheet-head::before{content:''; position:absolute; inset-inline-end:-10px; top:-70px; width:180px; height:180px;
+    background:url(icons/drawer-zellige.webp) no-repeat center/contain; opacity:.8; pointer-events:none;}
+  html[dir="rtl"] .sura-sheet-head::before, html:not([dir]) .sura-sheet-head::before{transform:scaleX(-1);}
+  .sura-sheet-head > *{position:relative;}
+  .sura-sheet-head span{color:#FBF3DF;}
+  .sura-sheet-head button, .sura-sheet-head .sura-x{background:rgba(255,255,255,.14) !important; color:#FBF3DF !important;}
+  /* الفيديو والمقطع */
+  .vid-head{position:relative; overflow:hidden; color:#FBF3DF; padding:13px 14px;
+    background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30);
+    border-bottom:3px solid #D9B15C; border-image:linear-gradient(90deg,transparent,#D9B15C 18%,#D9B15C 82%,transparent) 1;}
+  .vid-head button{background:rgba(255,255,255,.14); color:#FBF3DF;}
+  /* اختيارُ العلامة الصغير قرب رقم الآية */
+  .mark-pick{border-radius:18px; border-top:2px solid #D9B15C;}
+  @media (prefers-reduced-motion: reduce){
+    .adh-tour .at-card, .install-sheet .ish-card, .sura-sheet, .quick-pop .qp-card, .vid-sheet{transition:none;}
+  }

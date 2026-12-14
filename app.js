@@ -888,7 +888,7 @@ notifToggle.addEventListener('change', async ()=>{
   if(notifToggle.checked){
     const p = await askNotifPerm();
     if(p!=='granted'){ notifToggle.checked=false; settings.notif=false; saveSettings();
-      alert('لتفعيل التذكير، اسمح بالإشعارات من إعدادات المتصفح.'); return; }
+      uiAlert('لتفعيل التذكير، اسمح بالإشعارات من إعدادات المتصفح.'); return; }
     settings.notif=true; saveSettings(); scheduleChecks(); try{ scheduleNativeNotifs(); }catch(e){}
     fireNotification('تم تفعيل التذكير ✓', ['ستصلك تذكيرات بأذكار الصباح والمساء والنوم','في مواعيدها كل يوم']);
   } else { settings.notif=false; saveSettings(); }
@@ -1530,7 +1530,11 @@ $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
   if(t.dataset.s==='s-wird'){
     /* «صلِّ على الحبيب ﷺ» تزول حين يجهز المصحفُ، بعد حدٍّ أدنى قصير (كانت 2.7ث مع سطر الصلاة القادمة فبدت طويلةً على الهاتف — شكوى فريد، 6 ديسمبر 2026)،
        والانتظارُ الأقصى 6ث بدل 12 */
-    if(!__wasOn) qsalHold(async()=>{ openWird(); await waitFor(mushafReady, 6000); }, nextPrayerInfo()?1500:1000, true).then(quranHint);
+    if(!__wasOn){
+      const qf=quranFirstUse() && !window.__wirdReady;   // أوّلُ فتحٍ للقرآن: الحزبُ الأوّل فورًا ونافذةُ الشرح
+      qsalHold(async()=>{ openWird(qf?{first:true}:null); await waitFor(()=>mushafReady()||$('#wird-body').dataset.mode==='first', 6000); },
+        qf ? 900 : (nextPrayerInfo()?1500:1000), true).then(qf ? quranIntro : quranHint);
+    }
     else openWird();
   }
   if(t.dataset.s==='s-listen') openListen();
@@ -1714,11 +1718,60 @@ const WIRD_AMOUNTS=[
   {id:'hizb',   label:'حزب كامل', kind:'hizb'},
 ];
 
-async function openWird(){
+/* أوّلُ فتحٍ للقرآن (طلبُ فريد، 14 ديسمبر 2026): يظهر الحزبُ الأوّلُ وحدَه فورًا من ملفٍّ صغير (wird_*_h1.js، ~6KB مضغوطًا)
+   وبقيّةُ المصحف «جارٍ تحميلها» خلفه ثم تحلّ محلَّه. آياتُ الملفّ الصغير هي أوّلُ آياتِ الملفّ الكامل نفسِها بايتًا ببايت
+   (يُولَّد ويُتحقَّق منه بـtools/build-wird-first.mjs)، والرسمُ بالقالب نفسِه الذي في buildMushaf. */
+function wirdH1File(){ return settings.riwaya==='warsh' ? 'wird_warsh_h1.js' : 'wird_hafs_h1.js'; }
+function wirdH1Global(){ return settings.riwaya==='warsh' ? window.WIRD_WARSH_H1 : window.WIRD_HAFS_H1; }
+function quranFirstUse(){
+  try{ return !store.get('az_qseen',0) && !settings.mushafPos && !settings.mushafMark && !settings.hifzMark && !(settings.mushafSura>0); }catch(e){ return false; }
+}
+function wirdFirstMore(){
+  const L=uiLang();
+  return L==='fr' ? 'Chargement du reste du Coran…' : L==='en' ? 'Loading the rest of the Quran…' : 'جارٍ تحميل بقيّة المصحف…';
+}
+function renderWirdFirst(body, P){
+  const N=P.a.length;
+  const sOf=i=>{ let ans=0; for(let k=0;k<P.sur.length;k++){ if(P.sur[k].i<=i) ans=k; } return ans; };
+  const basm=si=>{ if(P.sur[si].s===9) return ''; const t=P.a[P.sur[si].i].t||''; if(/^بِس[ْۡ]مِ/.test(t)) return '';
+    return '<div class="wird-basmala">'+(BASMALA[settings.riwaya]||BASMALA.hafs)+'</div>'; };
+  const parts=['<div class="wird-card">'];
+  let textOpen=false, pgOpen=false, curSura=-1, prevPage=parseInt(P.a[0].p);
+  for(let i=0;i<N;i++){
+    const a=P.a[i], pg=parseInt(a.p), si=sOf(i);
+    if(pg!==prevPage){
+      if(textOpen){ parts.push('</div>'); textOpen=false; }
+      if(pgOpen){ parts.push('</div>'); pgOpen=false; }
+      parts.push('<div class="mushaf-pg" data-pg="'+pg+'"><div class="mushaf-page">'+pg+'</div>');
+      pgOpen=true; prevPage=pg;
+    }
+    if(!pgOpen){ parts.push('<div class="mushaf-pg" data-pg="'+pg+'">'); pgOpen=true; }
+    if(si!==curSura){
+      curSura=si;
+      if(textOpen){ parts.push('</div>'); textOpen=false; }
+      parts.push('<div class="wird-sura" id="msura-'+si+'" data-si="'+si+'">﴾ سورة '+P.sur[si].n+' ﴿</div>');
+      const b=basm(si); if(b) parts.push(b);
+    }
+    if(!textOpen){ parts.push('<div class="wird-text">'); textOpen=true; }
+    parts.push('<span class="aya-t" data-tai="'+i+'">'+qFix(a.t)+'</span>\u00A0<span class="wird-num circ" data-ai="'+i+'">'+(i-P.sur[si].i+1)+'</span> ');
+  }
+  if(textOpen) parts.push('</div>');
+  if(pgOpen) parts.push('</div>');
+  parts.push('</div><div class="wird-more" data-noi18n role="status"><span class="wm-txt">'+wirdFirstMore()+'</span><i class="wm-bar"><b></b></i></div>');
+  body.innerHTML=parts.join('');
+  body.dataset.mode='first';
+  window.scrollTo(0,0);
+}
+async function openWird(opt){
   if(WIRD && WIRD.__riwaya===settings.riwaya){ renderWirdKpi(); applyWirdMode(); return; }
   if(wirdLoading) return;
   wirdLoading=true;
-  $('#wird-body').innerHTML='<div class="khatma-done">…جارٍ تحميل المصحف</div>';
+  let first=false;
+  if(opt && opt.first && !wirdGlobal() && quranFirstUse()){
+    try{ await loadScript(wirdH1File()); const P=wirdH1Global(); if(P && P.a && P.a.length){ renderWirdFirst($('#wird-body'), P); first=true; } }catch(e){}
+  }
+  if(first) await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));   // يُرسَم الحزبُ الأوّل قبل تحليل الملفّ الكامل
+  else $('#wird-body').innerHTML='<div class="khatma-done">…جارٍ تحميل المصحف</div>';
   try{
     // Only load script if the global variable isn't set yet
     if(!wirdGlobal()) await loadScript(wirdFile());
@@ -1908,8 +1961,11 @@ function renderMushaf(force){
     requestAnimationFrame(()=>{ if(!restoreMushafSpot()) scrollToSura(settings.mushafSura||0, false); });
     return;
   }
-  body.dataset.mode='mushaf';
-  body.innerHTML='<div class="khatma-done">…جارٍ تحميل المصحف</div>';
+  // الحزبُ الأوّلُ ظاهرٌ (أوّلُ استعمال): يبقى كما هو حتى يُبنى المصحفُ كاملًا فيحلّ محلّه، بلا ومضة
+  if(body.dataset.mode!=='first'){
+    body.dataset.mode='mushaf';
+    body.innerHTML='<div class="khatma-done">…جارٍ تحميل المصحف</div>';
+  }
   setTimeout(()=> buildMushaf(body), 16);
 }
 function buildMushaf(body){
@@ -1939,9 +1995,11 @@ function buildMushaf(body){
   if(textOpen) parts.push('</div>');
   if(pgOpen) parts.push('</div>');
   parts.push('</div>');
+  const firstY = body.dataset.mode==='first' ? window.scrollY : null;   // كان الحزبُ الأوّلُ ظاهرًا: يبقى القارئ حيث وصل
   body.innerHTML=parts.join('');
   body.dataset.mode='mushaf';
   __mushafRenderedRiwaya=settings.riwaya;
+  if(firstY!=null){ try{ store.set('az_qseen',1); }catch(e){} }
   idleDo(prewarmSuraList);   // قائمةُ السور جاهزةٌ قبل أن يلمسها القارئ (انظر prewarmSuraList)
   $('#wird-sub').textContent='المصحف كامل — '+WIRD.sur.length+' سورة';
   try{ qsClearYCache(); }catch(e){}
@@ -1949,7 +2007,8 @@ function buildMushaf(body){
   markBookmarkedAya();
   collectSuraMarkers();
   requestAnimationFrame(()=>{
-    if(__riwayaKeep){ const k=__riwayaKeep; __riwayaKeep=null; restoreRiwayaKeep(k); }
+    if(firstY!=null && firstY>40) window.scrollTo(0, firstY);
+    else if(__riwayaKeep){ const k=__riwayaKeep; __riwayaKeep=null; restoreRiwayaKeep(k); }
     else if(!restoreMushafSpot()) scrollToSura(settings.mushafSura||0, false);
   });
 }
@@ -3886,8 +3945,14 @@ async function openTafsir(ai){
       {url:shareUrl({go:'aya', r:curRiw(), ai}), text:'آيةٌ من سورة '+WIRD.sur[si].n+' (الآية '+AR(no)+') مع تفسيرها الميسّر.'});
   });
 }
+function wirdFirstBusy(){
+  if($('#wird-body').dataset.mode!=='first') return false;
+  showToast(uiLang()==='fr'?'Un instant, le Coran finit de se charger…':uiLang()==='en'?'One moment, the Quran is finishing loading…':'لحظةً، يكتمل تحميلُ المصحف…', 1800);
+  return true;
+}
 document.addEventListener('click', e=>{
   const t=e.target.closest('.aya-t'); if(!t) return;
+  if(wirdFirstBusy()) return;
   /* قراءةٌ خالصة: اللمسةُ الأولى تُظهر الأدوات فقط، والتفسيرُ بلمسةٍ والأدواتُ ظاهرة */
   if(document.body.classList.contains('qr-auto') && !window.__qrHad) return;   // اللمسةُ الأولى تُظهر الأدوات فقط
   const ai=parseInt(t.dataset.tai); if(isNaN(ai)) return;
@@ -4402,6 +4467,7 @@ async function planReadReminder(){
 document.addEventListener('click', e=>{
   const num=e.target.closest('.wird-num');
   if(!num || wirdMode()!=='mushaf') return;
+  if(wirdFirstBusy()) return;
   const ai=parseInt(num.dataset.ai); if(isNaN(ai)) return;
   // أثناء تتبّع التلاوة تصير الضغطةُ ضبطًا للمزامنة؛ والعلامةُ تعود بإيقاف التتبّع
   if(__follow && audioPlaying() && qsAnchorToAya(ai)) return;
@@ -5530,6 +5596,7 @@ function guidePop(steps, opt){
   const P=document.createElement('div'); P.className='adh-tour sg-pop'; P.id='sg-pop'; P.setAttribute('role','dialog'); P.setAttribute('aria-modal','true');
   P.innerHTML='<div class="at-card"><div class="at-head"><div class="at-grip"></div><div class="at-ttl"></div></div>'+
     '<div class="at-body"><div class="sg-art"></div><p class="at-txt"></p><div class="at-dots">'+steps.map(()=>'<i></i>').join('')+'</div>'+
+    (opt.foot ? '<p class="sg-foot" data-noi18n role="status"></p>' : '')+
     '<div class="at-act"><button class="at-yes" type="button"></button><button class="at-next" type="button"></button></div></div></div>';
   document.body.appendChild(P);
   if(steps.length<2) P.querySelector('.at-dots').style.display='none';
@@ -5551,7 +5618,33 @@ function guidePop(steps, opt){
   swipeNav(P.querySelector('.at-body'), ()=>{ if(k<steps.length-1){ k++; draw(); } }, ()=>{ if(k>0){ k--; draw(); } });
   draw();
   requestAnimationFrame(()=> requestAnimationFrame(()=> P.classList.add('show')));
+  return P;
 }
+/* نافذةٌ مشتركةٌ بطراز العرض المتتالي للتأكيد والتنبيه (طلبُ فريد، 14 ديسمبر 2026): بدل confirm/alert */
+function uiDialog(o){ return new Promise(res=>{
+  const old=$('#ui-dlg'); if(old) old.remove();
+  const P=document.createElement('div'); P.className='adh-tour sg-pop ui-dlg'+(o.danger?' danger':''); P.id='ui-dlg';
+  P.setAttribute('role', o.no===false ? 'alertdialog' : 'dialog'); P.setAttribute('aria-modal','true');
+  P.innerHTML='<div class="at-card"><div class="at-head"><div class="at-grip"></div><div class="at-ttl"></div></div>'+
+    '<div class="at-body"><p class="at-txt"></p><div class="at-act"><button class="at-yes" type="button"></button>'+
+    (o.no===false ? '' : '<button class="at-next" type="button"></button>')+'</div></div></div>';
+  P.querySelector('.at-ttl').textContent=o.t||'صلاتي';
+  P.querySelector('.at-txt').textContent=o.x||'';
+  P.querySelector('.at-yes').textContent=o.ok||'حسنًا';
+  if(o.no!==false) P.querySelector('.at-next').textContent=o.no||'إلغاء';
+  let done=false;
+  const close=v=>{ if(done) return; done=true; P.classList.remove('show'); document.removeEventListener('keydown',key,true); setTimeout(()=>P.remove(), 320); res(v); };
+  const key=e=>{ if(e.key==='Escape'){ e.preventDefault(); close(false); } };
+  document.addEventListener('keydown',key,true);
+  P.querySelector('.at-yes').onclick=()=>{ vibrate(6); close(true); };
+  if(o.no!==false) P.querySelector('.at-next').onclick=()=>{ vibrate(6); close(false); };
+  P.addEventListener('click', e=>{ if(e.target===P) close(o.no===false); });
+  document.body.appendChild(P);
+  requestAnimationFrame(()=> requestAnimationFrame(()=>{ P.classList.add('show'); try{ P.querySelector('.at-yes').focus({preventScroll:true}); }catch(e){} }));
+}); }
+function uiConfirm(x, ok, danger){ return uiDialog({t: danger ? 'تأكيد الحذف' : 'تأكيد', x, ok: ok||'نعم', no:'إلغاء', danger}); }
+function uiAlert(x, t){ return uiDialog({t: t||'تنبيه', x, ok:'حسنًا', no:false}); }
+window.uiConfirm=uiConfirm; window.uiAlert=uiAlert;
 const MK_FOLLOW = '<div class="mk-page"><span class="mk-band"></span>'+
   '<div class="mk-ln"><i style="width:62%"></i><span class="mk-num">4</span><i style="width:18%"></i></div>'+
   '<div class="mk-ln"><i style="width:88%"></i></div>'+
@@ -5592,6 +5685,41 @@ function showFollowGuide(){
     { t:'زرُّ التتبّع في الأسفل', x:'«التتبّع» يوقف حركةَ المصحف أو يستأنفها، و«−» و«+» تؤخّران العرضَ أو تقدّمانه نصفَ ثانيةٍ إن لزم.', art:MK_PILL },
   ]);
   watchTapStep();
+}
+/* نافذةُ أوّل فتحٍ للقرآن (طلبُ فريد، 14 ديسمبر 2026): مرّةً واحدةً فقط، تظهر والحزبُ الأوّلُ معروضٌ وبقيّةُ المصحف تُحمَّل خلفها،
+   وفي أسفلها سطرٌ يقول متى صار المصحفُ كاملًا جاهزًا. بعدها يعود تلميحُ quranHint القصير كما كان. */
+const MK_AYA = '<div class="mk-page">'+
+  '<div class="mk-ln"><i style="width:58%"></i><span class="mk-num">1</span><i style="width:26%"></i></div>'+
+  '<div class="mk-ln"><i style="width:30%"></i><i class="mk-hl" data-tap style="width:46%"></i><i style="width:12%"></i></div>'+
+  '<div class="mk-ln"><i style="width:80%"></i></div></div>'+
+  '<span class="mk-tap mk-tap-n"></span><div class="mk-tsheet"><b>التفسير الميسّر</b><i style="width:88%"></i><i style="width:70%"></i><i style="width:52%"></i></div>';
+const MK_MARK = '<div class="mk-page">'+
+  '<div class="mk-ln"><i style="width:70%"></i><i style="width:16%"></i></div>'+
+  '<div class="mk-ln"><i style="width:34%"></i><span class="mk-num" data-tap>6</span><i style="width:44%"></i></div>'+
+  '<div class="mk-ln"><i style="width:82%"></i></div></div>'+
+  '<span class="mk-tap mk-tap-n"></span><span class="mk-ok">✓ حُفظ موضعُك</span>';
+async function quranIntro(){
+  try{
+    if(store.get('az_qintro',0)) return quranHint();
+    await waitFor(()=>!document.querySelector('#qsal.go'), 6000);
+    if(!$('#s-wird').classList.contains('active')) return;
+    store.set('az_qintro',1); store.set('az_qhint', Math.max(1, store.get('az_qhint',0)||0));
+    const L=uiLang();
+    const T = L==='fr' ? {w:'Préparation du reste du Coran…', ok:'Le Coran complet est prêt ✓'}
+            : L==='en' ? {w:'Preparing the rest of the Quran…', ok:'The full Quran is ready ✓'}
+            : {w:'جارٍ تجهيز بقيّة المصحف…', ok:'المصحفُ كاملٌ جاهز ✓'};
+    const P=guidePop([
+      { t:'المسْ الآيةَ ترَ شرحَها', x:'اضغط على أيّ آيةٍ في المصحف فيظهر لك شرحُها من التفسير الميسّر، بكلماتٍ سهلةٍ قريبة.', art:MK_AYA },
+      { t:'المسْ رقمَها يُحفَظْ موضعُك', x:'اضغط على رقم الآية التي وصلتَ إليها فيُحفَظ موضعُك، وتعود إليه متى شئت من الزرّ أعلى الصفحة أو من «تابِع القراءة».', art:MK_MARK },
+    ], {doneLabel:'ابدأ القراءة', foot:true});
+    watchTapStep();
+    const ft=P && P.querySelector('.sg-foot');
+    if(ft){
+      const done=()=>{ ft.textContent=T.ok; ft.classList.add('ok'); };
+      if(mushafReady()) done();
+      else { ft.textContent=T.w; waitFor(mushafReady, 20000).then(ok=>{ if(ok) done(); }); }
+    }
+  }catch(e){}
 }
 /* الإصبعُ المتحرّك يوضع على رقم الآية في الرسم أيًّا كان عرضُ الشاشة */
 function watchTapStep(){ const P=$('#sg-pop'); if(!P) return; P.querySelectorAll('.at-act button').forEach(b=> b.addEventListener('click', ()=> setTimeout(placeTap, 40))); setTimeout(placeTap, 80); }
@@ -6054,6 +6182,7 @@ function openSuraInfo(si){
 }
 document.addEventListener('click', e=>{
   const h=e.target.closest && e.target.closest('.wird-sura'); if(!h) return;
+  if(wirdFirstBusy()) return;
   const si=parseInt(h.dataset.si); if(isNaN(si)) return;
   openSuraInfo(si);
 });
@@ -6225,7 +6354,7 @@ $('#qdl-clear') && $('#qdl-clear').addEventListener('click', async ()=>{
   vibrate(10);
   const st=await qdlStats();
   if(!st.count) return;
-  if(!confirm('حذفُ '+qdlCountLabel(st.count)+' ('+qdlFmt(st.bytes)+') من الجهاز؟')) return;
+  if(!(await uiConfirm('حذفُ '+qdlCountLabel(st.count)+' ('+qdlFmt(st.bytes)+') من الجهاز؟','احذف',true))) return;
   await caches.delete(QDL_CACHE); __qdlSet=new Set();
   renderListenList(); renderQdlBar();
   showToast('حُذف المُنزَّلُ كلُّه', 2600);
@@ -6486,6 +6615,7 @@ function saveMushafScroll(){
   if(__progScroll) return;
   if(Date.now()<__tapSaveUntil) return; // إشارة يدوية حديثة: لا يُكتب فوقها من التمرير التلقائي
   if(wirdMode()!=='mushaf' || !$('#s-wird').classList.contains('active')) return;
+  if($('#wird-body').dataset.mode==='first') return;
   clearTimeout(__scrollSaveT);
   __scrollSaveT=setTimeout(()=>{
     /* يُحفظ الموضعُ مُرسًى على الآية نفسِها لا على البكسل وحدَه: صفحاتُ
@@ -6716,7 +6846,7 @@ async function buildQuickPop(){
     else kind=Math.random()<.5?'salat':'quran';       // تعذّر تحميل الأحاديث: نوعٌ آخر
   }
   __qpKind=kind; st.kind=kind; st.last=Date.now();
-  $('.qp-sub') && ($('.qp-sub').textContent=QP_SUBS[kind], $('.qp-sub').style.display=QP_SUBS[kind]?'':'none');
+  $('.qp-sub') && ($('.qp-sub').textContent=QP_SUBS[kind], $('.qp-sub').style.display='');
   const riw=$('#qp-riw'); if(riw) riw.style.display = kind==='quran' ? '' : 'none';
   rows.innerHTML=''; box.innerHTML=''; rows.style.display=box.style.display='none';
   rows.classList.toggle('qp-salat', kind==='salat');
@@ -8100,14 +8230,14 @@ function exportBackup(){
 }
 function importBackup(file){
   const r=new FileReader();
-  r.onload=()=>{ try{
+  r.onload=async()=>{ try{
     const obj=JSON.parse(r.result); const d=(obj && obj.data) ? obj.data : obj;
     if(!d || typeof d!=='object') throw new Error('bad');
-    if(!('az_settings' in d) && !('az_wird' in d)) { if(!confirm('هذا الملف لا يبدو نسخةً من تطبيق صلاتي. هل تريد المتابعة؟')) return; }
+    if(!('az_settings' in d) && !('az_wird' in d)) { if(!(await uiConfirm('هذا الملف لا يبدو نسخةً من تطبيق صلاتي. هل تريد المتابعة؟','تابِع'))) return; }
     Object.keys(d).forEach(k=>{ if(typeof d[k]==='string') localStorage.setItem(k, d[k]); });
-    alert('تمت استعادة تقدّمك بنجاح ✓ سيُعاد تحميل التطبيق.');
+    await uiAlert('تمت استعادة تقدّمك بنجاح ✓ سيُعاد تحميل التطبيق.','تمّت الاستعادة');
     location.reload();
-  }catch(e){ alert('تعذّرت قراءة الملف. تأكد أنه ملف نسخة احتياطية صحيح لتطبيق صلاتي.'); } };
+  }catch(e){ uiAlert('تعذّرت قراءة الملف. تأكد أنه ملف نسخة احتياطية صحيح لتطبيق صلاتي.'); } };
   r.readAsText(file);
 }
 $('#backup-save') && $('#backup-save').addEventListener('click', exportBackup);
@@ -8316,9 +8446,9 @@ $('#install-btn') && $('#install-btn').addEventListener('click', async ()=>{
   }
   // manual fallback
   if(isIOS()){
-    alert('على آيفون: اضغط زرّ المشاركة (المربّع بالسهم) بالأسفل، ثم اختر «إضافة إلى الشاشة الرئيسية».');
+    uiAlert('على آيفون: اضغط زرّ المشاركة (المربّع بالسهم) بالأسفل، ثم اختر «إضافة إلى الشاشة الرئيسية».');
   } else {
-    alert('على أندرويد: افتح قائمة المتصفّح (⋮) أعلى اليمين، ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».');
+    uiAlert('على أندرويد: افتح قائمة المتصفّح (⋮) أعلى اليمين، ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».');
   }
 });
 

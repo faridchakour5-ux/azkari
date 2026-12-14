@@ -5,6 +5,8 @@
 'use strict';
 if(window.SalTools) return;
 const T = window.SalTools = {};
+/* تأكيدُ الحذف بالنافذة المشتركة (بطراز العرض المتتالي)، وإن غابت فالنافذةُ الأصليّة */
+T.ask=(m,ok)=>window.uiConfirm ? window.uiConfirm(m, ok||'احذف', true) : Promise.resolve(confirm(m));
 const $ = s => document.querySelector(s);
 const AR = n => String(n);
 const lk = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');   // مفتاحُ يومٍ محلّيّ (لا UTC)
@@ -685,7 +687,7 @@ PAGES.rlog = { title:'سجلّ القراءة', render(body){
   });
   html+='<button class="tl-btn alt" id="rl-clear">حذف السجلّ</button><div class="tl-note">يُسجَّل كلُّ انتقالٍ للعلامة إلى آيةٍ أبعدَ. وتُعرض المدّةُ إن لم تزد على ساعة. السجلُّ على هاتفك فقط، ولا يُرسَل إلى أحد.</div>';
   body.innerHTML=html;
-  body.querySelector('#rl-clear').addEventListener('click',()=>{ if(confirm('حذف سجلّ القراءة كلِّه؟')){ sset('az_readlog',[]); vib(8); T.go('rlog'); } });
+  body.querySelector('#rl-clear').addEventListener('click',async()=>{ if(await T.ask('حذف سجلّ القراءة كلِّه؟')){ sset('az_readlog',[]); vib(8); T.go('rlog'); } });
 }};
 /* ============ الصيام ووقت الفجر ============ */
 function nextFastDays(limit, horizon){
@@ -772,7 +774,7 @@ PAGES.rev = { title:'مراجعة الحفظ', render(body){
       if(q('.ez')) q('.ez').onclick=()=>upd(x=>set(x,x.lvl+1));
       if(q('.md')) q('.md').onclick=()=>upd(x=>set(x,x.lvl));
       if(q('.hd')) q('.hd').onclick=()=>upd(x=>{ x.lvl=0; x.due=lk(addDays(new Date(),1)); });
-      if(q('.rm')) q('.rm').onclick=()=>{ if(confirm('حذف هذا المقطع من المراجعة؟')) upd((x,L)=>{ L.splice(L.indexOf(x),1); }); };
+      if(q('.rm')) q('.rm').onclick=async()=>{ if(await T.ask('حذف هذا المقطع من المراجعة؟')) upd((x,L)=>{ L.splice(L.indexOf(x),1); }); };
       if(q('.ls')) q('.ls').onclick=async()=>{ const x=rvAll().find(z=>z.id===id); if(!x) return; T.close(); try{ __hzSel={si:x.s,from:x.a,to:x.b}; const rw=x.riw==='warsh'?'warsh':'hafs'; await hzLoad(rw); hzStart(x.s,x.a,x.b,Object.assign(hzCfg(),{riw:rw},x.wrec?{wrec:x.wrec}:{})); }catch(e){ toast('تعذّر التشغيل — يحتاج اتصالًا',3000); } };
     });
   };

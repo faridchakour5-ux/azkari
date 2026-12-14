@@ -24,6 +24,10 @@ for (const [n, c] of seen) if (c > 1) fail('دالّةٌ مكرَّرةٌ في i
 try { execFileSync(process.execPath, ['tools/stamp-app.mjs', '--check'], { stdio: 'pipe' }); }
 catch (e) { fail(String(e.stderr || e.stdout || e.message).trim()); }
 
+// الحزبُ الأوّل (wird_*_h1.js) مقتطعٌ حرفيًّا من المصحف؛ يُعاد توليدُه إن تغيّر المصدر
+try { execFileSync(process.execPath, ['tools/build-wird-first.mjs', '--check'], { stdio: 'pipe' }); }
+catch (e) { fail('الحزبُ الأوّل لا يطابق المصحف: ' + String(e.stderr || e.stdout || e.message).trim()); }
+
 // سياسةُ المحتوى في ترويسة الموقع (_headers) هي نفسُها التي في <meta> بـ index.html
 { const meta = (/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(fs.readFileSync('index.html', 'utf8')) || [])[1];
   const hd = fs.readFileSync('_headers', 'utf8');
