@@ -201,7 +201,7 @@ public class AdhanService extends Service {
   private String voiceOverride = null;
   private String voice() {
     if (voiceOverride != null && !voiceOverride.isEmpty()) return voiceOverride;
-    try { return AdhanScheduler.prefs(this).getString("voice", "wadee"); } catch (Exception e) { return "wadee"; }
+    try { return AdhanScheduler.prefs(this).getString("voice", "saqqaf"); } catch (Exception e) { return "saqqaf"; }
   }
 
   /** مجلّدُ المؤذّنين المُنزَّلين (داخل مساحة التطبيق الخاصّة) */
@@ -210,7 +210,8 @@ public class AdhanService extends Service {
   static String cleanVoice(String v) {
     if ("alt".equals(v)) return "alt";
     if (v != null && v.matches("dl_[a-z0-9]{3,24}")) return v;
-    return "wadee";
+    if ("wadee".equals(v) || "saqqafajr".equals(v)) return v;
+    return "saqqaf";   /* الافتراضيّ: هاشم السقاف المضمَّن (أمرُ فريد، 15 ديسمبر 2026)؛ «saqqafajr» أذانُه للفجر */
   }
 
   private void play() {
@@ -222,9 +223,17 @@ public class AdhanService extends Service {
       File f = new File(voiceDir(this), v.substring(3) + ".m4a");
       if (f.isFile() && f.length() > 100 * 1024) dl = f;
     }
+    /* هاشم السقاف مضمَّنٌ في الحزمة (assets/public/audio): العاديّ والفجر؛ فإن تعذّر فتحُه رجعنا إلى وادي اليمني */
+    String assetPath = null;
+    if (dl == null && ("saqqaf".equals(v) || "saqqafajr".equals(v))) {
+      String ap = "public/audio/adhan-" + v + ".m4a";
+      AssetFileDescriptor t = null;
+      try { t = getAssets().openFd(ap); assetPath = ap; } catch (Exception e) { log(this, "asset-missing " + ap); }
+      finally { if (t != null) { try { t.close(); } catch (Exception ignored) {} } }
+    }
     if (dl == null && "alt".equals(v)) res = getResources().getIdentifier("adhan_alt", "raw", getPackageName());
-    if (dl == null && res == 0) res = getResources().getIdentifier("adhan_wadee", "raw", getPackageName());
-    if (dl == null && res == 0) { stopEverything(); return; }   // لا ملفَّ صوت: لا نُبقي الخدمةَ عالقة
+    if (dl == null && assetPath == null && res == 0) res = getResources().getIdentifier("adhan_wadee", "raw", getPackageName());
+    if (dl == null && assetPath == null && res == 0) { stopEverything(); return; }   // لا ملفَّ صوت: لا نُبقي الخدمةَ عالقة
     /* نبني المُشغِّلَ يدويًّا ولا نستعمل MediaPlayer.create: تلك تُحضِّر الملفَّ
        فورًا، وضبطُ خصائصِ الصوت بعد التحضير يرمي IllegalStateException. وضبطُها
        قبلَه هو ما يجعل الأذانَ يخرج على مسار المنبّه لا على مسار الوسائط. */
@@ -241,6 +250,9 @@ public class AdhanService extends Service {
       }
       if (dl != null) {
         player.setDataSource(dl.getAbsolutePath());
+      } else if (assetPath != null) {
+        afd = getAssets().openFd(assetPath);
+        player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
       } else {
         afd = getResources().openRawResourceFd(res);
         if (afd == null) { stopEverything(); return; }
