@@ -7591,17 +7591,30 @@ const ADHAN_DL=[
   {id:'arkani',  name:'إبراهيم الأركاني', mb:'2.9'},
   {id:'hamathani', name:'ماجد الهمذاني', mb:'2.8'},
   {id:'deghreri', name:'حمد الدغريري', mb:'2.0'},
-  {id:'menshawy', name:'محمد المنشاوي', mb:'3.0'}
+  {id:'menshawy', name:'محمد المنشاوي', mb:'3.0'},
+  /* هاشم السقاف (طلبُ فريد، 15 ديسمبر 2026): أذانان في تحميلٍ واحد — العاديّ، وأذانُ الفجر (فيه «الصلاةُ خيرٌ من النوم») يُرفع به الفجرُ وحدَه تلقائيًّا */
+  {id:'saqqaf', name:'هاشم السقاف — الحرم المكي', mb:'5.3', fajr:'saqqafajr'}
 ];
 /* مؤذّنُ كلّ صلاةٍ على حدة (طلبُ فريد، 6 ديسمبر 2026): settings.adhanVoiceBy = {fajr:'dl_makkah', …}؛ فارغٌ = الصوتُ العامّ */
 const PRAYER_KEYS=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
-function adhanVoiceFor(k){
+/* ما يظهر مختارًا في قائمة «مؤذّنٌ لكلّ صلاة» (بلا تحويل الفجر إلى ملفّه الخاصّ) */
+function adhanVoiceBase(k){
   const v=(settings.adhanVoiceBy||{})[k]; if(!v) return '';
   const st=__adhanState||{};
   if(v==='wadee') return 'wadee';
   if(v==='alt') return (ADHAN_ALT_NAME && st.altAvailable) ? 'alt' : '';
   if(/^dl_[a-z0-9]{3,24}$/.test(v)) return (st.voices||[]).includes(v.slice(3)) ? v : '';
   return '';
+}
+/* المؤذّنُ المرسَل مع وقتِ الصلاة: لمن له أذانُ فجرٍ خاصّ (هاشم السقاف) يُستعمل ملفُّه للفجر — سواءٌ اختير للفجر وحدَه أو صوتًا عامًّا — إن كان محمَّلًا */
+function adhanVoiceFor(k){
+  let v=adhanVoiceBase(k);
+  if(k==='fajr'){
+    const g=v || ((settings.adhanVoiceBy||{})[k] ? '' : adhanVoice());
+    const d=/^dl_/.test(g||'') ? ADHAN_DL.find(x=>'dl_'+x.id===g) : null;
+    if(d && d.fajr && ((__adhanState||{}).voices||[]).includes(d.fajr)) return 'dl_'+d.fajr;
+  }
+  return v;
 }
 function paintPerPrayer(){
   const box=$('#mz-per'), list=$('#mz-per-list'); if(!box||!list) return;
@@ -7620,7 +7633,7 @@ function paintPerPrayer(){
   ADHAN_DL.forEach(d=>{ if(have.includes(d.id)) opts.push(['dl_'+d.id, d.name.split(' — ')[0]]); });
   const by=settings.adhanVoiceBy||{};
   list.innerHTML=PRAYER_KEYS.map(([k,nm])=>'<div class="mz-pr"><span>'+nm+'</span><div class="selectwrap"><select data-k="'+k+'">'+
-    opts.map(([v,t])=>'<option value="'+v+'"'+((adhanVoiceFor(k)||'')===v?' selected':'')+'>'+escapeHtml(t)+'</option>').join('')+'</select></div></div>').join('')+
+    opts.map(([v,t])=>'<option value="'+v+'"'+((adhanVoiceBase(k)||'')===v?' selected':'')+'>'+escapeHtml(t)+'</option>').join('')+'</select></div></div>').join('')+
     (have.length? '' : '<div class="mz-per-empty">حمِّل مؤذّنًا أو أكثر من القائمة أعلاه ليظهر هنا.</div>');
 }
 function adhanPref(){ const v=settings.adhanVoice; return v==='alt' ? 'alt' : (/^dl_[a-z0-9]{3,24}$/.test(v||'') ? v : 'wadee'); }
@@ -7700,6 +7713,7 @@ function paintVoiceRow(){
     const P=adhanPlugin(); if(!P) return; const id=b.dataset.id; vibrate(6);
     try{
       if(b.classList.contains('del')){
+        { const dd=ADHAN_DL.find(x=>x.id===id); if(dd && dd.fajr){ try{ __adhanState=await P.deleteVoice({id:dd.fajr}); }catch(_){} } }
         __adhanState=await P.deleteVoice({id});
         if(settings.adhanVoice==='dl_'+id){ settings.adhanVoice='wadee'; saveSettings(); }
         { const by=settings.adhanVoiceBy||{}; Object.keys(by).forEach(k=>{ if(by[k]==='dl_'+id) delete by[k]; }); settings.adhanVoiceBy=by; saveSettings(); }
@@ -7707,6 +7721,8 @@ function paintVoiceRow(){
         paintVoiceRow(); showToast('حُذف المؤذّن من هاتفك',2500); return;
       }
       b.disabled=true; b.textContent='…جارٍ التحميل';
+      const dd=ADHAN_DL.find(x=>x.id===id);
+      if(dd && dd.fajr) __adhanState=await P.downloadVoice({id:dd.fajr, url:'https://salatee.org/adhan/'+dd.fajr+'.m4a'});
       __adhanState=await P.downloadVoice({id, url:'https://salatee.org/adhan/'+id+'.m4a'});
       settings.adhanVoice='dl_'+id; saveSettings(); try{ scheduleNativeNotifs(); }catch(_){}
       paintVoiceRow(); showToast('تمّ التحميل — صار هذا المؤذّنُ صوتَ الأذان',4200);
