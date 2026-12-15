@@ -110,15 +110,15 @@ public class AdhanReceiver extends BroadcastReceiver {
 
   /** سببُ المنع نصًّا (للتشخيص)، أو "" إن لم يوجد مانع */
   static String busyReason(Context c) {
-    String why = "";
     AudioManager am = null;
     try { am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE); } catch (Exception ignored) {}
     if (am == null) return "";
-    try {
-      int m = am.getMode();
-      if (m == AudioManager.MODE_RINGTONE || m == AudioManager.MODE_IN_CALL || m == AudioManager.MODE_IN_COMMUNICATION
-          || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && m == AudioManager.MODE_CALL_SCREENING)) why += "mode=" + m + " ";
-    } catch (Exception ignored) {}
+    /* شكوى فريد (16 ديسمبر 2026، شاومي): getMode() يُرجع 1 (رنين) بلا مكالمة، فكان الأذانُ لا يُرفع أبدًا.
+       صار وضعُ «الرنين» و«اتّصال التطبيق» لا يُحسبان إلّا مع دليلٍ ثانٍ: نغمةُ رنينٍ تُشغََّل فعلًا،
+       أو صوتُ مكالمةٍ يُشغَّل، أو الميكروفون مفتوح. ووضعُ «في مكالمة» (2) وحدَه كافٍ. */
+    int m = -1;
+    try { m = am.getMode(); } catch (Exception ignored) {}
+    boolean ringPlay = false, voicePlay = false; String playWhy = "";
     try {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         java.util.List<android.media.AudioPlaybackConfiguration> pl = am.getActivePlaybackConfigurations();
@@ -126,12 +126,13 @@ public class AdhanReceiver extends BroadcastReceiver {
           android.media.AudioAttributes at = p.getAudioAttributes();
           if (at == null) continue;
           int u = at.getUsage();
-          if (u == android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION
-              || u == android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION_SIGNALLING
-              || u == android.media.AudioAttributes.USAGE_NOTIFICATION_RINGTONE) why += "play=" + u + " ";
+          if (u == android.media.AudioAttributes.USAGE_NOTIFICATION_RINGTONE) { ringPlay = true; playWhy += "play=" + u + " "; }
+          else if (u == android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION
+              || u == android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION_SIGNALLING) { voicePlay = true; playWhy += "play=" + u + " "; }
         }
       }
     } catch (Exception ignored) {}
+    String recWhy = "";
     try {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
         java.util.List<android.media.AudioRecordingConfiguration> rl = am.getActiveRecordingConfigurations();
@@ -139,11 +140,42 @@ public class AdhanReceiver extends BroadcastReceiver {
           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && r.isClientSilenced()) continue;
           int src = r.getClientAudioSource();
           if (src == android.media.MediaRecorder.AudioSource.VOICE_RECOGNITION || src >= 1998) continue;
-          why += "rec=" + src + " ";
+          recWhy += "rec=" + src + " ";
         }
       }
     } catch (Exception ignored) {}
+    String why = "";
+    boolean inCall = m == AudioManager.MODE_IN_CALL
+        || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && m == AudioManager.MODE_CALL_SCREENING);
+    if (inCall) why += "mode=" + m + " ";
+    else if (m == AudioManager.MODE_RINGTONE && ringPlay) why += "mode=" + m + " ";
+    else if (m == AudioManager.MODE_IN_COMMUNICATION && (voicePlay || !recWhy.isEmpty())) why += "mode=" + m + " ";
+    if (ringPlay || voicePlay) why += playWhy;
+    why += recWhy;
     return why.trim();
+  }
+
+  /** نوعُ المكالمة الجارية لإيقاف التلاوة: "cell" أو "voip" أو "" — بالشروط نفسِها (لا يُصدَّق وضعُ الرنين وحدَه) */
+  static String callKind(Context c) {
+    try {
+      AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+      if (am == null) return "";
+      int m = am.getMode();
+      if (m == AudioManager.MODE_IN_CALL || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && m == AudioManager.MODE_CALL_SCREENING)) return "cell";
+      if (m != AudioManager.MODE_RINGTONE && m != AudioManager.MODE_IN_COMMUNICATION) return "";
+      boolean ring = false, voice = false;
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        java.util.List<android.media.AudioPlaybackConfiguration> pl = am.getActivePlaybackConfigurations();
+        if (pl != null) for (android.media.AudioPlaybackConfiguration p : pl) {
+          android.media.AudioAttributes at = p.getAudioAttributes(); if (at == null) continue;
+          int u = at.getUsage();
+          if (u == android.media.AudioAttributes.USAGE_NOTIFICATION_RINGTONE) ring = true;
+          if (u == android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION) voice = true;
+        }
+      } else return m == AudioManager.MODE_RINGTONE ? "cell" : "voip";
+      if (m == AudioManager.MODE_RINGTONE) return ring ? "cell" : "";
+      return voice ? "voip" : "";
+    } catch (Exception e) { return ""; }
   }
 
   /** إشعارٌ هادئٌ بدل الأذان حين يوجد ما يمنعه (مكالمة/تسجيل) */

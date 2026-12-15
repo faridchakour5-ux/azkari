@@ -49,11 +49,7 @@ public class ListenService extends Service {
       try {
         if (am == null) am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         if (am != null) {
-          int m = am.getMode();
-          String kind = "";
-          if (m == AudioManager.MODE_RINGTONE || m == AudioManager.MODE_IN_CALL
-              || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && m == AudioManager.MODE_CALL_SCREENING)) kind = "cell";
-          else if (m == AudioManager.MODE_IN_COMMUNICATION) kind = "voip";
+          String kind = AdhanReceiver.callKind(ListenService.this);
           if (!kind.equals(lastCall)) {
             if (!lastCall.isEmpty()) AdhanPlugin.emitCallState(false, lastCall);
             if (!kind.isEmpty()) AdhanPlugin.emitCallState(true, kind);
