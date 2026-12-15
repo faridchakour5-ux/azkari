@@ -210,7 +210,7 @@ public class AdhanService extends Service {
   static String cleanVoice(String v) {
     if ("alt".equals(v)) return "alt";
     if (v != null && v.matches("dl_[a-z0-9]{3,24}")) return v;
-    if ("wadee".equals(v) || "saqqafajr".equals(v)) return v;
+    if ("wadee".equals(v) || "saqqafajr".equals(v) || "amrani".equals(v)) return v;
     return "saqqaf";   /* الافتراضيّ: هاشم السقاف المضمَّن (أمرُ فريد، 15 ديسمبر 2026)؛ «saqqafajr» أذانُه للفجر */
   }
 
@@ -223,9 +223,9 @@ public class AdhanService extends Service {
       File f = new File(voiceDir(this), v.substring(3) + ".m4a");
       if (f.isFile() && f.length() > 100 * 1024) dl = f;
     }
-    /* هاشم السقاف مضمَّنٌ في الحزمة (assets/public/audio): العاديّ والفجر؛ فإن تعذّر فتحُه رجعنا إلى وديع اليمني اليمني */
+    /* هاشم السقاف (العاديّ والفجر) ومحمد العمراني مضمَّنون في الحزمة (assets/public/audio)؛ فإن تعذّر فتحُه رجعنا إلى وديع اليمني اليمني */
     String assetPath = null;
-    if (dl == null && ("saqqaf".equals(v) || "saqqafajr".equals(v))) {
+    if (dl == null && ("saqqaf".equals(v) || "saqqafajr".equals(v) || "amrani".equals(v))) {
       String ap = "public/audio/adhan-" + v + ".m4a";
       AssetFileDescriptor t = null;
       try { t = getAssets().openFd(ap); assetPath = ap; } catch (Exception e) { log(this, "asset-missing " + ap); }
