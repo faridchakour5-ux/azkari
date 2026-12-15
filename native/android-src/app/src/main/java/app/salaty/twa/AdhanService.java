@@ -223,7 +223,7 @@ public class AdhanService extends Service {
       File f = new File(voiceDir(this), v.substring(3) + ".m4a");
       if (f.isFile() && f.length() > 100 * 1024) dl = f;
     }
-    /* هاشم السقاف مضمَّنٌ في الحزمة (assets/public/audio): العاديّ والفجر؛ فإن تعذّر فتحُه رجعنا إلى وادي اليمني */
+    /* هاشم السقاف مضمَّنٌ في الحزمة (assets/public/audio): العاديّ والفجر؛ فإن تعذّر فتحُه رجعنا إلى وديع اليمني اليمني */
     String assetPath = null;
     if (dl == null && ("saqqaf".equals(v) || "saqqafajr".equals(v))) {
       String ap = "public/audio/adhan-" + v + ".m4a";

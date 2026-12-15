@@ -7577,7 +7577,7 @@ async function scheduleNativeNotifs(){
 }
 /* الصوتُ الثاني الاختياريّ للأذان: يُسمّى هنا حين يُضاف ملفُّه (انظر native/apply-android.js)؛ فارغٌ = لا خيار */
 const ADHAN_ALT_NAME = 'سعيد بلقاضي — المغربي';
-/* أذانُ وادي اليمني هو الافتراضيّ؛ «alt» (المغربيّ) لا يُستعمل إلا إن اختاره المستخدمُ صراحةً (وإن غاب الملفّ رجع النظامُ إلى وادي) */
+/* أذانُ وديع اليمني هو الافتراضيّ؛ «alt» (المغربيّ) لا يُستعمل إلا إن اختاره المستخدمُ صراحةً (وإن غاب الملفّ رجع النظامُ إلى وادي) */
 const ADHAN_DL=[
   {id:'makkah',  name:'مكة المكرمة', mb:'2.4'},
   {id:'zahrani', name:'منصور الزهراني', mb:'2.3'},
@@ -7620,13 +7620,13 @@ function paintPerPrayer(){
   box.style.display='';
   /* في الموقع: تظهر القائمةُ للتعريف بالميزة، واختيارُها في تطبيق أندرويد (هو وحدَه يرفع الأذان في وقته) */
   if(!adhanPlugin()){
-    const ALL=[['','الصوت العامّ'],['saqqaf','هاشم السقاف'],['wadee','وادي اليمني']].concat(ADHAN_DL.map(d=>['dl_'+d.id, d.name.split(' — ')[0]]));
+    const ALL=[['','الصوت العامّ'],['saqqaf','هاشم السقاف'],['wadee','وديع اليمني']].concat(ADHAN_DL.map(d=>['dl_'+d.id, d.name.split(' — ')[0]]));
     list.innerHTML=PRAYER_KEYS.map(([k,nm])=>'<div class="mz-pr"><span>'+nm+'</span><div class="selectwrap"><select disabled>'+
       ALL.map(([v,t])=>'<option>'+escapeHtml(t)+'</option>').join('')+'</select></div></div>').join('')+
       '<div class="mz-per-empty">اختيارُ مؤذّنٍ لكلّ صلاةٍ في تطبيق «صلاتي» على أندرويد، بعد تحميل المؤذّنين على هاتفك.</div>';
     return;
   }
-  const opts=[['','الصوت العامّ'],['saqqaf','هاشم السقاف'],['wadee','وادي اليمني']];
+  const opts=[['','الصوت العامّ'],['saqqaf','هاشم السقاف'],['wadee','وديع اليمني']];
   if(ADHAN_ALT_NAME && st.altAvailable) opts.push(['alt',ADHAN_ALT_NAME]);
   ADHAN_DL.forEach(d=>{ if(have.includes(d.id)) opts.push(['dl_'+d.id, d.name.split(' — ')[0]]); });
   const by=settings.adhanVoiceBy||{};
@@ -7634,7 +7634,7 @@ function paintPerPrayer(){
     opts.map(([v,t])=>'<option value="'+v+'"'+((adhanVoiceBase(k)||'')===v?' selected':'')+'>'+escapeHtml(t)+'</option>').join('')+'</select></div></div>').join('')+
     (have.length? '' : '<div class="mz-per-empty">حمِّل مؤذّنًا أو أكثر من القائمة أعلاه ليظهر هنا.</div>');
 }
-/* الافتراضيّ هاشم السقاف (أمرٌ من فريد، 15 ديسمبر 2026: مضمَّنٌ في التطبيق لمن لا يعرف التحميل)؛ ومن اختار وادي اليمني صراحةً يبقى عليه */
+/* الافتراضيّ هاشم السقاف (أمرٌ من فريد، 15 ديسمبر 2026: مضمَّنٌ في التطبيق لمن لا يعرف التحميل)؛ ومن اختار وديع اليمني صراحةً يبقى عليه */
 function adhanPref(){ const v=settings.adhanVoice; return v==='alt' ? 'alt' : (v==='wadee' ? 'wadee' : (/^dl_[a-z0-9]{3,24}$/.test(v||'') ? v : 'saqqaf')); }
 function adhanVoice(){
   const v=adhanPref(), st=__adhanState||{};
@@ -7645,7 +7645,7 @@ function adhanVoice(){
 function paintVoiceRow(){
   const row=$('#adhan-voice-row'), sel=$('#adhan-voice'), box=$('#adhan-dl'), list=$('#adhan-dl-list'); if(!row||!sel) return;
   const st=__adhanState||{}, ok=!!(ADHAN_ALT_NAME && st.altAvailable), have=st.voices||[];
-  const opts=[['saqqaf','هاشم السقاف (الافتراضي)'],['wadee','أذان وادي اليمني']]; if(ok) opts.push(['alt',ADHAN_ALT_NAME]);
+  const opts=[['saqqaf','هاشم السقاف (الافتراضي)'],['wadee','أذان وديع اليمني']]; if(ok) opts.push(['alt',ADHAN_ALT_NAME]);
   ADHAN_DL.forEach(d=>{ if(have.includes(d.id)) opts.push(['dl_'+d.id,d.name]); });
   sel.innerHTML=''; opts.forEach(([v,t])=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; sel.appendChild(o); });
   sel.value=adhanVoice();
@@ -7658,7 +7658,7 @@ function paintVoiceRow(){
     try{ paintPerPrayer(); }catch(_){}
     list.innerHTML='';
     const rows=[{id:'saqqaf', name:'هاشم السقاف', sub:'الحرم المكي — الصوتُ الافتراضيّ، وللفجر أذانُه الخاصّ — في التطبيق دائمًا', src:'audio/adhan-saqqaf.m4a', base:true},
-      {id:'wadee', name:'وادي اليمني', sub:'في التطبيق دائمًا', src:'audio/adhan-wadee.mp3', base:true}]
+      {id:'wadee', name:'وديع اليمني', sub:'في التطبيق دائمًا', src:'audio/adhan-wadee.mp3', base:true}]
       .concat(ADHAN_DL.map(d=>{ const [n,c]=d.name.split(' — '); return {id:d.id, name:n, city:c, mb:d.mb, src:(nat?'https://salatee.org/':'')+'adhan/'+d.id+'.m4a'}; }));
     rows.forEach(d=>{
       const r=document.createElement('div'); r.className='mz-r';
