@@ -108,9 +108,11 @@ public class AdhanPlugin extends Plugin {
       AdhanScheduler.savePre(getContext(), preClean);
 
       Boolean vs = call.getBoolean("volStop", Boolean.TRUE);
+      Boolean ps = call.getBoolean("powerStop", Boolean.TRUE);
       String voice = call.getString("voice", "saqqaf");
       AdhanScheduler.prefs(getContext()).edit()
           .putBoolean("vol_stop", vs != null && vs)
+          .putBoolean("power_stop", ps == null || ps)
           .putString("voice", AdhanService.cleanVoice(voice)).apply();
       AdhanScheduler.save(getContext(), clean, enabled);
       AdhanScheduler.arm(getContext());

@@ -654,8 +654,13 @@ function azsRender(dir){
     const prog=progressState(), left=z.list.filter(x=>(prog[z.cat+'_'+x.id]||0)<x.count).length;
     if(!left){
       S.innerHTML='<div class="azs-done"><div class="ring"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>'+
-        '<h3>أتممتَ '+escapeHtml(z.title)+'</h3><p>تقبّل الله منك</p><button type="button">الحمد لله</button></div>';
+        '<h3>أتممتَ '+escapeHtml(z.title)+'</h3><p>تقبّل الله منك</p><button type="button">الحمد لله</button>'+
+        '<button type="button" class="azs-share">ذكِّر صديقًا بها</button></div>';
       S.querySelector('button').onclick=e=>{ e.stopPropagation(); vibrate(6); azsClose(); };
+      /* «ذكِّر صديقًا بها» (طلبُ فريد، 16 ديسمبر 2026): رابطٌ يفتح الأذكارَ نفسَها في التطبيق (العرضُ المتتالي من أوّلها) */
+      const cat=z.cat, ttl=z.title;
+      S.querySelector('.azs-share').onclick=e=>{ e.stopPropagation(); vibrate(6);
+        shareLinkNow({ text:'أتممتُ «'+ttl+'» في تطبيق «صلاتي» والحمد لله. ذكِّر نفسك بها الآن:', url:shareUrl({go:'dhikr', c:cat}) }); };
     } else {
       /* وصل إلى الآخر بالتنقّل وبقيت أذكارٌ لم تكتمل: لا نقول «أتممتَ» */
       S.innerHTML='<div class="azs-done"><h3>بقي '+AR(left)+' '+(left===1?'ذكرٌ واحد':'أذكار')+' لم يكتمل عددُها</h3>'+
@@ -1117,6 +1122,17 @@ if(volStopToggle){
   });
 }
 
+/* زرُّ القفل/التشغيل يوقف الأذان (طلبُ فريد، 16 ديسمبر 2026؛ 2.0.151): مفعَّلٌ افتراضيًّا */
+const powerStopToggle = $('#adhan-powerstop-toggle');
+if(powerStopToggle){
+  powerStopToggle.checked = settings.adhanPowerStop!==false;
+  powerStopToggle.addEventListener('change', ()=>{
+    settings.adhanPowerStop = powerStopToggle.checked; saveSettings(); vibrate(6);
+    try{ scheduleNativeNotifs(); }catch(e){}
+    showToast(settings.adhanPowerStop ? 'سيُوقَف الأذانُ بضغط زرّ القفل ✓' : 'زرُّ القفل لا يوقف الأذان', 3200);
+  });
+}
+
 /* ===== إبقاءُ الشاشة مضيئة (طلبُ فريد، 17 نوفمبر 2026): افتراضًا أثناء التلاوة/التحفيظ/الذكر المسموع/«تمرير للقراءة»، أو ما دام التطبيقُ مفتوحًا، أو لا ===== */
 let __awakeOn=false, __awakeLastActive=0, __wakeLock=null;
 function awakeWanted(){
@@ -1478,43 +1494,64 @@ function showToast(msg, ms, up){
 function showSalatToast(){ showToast('اللهم صلِّ وسلّم على سيّدنا محمد ﷺ', 6000); }
 $('#salat-toast') && $('#salat-toast').addEventListener('click', ()=> $('#salat-toast').classList.remove('show'));
 
-/* ===== زرّ الرجوع: منع الخروج المفاجئ من التطبيق ===== */
+/* ===== زرّ الرجوع (طلبُ فريد، 16 ديسمبر 2026؛ 2.0.151) =====
+   كان الرجوعُ يعتمد على سجلّ المتصفّح (pushState/popstate)، وفي تطبيق أندرويد لا يصل ذلك دائمًا إلى الصفحة
+   فلا يحدث شيءٌ عند الضغط. الآن خطواتُ الرجوع في دالّةٍ واحدة handleBack():
+   في التطبيق يستدعيها زرُّ الرجوع في الهاتف مباشرةً (App «backButton»)، وفي الموقع يستدعيها popstate.
+   الترتيب: أعلى نافذةٍ مفتوحة ← القائمةُ الجانبيّة ← العرضُ المتتالي ← أدواتُ المسلم ← القائمةُ إن فُتحت الصفحةُ منها
+   ← صفحةُ الأذان؛ وفي صفحة الأذان نافذةُ تأكيدٍ بطراز التطبيق «هل تريد الخروج؟»، ولا يُخرَج إلّا بـ«نعم». */
+function closeTopLayer(){
+  const mp=$('#mark-pick'); if(mp && mp.classList.contains('show')){ closeMarkPick(); return true; }
+  const SEL='#ui-dlg.show, .adh-tour.show, .sinfo-ov.show, .sura-overlay.show, .vid-overlay.show, #quick-pop.show, #install-sheet.show';
+  const all=[...document.querySelectorAll(SEL)]; if(!all.length) return false;
+  const z=el=>{ const v=parseInt(getComputedStyle(el).zIndex,10); return isNaN(v)?0:v; };
+  let top=all[0]; all.forEach(el=>{ if(z(el)>=z(top)) top=el; });     // الأعلى، وعند التساوي آخرُها في الصفحة
+  if(top.id==='ui-dlg'){ const b=top.querySelector('.at-next')||top.querySelector('.at-yes'); if(b) b.click(); return true; }
+  // كلُّ نافذةٍ هنا تُغلَق بلمس خلفيّتها، فنحاكي تلك اللمسة لتجري دالّةُ إغلاقها نفسُها (إيقافُ صوتٍ، حفظ…)
+  top.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
+  if(top.classList.contains('show') && !top.classList.contains('adh-tour')) top.classList.remove('show');
+  return true;
+}
+function handleBack(){
+  if(closeTopLayer()) return true;
+  if(window.__drClose && __drClose()) return true;
+  if(__azs){ azsClose(); return true; }
+  if(window.SalTools && SalTools.back()) return true;
+  if(window.__fromDrawer && window.__drOpen && !document.querySelector('.tab.on[data-s="s-adhan"]')){ window.__fromDrawer=0; hdBackSync(); window.__drOpen(); return true; }
+  const active=document.querySelector('.tab.on');
+  if(active && active.dataset.s!=='s-adhan'){ const homeTab=document.querySelector('.tab[data-s="s-adhan"]'); if(homeTab) homeTab.click(); return true; }
+  return false;
+}
+let __exitAsking=false;
+function askExit(onYes){
+  if(__exitAsking) return; __exitAsking=true;
+  uiDialog({t:'الخروج من التطبيق', x:'هل تريد الخروج من تطبيق «صلاتي»؟', ok:'نعم، اخرج', no:'إلغاء'}).then(ok=>{
+    __exitAsking=false; if(ok) onYes();
+  });
+}
 (function backGuard(){
-  let exitArmedUntil=0;
+  const A=window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App;
+  if(isNative() && A && A.addListener){
+    // زرُّ الهاتف يصل هنا مباشرةً (وتسجيلُ المستمع يُلغي سلوكَ أندرويد الافتراضيّ)
+    try{
+      A.addListener('backButton', ()=>{
+        if(handleBack()) return;
+        askExit(()=>{ try{ A.exitApp(); }catch(e){} });
+      });
+      window.__nativeBack=1;
+      return;
+    }catch(e){}
+  }
   try{ history.pushState({az:1}, ''); }catch(e){ return; }
+  let leaving=false;
   window.addEventListener('popstate', ()=>{
-    // 00) القائمةُ الجانبيّة مفتوحة → أغلقها
-    if(window.__drClose && __drClose()){ history.pushState({az:1},''); return; }
-    // 0أ) العرضُ المتتالي للأذكار مفتوح → أغلقه
-    if(__azs){ azsClose(); history.pushState({az:1},''); return; }
-    // 0) أدوات المسلم مفتوحة → ارجع خطوةً
-    if(window.SalTools && SalTools.back()){ history.pushState({az:1},''); return; }
-    // 0ب) صفحةٌ فُتحت من القائمة → ارجع إلى القائمة
-    if(window.__fromDrawer && window.__drOpen && !document.querySelector('.tab.on[data-s="s-adhan"]')){ window.__fromDrawer=0; hdBackSync(); window.__drOpen(); history.pushState({az:1},''); return; }
-    // 1) قائمة اختيار السورة مفتوحة → أغلقها
-    const ov=$('#sura-overlay');
-    if(ov && ov.classList.contains('show')){
-      closeSuraOverlay(); history.pushState({az:1},''); return;
-    }
-    // 2) ورقة التفسير مفتوحة → أغلقها
-    const tf=$('#tafsir-overlay');
-    if(tf && tf.classList.contains('show')){
-      closeTafsir(); history.pushState({az:1},''); return;
-    }
-    // 3) لست في الصفحة الرئيسيّة (الأذان) → ارجع إليها
-    const active=document.querySelector('.tab.on');
-    if(active && active.dataset.s!=='s-adhan'){
-      const homeTab=document.querySelector('.tab[data-s="s-adhan"]');
-      if(homeTab) homeTab.click();
-      history.pushState({az:1},''); return;
-    }
-    // 4) في الصفحة الرئيسية → اضغط رجوع مرّتين للخروج
-    if(Date.now()<exitArmedUntil){ history.back(); return; }
-    exitArmedUntil=Date.now()+2500;
-    showToast('اضغط «رجوع» مرّة أخرى للخروج من التطبيق', 2500);
+    if(leaving) return;
+    if(handleBack()){ history.pushState({az:1},''); return; }
     history.pushState({az:1},'');
+    askExit(()=>{ leaving=true; history.go(-2); });
   });
 })();
+function goBack(){ if(window.__nativeBack){ if(!handleBack()) askExit(()=>{ try{ Capacitor.Plugins.App.exitApp(); }catch(e){} }); } else history.back(); }
 
 /* زرُّ رجوعٍ في ترويسة الصفحات غير الرئيسيّة: يعمل كزرّ الرجوع في الهاتف (فيعود إلى القائمة إن فُتحت منها) */
 function hdBackSync(){
@@ -1523,7 +1560,7 @@ function hdBackSync(){
     const sec=document.getElementById(id), h=sec&&sec.querySelector('.head'); if(!h) return;
     let b=h.querySelector('.hd-back');
     if(!b){ b=document.createElement('button'); b.type='button'; b.className='hd-back'; b.setAttribute('aria-label','رجوع'); b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(var(--bkx,1))"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-      b.addEventListener('click', ()=>{ vibrate(6); history.back(); }); h.insertBefore(b, h.firstChild); }
+      b.addEventListener('click', ()=>{ vibrate(6); goBack(); }); h.insertBefore(b, h.firstChild); }
     b.classList.toggle('on', sid===id && (id==='s-settings' || id==='s-tasbih' || !!window.__fromDrawer));
   });
 }
@@ -3660,7 +3697,7 @@ async function openTools(page){
     shield:I('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'),
     photo:I('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>')
   };
-  IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.rlog=IC.wird; IC.hq=I('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'); IC.day=I('<rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M8.5 13l2.3 2.3 4.7-4.8"/>'); IC.adhan=IC.bell;
+  IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.rlog=IC.wird; IC.hq=I('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'); IC.day=I('<rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M8.5 13l2.3 2.3 4.7-4.8"/>'); IC.adhan=IC.bell; IC.use=I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>');
   const drRiwaya=r=>{ if(settings.riwaya===r) return; const b=document.querySelector('#riwaya-seg button[data-r="'+r+'"]'); if(b) b.click(); try{ syncRiwayaPills(); }catch(e){} };
   const close=()=>{ sc.classList.remove('show'); dr.classList.remove('show'); dr.setAttribute('aria-hidden','true'); document.body.classList.remove('dr-open'); tabM.classList.remove('on'); };
   const isOpen=()=>dr.classList.contains('show');
@@ -3676,14 +3713,14 @@ async function openTools(page){
     listen:goTab('s-listen'), azkar:goTab('s-azkar',()=>{ azAutoCat(catMeta(currentTab).hidden); }),
     wasaya:goTab('s-azkar',()=>showAzkarPage('wasaya')),
     fiqh:goTab('s-tasbih',()=>applyTasbihMode('fiqh')), tasbih:goTab('s-tasbih',()=>applyTasbihMode('tasbih')), quiz:goTab('s-tasbih',()=>applyTasbihMode('quiz')),
-    qibla:tool('qibla'), day:tool('day'), rlog:tool('rlog'), cal:tool('cal'), pt:tool('pt'), fast:tool('fast'), rev:tool('rev'), hq:tool('hq'), bell:tool('rem'),
+    qibla:tool('qibla'), day:tool('day'), rlog:tool('rlog'), use:tool('use'), cal:tool('cal'), pt:tool('pt'), fast:tool('fast'), rev:tool('rev'), hq:tool('hq'), bell:tool('rem'),
     sleep:goTab('s-listen',async()=>{ if(await loadTools()) SalTools.sleep(); }),
     hifz:goTab('s-listen',()=>applyListenMode('hifz')), seera:goTab('s-listen',()=>applyListenMode('seera')), stories:goTab('s-listen',()=>applyListenMode('stories')),
     hadith:goTab('s-listen',()=>applyListenMode('hadith')), duat:goTab('s-listen',()=>applyListenMode('duat')),
     settings:goTab('s-settings'), info:()=>later(async()=>{ if(await loadTools()) SalTools.onboard(true); })
   };
   const GROUPS=[
-    [null,[['adhan','الأذان ومواقيت الصلاة'],['wird','القرآن برواية حفص ورواية ورش'],['wirdw','رواية ورش'],['wirdh','رواية حفص'],['listen','الاستماع'],['azkar','الأذكار'],['fiqh','الفقه'],['tasbih','المسبحة'],['settings','الإعدادات']]],
+    [null,[['adhan','الأذان ومواقيت الصلاة'],['wird','القرآن برواية حفص ورواية ورش'],['wirdw','رواية ورش'],['wirdh','رواية حفص'],['listen','الاستماع'],['azkar','الأذكار'],['fiqh','الفقه'],['tasbih','المسبحة'],['use','وقتي'],['settings','الإعدادات']]],
     ['أدوات المسلم',[['day','يومي'],['qibla','القبلة'],['rlog','سجلّ القراءة'],['cal','التقويم الهجريّ'],['pt','صلواتي'],['fast','الصيام'],['rev','مراجعة الحفظ'],['hq','اختبر حفظك'],['sleep','مؤقّت النوم'],['bell','تذكيراتي']]],
     ['التعلّم والاستماع',[['hifz','التحفيظ'],['seera','السيرة النبوية'],['stories','قصص الأنبياء'],['hadith','الأحاديث الصحيحة'],['duat','الدعاة'],['wasaya','وصايا النبي ﷺ'],['waqf','الوقف والابتداء','waqf.html'],['khayr','أبواب الخير','khayr.html'],['qudsi','الأحاديث القدسية الصحيحة','qudsi.html'],['tajweed','تعلّم التجويد','tajweed.html'],['quiz','اختبار الثقافة الإسلامية']]],
     ['المزيد',[['info','الجولة التعريفيّة'],['shield','سياسة الخصوصية','privacy.html'],['photo','صور القرّاء (النَّسب والتراخيص)','credits.html']]]
@@ -4496,7 +4533,7 @@ function recordReadStep(mk, ai){
   let secs = mk.t ? Math.round((now-mk.t)/1000) : null;
   if(secs!=null && (secs<=0 || secs>READ_MAX_SECS)) secs=null;   // فوق ساعةٍ لا تُعرض المدّة (نمتَ أو أغلقتَ التطبيق)
   const from=ayaRef(mk.ai+1), to=ayaRef(ai);
-  try{ readStepPop(n, secs, from, to); }catch(e){ showToast(readStepMsg(n, secs), 4000, true); }
+  try{ readStepPop(n, secs, from, to, mk.ai+1); }catch(e){ showToast(readStepMsg(n, secs), 4000, true); }
   const log=store.get(READ_LOG_KEY,[])||[];
   log.push({ t:now, fa:from.n, fv:from.v, ta:to.n, tv:to.v, n:n, d:secs });
   while(log.length>READ_LOG_MAX) log.shift();
@@ -5802,11 +5839,11 @@ function watchTapStep(){ const P=$('#sg-pop'); if(!P) return; P.querySelectorAll
 let __rsT=null;
 function achvPop(o){
   const old=$('#rs-pop'); if(old) old.remove(); clearTimeout(__rsT);
-  const ms=o.ms||5200;
+  const ms=o.ms||(o.share?9000:5200);   // زرُّ الإرسال يحتاج وقتًا ليُرى ويُضغط
   const P=document.createElement('div'); P.className='rs-pop'; P.id='rs-pop'; P.style.setProperty('--rs-ms', ms+'ms');
   P.innerHTML='<div class="rs-card"><div class="rs-head"><i></i><i></i><i></i><i></i><i></i></div>'+
     '<div class="rs-ring"><svg viewBox="0 0 112 112"><circle class="bg" cx="56" cy="56" r="48"/><circle class="fg" cx="56" cy="56" r="48"/></svg><div class="rs-num">0</div></div>'+
-    '<div class="rs-body"><div class="rs-ttl"></div><p class="rs-sub"></p><p class="rs-rng"></p><p class="rs-dua"></p><button class="rs-btn" type="button"></button></div><span class="rs-bar"></span></div>';
+    '<div class="rs-body"><div class="rs-ttl"></div><p class="rs-sub"></p><p class="rs-rng"></p><p class="rs-dua"></p><button class="rs-btn" type="button"></button>'+(o.share?'<button class="rs-share" type="button"></button>':'')+'</div><span class="rs-bar"></span></div>';
   P.querySelector('.rs-ttl').textContent=o.title||'';
   const sub=P.querySelector('.rs-sub'), rng=P.querySelector('.rs-rng'), dua=P.querySelector('.rs-dua');
   sub.textContent=o.sub||''; if(!o.sub) sub.remove();
@@ -5816,6 +5853,8 @@ function achvPop(o){
   document.body.appendChild(P);
   const close=()=>{ clearTimeout(__rsT); P.classList.add('out'); P.classList.remove('show'); setTimeout(()=>P.remove(), 340); };
   P.addEventListener('click', close);
+  if(o.share){ const sb=P.querySelector('.rs-share'); sb.textContent=o.shareLbl||'أرسِل لصديق';
+    sb.addEventListener('click', e=>{ e.stopPropagation(); vibrate(6); close(); try{ o.share(); }catch(err){} }); }
   requestAnimationFrame(()=> requestAnimationFrame(()=>{ P.classList.add('show');
     /* العدّ من 0 إلى الرقم */
     const el=P.querySelector('.rs-num'), N=Math.max(0, o.num|0), t0=performance.now(), D=Math.min(1100, 300+N*25);
@@ -5825,13 +5864,24 @@ function achvPop(o){
   vibrate([12,40,12]);
   __rsT=setTimeout(close, ms);
 }
-function readStepPop(n, secs, from, to){
+function readShareText(n, secs, from, to){
+  const same=from.n===to.n;
+  const rng = same ? ('من سورة '+from.n+' (الآية '+from.v+(to.v!==from.v?' إلى '+to.v:'')+')') : ('من سورة '+from.n+' الآية '+from.v+' إلى سورة '+to.n+' الآية '+to.v);
+  const ar=n===1?'آيةً واحدة':n===2?'آيتين':(n>=3&&n<=10)?n+' آيات':n+' آية';
+  let t='قرأتُ '+ar+' '+rng;
+  if(secs!=null){ const m=Math.round(secs/60); t+=' في '+(m<1?'أقلّ من دقيقة':m===1?'دقيقة':m===2?'دقيقتين':(m>=3&&m<=10)?m+' دقائق':m+' دقيقة'); }
+  return t+'، في تطبيق «صلاتي». اقرأ معي من الموضع نفسِه:';
+}
+function readStepPop(n, secs, from, to, fromAi){
   const L=uiLang();
   const title = L==='en' ? 'You read '+ayaWord(n) : (L==='fr' ? 'Vous avez lu '+ayaWord(n) : 'قرأتَ '+ayaWord(n));
   const sub = secs==null ? '' : (L==='en' ? 'in '+minWord(secs) : (L==='fr' ? 'en '+minWord(secs) : 'في '+minWord(secs)));
   const same = from.n===to.n;
   const rng = L==='ar' ? ('من '+from.n+' '+from.v+' إلى '+(same?'':to.n+' ')+to.v) : (from.n+' '+from.v+' → '+(same?'':to.n+' ')+to.v);
-  achvPop({ num:n, title, sub, rng, dua: L==='ar' ? 'بارك الله فيك' : (L==='fr' ? 'Qu’Allah vous bénisse' : 'May Allah bless you'), btn: L==='ar'?'الحمد لله':(L==='fr'?'Al-hamdu lillah':'Alhamdulillah') });
+  achvPop({ num:n, title, sub, rng, dua: L==='ar' ? 'بارك الله فيك' : (L==='fr' ? 'Qu’Allah vous bénisse' : 'May Allah bless you'), btn: L==='ar'?'الحمد لله':(L==='fr'?'Al-hamdu lillah':'Alhamdulillah'),
+    /* «أرسِل لصديق» (طلبُ فريد، 16 ديسمبر 2026): اسمُ السورة وأرقامُ الآيات والمدّةُ فقط — لا نصَّ من القرآن — ورابطٌ يفتح الآيةَ الأولى */
+    share: fromAi>=0 ? ()=>shareLinkNow({ text:readShareText(n, secs, from, to), url:shareUrl({go:'aya', r:curRiw(), ai:fromAi}) }) : null,
+    shareLbl: L==='ar'?'أرسِل لصديق':(L==='fr'?'Envoyer à un ami':'Send to a friend') });
 }
 /* ==================== تتبّع التلاوة: تمرير المصحف تلقائيًّا مع الصوت (بلا لمس) ==================== */
 const FOLLOW_ICON_ON  = '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
@@ -7573,7 +7623,7 @@ async function scheduleNativeNotifs(){
       /* المواقيتُ تُحسَب هنا بـ adhan.min.js — مصدرٌ واحدٌ لا يَختلف عمّا يَراه
          المستخدمُ في شريط المواقيت — وتُسلَّم إلى النظام أرقامًا مطلقة. */
       try{
-        __adhanState = await ADHAN_SVC.setSchedule({ times: adhanTimes, pre: preList, enabled: settings.adhan!==false, volStop: settings.adhanVolStop===true, voice: adhanPref() });
+        __adhanState = await ADHAN_SVC.setSchedule({ times: adhanTimes, pre: preList, enabled: settings.adhan!==false, volStop: settings.adhanVolStop===true, powerStop: settings.adhanPowerStop!==false, voice: adhanPref() });
         paintAdhanNote(); paintVoiceRow();
       }catch(e){}
     }
