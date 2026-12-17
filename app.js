@@ -251,7 +251,7 @@ function applyRiwaya(){
   if(typeof syncRiwayaPills==='function') syncRiwayaPills();
   document.body.classList.toggle('qtashkeel', settings.riwaya!=='warsh');
 }
-function saveSettings(){ store.set('az_settings', settings); try{ pushSyncSoon(); }catch(e){} }
+function saveSettings(){ store.set('az_settings', settings); }
 
 /* ---------- AZKAR screen ---------- */
 /* «لا تترك الصلاة» انتقلت إلى صفحة الفقه، فهي بابُ حكمٍ لا بابُ ذِكر */
@@ -915,186 +915,23 @@ $('#notif-test').addEventListener('click', async ()=>{
   showToast('تمّ إرسال إشعار تجريبي ✓ — قد لا يظهر ما دام التطبيق مفتوحًا؛ صغّره لتراه', 4000);
 });
 
-/* ===== إشعاراتٌ تصل والتطبيقُ مغلق (Web Push / VAPID) — المتصفّحُ والـPWA وحدَهما =====
-   المتصفّحُ لا يُطلق شيئًا والتطبيقُ مغلق، فيُرسل خادمُنا (Netlify) رسالةً عبر خدمة
-   الدفع التابعة للمتصفّح في وقتها. ولا يحفظ الخادمُ إلا ما يلزم لذلك: عنوانَ
-   الإشعارات، وموقعًا مقرَّبًا إلى نحو 11 كم، ومنطقتَك الزمنيّة، واختياراتِك.
-   وفي التطبيق الأصليّ لا حاجةَ إليها: التنبيهاتُ تُجدوَل فيه على الجهاز نفسِه. */
-const PUSH_KEY = 'BBy3V-07bl4nCJQQ24joNaM-5UzFKpv2RQC2BnyBpK7b2x29BBtLHpCF-SJ_Qq5AeS-5r51ZEXW2pWjInExaXds';
-const PUSH_API = '/api/push/';
-function pushSupported(){ return !isNative() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+/* ===== إشعاراتُ الخادم (Web Push) أُزيلت من الموقع (طلبُ فريد، 17 ديسمبر 2026: «Retirer le push») =====
+   لا خادمَ يُرسل بعد اليوم. في الموقع تبقى التذكيراتُ والصفحةُ مفتوحة (scheduleChecks)،
+   والأذانُ والتذكيراتُ والتطبيقُ مغلق في تطبيق أندرويد وحدَه (منبّهاتٌ على الجهاز، لا تمرّ بهذا).
+   من كان قد فعّل الخيارَ قديمًا يُلغى اشتراكُ متصفّحه بصمتٍ هنا (وفي sw.js عند تفعيل النسخة الجديدة)،
+   فلا يبقى عنوانُ إشعاراتٍ معلَّقًا، ولا يُطلب شيءٌ من الخادم. */
 function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
-/* الآيفون لا يقبل الـPush إلا لتطبيقٍ أُضيف إلى الشاشة الرئيسيّة */
-function pushNeedsInstall(){ return isIOS() && !isStandalone(); }
-/* هل الخادمُ هو الذي يُرسل الآن؟ فيسكتُ المُجدوِلُ المحلّيُّ كيلا يصل الإشعارُ مرّتين */
-function pushActive(){ try{ return !!settings.push && pushSupported() && Notification.permission==='granted'; }catch(e){ return false; } }
-function b64ToU8(s){
-  const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));
-  return Uint8Array.from(b, c=>c.charCodeAt(0));
-}
-function sameKey(sub){
+function pushRetire(){
   try{
-    const a=new Uint8Array(sub.options.applicationServerKey), b=b64ToU8(PUSH_KEY);
-    return a.length===b.length && a.every((x,i)=>x===b[i]);
-  }catch(e){ return true; }
+    if(settings.push!=null || settings.pushPrayer!=null){ delete settings.push; delete settings.pushPrayer; store.set('az_settings', settings); }
+    if(isNative() || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    navigator.serviceWorker.getRegistration().then(reg=>{
+      if(!reg || !reg.pushManager) return;
+      return reg.pushManager.getSubscription().then(sub=>{ if(sub) return sub.unsubscribe(); });
+    }).catch(()=>{});
+  }catch(e){}
 }
-async function pushSubGet(){ try{ return await (await navigator.serviceWorker.ready).pushManager.getSubscription(); }catch(e){ return null; } }
-function pushBody(sub){
-  const g=geoStore();
-  return {
-    subscription: sub.toJSON(),
-    lat: g ? g.lat : null, lng: g ? g.lng : null,
-    tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    prefs: { prayer: settings.pushPrayer!==false, pre: !!settings.notif && preMin()>0, preMin: preMin(), azkar: !!settings.notif, salat: !!settings.salat, kahf: !!settings.notif }
-  };
-}
-async function pushPost(path, body){
-  const r=await fetch(PUSH_API+path, { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body) });
-  if(!r.ok) throw new Error('push '+path+' '+r.status);
-}
-async function pushSync(){
-  if(!pushActive()) return;
-  const sub=await pushSubGet(); if(!sub) return;
-  await pushPost('subscribe', pushBody(sub));
-}
-/* تغيّرُ الموقع أو الاختيارات: يُرسَل مرّةً واحدةً بعد سكون ثانيتين */
-function pushSyncSoon(){
-  if(!settings.push) return;
-  clearTimeout(window.__pushT);
-  window.__pushT=setTimeout(()=>{ pushSync().catch(()=>{}); }, 2000);
-}
-/* العاملُ الخدميّ القديم (قبل v224) لا يعرف رسائل push: لو اشتُرك المستخدمُ
-   وهو النشِط، لَوصلت الرسائلُ ولم يعرضها أحد. والنسخةُ الجديدة تبقى «منتظِرة»
-   حتى يُغلق المستخدمُ كلَّ النوافذ، فنُفعّلها هنا قبل الاشتراك — دون إعادة تحميل. */
-async function pushEnsureFreshSW(reg){
-  try{ await reg.update(); }catch(e){}
-  const w = reg.installing;
-  if(w && w.state==='installing'){
-    await new Promise(res=>{ const f=()=>{ if(w.state!=='installing'){ w.removeEventListener('statechange',f); res(); } };
-      w.addEventListener('statechange',f); setTimeout(res, 8000); });
-  }
-  if(reg.waiting){
-    await new Promise(res=>{
-      navigator.serviceWorker.addEventListener('controllerchange', res, { once:true });
-      reg.waiting.postMessage({ type:'skipWaiting' });
-      setTimeout(res, 4000);
-    });
-  }
-}
-async function pushEnable(){
-  if(!pushSupported()) throw 'unsupported';
-  if(pushNeedsInstall()) throw 'ios-install';
-  const perm = Notification.permission==='granted' ? 'granted' : await Notification.requestPermission();
-  if(perm!=='granted') throw 'denied';
-  const reg=await navigator.serviceWorker.ready;
-  await pushEnsureFreshSW(reg);
-  let sub=await reg.pushManager.getSubscription();
-  if(sub && !sameKey(sub)){ await sub.unsubscribe(); sub=null; }
-  if(!sub) sub=await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64ToU8(PUSH_KEY) });
-  try{ await pushPost('subscribe', pushBody(sub)); }
-  catch(e){ try{ await sub.unsubscribe(); }catch(_){} throw e; }   // لا اشتراكَ محلّيًّا بلا سجلٍّ في الخادم
-  settings.push=true; store.set('az_settings', settings);
-}
-async function pushDisable(){
-  const sub=await pushSubGet();
-  settings.push=false; store.set('az_settings', settings);
-  if(!sub) return;
-  try{ await pushPost('unsubscribe', { endpoint: sub.endpoint }); }catch(e){}   // إن تعذّر، يمحوه الخادمُ حين يُجيب الدفعُ بانتهائه
-  try{ await sub.unsubscribe(); }catch(e){}
-}
-function pushRender(msg){
-  const tg=$('#push-toggle'), row=$('#push-row'), prow=$('#push-prayer-row'), note=$('#push-note');
-  if(!tg||!note) return;
-  if(!pushSupported()){
-    row.style.display='none'; prow.style.display='none'; $('#push-test').style.display='none';
-    note.style.display = pushNeedsInstall() ? '' : 'none';
-    if(isNative()) return;
-    note.textContent = (isIOS() && 'serviceWorker' in navigator)
-      ? 'على الآيفون: أضِف التطبيق إلى الشاشة الرئيسيّة (زرّ المشاركة ثم «إضافة إلى الشاشة الرئيسيّة») ثم افتح صفحة الإعدادات هذه منه لتفعيل التذكيرات.'
-      : '';
-    note.style.display = note.textContent ? '' : 'none';
-    return;
-  }
-  const on = pushActive();
-  tg.checked = on;
-  prow.style.display = on ? '' : 'none';
-  $('#push-test').style.display = on ? '' : 'none';
-  $('#push-prayer-toggle').checked = settings.pushPrayer!==false;
-  note.style.display='';
-  if(msg){ note.textContent=msg; return; }
-  if(pushNeedsInstall()){
-    row.style.display='none';
-    note.textContent='على الآيفون: أضِف التطبيق إلى الشاشة الرئيسيّة أوّلًا (زرّ المشاركة ثم «إضافة إلى الشاشة الرئيسيّة») ثم فعِّل هذا الخيار منه.';
-  } else if(!on){
-    note.textContent='عند التفعيل يحفظ خادمُنا ما يلزم لإرسال التذكير وحدَه: موقعَك مقرَّبًا إلى نحو 11 كم، ومنطقتَك الزمنيّة، واختياراتِك، وعنوانَ الإشعارات. لا اسمَ ولا حسابَ ولا تتبّع، ويُمحى كلُّه بإطفاء الخيار. تفاصيلُ أكثر في سياسة الخصوصيّة.';
-  } else if(!geoStore()){
-    note.textContent='مفعَّل: تصلك أذكارُ الصباح والمساء والصلاةُ على النبيّ ﷺ والتطبيقُ مغلق. ولإشعار أوقات الصلاة فعِّل الموقع من صفحة الأذان.';
-  } else {
-    note.textContent='مفعَّل: تصلك التذكيراتُ وإشعارُ كلّ صلاةٍ حتى والتطبيقُ مغلق.';
-  }
-  /* الآيفون لا يسمح لتطبيق الويب بتشغيل صوتٍ والتطبيقُ مغلق: الإشعارُ بنغمة الهاتف المعتادة (نصٌّ كاملٌ ليُترجَم) */
-  if(on && isIOS() && !isNative()) note.textContent = geoStore()
-    ? 'مفعَّل: تصلك التذكيراتُ وإشعارُ كلّ صلاةٍ حتى والتطبيقُ مغلق. وعلى الآيفون يصل الإشعارُ بنغمة الهاتف المعتادة لا بصوت الأذان.'
-    : 'مفعَّل: تصلك أذكارُ الصباح والمساء والصلاةُ على النبيّ ﷺ بنغمة الهاتف المعتادة والتطبيقُ مغلق. ولإشعار أوقات الصلاة فعِّل الموقع من صفحة الأذان.';
-}
-const pushToggle = $('#push-toggle');
-if(pushToggle){
-  pushToggle.addEventListener('change', async ()=>{
-    vibrate(6);
-    const want = pushToggle.checked;
-    pushToggle.disabled = true;
-    try{
-      if(want){
-        await pushEnable();
-        showToast('تمّ التفعيل ✓ — ستصلك التذكيراتُ والتطبيقُ مغلق', 4000);
-        if(!geoStore()) refreshGeo(true, ()=>{ pushSyncSoon(); pushRender(); });
-        pushRender();
-      } else { await pushDisable(); pushRender(); }
-    }catch(e){
-      pushToggle.checked = !want;
-      pushRender(
-        e==='denied' ? 'الإشعاراتُ محظورةٌ لهذا الموقع — فعِّلها من إعدادات المتصفّح (أو إعدادات الهاتف) ثم أعد المحاولة.'
-        : e==='ios-install' ? null
-        : e==='unsupported' ? 'متصفّحُك لا يدعم هذه الميزة.'
-        : 'تعذّر التفعيل — تأكّد من اتّصالك بالإنترنت ثم أعد المحاولة.');
-    }
-    pushToggle.disabled = false;
-  });
-  /* اختبارٌ فوريّ للسلسلة كلِّها: الخادمُ يُرسل إليك رسالةً الآن */
-  $('#push-test').addEventListener('click', async ()=>{
-    vibrate(6);
-    const btn=$('#push-test'); if(btn.dataset.busy) return; btn.dataset.busy='1';
-    try{
-      const sub=await pushSubGet();
-      if(!sub){ showToast('لا اشتراكَ في هذا الجهاز — أطفئ الخيارَ وأعد تفعيله', 4500); return; }
-      const r=await fetch(PUSH_API+'test', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({ endpoint: sub.endpoint }) });
-      if(r.ok) showToast('أُرسل إليك إشعارٌ من الخادم الآن ✓ — إن لم يظهر خلال ثوانٍ فأخبرنا', 5000);
-      else if(r.status===429) showToast('انتظر نحو نصف دقيقة ثم أعد التجربة', 3500);
-      else if(r.status===404 || r.status===410) showToast('انتهى اشتراكُك عند الخادم — أطفئ الخيارَ وأعد تفعيله', 4500);
-      else showToast('تعذّر الإرسال من الخادم الآن ('+r.status+') — أعد المحاولة لاحقًا', 4500);
-    }catch(e){ showToast('تعذّر الاتّصال بالخادم — تحقّق من الإنترنت', 3500); }
-    finally{ delete btn.dataset.busy; }
-  });
-  $('#push-prayer-toggle').addEventListener('change', e=>{
-    settings.pushPrayer = e.target.checked; saveSettings(); vibrate(6);
-  });
-  pushRender();
-}
-/* عند الفتح: لو زال الاشتراكُ من المتصفّح (مسحَ المستخدمُ بياناته، أو انتهى) أُعيد بصمتٍ
-   إن كان الإذنُ قائمًا، وإلّا فيُطفأ الخيارُ ويعود التذكيرُ المحلّيُّ كما كان. */
-async function pushInit(){
-  try{
-    if(!settings.push || !pushSupported()) return;
-    if(Notification.permission!=='granted'){ settings.push=false; store.set('az_settings', settings); pushRender(); return; }
-    const reg=await navigator.serviceWorker.ready;
-    let sub=await reg.pushManager.getSubscription();
-    if(sub && !sameKey(sub)){ await sub.unsubscribe(); sub=null; }
-    if(!sub) sub=await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64ToU8(PUSH_KEY) });
-    await pushPost('subscribe', pushBody(sub));
-    pushRender();
-  }catch(e){ /* بلا شبكة: نُعيد المحاولة في الفتحة التالية */ }
-}
-setTimeout(pushInit, 3000);
+setTimeout(pushRetire, 3000);
 
 /* ===== الأذان على مستوى النظام — التطبيقُ الأصليّ وحدَه =====
    في متصفّح الويب لا سبيلَ إلى رفع الأذان والتطبيقُ مغلق، فنُخفي الخيار
@@ -1147,7 +984,7 @@ if(awakeSel){ awakeSel.value=settings.awake||'play'; awakeSel.addEventListener('
 const preMinSel=$('#premin-select');
 if(preMinSel){ preMinSel.value=String(preMin()); preMinSel.addEventListener('change', ()=>{
   settings.preMin=Number(preMinSel.value); saveSettings(); vibrate(6);
-  try{ scheduleNativeNotifs(); }catch(e){} try{ pushSyncSoon(); }catch(e){}
+  try{ scheduleNativeNotifs(); }catch(e){}
   showToast(settings.preMin ? 'سيصلك التنبيه قبل كلّ صلاةٍ بـ'+preMinTxt(settings.preMin) : 'لن يصلك تنبيهٌ قبل الصلاة، والأذانُ في وقته كما هو', 3200); }); }
 
 const markModeSel=$('#markmode-select');
@@ -1419,7 +1256,6 @@ function scheduleChecks(){
   if(window.__azTimer) return;
   const check=()=>{
     const now=lclShift(new Date()), h=now.getHours(), m=now.getMinutes();
-    const srv=pushActive();   // الخادمُ يُرسل: لا نُكرّر الإشعار (وتبقى التنبيهاتُ داخل التطبيق)
     /* خطّةُ اليوم (أذكار الصباح والمساء والنوم، الصلاةُ على النبيّ ﷺ، سورةُ الكهف): يُطلَق ما حان في آخر 10 دقائق ولم يُطلَق */
     try{
       const g=geoStore(), pt=g ? computePrayers(g.lat,g.lng) : null, nowMs=Date.now();
@@ -1429,7 +1265,7 @@ function scheduleChecks(){
         if(dt<0 || dt>10*60000 || fired[it.id]) return;
         if(it.flag==='salat' ? !settings.salat : !settings.notif) return;
         fired[it.id]=1; store.set('az_planfired_'+todayKey(), fired);
-        if(!srv) fireNotification(it.title, it.body.split('\n'), it.data);
+        fireNotification(it.title, it.body.split('\n'), it.data);
         if(it.flag==='salat') showToast(it.body.length>90 ? it.title : it.body, 6000);
       });
     }catch(e){}
@@ -1441,7 +1277,7 @@ function scheduleChecks(){
           fireNotification(qslot.title, qslot.body, qslot.data); }
       }
     }
-    if(settings.notif && !srv) checkPrayerReminder(now);
+    if(settings.notif) checkPrayerReminder(now);
   };
   check();
   window.__azTimer = setInterval(check, 60*1000);
@@ -7349,7 +7185,7 @@ function refreshGeo(force, cb){
     const nw={lat:pos.coords.latitude, lng:pos.coords.longitude, t:Date.now()};
     const moved = !g || geoKm(g,nw) > 4;      // انتقال يزيد على 4 كم
     store.set('az_geo', nw);
-    if(moved || force){ renderPrayers(); try{ scheduleNativeNotifs(); }catch(e){} try{ pushSyncSoon(); }catch(e){} }
+    if(moved || force){ renderPrayers(); try{ scheduleNativeNotifs(); }catch(e){} }
     cb && cb(moved);
   }, ()=>{ __geoBusy=false; cb && cb(false); },
      {enableHighAccuracy:false, timeout:12000, maximumAge:0});
@@ -8062,7 +7898,6 @@ function geoApply(g){
   store.set('az_geo', g);
   try{ renderPrayers(); }catch(e){}
   try{ scheduleNativeNotifs(); }catch(e){}
-  try{ pushSyncSoon(); }catch(e){}
   try{ renderCityRow(); }catch(e){}
   vibrate(15);
 }
@@ -8172,7 +8007,6 @@ function locateNow(btn){
       try{ store.set('az_geo',{lat:pos.coords.latitude,lng:pos.coords.longitude,t:Date.now()}); }catch(e){}
       try{ renderPrayers(); }catch(e){}
       try{ scheduleNativeNotifs(); }catch(e){}
-      try{ pushSyncSoon(); }catch(e){}
       done(true);
     }, ()=> done(false), {enableHighAccuracy:false, timeout:12000, maximumAge:0});
   }
@@ -8377,7 +8211,7 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ try{ s
 /* refresh on day change / resume */
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){
   try{ renderAzkar(); }catch(e){}
-    try{ const now=new Date(); if(settings.notif && !pushActive()) checkPrayerReminder(now); }catch(e){}
+    try{ const now=new Date(); if(settings.notif) checkPrayerReminder(now); }catch(e){}
   try{ refreshGeo(false); }catch(e){}
 } });
 

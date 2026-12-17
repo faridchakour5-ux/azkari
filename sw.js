@@ -1,5 +1,5 @@
 /* صلاتي — service worker v256 */
-const CACHE = 'azkari-v431';
+const CACHE = 'azkari-v432';
 /* في تطبيق أندرويد (Capacitor: https://localhost) ملفّاتُ التطبيق على الجهاز أصلًا، فلا نخزّن منها نسخةً ثانيةً
    ولا نمرّر طلباتِها بالعامل (طلبُ فريد «جدّ سريع»، 13 ديسمبر 2026): كان فتحُ القرآن يكتب نسخةَ المصحف
    (نحو 1.5 ميغابايت) في المخزن كلَّ مرّة. التلاواتُ المُنزَّلة (مخزنُ azkari-qdl) تبقى كما هي. */
@@ -11,7 +11,7 @@ const NATIVE = self.location.protocol === 'https:' && self.location.hostname ===
 const ASSETS = [
   './index.html',
   './app.css?v=65d07881',
-  './app.js?v=06745d76',
+  './app.js?v=4306d384',
   './tools.js',
   './data.js',
   './adhan.min.js',
@@ -67,6 +67,10 @@ self.addEventListener('activate', e => {
         .filter(k => k !== QDL && (NATIVE || (k !== CACHE && k !== QURAN)))
         .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
+      /* أُزيلت إشعاراتُ الخادم (Web Push) من الموقع (17 ديسمبر 2026): يُلغى اشتراكُ من كان مشتركًا */
+      .then(() => self.registration.pushManager && self.registration.pushManager.getSubscription())
+      .then(sub => sub && sub.unsubscribe())
+      .catch(() => {})
   );
 });
 
@@ -203,21 +207,6 @@ self.addEventListener('fetch', e => {
    وحدَه يقرّر متى تُطلَق (للتطبيقات المثبَّتة وبإذنٍ تلقائيّ). */
 self.addEventListener('periodicsync', e => {
   if (e.tag === 'salatee-update') e.waitUntil(self.registration.update());
-});
-
-/* إشعاراتٌ يُرسلها خادمُنا (Web Push) والتطبيقُ مغلق. يجب أن تُعرَض كلُّ رسالةٍ
-   عند وصولها: المتصفّحُ يُلغي اشتراكَ موقعٍ يتلقّى رسائلَ ولا يُظهر بها شيئًا.
-   والنصُّ كلُّه يأتي جاهزًا من الخادم، فلا يُحسب هنا شيءٌ. */
-self.addEventListener('push', e => {
-  let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (_) { d = {}; }
-  e.waitUntil(self.registration.showNotification(d.title || 'وقت الذكر 🤍', {
-    body: d.body || '',
-    dir: 'rtl', lang: 'ar',
-    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
-    tag: d.tag || 'azkar-push', renotify: true, vibrate: [40, 60, 40],
-    data: d.data || null
-  }));
 });
 
 self.addEventListener('notificationclick', e => {

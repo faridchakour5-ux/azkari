@@ -75,6 +75,7 @@ const json = JSON.stringify(data);
 fs.writeFileSync(path.join(ROOT, "ma-habous.js"),
   "/* فروقُ المواقيت الرسميّة (وزارة الأوقاف) لمدن المغرب بالدقائق عن حسابنا — مُولَّد بـ tools/build-ma-habous.mjs، لا يُعدَّل يدويًّا.\n" +
   "   كلُّ سطرٍ: [خطّ العرض، خطّ الطول، فجر، شروق، ظهر، عصر، مغرب، عشاء] */\nwindow.MA_HABOUS=" + json + ";\n");
-fs.writeFileSync(path.join(ROOT, "netlify/functions/_lib/ma-habous.mts"),
+/* خادمُ الإشعارات (Web Push) أُزيل من salatee.org (17 ديسمبر 2026): لا تُكتب نسختُه إلّا إن أُعيد مجلّدُه */
+if (fs.existsSync(path.join(ROOT, "netlify/functions/_lib"))) fs.writeFileSync(path.join(ROOT, "netlify/functions/_lib/ma-habous.mts"),
   "/* مُولَّد بـ tools/build-ma-habous.mjs — لا يُعدَّل يدويًّا (نفس جدول ma-habous.js في التطبيق) */\nexport const MA_HABOUS: { generated: string; fallback: number[]; cities: number[][] } = " + json + ";\n");
 console.log("✓ كُتب ma-habous.js و ma-habous.mts —", good.length, "مدينة");

@@ -1,7 +1,6 @@
-# دوالُّ الإشعارات (netlify/functions) تعتمد على حزمٍ: web-push وadhan وblobs.
-# لا يُثبّت Netlify حزمَ مجلّد الدوالّ من تلقاء نفسه حين لا يكون في الجذر
-# package.json، فكانت الدوالُّ تُنشر ثم تفشل عند التشغيل بـ
-# «Cannot find package 'adhan'» (502). فنُثبّتها هنا قبل تجميع الدوالّ.
-# الموقعُ نفسُه ملفّاتٌ ثابتة: لا بناءَ له، وهذا الأمرُ لا يمسّه.
+# موقعُ salatee.org ملفّاتٌ ثابتة: لا بناءَ له ولا دوالّ.
+# كانت هنا خطوةٌ تُثبّت حزمَ دوالّ الإشعارات (Web Push) في netlify/functions؛ وقد أُزيلت
+# تلك الدوالُّ بطلب فريد (17 ديسمبر 2026: «Retirer le push») لتوفير رصيد Netlify،
+# فصار الأمرُ لا يفعل شيئًا. (لإعادتها: git revert للالتزام الذي أزالها.)
 [build]
-  command = "npm --prefix netlify/functions ci --omit=dev --no-audit --no-fund"
+  command = "echo static-site-no-build"

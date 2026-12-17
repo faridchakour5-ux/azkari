@@ -71,7 +71,8 @@ fs.writeFileSync(path.join(ROOT, "ma-border.js"),
   "/* حدودُ المغرب (مع الصحراء) لتحديد «داخل المغرب» — مُولَّد بـ tools/build-ma-border.mjs، لا يُعدَّل يدويًّا. المصدر: Natural Earth (ملكٌ عامّ). */\n" +
   "(function(){\nwindow.MA_BORDER=" + json + ";\n" + LOGIC +
   "\nwindow.MA_IN=function(lat,lng){return maIn(window.MA_BORDER,window.MA_HABOUS,lat,lng);};\n})();\n");
-fs.writeFileSync(path.join(ROOT, "netlify/functions/_lib/ma-border.mts"),
+/* خادمُ الإشعارات (Web Push) أُزيل من salatee.org (17 ديسمبر 2026): لا تُكتب نسختُه إلّا إن أُعيد مجلّدُه */
+if (fs.existsSync(path.join(ROOT, "netlify/functions/_lib"))) fs.writeFileSync(path.join(ROOT, "netlify/functions/_lib/ma-border.mts"),
   "/* مُولَّد بـ tools/build-ma-border.mjs — لا يُعدَّل يدويًّا (نفس ma-border.js في التطبيق) */\n// @ts-nocheck\n" +
   'import { MA_HABOUS } from "./ma-habous.mts";\nconst MA_BORDER = ' + json + ";\n" + LOGIC +
   "\nexport function inMoroccoBorder(lat: number, lng: number): boolean { return maIn(MA_BORDER, MA_HABOUS, lat, lng); }\n");
