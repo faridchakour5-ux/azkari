@@ -8450,9 +8450,16 @@ applyHafsFont(); applyQuranColor();
 /* رقم الإصدار الفعليّ من عامل الخدمة — ليُعرف أيّ نسخة تعمل على الجهاز */
 (function(){
   const el=$('#app-ver'); if(!el) return;
+  /* في تطبيق أندرويد يُعرض رقمُ إصدار Play نفسُه (مثل 2.0.152) قبل رقم المخزن، ليعرف المستخدمُ أيَّ إصدارٍ مثبَّت (17 ديسمبر 2026) */
+  let sw='', nat='';
+  const paint=()=>{ el.textContent = nat ? (nat + (sw?' · '+sw:'')) : sw; };
   fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{
-    const m=t.match(/azkari-v(\d+)/); if(m) el.textContent='v'+m[1];
+    const m=t.match(/azkari-v(\d+)/); if(m){ sw='v'+m[1]; paint(); }
   }).catch(()=>{});
+  try{
+    const A=window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App;
+    if(A && A.getInfo) A.getInfo().then(i=>{ if(i && i.version){ nat=String(i.version); paint(); } }).catch(()=>{});
+  }catch(e){}
 })();
 try{ renderAzkar(); }catch(e){} renderChips(); paintTasbih();
 /* نافذة التذكير: لا تُفتح تلقائيًّا — تُفتح بالضغط على شريط «تذكيرك» في صفحة الأذكار */
