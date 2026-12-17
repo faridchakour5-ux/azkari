@@ -2904,7 +2904,8 @@ const SHARE_NUDGE='«مَن دلَّ على خيرٍ فله مثلُ أجرِ ف
 function shareUrl(o){ return SHARE_BASE+'?'+Object.keys(o).map(k=>k+'='+encodeURIComponent(o[k])).join('&'); }
 function clipTxt(t, n){ t=String(t||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(); return t.length>n ? t.slice(0,n).replace(/\s+\S*$/,'')+'…' : t; }
 async function shareLinkNow(link){
-  const text=(link.text ? link.text+'\n\n' : '')+'افتحه في تطبيق «صلاتي»:\n'+link.url+'\n\n'+SHARE_NUDGE;
+  /* رابطُ Google Play لمن ليس عنده التطبيق (طلبُ فريد، 17 ديسمبر 2026) */
+  const text=(link.text ? link.text+'\n\n' : '')+'افتحه في تطبيق «صلاتي»:\n'+link.url+'\n\nليس عندك التطبيق؟ حمِّله من Google Play:\n'+PLAY_URL+'\n\n'+SHARE_NUDGE;
   try{
     if(isNative()){ const SH=(window.Capacitor&&Capacitor.Plugins||{}).Share; if(SH){ await SH.share({ title:'صلاتي', text, dialogTitle:'أرسِل لصديق' }); return; } }
     if(navigator.share){ await navigator.share({ title:'صلاتي', text }); return; }
