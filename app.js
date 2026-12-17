@@ -803,37 +803,164 @@ $$('#az-scope button').forEach(b=> b.addEventListener('click', ()=>{
   settings.azkarScope=sc; saveSettings(); renderAzkar(); vibrate(6);
 }));
 
-/* ---------- TASBIH ---------- */
-const DHIKR_PRESETS = ['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله','لا حول ولا قوة إلا بالله'];
-const tasbih = store.get('az_tasbih', { dhikr:0, count:0, goal:33 });
+/* ---------- TASBIH: المسبحة (أُعيد بناؤها بطلب فريد، 17 ديسمبر 2026) ----------
+   نصُّ كلِّ ذكرٍ ومصدرُه وفضلُه يُقرأ من data.js (حصن المسلم في التطبيق) بالمفتاح، فلا يُكتب هنا حرفٌ من حديث.
+   العددُ الافتراضيّ: 33 لما ورد فيه 33، و100 لما ورد فيه 100، وما سوى ذلك بلا حدّ (لا نقيّد عبادةً بعددٍ لم يرد). */
+const TSB_GROUPS=[['tasbih','التسبيح والتحميد والتهليل'],['istighfar','الاستغفار'],['salat','الصلاة على النبيّ ﷺ'],['dua','أذكارٌ وأدعية']];
+const TSB_LIST=[
+  {id:'subhan',    g:'tasbih', k:'baad_5', goal:33},
+  {id:'hamd',      g:'tasbih', k:'baad_6', goal:33},
+  {id:'takbir',    g:'tasbih', k:'baad_7', goal:33},
+  {id:'tahlil',    g:'tasbih', k:'amma_4', cut:' وَحْدَهُ', note:'كلمةُ التوحيد'},
+  {id:'tahlil100', g:'tasbih', k:'amma_4', goal:100},
+  {id:'bihamdih',  g:'tasbih', k:'amma_5', goal:100},
+  {id:'kalimatan', g:'tasbih', k:'amma_6'},
+  {id:'adada',     g:'tasbih', k:'morning_31'},
+  {id:'hawqala',   g:'tasbih', k:'amma_7'},
+  {id:'hasbuna',   g:'tasbih', k:'shidda_3'},
+  {id:'hasbiya',   g:'tasbih', k:'morning_17'},
+  {id:'istighfar', g:'istighfar', k:'baad_1'},
+  {id:'atubu',     g:'istighfar', k:'amma_3', goal:100},
+  {id:'kaffara',   g:'istighfar', k:'amma_32'},
+  {id:'sayyid',    g:'istighfar', k:'amma_2'},
+  {id:'salat',     g:'salat', t:'اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ', fk:'amma_1', note:'الصلاةُ على النبيّ ﷺ بلا حدٍّ لعددها، فأكثِر منها'},
+  {id:'ibrahimiya',g:'salat', k:'amma_1'},
+  {id:'dhunnun',   g:'dua', k:'shidda_4'},
+  {id:'karb',      g:'dua', k:'shidda_5'},
+  {id:'hayy',      g:'dua', k:'shidda_7'},
+  {id:'rabbana',   g:'dua', k:'amma_28'},
+  {id:'shahada',   g:'dua', k:'amma_33'}
+];
+const TSB_OLD=['subhan','hamd','takbir','tahlil','istighfar','hawqala'];   // ترتيبُ المسبحة القديمة (للترقية)
+function tsbAz(key){
+  const i=key.lastIndexOf('_'), c=key.slice(0,i), n=key.slice(i+1);
+  return ((window.AZKAR||{})[c]||[]).find(x=>String(x.id)===n) || null;
+}
+/* أوّلُ «…» في الفضل: نصُّ الحديث كما في data.js حرفًا بحرف */
+function tsbQuote(f){ const m=/«[^»]+»/.exec(f||''); return m ? m[0] : ''; }
+function tsbItem(id){
+  const it=TSB_LIST.find(x=>x.id===id) || TSB_LIST[0];
+  if(it._r) return it._r;
+  const d=it.k ? tsbAz(it.k) : null;
+  let text=it.t || (d && d.text) || '';
+  if(it.cut && text.indexOf(it.cut)>0) text=text.slice(0, text.indexOf(it.cut));
+  let src='', fadl='';
+  if(it.cut){ src=it.note||''; }
+  else if(d){ src=d.source||''; fadl=d.fadl||''; }
+  else if(it.fk){ const f=tsbAz(it.fk), q=f && tsbQuote(f.fadl); src=it.note||''; if(q) fadl=q+' (مسلم، برقم 408)'; }
+  const r={id:it.id, g:it.g, text:String(text).replace(/\s+/g,' ').trim(), src:String(src).replace(/\s+/g,' ').trim(), fadl:String(fadl).trim(), goal:it.goal||0};
+  if(r.text) it._r=r;
+  return r;
+}
+const tsbS=(function(){
+  let s=store.get('az_tsb', null);
+  if(!s || typeof s!=='object'){
+    const o=store.get('az_tasbih', null);
+    s={cur:'subhan', c:{}, g:{}, rec:[], day:'', today:0, total:0};
+    if(o && typeof o==='object'){
+      const id=TSB_OLD[o.dhikr|0]||'subhan';
+      s.cur=id; s.c[id]=o.count|0; if(o.goal!=null) s.g[id]=o.goal|0; s.total=o.count|0;
+    }
+  }
+  s.c=s.c||{}; s.g=s.g||{}; s.rec=Array.isArray(s.rec)?s.rec:[];
+  if(!TSB_LIST.some(x=>x.id===s.cur)) s.cur='subhan';
+  return s;
+})();
 const RING_LEN = 2*Math.PI*52;
-
+function tsbGoal(id){ id=id||tsbS.cur; return (id in tsbS.g) ? tsbS.g[id] : tsbItem(id).goal; }
+function tsbCount(id){ return tsbS.c[id||tsbS.cur]|0; }
+function saveTasbih(){ store.set('az_tsb', tsbS); }
+function tsbToday(){ const k=todayKey(); if(tsbS.day!==k){ tsbS.day=k; tsbS.today=0; } }
+function tsbGroupName(g){ const x=TSB_GROUPS.find(a=>a[0]===g); return x ? x[1] : ''; }
+/* حبّاتُ المسبحة: 33 حبّةً حول الحلقة تُضاء بالتقدّم */
+(function(){
+  const g=$('#tsb-beads'); if(!g) return; let h='';
+  for(let i=0;i<33;i++){ const a=(i/33)*Math.PI*2; h+='<circle class="tsb-bd" cx="'+(60+52*Math.cos(a)).toFixed(2)+'" cy="'+(60+52*Math.sin(a)).toFixed(2)+'" r="2.1"></circle>'; }
+  g.innerHTML=h;
+})();
 function renderChips(){
-  const c=$('#chips'); c.innerHTML='';
-  DHIKR_PRESETS.forEach((d,i)=>{
-    const b=document.createElement('button');
-    b.className='chip'+(i===tasbih.dhikr?' on':''); b.textContent=d;
-    b.onclick=()=>{ tasbih.dhikr=i; saveTasbih(); renderChips(); paintTasbih(); };
-    c.appendChild(b);
-  });
+  const c=$('#chips'); if(!c) return;
+  const ids=[tsbS.cur].concat(tsbS.rec.filter(x=>x!==tsbS.cur)).slice(0,6);
+  ['subhan','hamd','takbir','istighfar','salat','dhunnun'].forEach(x=>{ if(ids.length<6 && ids.indexOf(x)<0) ids.push(x); });
+  c.innerHTML=ids.map(id=>'<button type="button" class="chip'+(id===tsbS.cur?' on':'')+'" data-id="'+id+'" data-noi18n>'+escapeHtml(clipTxt(tsbItem(id).text,26))+'</button>').join('');
 }
-function paintTasbih(){
-  $('#t-dhikr').textContent = DHIKR_PRESETS[tasbih.dhikr];
-  $('#t-num').textContent = AR(tasbih.count);
-  $('#t-of').textContent = tasbih.goal? ('من '+AR(tasbih.goal)) : 'حُرّ';
-  const frac = tasbih.goal? Math.min(tasbih.count/tasbih.goal,1) : (tasbih.count%33)/33;
+function tsbSelect(id){
+  if(!TSB_LIST.some(x=>x.id===id)) return;
+  tsbS.cur=id; tsbS.rec=[id].concat(tsbS.rec.filter(x=>x!==id)).slice(0,8);
+  saveTasbih(); renderChips(); paintTasbih(true);
+}
+function paintTasbih(fresh){
+  const it=tsbItem(tsbS.cur), n=tsbCount(), goal=tsbGoal();
+  if(fresh!==false){
+    const t=$('#t-dhikr'); t.textContent=it.text; t.classList.toggle('long', it.text.length>70); t.classList.toggle('xlong', it.text.length>190);
+    $('#tsb-src').textContent=it.src;
+    $('#tsb-grp').textContent=tsbGroupName(it.g);
+    const fd=$('#tsb-fadl'); fd.hidden=!it.fadl; fd.open=false; $('#tsb-fadl-t').textContent=it.fadl;
+  }
+  $('#t-num').textContent=AR(n);
+  $('#t-of').textContent= goal ? ('من '+AR(goal)) : 'بلا حدّ';
+  const rnd=goal && n>=goal ? Math.floor(n/goal) : 0;
+  $('#tsb-round').textContent= rnd ? ('أتممتَ '+AR(rnd)+(rnd===1?' دورة':' دورات')) : '';
+  const per=goal||33, inRound=(n>0 && n%per===0) ? per : n%per, frac=Math.min(inRound/per,1);
   $('#ring').style.strokeDashoffset = RING_LEN*(1-frac);
-  $$('#targets button').forEach(b=> b.classList.toggle('on', +b.dataset.g===tasbih.goal));
+  const lit=Math.round(frac*33);
+  $$('#tsb-beads .tsb-bd').forEach((b,i)=> b.classList.toggle('on', i<lit));
+  $$('#targets button').forEach(b=> b.classList.toggle('on', +b.dataset.g===goal));
+  tsbToday();
+  $('#tsb-stats').textContent='اليوم '+AR(tsbS.today|0)+' · المجموع '+AR(tsbS.total|0);
 }
-function saveTasbih(){ store.set('az_tasbih', tasbih); }
-$('#tapzone').addEventListener('click', ()=>{
-  tasbih.count++;
-  if(tasbih.goal && tasbih.count%tasbih.goal===0) vibrate([20,60,20]);
-  else vibrate(8);
-  saveTasbih(); paintTasbih();
+function tsbPulse(cls){
+  const c=$('#counter'); if(!c) return;
+  c.classList.remove('tick','done');
+  requestAnimationFrame(()=> c.classList.add(cls));
+}
+function tsbTap(){
+  const id=tsbS.cur; tsbS.c[id]=tsbCount(id)+1; tsbToday(); tsbS.today=(tsbS.today|0)+1; tsbS.total=(tsbS.total|0)+1;
+  const goal=tsbGoal(), n=tsbS.c[id];
+  if(goal && n%goal===0){ vibrate([30,70,30]); tsbPulse('done'); showToast('تمّ العددُ '+AR(goal)+' — تقبّل الله منك', 2200); }
+  else { vibrate(8); tsbPulse('tick'); }
+  saveTasbih(); paintTasbih(false);
+}
+$('#tapzone').addEventListener('click', tsbTap);
+/* «اضغط في أي مكان للعدّ»: المساحةُ الفارغة في الصفحة تعدّ أيضًا، لا الأزرار ولا بطاقةُ الذكر */
+$('#tasbih-wrap').addEventListener('click', e=>{
+  if(e.target.closest('button,a,details,summary,input,select,.tsb-card,.tsb-tools,.tsb-recent')) return;
+  tsbTap();
 });
-$$('#targets button').forEach(b=> b.addEventListener('click',()=>{ tasbih.goal=+b.dataset.g; saveTasbih(); paintTasbih(); }));
-$('#t-reset').addEventListener('click', ()=>{ tasbih.count=0; saveTasbih(); paintTasbih(); vibrate(20); });
+$('#chips').addEventListener('click', e=>{ const b=e.target.closest('button[data-id]'); if(b){ vibrate(6); tsbSelect(b.dataset.id); } });
+$$('#targets button').forEach(b=> b.addEventListener('click',()=>{ tsbS.g[tsbS.cur]=+b.dataset.g; vibrate(6); saveTasbih(); paintTasbih(false); }));
+$('#t-undo').addEventListener('click', ()=>{
+  const id=tsbS.cur, n=tsbCount(id); if(!n) return;
+  tsbS.c[id]=n-1; tsbToday(); if(tsbS.today>0) tsbS.today--; if(tsbS.total>0) tsbS.total--;
+  vibrate(6); saveTasbih(); paintTasbih(false);
+});
+$('#t-reset').addEventListener('click', async ()=>{
+  const id=tsbS.cur; if(!tsbCount(id)) return;
+  if(!(await uiConfirm('تصفيرُ عدّاد هذا الذكر؟ يبقى مجموعُ اليوم والمجموعُ الكلّيّ كما هما.','صفِّر'))) return;
+  tsbS.c[id]=0; saveTasbih(); paintTasbih(false); vibrate(20);
+});
+function openTsbPicker(){
+  const L=$('#tsb-list'); if(!L) return;
+  L.innerHTML=TSB_GROUPS.map(([g,name])=>'<div class="tsb-gh">'+name+'</div>'+
+    TSB_LIST.filter(x=>x.g===g).map(x=>{ const it=tsbItem(x.id), n=tsbCount(x.id), gl=tsbGoal(x.id);
+      return '<button type="button" data-id="'+x.id+'"'+(x.id===tsbS.cur?' class="cur"':'')+'>'+
+        '<span class="tl-t" data-noi18n>'+escapeHtml(it.text)+'</span>'+
+        '<span class="tl-m"><span data-noi18n>'+escapeHtml(clipTxt(it.src,48))+'</span>'+(n?'<b>'+AR(n)+(gl?' / '+AR(gl):'')+'</b>':'')+'</span></button>'; }).join('')).join('');
+  $('#tsb-overlay').classList.add('show');
+  const cur=L.querySelector('button.cur'); if(cur) L.scrollTop=Math.max(0, cur.offsetTop-L.clientHeight/2+cur.offsetHeight/2);
+}
+function closeTsbPicker(){ $('#tsb-overlay').classList.remove('show'); }
+$('#tsb-pick').addEventListener('click', ()=>{ vibrate(6); openTsbPicker(); });
+$('#tsb-list').addEventListener('click', e=>{ const b=e.target.closest('button[data-id]'); if(!b) return; vibrate(6); closeTsbPicker(); tsbSelect(b.dataset.id); });
+$('#tsb-overlay-close').addEventListener('click', closeTsbPicker);
+$('#tsb-overlay').addEventListener('click', e=>{ if(e.target.id==='tsb-overlay') closeTsbPicker(); });
+/* «أرسِل لصديق»: نصُّ الذكر ومصدرُه ورابطٌ يفتح المسبحةَ على الذكر نفسِه */
+$('#tsb-send').addEventListener('click', ()=>{
+  const it=tsbItem(tsbS.cur); vibrate(6);
+  const text='سبِّح معي بهذا الذكر في «صلاتي»:\n'+it.text+(it.src ? '\n('+it.src+')' : '');
+  shareLinkNow({ text, url: shareUrl({go:'tasbih', d:it.id}) });
+});
+renderChips(); paintTasbih(true);
 
 /* ---------- SETTINGS bindings ---------- */
 function bindSeg(sel, key, after){
@@ -2800,6 +2927,11 @@ async function openDeepLink(q){
       setTimeout(()=>azsOpen(idx<0?0:idx), 450);
       return true;
     }
+    if(go==='tasbih'){
+      const d=q.get('d'); tab('s-tasbih'); applyTasbihMode('tasbih');
+      if(TSB_LIST.some(x=>x.id===d)) tsbSelect(d);
+      return true;
+    }
     if(go==='aya'){
       let ai=parseInt(q.get('ai'),10); const r=q.get('r')==='warsh'?'warsh':'hafs'; if(!(ai>=0)) return false;
       const to=settings.riwaya==='warsh'?'warsh':'hafs';
@@ -3912,7 +4044,7 @@ function renderFiqh(){
   if(!list.some(o=>o.i===__fqCur)) __fqCur=list[0].i;   // الباب الحالي خارج القسم
   const cur=F[__fqCur];
   const sunna=(__fqCat==='sira'||__fqCat==='hadith');
-  qzSub(sunna ? 'سيرة النبيّ ﷺ وأحاديثه الصحيحة' : 'كيف أتوضّأ · أصلّي · أغتسل · أصوم');
+  if(box.style.display!=='none') qzSub(sunna ? 'سيرة النبيّ ﷺ وأحاديثه الصحيحة' : 'كيف أتوضّأ · أصلّي · أغتسل · أصوم');   // لا يكتب فوق عنوان المسبحة أو الاختبار إن انتهى التحميلُ وهما ظاهران
   const dd=(id,lbl,nm,ic)=>'<button class="listen-cat" id="'+id+'" type="button" aria-haspopup="listbox">'+
     '<span class="lc-ic">'+ic+'</span><span class="lc-tx"><span class="lc-lbl">'+lbl+'</span>'+
     '<span class="lc-nm">'+escapeHtml(nm)+'</span></span><span class="chev">▾</span></button>';

@@ -38,7 +38,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>صلاتي</title>
-<link rel="stylesheet" href="app.css?v=46eda0e0">
+<link rel="stylesheet" href="app.css?v=e78e3ad9">
 </head>
 <body>
 <div class="sb-scrim" aria-hidden="true"></div>
@@ -322,6 +322,16 @@
   </div>
 </div>
 
+<div class="sura-overlay" id="tsb-overlay">
+  <div class="sura-sheet">
+    <div class="sura-sheet-head">
+      <span>اختر الذكر</span>
+      <button id="tsb-overlay-close" aria-label="إغلاق"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sura-list tsb-list" id="tsb-list"></div>
+  </div>
+</div>
+
 <div class="sura-overlay" id="city-overlay">
   <div class="sura-sheet">
     <div class="sura-sheet-head">
@@ -490,28 +500,46 @@
     <button data-t="quiz"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M9.1 9a3 3 0 1 1 4 2.8c-.8.3-1.1 1-1.1 1.7v.5"/><path d="M12 17.5h.01"/><circle cx="12" cy="12" r="9"/></svg>الثقافة</button>
   </div>
   <div class="tasbih-wrap" id="tasbih-wrap" style="display:none">
-    <div class="chips" id="chips"></div>
+    <div class="tsb-card" id="tsb-card">
+      <div class="tsb-top">
+        <button class="tsb-pick" id="tsb-pick" type="button" aria-haspopup="listbox"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>اختر الذكر</span></button>
+        <span class="tsb-grp" id="tsb-grp" data-noi18n></span>
+        <button class="tsb-send" id="tsb-send" type="button"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg><span>أرسِل لصديق</span></button>
+      </div>
+      <i class="tsb-orn"></i>
+      <div class="tsb-txt" id="t-dhikr" lang="ar" data-noi18n>سبحان الله</div>
+      <i class="tsb-orn"></i>
+      <div class="tsb-src" id="tsb-src" data-noi18n></div>
+      <details class="tsb-fadl" id="tsb-fadl" hidden><summary>فضله</summary><div id="tsb-fadl-t" data-noi18n></div></details>
+    </div>
+    <div class="tsb-recent" id="chips" aria-label="آخر ما سبّحتَ به"></div>
     <div class="counter" id="counter">
-      <svg viewBox="0 0 120 120">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="tsb-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9C979"/><stop offset="1" stop-color="#B8892E"/></linearGradient></defs>
         <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
         <circle class="ring-fg" id="ring" cx="60" cy="60" r="52"
           stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+        <g id="tsb-beads"></g>
       </svg>
       <div class="mid">
-        <div class="dhikr" id="t-dhikr">سبحان الله</div>
         <div class="num" id="t-num">0</div>
         <div class="of" id="t-of">من 33</div>
+        <div class="tsb-round" id="tsb-round"></div>
       </div>
-      <div class="tapzone" id="tapzone"></div>
+      <button class="tapzone" id="tapzone" type="button" aria-label="سبِّح: اضغط للعدّ"></button>
     </div>
-    <div class="tap-hint">دورة كاملة تهتزّ تنبيهاً</div>
-    <div class="targets" id="targets" role="group" aria-label="عدد التسبيح">
-      <button data-g="33">33</button>
-      <button data-g="99">99</button>
-      <button data-g="100">100</button>
-      <button data-g="0" aria-label="بلا حدّ">∞</button>
+    <div class="tsb-tools">
+      <button class="tsb-undo" id="t-undo" type="button" aria-label="أنقِص واحدًا">−1</button>
+      <div class="targets" id="targets" role="group" aria-label="عدد التسبيح">
+        <button data-g="33">33</button>
+        <button data-g="99">99</button>
+        <button data-g="100">100</button>
+        <button data-g="0" aria-label="بلا حدّ">∞</button>
+      </div>
+      <button class="tsb-undo tsb-rst" id="t-reset" type="button" aria-label="تصفير العدّاد"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/></svg></button>
     </div>
-    <button class="reset" id="t-reset">تصفير العدّاد</button>
+    <div class="tsb-stats" id="tsb-stats"></div>
+    <div class="tap-hint">اضغط على الدائرة أو في أي مكان فارغ للعدّ · تمامُ العدد يهتزّ تنبيهًا</div>
   </div>
   <div class="quiz-body" id="quiz-body" style="display:none"></div>
   <div class="fiqh-body" id="fiqh-body"></div>
@@ -751,6 +779,6 @@
 <script src="adhan.min.js"></script>
 <script src="ma-habous.js"></script>
 <script src="ma-border.js"></script>
-<script src="app.js?v=a7df4d63"></script>
+<script src="app.js?v=286676fa"></script>
 </body>
 </html>

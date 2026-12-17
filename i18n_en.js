@@ -703,6 +703,7 @@ add([[`الأحاديث القدسية الصحيحة`,`Authentic Hadith Qudsi`]
 [`فتحُه في المتصفّح`,`Open it in the browser`],
 [`دورة كاملة تهتزّ تنبيهاً`,`A full round makes the device vibrate to alert you`],
 [`تصفير العدّاد`,`Reset the counter`],
+[`اختر الذكر`,`Choose the dhikr`],[`أرسِل لصديق`,`Send to a friend`],[`فضله`,`Its virtue`],[`بلا حدّ`,`No limit`],[`اضغط على الدائرة أو في أي مكان فارغ للعدّ · تمامُ العدد يهتزّ تنبيهًا`,`Tap the circle or any empty space to count · the phone vibrates when the number is complete`],[`التسبيح والتحميد والتهليل`,`Tasbih, tahmid and tahlil`],[`الاستغفار`,`Seeking forgiveness`],[`الصلاة على النبيّ ﷺ`,`Prayers upon the Prophet ﷺ`],[`أذكارٌ وأدعية`,`Adhkar and supplications`],[`أنقِص واحدًا`,`Subtract one`],[`سبِّح: اضغط للعدّ`,`Tasbih: tap to count`],[`آخر ما سبّحتَ به`,`Your recent adhkar`],[`صفِّر`,`Reset`],[`تصفيرُ عدّاد هذا الذكر؟ يبقى مجموعُ اليوم والمجموعُ الكلّيّ كما هما.`,`Reset the counter for this dhikr? Today’s total and the overall total stay as they are.`],
 [`افتح قائمة المتصفّح ثمّ اختر`,`Open the browser menu then choose`],
 [`«تثبيت»`,`“Install”`],
 [`أو اضغط أيقونة التثبيت في شريط العنوان.`,`or tap the install icon in the address bar.`],
