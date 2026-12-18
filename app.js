@@ -1330,7 +1330,7 @@ if(powerStopToggle){
   powerStopToggle.addEventListener('change', ()=>{
     settings.adhanPowerStop = powerStopToggle.checked; saveSettings(); vibrate(6);
     try{ scheduleNativeNotifs(); }catch(e){}
-    showToast(settings.adhanPowerStop ? 'سيُوقَف الأذانُ بضغط زرّ القفل ✓' : 'زرُّ القفل لا يوقف الأذان', 3200);
+    showToast(settings.adhanPowerStop ? 'سيُوقَف الأذانُ بالضغط مرّتين على زرّ القفل ✓' : 'زرُّ القفل لا يوقف الأذان', 3200);
   });
 }
 

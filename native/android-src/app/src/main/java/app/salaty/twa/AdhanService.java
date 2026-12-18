@@ -156,7 +156,7 @@ public class AdhanService extends Service {
     PendingIntent piStop = PendingIntent.getBroadcast(this, 2, stop, f);
 
     String title = name.isEmpty() ? "الأذان" : ("حان وقتُ صلاة " + name);
-    String body  = (fajr ? "الصلاةُ خيرٌ من النوم" : "حيَّ على الصلاة · حيَّ على الفلاح") + (volStop() ? " — اضغط «خفض الصوت» للإيقاف" : (powerStop() ? " — اضغط زرّ القفل للإيقاف" : ""));
+    String body  = (fajr ? "الصلاةُ خيرٌ من النوم" : "حيَّ على الصلاة · حيَّ على الفلاح") + (volStop() ? " — اضغط «خفض الصوت» للإيقاف" : (powerStop() ? " — اضغط زرّ القفل مرّتين للإيقاف" : ""));
 
     Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
         ? new Notification.Builder(this, CHANNEL)
@@ -332,22 +332,13 @@ public class AdhanService extends Service {
 
   private void startScreenLog() {
     try {
-      startedAt = android.os.SystemClock.elapsedRealtime(); lastOnAt = startedAt;
-      try { PowerManager pm0 = (PowerManager) getSystemService(Context.POWER_SERVICE); offAtStart = pm0 != null && !pm0.isInteractive(); } catch (Exception ignored) { offAtStart = false; }
-      holdScreen();
+      startedAt = android.os.SystemClock.elapsedRealtime(); lastFlipAt = 0;
       screenRx = new android.content.BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
           boolean on = Intent.ACTION_SCREEN_ON.equals(i.getAction());
           log(AdhanService.this, "screen " + (on ? "on" : "off"));
           long now = android.os.SystemClock.elapsedRealtime();
-          if (on) {
-            lastOnAt = now;
-            // 2.0.156: إضاءةُ الشاشة لا تُوقف الأذانَ أبدًا. كانت أوّلُ إضاءةٍ (والشاشةُ مطفأةٌ عند البدء) تُعدّ ضغطةَ زرّ،
-            // فقطعت أذانَ العصر على شاومي بإضاءةٍ لم يضغطها فريد (سجلّ 18 ديسمبر: screen on ثم power-stop on).
-            // الإيقافُ بزرّ القفل الآن بانطفاء الشاشة وحدَه، وقفلُ الشاشة الخافتة يُبقيها مضيئةً بعد أوّل إضاءة.
-            firstOnSeen = true;
-          }
-          else if (powerPressed(now)) { log(AdhanService.this, "power-stop"); stopEverything(); return; }
+          if (doublePress(now)) { log(AdhanService.this, "power-stop x2"); stopEverything(); return; }
           try { if (player != null && prepared && !player.isPlaying()) player.start(); if (player != null) player.setVolume(1f, 1f); } catch (Exception ignored) {}
         }
       };
@@ -357,37 +348,26 @@ public class AdhanService extends Service {
     } catch (Exception ignored) { screenRx = null; }
   }
 
-  /* ===== إيقافُ الأذان بزرّ القفل/التشغيل (طلبُ فريد، 16 ديسمبر 2026؛ 2.0.151) =====
-     أندرويد لا يُبلغ التطبيقاتِ بضغطة زرّ التشغيل نفسِها، وإنّما بانطفاء الشاشة (ACTION_SCREEN_OFF)؛ وتنطفئ الشاشةُ أيضًا
-     وحدَها بانتهاء مهلتها. فنفعل كتطبيقات المنبّه: أثناء الأذان نُبقي الشاشةَ من الانطفاء الذاتيّ (قفلُ شاشةٍ خافتة،
-     لا يُضيئها إن كانت مطفأة)، فيكون انطفاؤها حينئذٍ بيد المستخدم = إيقاف. وإن لم يُمنَح القفلُ احتطنا بالوقت:
-     لا يُعدّ انطفاءً بالزرّ ما جاء بعد مهلة الشاشة من آخر إضاءة. ويُهمَل أوّلُ ثانيتين من الأذان.
-     وإن كانت الشاشةُ مطفأةً حين بدأ الأذان فإضاءتُها لا تُوقفه (2.0.156): ضغطةٌ أولى تُضيئها، وضغطةٌ ثانيةٌ تُطفئها فتُوقفه.
-     خيارٌ في الإعدادات (مفعَّلٌ افتراضيًّا). لم يُجرَّب على هاتف. */
+  /* ===== إيقافُ الأذان بضغطتين على زرّ القفل (أمرُ فريد، 18 ديسمبر 2026؛ 2.0.157) =====
+     أندرويد لا يُبلغ التطبيقاتِ بضغطة زرّ التشغيل نفسِها، وإنّما بانطفاء الشاشة وإضاءتها. والشاشةُ تنطفئ وحدَها
+     بانتهاء مهلتها، وتُضيئها أشياءُ غيرُ الزرّ (إشعار، رفعُ الهاتف) — فتغيُّرٌ واحدٌ لا يُوقف الأذانَ أبدًا (كان ذلك
+     يقطعه على شاومي في 2.0.151–2.0.156). يُوقَف فقط بتغيُّرَين متتاليين في أقلَّ من 3 ثوانٍ (ضغطتان على الزرّ:
+     إطفاءٌ ثم إضاءة، أو العكس)، ويُهمَل أوّلُ ثانيتين من الأذان. لا قفلَ للشاشة بعد اليوم.
+     خيارٌ في صفحة الأذان (مفعَّلٌ افتراضيًّا). لم يُجرَّب على هاتف. */
+  private static final long DOUBLE_MS = 3000;
   private PowerManager.WakeLock screenLock;
-  private long startedAt = 0, lastOnAt = 0;
-  private boolean offAtStart = false, firstOnSeen = false;
+  private long startedAt = 0, lastFlipAt = 0;
   private boolean powerStop() {
     try { return AdhanScheduler.prefs(this).getBoolean("power_stop", true); } catch (Exception e) { return true; }
   }
-  @SuppressWarnings("deprecation")
-  private void holdScreen() {
-    if (!powerStop()) return;
-    try {
-      PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-      if (pm == null) return;
-      screenLock = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "salaty:adhan-screen");
-      screenLock.setReferenceCounted(false);
-      screenLock.acquire(MAX_MS);
-    } catch (Exception e) { screenLock = null; log(this, "screen-lock-fail"); }
-  }
-  private boolean powerPressed(long now) {
+  private boolean doublePress(long now) {
+    long prev = lastFlipAt;
+    lastFlipAt = now;
     if (!powerStop() || !playing) return false;
-    if (now - startedAt < 2000) return false;
-    if (screenLock != null && screenLock.isHeld()) return true;
-    int to = 30000;
-    try { to = android.provider.Settings.System.getInt(getContentResolver(), android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 30000); } catch (Exception ignored) {}
-    return now - lastOnAt < Math.max(5000, to - 1500);
+    if (prev <= 0 || prev - startedAt < 2000) return false;
+    if (now - prev > DOUBLE_MS) return false;
+    lastFlipAt = 0;
+    return true;
   }
 
   private void acquireWake() {
