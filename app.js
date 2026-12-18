@@ -427,15 +427,87 @@ function renderArticle(id){
     });
     return;
   }
-  wrap.innerHTML='<div class="fq-card az-fadl">'+window[a.g].map(fqBlock).join('')+
+  wrap.classList.toggle('wa-page', id==='wasaya');
+  wrap.innerHTML=(id==='wasaya'? wasayaHeadHtml(meta, a) : '')+
+    '<div class="fq-card az-fadl">'+window[a.g].map(fqBlock).join('')+
     '<div class="fq-share"><button class="share-btn" id="art-share-btn">'+SHARE_IC+'شارِك هذه الصفحة</button></div>'+
     '</div>';
   waPdfBtns(wrap, meta.title, a.file);
+  if(id==='wasaya') wasayaDecor(wrap);
   const sb=$('#art-share-btn');
   if(sb) sb.addEventListener('click', ()=>{
     vibrate(6);
     openShareSheet(()=> cardShotHTML('#az-list .fq-card'), meta.title, a.sub, a.file);
   });
+}
+
+/* «وصايا النبي ﷺ» بطراز المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026): بطاقةُ تعريفٍ بأرقامٍ تُحسب من الملفّ نفسِه،
+   ووصيّةُ اليوم، وفهرسٌ بالوصايا، ورقمٌ لكلّ وصيّة، و«عملتُ بها اليوم» على الجهاز وحدَه (az_wasaya).
+   العرضُ وحدَه تغيّر: نصُّ الوصيّة ومعناها ومصدرُها تُرسَم بـfqBlock كما كانت، حرفًا بحرف. */
+const WA_KEY='az_wasaya';
+function waList(){ return (window.WASAYA||[]).filter(b=>b.k==='wasiyya'); }
+function waDone(){ const v=store.get(WA_KEY,null); return (v && v.d===todayKey() && Array.isArray(v.t))? v.t : []; }
+function waDayIdx(n){ const d=new Date(); const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); return n? day % n : 0; }
+const WA_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.3 4.9 5.2.7-3.8 3.6.9 5.2L12 15l-4.6 2.4.9-5.2-3.8-3.6 5.2-.7z"/></svg>';
+const WA_OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+function wasayaHeadHtml(meta, a){
+  const W=waList(), n=W.length;
+  const sah=W.filter(b=>/البخاري|مسلم/.test(b.s||'')).length;
+  const sun=W.filter(b=>!/البخاري|مسلم/.test(b.s||'') && /الترمذي|أبو داود|النسائي|ابن ماجه/.test(b.s||'')).length;
+  const done=waDone(), today=W[waDayIdx(n)];
+  return '<div class="qz-hero wa-hero">'+
+      '<div class="qz-hero-t">'+escapeHtml(meta.title)+'</div>'+
+      '<div class="qz-hero-d">'+escapeHtml(a.sub)+'</div>'+
+      '<div class="qz-kpis">'+
+        '<div><b>'+AR(n)+'</b><span>وصيّة</span></div>'+
+        '<div><b>'+AR(sah)+'</b><span>في الصحيحين</span></div>'+
+        '<div><b>'+AR(sun)+'</b><span>في السنن</span></div>'+
+        '<div><b id="wa-done-n">'+AR(done.length)+'</b><span>عملتَ بها اليوم</span></div>'+
+      '</div>'+
+      (today? '<button type="button" class="wa-today" data-wa="'+waDayIdx(n)+'"><span class="wa-today-ic">'+WA_IC+'</span>'+
+        '<span class="wa-today-tx"><small>وصيّةُ اليوم</small><b>'+escapeHtml(today.t)+'</b></span><span class="wa-today-go" aria-hidden="true">‹</span></button>' : '')+
+    '</div>'+
+    '<div class="qz-sec">الوصايا</div>'+
+    '<div class="wa-idx">'+W.map((b,i)=>'<button type="button" data-wa="'+i+'" class="'+(done.includes(b.t)?'done':'')+'">'+
+      '<span class="wa-in">'+AR(i+1)+'</span><span class="wa-it">'+escapeHtml(b.t)+'</span><span class="wa-ik">'+WA_OK+'</span></button>').join('')+'</div>'+
+    '<div class="qz-sec">نصُّها ومعناها ومصدرُها</div>';
+}
+function wasayaPaint(wrap){
+  const W=waList(), done=waDone();
+  wrap.querySelectorAll('.wa-idx button').forEach(b=>{ const w=W[+b.dataset.wa]; b.classList.toggle('done', !!w && done.includes(w.t)); });
+  wrap.querySelectorAll('.wa-i').forEach((el,i)=>{ const w=W[i]; const on=!!w && done.includes(w.t);
+    el.classList.toggle('done', on); const b=el.querySelector('.wa-do'); if(b){ b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false');
+      b.lastChild.textContent= on? 'عملتُ بها اليوم' : 'سأعمل بها اليوم'; } });
+  const k=wrap.querySelector('#wa-done-n'); if(k) k.textContent=AR(done.length);
+}
+function wasayaGo(wrap, i){
+  const el=wrap.querySelectorAll('.wa-i')[i]; if(!el) return;
+  vibrate(5);
+  try{ el.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){ el.scrollIntoView(); }
+  el.classList.remove('wa-flash'); void 0; requestAnimationFrame(()=> el.classList.add('wa-flash'));
+  setTimeout(()=> el.classList.remove('wa-flash'), 1900);
+}
+function wasayaDecor(wrap){
+  const W=waList(), today=waDayIdx(W.length);
+  wrap.querySelectorAll('.wa-i').forEach((el,i)=>{
+    const w=W[i]; if(!w) return;
+    el.id='wa-'+(i+1);
+    const num=document.createElement('div'); num.className='wa-num'; num.setAttribute('aria-hidden','true');
+    num.innerHTML='<span>'+AR(i+1)+'</span>'+(i===today? '<em>وصيّةُ اليوم</em>' : '');
+    el.insertBefore(num, el.firstChild);
+    if(i===today) el.classList.add('today');
+    const row=el.querySelector('.wa-pdf-row');
+    if(row){ const b=document.createElement('button'); b.type='button'; b.className='share-btn wa-do';
+      b.innerHTML=WA_OK+'<span></span>';
+      b.addEventListener('click', e=>{ e.stopPropagation();
+        let t=waDone().slice(); const k=t.indexOf(w.t);
+        if(k>=0) t.splice(k,1); else { t.push(w.t); vibrate([8,40,8]); }
+        store.set(WA_KEY, {d:todayKey(), t}); wasayaPaint(wrap);
+        if(k<0) showToast('بارك الله فيك — عملتَ اليوم بـ'+AR(t.length)+' من '+AR(W.length)+' وصيّة', 2600); });
+      row.insertBefore(b, row.firstChild); }
+  });
+  wrap.querySelectorAll('[data-wa]').forEach(b=> b.addEventListener('click', ()=> wasayaGo(wrap, +b.dataset.wa)));
+  wasayaPaint(wrap);
 }
 
 /* الأذكارُ تُرسَم حين تظهر صفحتُها فقط (14 ديسمبر 2026، «جدّ سريع»): التطبيقُ يُفتح على صفحة الأذان، وكانت قائمةُ الأذكار
@@ -450,6 +522,7 @@ function renderAzkar(){
   __azDirty=false;
   if(ARTICLES[currentTab]) return renderArticle(currentTab);
   { const sec=$('#s-azkar'); if(sec) sec.classList.remove('az-solo'); }
+  { const w=$('#az-list'); if(w) w.classList.remove('wa-page'); }
   $('.progressbar').style.display=''; $('.progresslabel').style.display='';
   { const r=$('#azs-row'); if(r){ r.style.display=''; const tg=$('#azs-toggle'); if(tg) tg.checked=!!settings.azSlide; } }
   const list = azkarList(currentTab);
@@ -2479,7 +2552,7 @@ function waPdfBtns(box, pageTitle, fname){
     const b=document.createElement('button'); b.type='button'; b.className='share-btn wa-pdf';
     b.innerHTML=PDF_IC+'PDF هذا الموضوع';
     b.addEventListener('click', e=>{ e.stopPropagation(); vibrate(6);
-      const c=w.cloneNode(true); c.querySelectorAll('.wa-pdf').forEach(x=>x.remove());
+      const c=w.cloneNode(true); c.querySelectorAll('.wa-pdf, .wa-do, .wa-num em').forEach(x=>x.remove()); c.classList.remove('today','done','wa-flash');
       const t=((w.querySelector('.wa-t')||{}).textContent||'').trim();
       sharePdfShot('<div class="fq-card">'+c.outerHTML+'</div>', t||pageTitle, t?pageTitle:null, (fname||'salaty')+'-'+(idx+1)); });
     const row=document.createElement('div'); row.className='wa-pdf-row'; row.appendChild(b); w.appendChild(row);
@@ -2842,7 +2915,8 @@ async function printShot(innerHTML, title, sub){
 function cardShotHTML(sel){
   const src=document.querySelector(sel); if(!src) return '';
   const c=src.cloneNode(true);
-  c.querySelectorAll('.fq-share, .share-btn, .wa-pdf-row, .info-btn, .dhikr-play, .tick').forEach(x=> x.remove());
+  c.querySelectorAll('.fq-share, .share-btn, .wa-pdf-row, .info-btn, .dhikr-play, .tick, .wa-num em').forEach(x=> x.remove());
+  c.querySelectorAll('.wa-i').forEach(x=> x.classList.remove('today','done','wa-flash'));
   c.classList.remove('az-fadl');
   return c.outerHTML;
 }
