@@ -4218,36 +4218,56 @@ function renderFiqh(){
   const cur=F[__fqCur];
   const sunna=(__fqCat==='sira'||__fqCat==='hadith');
   if(box.style.display!=='none') qzSub(sunna ? 'سيرة النبيّ ﷺ وأحاديثه الصحيحة' : 'كيف أتوضّأ · أصلّي · أغتسل · أصوم');   // لا يكتب فوق عنوان المسبحة أو الاختبار إن انتهى التحميلُ وهما ظاهران
-  const dd=(id,lbl,nm,ic)=>'<button class="listen-cat" id="'+id+'" type="button" aria-haspopup="listbox">'+
-    '<span class="lc-ic">'+ic+'</span><span class="lc-tx"><span class="lc-lbl">'+lbl+'</span>'+
-    '<span class="lc-nm">'+escapeHtml(nm)+'</span></span><span class="chev">▾</span></button>';
+  /* طرازُ المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026): ترويسةٌ خضراءُ بأرقامٍ ذهبيّة، وشبكةُ الأقسام، وفهرسُ الأبواب، والسابقُ/التالي — والنصوصُ نفسُها لم تتغيّر */
+  const pos=list.findIndex(o=>o.i===__fqCur);
+  const prev=list[pos-1], next=list[pos+1];
+  const navBtn=(o,dir)=> o ? '<button type="button" class="fq-nb '+dir+'" data-fq="'+o.i+'"><small>'+(dir==='prev'?'البابُ السابق':'البابُ التالي')+'</small><b>'+escapeHtml(o.x.t)+'</b></button>' : '<span></span>';
   box.innerHTML =
+    '<div class="fq-top">'+
+      '<div class="qz-hero fq-hero">'+
+        '<div class="qz-hero-t">'+escapeHtml(catObj.name)+'</div>'+
+        '<div class="qz-hero-d">'+(sunna ? 'سيرة النبيّ ﷺ وأحاديثه الصحيحة' : 'كيف أتوضّأ · أصلّي · أغتسل · أصوم')+'</div>'+
+        '<div class="qz-kpis">'+
+          '<div><b>'+AR(list.length)+'</b><span>أبواب القسم</span></div>'+
+          '<div><b>'+AR(pos+1)+'/'+AR(list.length)+'</b><span>البابُ الحاليّ</span></div>'+
+          '<div><b>'+AR(F.length)+'</b><span>كلُّ الأبواب</span></div>'+
+          '<div><b>'+AR(CATS.length)+'</b><span>الأقسام</span></div>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
     (sunna ? '' :
     '<div class="fq-disc">هذه الصفحة عرضٌ تعليميّ مبسّط: يُذكر فيها <b>المتّفق عليه</b> بين الأئمّة الأربعة، ويُنبَّه على <b>مواضع الخلاف</b> صراحةً. وهي لا تُغني عن سؤال أهل العلم.</div>')+
-    dd('fq-cat-btn','التصنيف',catObj.name,list[0].x.ic)+
-    dd('fq-top-btn','الباب ('+AR(list.length)+')',cur.t,cur.ic)+
+    '<div class="fq-top">'+
+      '<div class="qz-sec">الأقسام</div>'+
+      '<div class="qz-grid fq-cats">'+CATS.map(c=>{
+        const fx=F.find(x=>x.cat===c.id), n=F.filter(x=>x.cat===c.id).length;
+        return '<button type="button" data-cat="'+c.id+'" class="'+(c.id===__fqCat?'on':'')+'"'+(c.id===__fqCat?' aria-current="true"':'')+'>'+
+          '<span class="qz-gi">'+(fx?fx.ic:'')+'</span><span class="qz-gt"><span class="qz-gn">'+escapeHtml(c.name)+'</span>'+
+          '<span class="qz-gc">'+(n===1?'بابٌ واحد':n===2?'بابان':AR(n)+' '+(n<=10?'أبواب':'بابًا'))+'</span></span></button>';
+      }).join('')+'</div>'+
+      '<div class="qz-sec">أبوابُ «'+escapeHtml(catObj.name)+'»</div>'+
+      '<div class="wa-idx fq-idx">'+list.map((o,k)=>'<button type="button" data-fq="'+o.i+'" class="'+(o.i===__fqCur?'on':'')+'"'+(o.i===__fqCur?' aria-current="true"':'')+'>'+
+        '<span class="wa-in">'+AR(k+1)+'</span><span class="wa-it">'+escapeHtml(o.x.t)+'</span></button>').join('')+'</div>'+
+    '</div>'+
     '<div class="fq-card">'+
       '<div class="fq-h">'+cur.ic+' <b>'+escapeHtml(cur.t)+'</b></div>'+
       '<div class="fq-sub">'+escapeHtml(cur.sub||'')+'</div>'+
       cur.blocks.map(fqBlock).join('')+
       fqSrcBlock(cur.id, cur.cat)+
       '<div class="fq-share"><button class="share-btn" id="fq-share-btn">'+SHARE_IC+'شارِك هذا الباب</button></div>'+
-    '</div>';
+    '</div>'+
+    ((prev||next) ? '<div class="fq-nav">'+navBtn(prev,'prev')+navBtn(next,'next')+'</div>' : '');
   waPdfBtns(box.querySelector('.fq-card'), cur.t, 'salaty-fiqh');
-  $('#fq-cat-btn').addEventListener('click', ()=>{
-    vibrate(6);
-    openLabelOverlay(CATS.map(c=>({id:c.id,label:c.name})), __fqCat, id=>{
-      closeSuraOverlay(); __fqCat=id; __fqCur=F.findIndex(x=>x.cat===id); renderFiqh();
-      window.scrollTo({top:0, behavior:'smooth'});
-    }, 'اختر القسم');
-  });
-  $('#fq-top-btn').addEventListener('click', ()=>{
-    vibrate(6);
-    openLabelOverlay(list.map(o=>({id:String(o.i),label:o.x.t})), String(__fqCur), id=>{
-      closeSuraOverlay(); __fqCur=parseInt(id); renderFiqh();
-      window.scrollTo({top:0, behavior:'smooth'});
-    }, 'اختر الباب — '+catObj.name);
-  });
+  const goCard=()=>{ const c=box.querySelector('.fq-card'); if(c){ const y=c.getBoundingClientRect().top+window.scrollY-70; window.scrollTo({top:Math.max(0,y), behavior:'smooth'}); } };
+  box.querySelectorAll('.fq-cats button').forEach(bt=> bt.addEventListener('click', ()=>{
+    const id=bt.dataset.cat; if(id===__fqCat) return;
+    vibrate(6); __fqCat=id; __fqCur=F.findIndex(x=>x.cat===id); renderFiqh();
+  }));
+  box.querySelectorAll('[data-fq]').forEach(bt=> bt.addEventListener('click', ()=>{
+    const i=parseInt(bt.dataset.fq); vibrate(6);
+    if(i!==__fqCur){ __fqCur=i; renderFiqh(); }
+    goCard();
+  }));
   const sb=$('#fq-share-btn');
   if(sb) sb.addEventListener('click', ()=>{
     vibrate(6);

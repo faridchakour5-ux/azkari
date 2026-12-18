@@ -214,6 +214,41 @@ html[data-bg="dark"] .tl-ov::after{background-color:#D9B15C; opacity:.09; mix-bl
 .rv-pick{width:100%; border:1px solid var(--line); background:var(--bg); color:var(--text); font:inherit; font-size:15px; padding:10px 12px; border-radius:12px; display:flex; justify-content:space-between;}
 .rv-rng{display:flex; gap:8px; margin-top:8px;} .rv-rng label{flex:1; font-size:12.5px; color:var(--text-2);}
 .rv-rng input{width:100%; border:1px solid var(--line); background:var(--bg); color:var(--text); font:inherit; font-size:16px; padding:9px 10px; border-radius:12px; direction:ltr; text-align:center;}
+/* ===== طرازُ المسبحة والاختبار لكلّ أدوات المسلم (طلبُ فريد، 18 ديسمبر 2026): بطاقاتٌ بزوايا 20، وعناوينُ بشرطةٍ ذهبيّة، وأرقامٌ ذهبيّة، وترويسةٌ خضراء ===== */
+.tl-card{border-radius:20px; padding:16px 15px;}
+.tl-card h3{display:flex; align-items:center; gap:8px; color:var(--rd-ink,var(--accent)); font-size:15.5px;}
+.tl-card h3::before{content:''; flex:0 0 auto; width:16px; height:3px; border-radius:2px; background:#D9B15C;}
+.tl-tile{border-radius:20px; transition:transform .15s ease;}
+.tl-tile .ic{background:var(--accent-bg); color:var(--rd-bar,var(--accent));}
+.tl-tile b{color:var(--rd-ink,var(--text));}
+.tl-badge{background:linear-gradient(160deg,#C9A14E,#A8741A);}
+.tl-date{position:relative; overflow:hidden; border:0; border-radius:20px; padding:16px 14px; color:#fff; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:var(--shadow-1), inset 0 -2px 0 #D9B15C;}
+.tl-date .hj{color:#E8C77A;} .tl-date .gr{color:rgba(255,255,255,.85);} .tl-date .ev{color:#fff;}
+.tl-btn{border-radius:16px; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:inset 0 -2px 0 #D9B15C; transition:transform .15s ease;}
+.tl-btn:active,.tl-chips button:active{transform:scale(.98);}
+.tl-btn.alt{background:var(--card); color:var(--rd-bar,var(--accent)); box-shadow:var(--shadow-1);}
+.tl-chips button.on,.cal-c.sel{background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); border-color:transparent; color:#fff; box-shadow:inset 0 -2px 0 #D9B15C;}
+.rl-day{display:flex; align-items:center; gap:8px; color:var(--rd-ink,var(--text-2)); font-size:13.5px;}
+.rl-day::before{content:''; width:16px; height:3px; border-radius:2px; background:#D9B15C;}
+.rl-i,.pt-stat div,.dy-ring,.tl-fri{border-radius:18px;}
+.rl-i .tm,.pt-stat b,.fs-i .d b,.tl-date .hj{color:var(--rd-gold,var(--c-repeat));}
+.tl-date .hj{color:#E8C77A;}
+/* «وقتي»: ترويسةٌ خضراءُ فيها أرقامٌ ذهبيّة */
+.us-hero{background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); border-radius:20px; box-shadow:var(--shadow-1), inset 0 -2px 0 #D9B15C; padding:18px 16px 16px;}
+.us-hero:after{background:url(icons/drawer-zellige.webp) no-repeat center/contain; border-radius:0; width:170px; height:170px; top:-55px; inset-inline-end:-35px; opacity:.55;}
+html[lang="ar"] .us-hero:after{transform:scaleX(-1);}
+.us-hero > *{position:relative; z-index:1;}
+.us-hero .big .n{color:#E8C77A;}
+.us-hero .us-kpis{grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:14px 0 0;}
+.us-hero .us-kpis div{background:rgba(255,255,255,.1); border:0; box-shadow:none; border-radius:14px; color:rgba(255,255,255,.85); font-size:11px; padding:9px 3px 8px; line-height:1.4;}
+.us-hero .us-kpis b{white-space:normal;} .us-hero .us-kpis .n{color:#E8C77A; font-size:18px;} .us-hero .us-kpis u{color:rgba(255,255,255,.8); font-size:10.5px; margin-inline:1px 2px;}
+.us-kpis .n,.us-kpis > div > b.n{color:var(--rd-gold,var(--c-repeat));}
+.us-kpis div{border-radius:16px;}
+.us-bar.today i{background:linear-gradient(180deg,#0E6B52,#063D30); box-shadow:inset 0 -2px 0 #D9B15C;}
+.us-bar.today span{color:var(--rd-ink,var(--text)); font-weight:800;}
+.us-split i{background:linear-gradient(90deg,#0E6B52,#0A5441);}
+@media (max-width:360px){ .us-hero .us-kpis .n{font-size:16px;} .us-hero .us-kpis div{font-size:10.5px;} }
+@media (prefers-reduced-motion: reduce){ .tl-tile,.tl-btn{transition:none;} }
 `;
 document.head.appendChild(css);
 
@@ -641,15 +676,17 @@ function usageCalc(){
   for(let i=6;i>=0;i--){ const d=addDays(now,-i), k=lk(d); w+=sec(k,0); wl+=sec(k,1); bars.push({k,m:usMin(sec(k,0)),d,t:i===0}); }
   Object.keys(D).forEach(k=>{ const dd=new Date(k+'T12:00:00'); if(dd.getMonth()===now.getMonth() && dd.getFullYear()===now.getFullYear()){ m+=sec(k,0); ml+=sec(k,1); if(sec(k,0)>0) mDays++; } });
   const td=sec(tk,0), tdl=sec(tk,1);
+  /* أيّامٌ متتالية فتحتَ فيها التطبيق (اليومُ لا يقطعها إن لم يبدأ بعد) */
+  let streak=0; for(let i=(td>0?0:1); i<400; i++){ if(sec(lk(addDays(now,-i)),0)>0) streak++; else break; }
   const mx=Math.max(1,...bars.map(b=>b.m));
   const avg=mDays?Math.round(usMin(m)/mDays):0;
   const totM=usMin(m), lisM=usMin(ml), pct=totM?Math.min(100,Math.round(lisM*100/totM)):0;
-  return { td, tdl, w, totM, avg, bars, mx, pct };
+  return { td, tdl, w, totM, avg, bars, mx, pct, streak };
 }
 function usageKpiHtml(c){
-  const { td, tdl, w, totM, avg }=c;
-  return '<div class="us-hero"><small>اليوم</small><div class="big">'+usUnit(usMin(td)).join('')+'</div><small><span>استماعٌ</span> <b>'+AR(usMin(tdl))+'</b> <span>د</span></small></div>'+
-   '<div class="us-kpis"><div><b>'+usUnit(usMin(w)).join('')+'</b><span>آخر 7 أيّام</span></div><div><b>'+usUnit(totM).join('')+'</b><span>هذا الشهر</span></div><div><b>'+usUnit(avg).join('')+'</b><span>معدّل اليوم</span></div></div>';
+  const { td, tdl, w, totM, avg, streak }=c;
+  return '<div class="us-hero"><small>اليوم</small><div class="big">'+usUnit(usMin(td)).join('')+'</div><small><span>استماعٌ</span> <b>'+AR(usMin(tdl))+'</b> <span>د</span></small>'+
+   '<div class="us-kpis"><div><b>'+usUnit(usMin(w)).join('')+'</b><span>آخر 7 أيّام</span></div><div><b>'+usUnit(totM).join('')+'</b><span>هذا الشهر</span></div><div><b>'+usUnit(avg).join('')+'</b><span>معدّل اليوم</span></div><div><b><span class="n">'+AR(streak)+'</span></b><span>'+(streak===1?'يومٌ متتالٍ':'أيّامٌ متتالية')+'</span></div></div></div>';
 }
 T.usageKpi = function(el){ el.innerHTML=usageKpiHtml(usageCalc()); };
 PAGES.use = { title:'وقتي', render(body){

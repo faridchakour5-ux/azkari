@@ -2474,3 +2474,29 @@
   .wa-do.on{background:var(--accent) !important; color:#fff !important; border-color:transparent !important;}
   @media (max-width:360px){ .wa-idx{gap:6px;} .wa-idx button{padding:6px 7px; gap:6px;} .wa-in{width:23px; height:23px;} }
   @media (prefers-reduced-motion: reduce){ #az-list.wa-page .wa-i, .wa-today, .wa-idx button{transition:none;} }
+
+/* ===== «الفقه العملي» و«السيرة» و«الأحاديث الصحيحة» بطراز المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026) ===== */
+  #fiqh-body .fq-top{margin:14px 16px 0;}
+  #fiqh-body .fq-hero{margin-bottom:4px;}
+  #fiqh-body .fq-hero .qz-kpis b{font-size:18px;}
+  #fiqh-body .fq-disc{margin-top:14px;}
+  #fiqh-body .fq-top .qz-sec{margin-top:16px;}
+  #fiqh-body .fq-cats{margin-bottom:6px;}
+  #fiqh-body .fq-cats .qz-gi svg{width:20px; height:20px;}
+  #fiqh-body .fq-idx{margin-bottom:0;}
+  #fiqh-body .fq-idx button.on{border-color:transparent; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:var(--shadow-1), inset 0 -2px 0 #D9B15C;}
+  #fiqh-body .fq-idx button.on .wa-it{color:#fff;}
+  #fiqh-body .fq-idx button.on .wa-in{background:#E8C77A; color:#063D30;}
+  #fiqh-body .fq-card{position:relative;}
+  #fiqh-body .fq-card::before{content:''; position:absolute; top:0; inset-inline:22px; height:2px; border-radius:2px;
+    background:linear-gradient(90deg, transparent, #D9B15C 22%, #D9B15C 78%, transparent);}
+  .fq-nav{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:14px 16px 4px;}
+  .fq-nb{display:flex; flex-direction:column; gap:2px; min-height:58px; padding:9px 13px; text-align:start; border:1px solid var(--line);
+    border-radius:18px; background:var(--card); color:var(--text); font:inherit; box-shadow:var(--shadow-1); transition:transform .15s ease;}
+  .fq-nb.next{text-align:end; grid-column:2;}
+  .fq-nb:active{transform:scale(.97);}
+  .fq-nb small{font-size:11.5px; font-weight:700; color:var(--rd-gold);}
+  .fq-nb b{font-size:calc(13.5px * var(--tscale)); font-weight:800; line-height:1.5; color:var(--rd-ink); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;}
+  @media (max-width:390px){ #fiqh-body .fq-top, .fq-nav{margin-inline:var(--gx,8px);} }
+  @media (max-width:360px){ #fiqh-body .fq-hero .qz-kpis b{font-size:16px;} .fq-nb{padding:8px 10px;} }
+  @media (prefers-reduced-motion: reduce){ .fq-nb{transition:none;} }
