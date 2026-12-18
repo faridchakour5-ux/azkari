@@ -4491,7 +4491,7 @@ function renderHifzForm(body, picker, afterStart){
     '</div>'+(HZ_PRESETS.some(isPre)?'':'<div class="hz-hint">إعدادٌ مخصّص (من «خيارات متقدّمة»)</div>')+'</div>'+
     (c.riw==='warsh'?'<div class="hz-row"><div class="hz-lbl">القارئ</div><div class="selectwrap hz-sel"><select id="hz-wrec">'+HZ_WREC_IDS.map(id=>'<option value="'+id+'"'+(id===hzWrecId(c)?' selected':'')+'>'+((window.HZ_WT&&HZ_WT[id]&&HZ_WT[id].name)||id)+'</option>').join('')+'</select></div></div>':'<div class="hz-row"><div class="hz-lbl">القارئ</div><div class="selectwrap hz-sel"><select id="hz-rec">'+HZ_RECS.map(r=>'<option value="'+r.id+'"'+(r.id===c.rec?' selected':'')+'>'+r.name+'</option>').join('')+'</select></div></div>')+
     '<button class="hz-go" id="hz-go">'+(({learn:'ابدأ التلقين',echo:'ابدأ ردِّد وقارِن',build:'ابدأ تثبيت الحفظ',review:'ابدأ المراجعة'})[(HZ_PRESETS.find(isPre)||{}).id]||'ابدأ التحفيظ')+'</button>'+
-    ('<button class="hz-go" id="hz-rev" style="background:var(--fill-2);color:var(--accent);border:1px solid var(--line);margin-top:8px">أضِف هذا المقطع إلى «مراجعة الحفظ»</button>')+
+    ('<button class="hz-go hz-soft" id="hz-rev">أضِف هذا المقطع إلى «مراجعة الحفظ»</button>')+
     '<details class="hz-adv" id="hz-adv"'+(__hzAdvOpen?' open':'')+'><summary>خيارات متقدّمة</summary>'+
       '<div class="hz-row"><div class="hz-lbl">تكرار كلّ آية</div>'+chips('rv',[[1,'1'],[2,'2'],[3,'3'],[5,'5'],[7,'7'],[10,'10']],c.rv)+'</div>'+
       '<div class="hz-row"><div class="hz-lbl">تكرار المقطع كلِّه</div>'+chips('rr',[[1,'مرّة'],[2,'مرّتان'],[3,'3'],[5,'5'],[10,'10'],[0,'بلا حدّ']],c.rr)+'</div>'+

@@ -2553,3 +2553,47 @@
   :root[data-bg="dark"]{--c-repeat:#C9AA72; --c-repeat-bg:rgba(201,164,100,.13); --rd-gold:#C9AA72;}
   :root[data-bg="dark"] .adh-ram .ar-cd b, :root[data-bg="dark"] .tsb-fadl summary{color:#D5BC8A;}
   html[data-bg="dark"] .listen-cat .lc-lbl{color:#C9AA72;}
+  /* ===== التحفيظ بطراز التطبيق (طلبُ فريد «جدد التحفيض»، 18 ديسمبر 2026) =====
+     الأزرارُ والخياراتُ والإطارُ وحدَها: لا قاعدةَ هنا تمسّ .wird-text ولا .aya-t ولا خطَّ الآية ولا لونَها ولا تلوينَ التجويد. */
+  #hifz-body{padding-bottom:18px;}
+  #hifz-body .hz-row{background:var(--rd-box); border:1px solid var(--line); border-radius:18px; padding:12px 13px 13px; margin:12px 0;}
+  #hifz-body .hz-adv .hz-row{background:var(--card);}
+  #hifz-body .hz-lbl{display:flex; align-items:center; gap:8px; color:var(--rd-ink); font-size:calc(14px * var(--tscale)); margin-bottom:9px;}
+  #hifz-body .hz-lbl::before{content:''; flex:0 0 auto; width:4px; height:15px; border-radius:2px; background:var(--rd-gold);}
+  #hifz-body .hz-chips button{min-height:40px; border:1px solid rgba(201,160,79,.42); background:var(--card); color:var(--rd-ink); border-radius:999px; padding:8px 15px; transition:transform .15s ease;}
+  #hifz-body .hz-chips button:active,#hifz-body .hz-pre:active,#hifz-body .hz-go:active,#hifz-body .hz-sura:active{transform:scale(.97);}
+  #hifz-body .hz-chips button.on,#hifz-body .hz-pre.on,#hifz-body .hz-go:not(.hz-soft){color:#FBF3DF; border-color:transparent;
+    background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:inset 0 -2px 0 #D9B15C;}
+  #hifz-body .hz-step{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:6px 7px;}
+  #hifz-body .hz-step > span{color:var(--rd-ink); font-weight:800;}
+  #hifz-body .hz-step button{border-radius:50%; border:1px solid rgba(201,160,79,.5); background:var(--rd-box); color:var(--rd-ink);}
+  #hifz-body .hz-step button.ten{border-radius:999px; color:var(--rd-gold);}
+  #hifz-body .hz-step .hz-num{color:var(--rd-ink); border-color:rgba(201,160,79,.5); border-radius:12px;}
+  #hifz-body .hz-sura{background:var(--card); border:1px solid rgba(201,160,79,.5); color:var(--rd-ink); box-shadow:var(--shadow-1);}
+  #hifz-body .hz-sura span:last-child{color:var(--rd-gold);}
+  #hifz-body .hz-pre{background:var(--card); border:1px solid var(--line); border-inline-start:4px solid var(--rd-bar); color:var(--rd-ink); border-radius:16px; padding:11px 14px; transition:transform .15s ease;}
+  #hifz-body .hz-pre small{color:var(--text-2);}
+  #hifz-body .hz-pre.on{border-inline-start-color:#D9B15C;}
+  #hifz-body .hz-pre.on small{color:rgba(251,243,223,.86);}
+  #hifz-body .hz-sel{background:var(--card); border:1px solid rgba(201,160,79,.5);}
+  #hifz-body .hz-sel select{color:var(--rd-ink);}
+  #hifz-body .hz-go{border-radius:16px; min-height:50px; margin-top:16px;}
+  #hifz-body .hz-go.hz-soft{margin-top:8px; background:var(--rd-gold-bg); color:var(--rd-gold); border:1px solid color-mix(in srgb, var(--rd-gold) 40%, transparent); box-shadow:none;}
+  #hifz-body .hz-adv{border-top:0; margin-top:16px; padding-top:0;}
+  #hifz-body .hz-adv summary{display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; border:1px solid var(--line); border-radius:999px;
+    background:var(--rd-box); color:var(--rd-ink); padding:8px 14px;}
+  #hifz-body .hz-adv summary::after{content:''; width:7px; height:7px; border:solid var(--rd-gold); border-width:0 2px 2px 0; transform:rotate(45deg) translateY(-2px); transition:transform .2s ease;}
+  #hifz-body .hz-adv[open] summary::after{content:''; transform:rotate(-135deg) translateY(-2px);}
+  #hifz-body .hz-hint{background:var(--card); border:1px solid var(--line); border-inline-start:3px solid var(--rd-gold); border-radius:12px; padding:8px 11px; color:var(--text-2); margin-top:9px;}
+  #hifz-body > .hz-hint{background:var(--rd-box);}
+  /* الشريطُ أثناء التحفيظ ولوحةُ الترديد: حدٌّ ذهبيٌّ رقيق، وأزرارٌ دائريّة، والتشغيلُ بتدرّج التطبيق */
+  .hifz-pill{border-color:rgba(201,160,79,.5); border-radius:999px; padding:6px 8px;}
+  .hifz-pill button{border-radius:50%; border-color:rgba(201,160,79,.45); background:var(--rd-box); color:var(--rd-ink);}
+  .hifz-pill #hz-play{color:#FBF3DF; border-color:transparent; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:inset 0 -2px 0 #D9B15C;}
+  .hifz-pill .hz-info{color:var(--rd-ink);}
+  .hz-aya{border-color:rgba(201,160,79,.45);}
+  .hz-echo{border-color:rgba(201,160,79,.5);}
+  .hz-e-msg{color:var(--rd-ink);}
+  .hz-e-bar i{background:linear-gradient(90deg,#0A5441,#D9B15C);}
+  .hz-e-btns button{border-radius:999px !important; border-color:rgba(201,160,79,.45); background:var(--rd-box); color:var(--rd-ink);}
+  .hz-e-btns button.pri{color:#FBF3DF; border-color:transparent; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:inset 0 -2px 0 #D9B15C;}
