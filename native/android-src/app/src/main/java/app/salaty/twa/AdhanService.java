@@ -126,7 +126,7 @@ public class AdhanService extends Service {
       return START_NOT_STICKY;
     }
 
-    busyTicks = 0; stallTicks = 0; lastPos = -1; snapTicks = 0;
+    busyTicks = 0; stallTicks = 0; lastPos = -1; snapTicks = 0; lastKickAt = 0; resumeAt = 0;
     log(this, "start " + name + " sdk=" + Build.VERSION.SDK_INT + " " + Build.MANUFACTURER);
     acquireWake();
     requestFocus();
@@ -156,7 +156,7 @@ public class AdhanService extends Service {
     PendingIntent piStop = PendingIntent.getBroadcast(this, 2, stop, f);
 
     String title = name.isEmpty() ? "الأذان" : ("حان وقتُ صلاة " + name);
-    String body  = (fajr ? "الصلاةُ خيرٌ من النوم" : "حيَّ على الصلاة · حيَّ على الفلاح") + (volStop() ? " — اضغط «خفض الصوت» للإيقاف" : (powerStop() ? " — اضغط زرّ القفل للإيقاف" : ""));
+    String body  = (fajr ? "الصلاةُ خيرٌ من النوم" : "حيَّ على الصلاة · حيَّ على الفلاح") + (volStop() ? " — اضغط «خفض الصوت» للإيقاف" : (powerStop() ? " — اضغط زرّ القفل مرّتين للإيقاف" : ""));
 
     Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
         ? new Notification.Builder(this, CHANNEL)
@@ -262,7 +262,11 @@ public class AdhanService extends Service {
       player.setOnCompletionListener(mp -> { log(this, "completed"); stopEverything(); });
       player.setOnErrorListener((mp, what, extra) -> { log(this, "error " + what + "/" + extra); stopEverything(); return true; });
       try { player.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK); } catch (Exception ignored) {}
-      player.setOnPreparedListener(mp -> { prepared = true; mp.start(); startWatch(); });
+      player.setOnPreparedListener(mp -> {
+        prepared = true;
+        if (resumeAt > 0) { try { mp.seekTo(resumeAt); } catch (Exception ignored) {} resumeAt = 0; }
+        mp.start(); startWatch();
+      });
       player.prepareAsync();
     } catch (Exception e) {
       stopEverything();
@@ -332,21 +336,17 @@ public class AdhanService extends Service {
 
   private void startScreenLog() {
     try {
-      startedAt = android.os.SystemClock.elapsedRealtime(); lastOnAt = startedAt;
-      try { PowerManager pm0 = (PowerManager) getSystemService(Context.POWER_SERVICE); offAtStart = pm0 != null && !pm0.isInteractive(); } catch (Exception ignored) { offAtStart = false; }
+      startedAt = android.os.SystemClock.elapsedRealtime(); lastFlipAt = 0;
       holdScreen();
       screenRx = new android.content.BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
           boolean on = Intent.ACTION_SCREEN_ON.equals(i.getAction());
           log(AdhanService.this, "screen " + (on ? "on" : "off"));
           long now = android.os.SystemClock.elapsedRealtime();
-          if (on) {
-            lastOnAt = now;
-            // الشاشةُ كانت مطفأةً حين بدأ الأذان: أوّلُ إضاءةٍ لها بعدُ هي ضغطةُ الزرّ (أو رفعُ الهاتف) = إيقاف
-            if (offAtStart && !firstOnSeen && powerStop() && playing && now - startedAt >= 2000) { firstOnSeen = true; log(AdhanService.this, "power-stop on"); stopEverything(); return; }
-            firstOnSeen = true;
-          }
-          else if (powerPressed(now)) { log(AdhanService.this, "power-stop"); stopEverything(); return; }
+          /* إضاءةٌ وحدَها أو انطفاءٌ وحدَه لا يُوقف الأذانَ أبدًا (مهلةُ الشاشة، شاشةُ القفل، رفعُ الهاتف، إشعارٌ آخر…).
+             الإيقافُ بضغطتين على زرّ القفل: تبدّلان للشاشة (إضاءةٌ ثم انطفاء، أو العكس) في أقلَّ من 4 ثوانٍ. */
+          if (powerPressed(now)) { log(AdhanService.this, "power-stop " + (on ? "on" : "off") + " gap=" + (now - lastFlipAt)); stopEverything(); return; }
+          lastFlipAt = now;
           try { if (player != null && prepared && !player.isPlaying()) player.start(); if (player != null) player.setVolume(1f, 1f); } catch (Exception ignored) {}
         }
       };
@@ -356,17 +356,17 @@ public class AdhanService extends Service {
     } catch (Exception ignored) { screenRx = null; }
   }
 
-  /* ===== إيقافُ الأذان بزرّ القفل/التشغيل (طلبُ فريد، 16 ديسمبر 2026؛ 2.0.151) =====
-     أندرويد لا يُبلغ التطبيقاتِ بضغطة زرّ التشغيل نفسِها، وإنّما بانطفاء الشاشة (ACTION_SCREEN_OFF)؛ وتنطفئ الشاشةُ أيضًا
-     وحدَها بانتهاء مهلتها. فنفعل كتطبيقات المنبّه: أثناء الأذان نُبقي الشاشةَ من الانطفاء الذاتيّ (قفلُ شاشةٍ خافتة،
-     لا يُضيئها إن كانت مطفأة)، فيكون انطفاؤها حينئذٍ بيد المستخدم = إيقاف. وإن لم يُمنَح القفلُ احتطنا بالوقت:
-     لا يُعدّ انطفاءً بالزرّ ما جاء بعد مهلة الشاشة من آخر إضاءة. ويُهمَل أوّلُ ثانيتين من الأذان.
-     وإن كانت الشاشةُ مطفأةً حين بدأ الأذان فأوّلُ إضاءةٍ لها (ضغطةُ الزرّ) تُوقفه؛ وقد يُوقفه أيضًا ما يُضيء الشاشةَ وحدَه
-     (رفعُ الهاتف، أو إشعارٌ آخرُ على بعض الهواتف).
+  /* ===== إيقافُ الأذان بزرّ القفل/التشغيل (طلبُ فريد، 16 ديسمبر 2026؛ 2.0.151؛ وأُصلح في 18 ديسمبر 2026) =====
+     أندرويد لا يُبلغ التطبيقاتِ بضغطة زرّ التشغيل نفسِها، وإنّما بإضاءة الشاشة وانطفائها؛ وتنطفئ الشاشةُ وحدَها بانتهاء مهلتها
+     (وعلى شاشة القفل بعد ثوانٍ)، وتُضيئها أشياءُ أخرى (رفعُ الهاتف، إشعار). وقد بيّن سجلُّ هاتف فريد (شاومي) أنّ كلّ انقطاعٍ للأذان
+     كان من هذا: انطفاءٌ ذاتيٌّ عُدَّ ضغطةً (قفلُ الشاشة الخافتة لا يحترمه النظام)، أو إضاءةٌ بعد سكوت الأذان عُدَّت ضغطة.
+     فصار الإيقافُ بضغطتين متتاليتين فقط: تبدّلان للشاشة في أقلَّ من 4 ثوانٍ (POWER_TAP_MS). والمهلةُ الذاتيّة لا تأتي بعد
+     إضاءةٍ بأقلَّ من ذلك، ولا يُضيء الشاشةَ شيءٌ بعد انطفائها بأقلَّ من ذلك إلّا يدُ المستخدم. ويُهمَل أوّلُ ثانيتين من الأذان.
+     قفلُ الشاشة الخافتة باقٍ (حيث يحترمه النظامُ لا تنطفئ الشاشةُ وحدَها أثناء الأذان) ولا يُضيئها إن كانت مطفأة.
      خيارٌ في الإعدادات (مفعَّلٌ افتراضيًّا). لم يُجرَّب على هاتف. */
+  private static final long POWER_TAP_MS = 4000;
   private PowerManager.WakeLock screenLock;
-  private long startedAt = 0, lastOnAt = 0;
-  private boolean offAtStart = false, firstOnSeen = false;
+  private long startedAt = 0, lastFlipAt = 0;
   private boolean powerStop() {
     try { return AdhanScheduler.prefs(this).getBoolean("power_stop", true); } catch (Exception e) { return true; }
   }
@@ -381,13 +381,11 @@ public class AdhanService extends Service {
       screenLock.acquire(MAX_MS);
     } catch (Exception e) { screenLock = null; log(this, "screen-lock-fail"); }
   }
+  /** ضغطتان على زرّ القفل: هذا التبدّلُ جاء بعد تبدّلٍ سابقٍ (أثناء هذا الأذان) بأقلَّ من 4 ثوانٍ */
   private boolean powerPressed(long now) {
     if (!powerStop() || !playing) return false;
     if (now - startedAt < 2000) return false;
-    if (screenLock != null && screenLock.isHeld()) return true;
-    int to = 30000;
-    try { to = android.provider.Settings.System.getInt(getContentResolver(), android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 30000); } catch (Exception ignored) {}
-    return now - lastOnAt < Math.max(5000, to - 1500);
+    return lastFlipAt > 0 && now - lastFlipAt < POWER_TAP_MS;
   }
 
   private void acquireWake() {
@@ -434,7 +432,14 @@ public class AdhanService extends Service {
               if (dur > 0 && pos < dur - 1500) { log(AdhanService.this, "restart paused pos=" + pos); player.start(); }   // لا نُعيد ما انتهى فعلًا
             } else if (pos == lastPos && dur > 0 && pos < dur - 1500) {
               /* يقول إنّه يعمل لكنّ الموضعَ لا يتقدّم (يحدث حين يوقف النظامُ المخرجَ بصمت): نُعيد تشغيلَه من موضعه */
-              if (++stallTicks >= 3) { stallTicks = 0; log(AdhanService.this, "stall-kick pos=" + pos); player.pause(); player.seekTo(pos); player.start(); }
+              /* المرّةُ الأولى: نُعيد الطلبَ والتشغيلَ من الموضع نفسِه بلا إيقافٍ مؤقّت (pause كان يُسكته ثوانيَ أخرى)؛
+                 فإن عَلِق ثانيةً في الدقيقة نفسِها بنينا المُشغِّلَ من جديد على الموضع نفسِه. لا شيءَ من هذا يُضيء الشاشة. */
+              if (++stallTicks >= 3) {
+                stallTicks = 0;
+                long nowK = android.os.SystemClock.elapsedRealtime();
+                if (lastKickAt > 0 && nowK - lastKickAt < 60000) { lastKickAt = nowK; log(AdhanService.this, "stall-rebuild pos=" + pos); rebuildAt(pos); }
+                else { lastKickAt = nowK; log(AdhanService.this, "stall-kick pos=" + pos); requestFocus(); player.seekTo(pos); player.start(); }
+              }
             } else stallTicks = 0;
             lastPos = pos;
           }
@@ -443,6 +448,18 @@ public class AdhanService extends Service {
       }
     };
     handler.postDelayed(watch, 1000);
+  }
+
+  /** مُشغِّلٌ جديدٌ للملفّ نفسِه يبدأ من الموضع الذي عَلِق عنده (الحارسُ يبقى يعمل) */
+  private int resumeAt = 0;
+  private long lastKickAt = 0;
+  private void rebuildAt(int pos) {
+    MediaPlayer old = player;
+    player = null; prepared = false; lastPos = -1;
+    try { if (old != null) { old.setOnCompletionListener(null); old.setOnErrorListener(null); old.release(); } } catch (Exception ignored) {}
+    if (!playing) return;
+    resumeAt = pos;
+    play();
   }
 
   private void startVolumeKeyStop() {
