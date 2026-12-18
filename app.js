@@ -729,7 +729,7 @@ function azsRender(dir){
       S.innerHTML='<div class="azs-done"><div class="ring"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>'+
         '<h3>أتممتَ '+escapeHtml(z.title)+'</h3><p>تقبّل الله منك</p><button type="button">الحمد لله</button>'+
         '<button type="button" class="azs-share">ذكِّر صديقًا بها</button></div>';
-      S.querySelector('button').onclick=e=>{ e.stopPropagation(); vibrate(6); azsClose(); };
+      S.querySelector('button').onclick=e=>{ e.stopPropagation(); vibrate(6); azsClose(); try{ rateMaybe('dhikr'); }catch(_){} };
       /* «ذكِّر صديقًا بها» (طلبُ فريد، 16 ديسمبر 2026): رابطٌ يفتح الأذكارَ نفسَها في التطبيق (العرضُ المتتالي من أوّلها) */
       const cat=z.cat, ttl=z.title;
       S.querySelector('.azs-share').onclick=e=>{ e.stopPropagation(); vibrate(6);
@@ -3894,6 +3894,7 @@ function qzResult(){
     '<button class="qz-next qz-soft" id="qz-home">اختيار مجال آخر</button>'+
     review;
   $('#qz-share').addEventListener('click', qzShare);
+  if(lv>=3) try{ rateMaybe('quiz'); }catch(e){}   // نتيجةٌ جيّدة: لحظةٌ مناسبةٌ لطلب التقييم (بعد امتلاء الحلقة)
   $('#qz-again').addEventListener('click', ()=>{ __qzChal=null; qzStart(); });
   $('#qz-home').addEventListener('click', ()=>{ __qzChal=null; qzHome(); });
   // الحلقةُ تمتلئ بنسبة النتيجة، والرقمُ يعدّ صاعدًا؛ ثم الاحتفال بحسب المستوى
@@ -8622,6 +8623,61 @@ function locateNow(btn){
   }
   window.__updCheck = check;      // للاختبار
 })();
+/* «قيّم التطبيق» (طلبُ فريد، 18 ديسمبر 2026): نافذةٌ نادرةٌ تدعو إلى تقييم «صلاتي» على Google Play، في تطبيق أندرويد وحدَه.
+   تظهر بعد لحظةٍ طيّبة فقط (إتمامُ أذكارٍ في العرض المتتالي، أو نتيجةٌ جيّدةٌ في الاختبار)، وبعد 3 أيّامٍ على الأقلّ من أوّل استعمال
+   و3 أيّامِ استعمالٍ مختلفة و5 فتحات؛ ولا تظهر في صفحة القرآن ولا أثناء الأذان أو مكالمة، ولا فوق نافذةٍ أخرى، ومرّةً في الجلسة على الأكثر.
+   «قيّم التطبيق» ← ورقةُ Google Play داخل التطبيق (`AppReview.requestReview`)، وإلّا صفحةُ التطبيق في المتجر؛ ولا تعود بعدها أبدًا.
+   «لاحقًا» ← 10 أيّام. «لا، شكرًا» ← 30 يومًا، والمرّةُ الثانية تُنهيها إلى الأبد. البياناتُ على الجهاز وحدَه (`az_rate`). */
+const RATE_KEY='az_rate', RATE_PLAY='https://play.google.com/store/apps/details?id=app.salaty.twa';
+let __rateShown=false;
+function rateState(){ const o=store.get(RATE_KEY,null); return (o && typeof o==='object' && !Array.isArray(o)) ? o : {}; }
+(function rateCount(){ try{
+  const o=rateState(), now=Date.now(), dk=todayKey();
+  if(!o.f) o.f=now;
+  o.o=(o.o||0)+1;
+  if(o.dk!==dk){ o.dk=dk; o.days=(o.days||0)+1; }
+  store.set(RATE_KEY,o);
+}catch(e){} })();
+function rateEligible(){
+  if(!isNative() || __rateShown) return false;
+  const o=rateState(), now=Date.now();
+  if(o.st==='rated' || o.st==='never' || (o.no||0)>=2) return false;
+  if(o.snz && now<o.snz) return false;
+  if(!o.f || now-o.f < 3*864e5 || (o.days||0)<3 || (o.o||0)<5) return false;
+  if(document.body.classList.contains('qr-wird')) return false;                        // صفحةُ القرآن
+  if(__yReasons.size) return false;                                                    // أذانٌ أو مكالمة
+  const live=$('#adh-live'); if(live && live.style.display!=='none') return false;      // الأذانُ يُرفَع الآن
+  if(document.querySelector('.adh-tour.show, .quick-pop.show, .install-sheet.show, .azs.show, #hifz-overlay.show')) return false;
+  return true;
+}
+function rateMaybe(why){
+  setTimeout(()=>{ if(why==='quiz' && !$('#qz-share')) return; if(rateEligible()) rateOpen(why); }, why==='quiz' ? 3400 : 900);
+}
+function rateOpen(){
+  __rateShown=true;
+  const old=$('#rate-pop'); if(old) old.remove();
+  const P=document.createElement('div'); P.className='adh-tour sg-pop rate-pop'; P.id='rate-pop';
+  P.setAttribute('role','dialog'); P.setAttribute('aria-modal','true');
+  P.innerHTML='<div class="at-card"><div class="at-head"><div class="at-grip"></div><div class="at-ttl">هل أعجبك «صلاتي»؟</div></div>'+
+    '<div class="at-body"><div class="rate-stars" aria-hidden="true">'+
+      '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>'.repeat(5)+'</div>'+
+    '<p class="at-txt">تقييمُك على Google Play يُعين غيرَك على أن يجدَ التطبيق، ويُعيننا على تحسينه. لن يأخذ منك إلّا لحظة.</p>'+
+    '<div class="at-act"><button class="at-yes" type="button">قيّم التطبيق</button><button class="at-next" type="button">لاحقًا</button></div>'+
+    '<button class="rate-no" type="button">لا، شكرًا</button></div></div>';
+  document.body.appendChild(P);
+  const set=f=>{ const o=rateState(); f(o); store.set(RATE_KEY,o); };
+  const close=()=>{ P.classList.remove('show'); setTimeout(()=>P.remove(), 320); };
+  P.querySelector('.at-yes').onclick=async()=>{ vibrate(6); set(o=>{ o.st='rated'; o.t=Date.now(); }); close();
+    const R=(window.Capacitor && Capacitor.Plugins || {}).AppReview;
+    try{ if(R && R.requestReview){ await R.requestReview(); return; } }catch(e){}
+    try{ if(R && R.openAppStore){ await R.openAppStore(); return; } }catch(e){}
+    try{ window.open(RATE_PLAY,'_blank'); }catch(e){} };
+  P.querySelector('.at-next').onclick=()=>{ vibrate(6); set(o=>{ o.snz=Date.now()+10*864e5; }); close(); };
+  P.querySelector('.rate-no').onclick=()=>{ vibrate(6); set(o=>{ o.no=(o.no||0)+1; o.snz=Date.now()+30*864e5; if(o.no>=2) o.st='never'; }); close(); };
+  P.addEventListener('click', e=>{ if(e.target===P){ set(o=>{ o.snz=Date.now()+10*864e5; }); close(); } });
+  requestAnimationFrame(()=> requestAnimationFrame(()=>{ P.classList.add('show'); try{ P.querySelector('.at-yes').focus({preventScroll:true}); }catch(e){} }));
+}
+window.rateMaybe=rateMaybe;
 
 applyBg(); applyFont(); applyRiwaya(); applyDuaFont();
 syncSeg('#riwaya-seg','riwaya'); syncSeg('#qcolor-seg','quranColor'); renderSwatches();

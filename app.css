@@ -2597,3 +2597,14 @@
   .hz-e-bar i{background:linear-gradient(90deg,#0A5441,#D9B15C);}
   .hz-e-btns button{border-radius:999px !important; border-color:rgba(201,160,79,.45); background:var(--rd-box); color:var(--rd-ink);}
   .hz-e-btns button.pri{color:#FBF3DF; border-color:transparent; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:inset 0 -2px 0 #D9B15C;}
+
+/* نافذةُ «قيّم التطبيق» (طلبُ فريد، 18 ديسمبر 2026): بطراز نوافذ التطبيق، خمسُ نجومٍ ذهبيّة وزرٌّ ثالثٌ هادئ */
+.rate-pop .rate-stars{display:flex; justify-content:center; gap:6px; margin:4px 0 12px;}
+.rate-pop .rate-stars svg{width:30px; height:30px; fill:#D9B15C; filter:drop-shadow(0 2px 4px rgba(150,110,30,.25)); animation:rateStar .5s cubic-bezier(.2,.9,.3,1.3) both;}
+.rate-pop .rate-stars svg:nth-child(2){animation-delay:.07s} .rate-pop .rate-stars svg:nth-child(3){animation-delay:.14s}
+.rate-pop .rate-stars svg:nth-child(4){animation-delay:.21s} .rate-pop .rate-stars svg:nth-child(5){animation-delay:.28s}
+@keyframes rateStar{from{transform:scale(.3); opacity:0} to{transform:none; opacity:1}}
+html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
+.rate-pop .at-txt{text-align:center;}
+.rate-pop .rate-no{display:block; margin:10px auto 0; background:none; border:0; font:inherit; font-size:14px; font-weight:700; color:var(--text-3); padding:10px 16px; min-height:44px;}
+@media (prefers-reduced-motion:reduce){ .rate-pop .rate-stars svg{animation:none} }
