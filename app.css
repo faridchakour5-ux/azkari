@@ -2549,3 +2549,7 @@
   :root[data-bg="dark"] .totop-btn{box-shadow:var(--shadow-2), inset 0 -2px 0 var(--nq-line);}
   :root[data-bg="dark"] #s-wird :is(#mushaf-resume,.wird-done){box-shadow:var(--shadow-1), inset 0 -2px 0 var(--nq-line);}
   :root[data-bg="dark"] .riwaya-float button.on{box-shadow:inset 0 -2px 0 var(--nq-line);}
+  /* 2.0.155: الذهبيّ الهادئ ليلًا في كلّ الصفحات (اختيارُ فريد «الذهبي الهادئ») — لا يمسّ ألوانَ القرآن --qc-* */
+  :root[data-bg="dark"]{--c-repeat:#C9AA72; --c-repeat-bg:rgba(201,164,100,.13); --rd-gold:#C9AA72;}
+  :root[data-bg="dark"] .adh-ram .ar-cd b, :root[data-bg="dark"] .tsb-fadl summary{color:#D5BC8A;}
+  html[data-bg="dark"] .listen-cat .lc-lbl{color:#C9AA72;}
