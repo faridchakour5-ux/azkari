@@ -2665,3 +2665,51 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
   #onb p::before{content:''; position:absolute; top:0; inset-inline:22px; height:2px; border-radius:2px; background:linear-gradient(90deg, transparent, #D9B15C 22%, #D9B15C 78%, transparent);}
   #onb .dots i.on{background:#D9B15C;}
   #onb #onb-next{background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); color:#fff; border:0; box-shadow:var(--shadow-1), inset 0 -2px 0 #D9B15C;}
+
+  /* ═══ أيقوناتٌ بألوانٍ مختلفة في كلّ مكان (طلبُ فريد، 18 ديسمبر 2026) ═══
+     ثمانيةُ ألوانٍ من عائلة التطبيق تتعاقب على الأيقونات (القائمة، الشبكات، أقسام الأذكار، الأدوات، النوافذ).
+     المختارُ (الأخضرُ المتدرّج) يبقى بالذهبيّ كما هو. */
+  :root{
+    --k1:#0A7A5C; --k1b:rgba(10,122,92,.12);
+    --k2:#A9741A; --k2b:rgba(201,150,50,.17);
+    --k3:#2F6FB3; --k3b:rgba(47,111,179,.12);
+    --k4:#B5523B; --k4b:rgba(181,82,59,.12);
+    --k5:#7A4FA3; --k5b:rgba(122,79,163,.12);
+    --k6:#13849A; --k6b:rgba(19,132,154,.12);
+    --k7:#A63D61; --k7b:rgba(166,61,97,.11);
+    --k8:#5E7A1C; --k8b:rgba(94,122,28,.13);
+  }
+  html[data-bg="dark"]{
+    --k1:#4FD1A5; --k1b:rgba(79,209,165,.14);
+    --k2:#E6C377; --k2b:rgba(230,195,119,.15);
+    --k3:#86B6F2; --k3b:rgba(134,182,242,.14);
+    --k4:#F0A088; --k4b:rgba(240,160,136,.14);
+    --k5:#C4A3EA; --k5b:rgba(196,163,234,.14);
+    --k6:#62CFE0; --k6b:rgba(98,207,224,.14);
+    --k7:#EE92B3; --k7b:rgba(238,146,179,.14);
+    --k8:#BCD36C; --k8b:rgba(188,211,108,.14);
+  }
+  :is(#drawer .dr-i, .qz-grid > button, #s-azkar #time-seg.az-grid > button, .tl-tile, .sura-list button.lo):nth-child(8n+1){--ic:var(--k1); --icb:var(--k1b);}
+  :is(#drawer .dr-i, .qz-grid > button, #s-azkar #time-seg.az-grid > button, .tl-tile, .sura-list button.lo):nth-child(8n+2){--ic:var(--k2); --icb:var(--k2b);}
+  :is(#drawer .dr-i, .qz-grid > button, #s-azkar #time-seg.az-grid > button, .tl-tile, .sura-list button.lo):nth-child(8n+3){--ic:var(--k3); --icb:var(--k3b);}
+  :is(#drawer .dr-i, .qz-grid > button, #s-azkar #time-seg.az-grid > button, .tl-tile, .sura-list button.lo):nth-child(8n+4){--ic:var(--k4); --icb:var(--k4b);}
+  :is(#drawer .dr-i, .qz-grid > button, #s-azkar #time-seg.az-grid > button, .tl-tile, .sura-list button.lo):nth-child(8n+5){--ic:var(--k5); --icb:var(--k5b);}
+  :is(#drawer .dr-i, .qz-grid > button, #s-azkar #time-seg.az-grid > button, .tl-tile, .sura-list button.lo):nth-child(8n+6){--ic:var(--k6); --icb:var(--k6b);}
+  :is(#drawer .dr-i, .qz-grid > button, #s-azkar #time-seg.az-grid > button, .tl-tile, .sura-list button.lo):nth-child(8n+7){--ic:var(--k7); --icb:var(--k7b);}
+  :is(#drawer .dr-i, .qz-grid > button, #s-azkar #time-seg.az-grid > button, .tl-tile, .sura-list button.lo):nth-child(8n+8){--ic:var(--k8); --icb:var(--k8b);}
+  #drawer .dr-i:not(.on) svg{stroke:var(--ic,var(--accent)); background:var(--icb,var(--accent-bg));}
+  .qz-grid > button:not(.on) .qz-gi{color:var(--ic,var(--accent)); background:var(--icb,var(--accent-bg));}
+  #s-azkar #time-seg.az-grid > button:not(.on) .ag-ic{color:var(--ic,var(--accent)); background:var(--icb,var(--accent-bg));}
+  .tl-tile .ic{color:var(--ic,var(--accent)) !important; background:var(--icb,var(--accent-bg)) !important;}
+  /* النوافذُ ذاتُ القوائم («اختر القسم»، المشاركة، التكرار، الدعاة…): أيقونةٌ ملوّنةٌ في دائرة أمام كلّ خيار */
+  .sura-list button.lo{display:flex; align-items:center; gap:12px;}
+  .sura-list button.lo .lo-ic{flex:0 0 auto; width:36px; height:36px; border-radius:50%; display:grid; place-items:center;
+    background:var(--icb,var(--accent-bg)); color:var(--ic,var(--accent));}
+  .sura-list button.lo .lo-ic svg{width:19px; height:19px; margin:0; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+  .sura-list button.lo .lo-t{flex:1; min-width:0;}
+  .ui-dlg .ud-ic{display:grid; place-items:center; width:52px; height:52px; margin:2px auto 10px; border-radius:50%;
+    background:var(--k3b); color:var(--k3); box-shadow:0 0 0 1.5px color-mix(in srgb, currentColor 30%, transparent);}
+  .ui-dlg.danger .ud-ic{background:var(--k4b); color:var(--k4);}
+  html:not([data-bg="dark"]) .ui-dlg[role="alertdialog"] .ud-ic, html[data-bg="dark"] .ui-dlg[role="alertdialog"] .ud-ic{background:var(--k2b); color:var(--k2);}
+  .ui-pick .ud-ic{background:var(--k1b); color:var(--k1);}
+  .ui-dlg .ud-ic svg{width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}

@@ -2514,7 +2514,7 @@ function playStory(i){
 ['play','pause','ended'].forEach(ev=> $('#reciter-audio') && $('#reciter-audio').addEventListener(ev, ()=>{ try{ markStory(); }catch(e){} }));
 function openQisasPicker(){
   const S=seriesOf();
-  openLabelOverlay(S.list.map(q=>({id:q.id,label:q.name})), __qisasCur?__qisasCur.id:null,
+  openLabelOverlay(Object.assign(S.list.map(q=>({id:q.id,label:q.name})),{__ic:LO_IC.book}), __qisasCur?__qisasCur.id:null,
     id=>{ closeSuraOverlay(); pickQisas(id); }, S.pick);
 }
 async function pickQisas(id){
@@ -3089,9 +3089,9 @@ function openShareSheet(getHTML, title, sub, fname, link){
   if(!html){ showToast('لا يوجد ما يُشارَك', 2500); return; }
   prepareShot(html, title, sub, fname);          // تُحضَّر أثناء اختيار المستخدم
   openLabelOverlay(
-    (link ? [ {id:'link', label:'رابط — أرسِله لصديق يقرؤه في «صلاتي»'} ] : []).concat(
-    [ {id:'img', label:'صورة — أرسِلها في واتساب'},
-      {id:'pdf', label:'PDF — ملفّ للحفظ أو الإرسال'} ]),
+    (link ? [ {id:'link', label:'رابط — أرسِله لصديق يقرؤه في «صلاتي»', ic:LO_IC.link} ] : []).concat(
+    [ {id:'img', label:'صورة — أرسِلها في واتساب', ic:LO_IC.img},
+      {id:'pdf', label:'PDF — ملفّ للحفظ أو الإرسال', ic:LO_IC.pdf} ]),
     link ? 'link' : 'img',
     id=>{ closeSuraOverlay();
           if(id==='link') shareLinkNow(link);
@@ -3558,7 +3558,7 @@ function playDuat(i){
 ['play','pause','ended'].forEach(ev=> $('#reciter-audio') && $('#reciter-audio').addEventListener(ev, ()=>{ try{ markDuat(); }catch(e){} }));
 
 function openDuatPicker(){
-  openLabelOverlay(DUAT.map(d=>({id:d.id,label:d.name})), __duatCur?__duatCur.id:null,
+  openLabelOverlay(Object.assign(DUAT.map(d=>({id:d.id,label:d.name})),{__ic:LO_IC.mic}), __duatCur?__duatCur.id:null,
     id=>{ closeSuraOverlay(); pickDuat(id); }, 'اختر الداعية');
 }
 async function loadDuatList(d, more){
@@ -3636,7 +3636,7 @@ function applyListenMode(mode){
 }
 $('#listen-cat') && $('#listen-cat').addEventListener('click', ()=>{
   vibrate(6);
-  openLabelOverlay(LISTEN_CATS.map(c=>({id:c.id, label:c.name})), __listenCat,
+  openLabelOverlay(LISTEN_CATS.map(c=>({id:c.id, label:c.name, ic:c.ic})), __listenCat,
     id=>{ closeSuraOverlay(); applyListenMode(id); }, 'اختر القسم');
 });
 applyListenMode('quran');
@@ -4364,7 +4364,7 @@ function applyTasbihMode(mode){
 $$('#tasbih-mode-seg button').forEach(b=> b.addEventListener('click', ()=>{ vibrate(6); applyTasbihMode(b.dataset.t); }));
 $('#tasbih-mode-btn').addEventListener('click', ()=>{
   vibrate(6);
-  openLabelOverlay($$('#tasbih-mode-seg button').map(b=>({id:b.dataset.t,label:b.textContent.trim()})),
+  openLabelOverlay($$('#tasbih-mode-seg button').map(b=>({id:b.dataset.t,label:b.textContent.trim(),ic:(b.querySelector('svg')||{}).outerHTML})),
     $$('#tasbih-mode-seg button').find(b=>b.classList.contains('on'))?.dataset.t,
     id=>{ closeSuraOverlay(); applyTasbihMode(id); }, 'اختر القسم');
 });
@@ -5264,13 +5264,28 @@ function centerInList(cur){
   const list=$('#sura-list'); if(!list||!cur) return;
   list.scrollTop = Math.max(0, cur.offsetTop - (list.clientHeight/2) + (cur.offsetHeight/2));
 }
+const LO_SVG=d=>'<svg class="gh-ic" viewBox="0 0 24 24">'+d+'</svg>';
+const LO_IC_DOT=LO_SVG('<path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/>');
+const LO_IC={
+  link:LO_SVG('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>'),
+  img:LO_SVG('<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>'),
+  pdf:LO_SVG('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
+  repeat:LO_SVG('<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>'),
+  once:LO_SVG('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  inf:LO_SVG('<path d="M7 9a3 3 0 1 0 0 6c3 0 7-6 10-6a3 3 0 1 1 0 6c-3 0-7-6-10-6z"/>'),
+  mic:LO_SVG('<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+  book:LO_SVG('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>')
+};
 /* ورقة سفلية عامّة بقائمة تسميات جاهزة (تُستعمل لاختيار عدد مرّات التكرار مثلًا) */
 function openLabelOverlay(items, curId, onPick, title){
   const list=$('#sura-list'); if(!list) return;
   suraListPlain(); list.innerHTML='';
   items.forEach(it=>{
     const b=document.createElement('button');
-    b.type='button'; b.textContent=it.label;
+    b.type='button';
+    /* كلُّ خيارٍ بأيقونةٍ ملوّنة (طلبُ فريد، 18 ديسمبر 2026): أيقونةُ الخيار أو أيقونةُ القائمة العامّة */
+    const ic=it.ic||items.__ic||LO_IC_DOT;
+    b.className='lo'; b.innerHTML='<span class="lo-ic">'+ic+'</span><span class="lo-t"></span>'; b.querySelector('.lo-t').textContent=it.label;
     if(it.id===curId) b.classList.add('cur');
     b.addEventListener('click', ()=> onPick(it.id));
     list.appendChild(b);
@@ -6058,7 +6073,7 @@ function updateRepeatBadge(){
 }
 $('#reciter-repeat') && $('#reciter-repeat').addEventListener('click', ()=>{
   vibrate(6);
-  openLabelOverlay(REPEAT_OPTIONS, __repeatMode, id=>{
+  openLabelOverlay(REPEAT_OPTIONS.map(o=>Object.assign({ic:o.id==='1'?LO_IC.once:o.id==='inf'?LO_IC.inf:LO_IC.repeat},o)), __repeatMode, id=>{
     __repeatMode=id; __repeatPlayed=1;
     updateRepeatBadge(); vibrate(6);
     closeSuraOverlay();
@@ -6125,12 +6140,20 @@ function guidePop(steps, opt){
   return P;
 }
 /* نافذةٌ مشتركةٌ بطراز العرض المتتالي للتأكيد والتنبيه (طلبُ فريد، 14 ديسمبر 2026): بدل confirm/alert */
+/* أيقونةٌ في رأس كلّ نافذة تأكيدٍ أو تنبيهٍ أو اختيار (طلبُ فريد، 18 ديسمبر 2026) */
+const UD_SVG=d=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';
+const UD_IC={
+  ask:UD_SVG('<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 4 2.8c-.8.3-1.1 1-1.1 1.7v.5M12 17.5h.01"/>'),
+  info:UD_SVG('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),
+  del:UD_SVG('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>'),
+  mic:UD_SVG('<path d="M12 3v2M7 21h10M8 21V11a4 4 0 0 1 8 0v10M5 21h14"/><circle cx="12" cy="8" r="1"/>')
+};
 function uiDialog(o){ return new Promise(res=>{
   const old=$('#ui-dlg'); if(old) old.remove();
   const P=document.createElement('div'); P.className='adh-tour sg-pop ui-dlg'+(o.danger?' danger':''); P.id='ui-dlg';
   P.setAttribute('role', o.no===false ? 'alertdialog' : 'dialog'); P.setAttribute('aria-modal','true');
   P.innerHTML='<div class="at-card"><div class="at-head"><div class="at-grip"></div><div class="at-ttl"></div></div>'+
-    '<div class="at-body"><p class="at-txt"></p><div class="at-act"><button class="at-yes" type="button"></button>'+
+    '<div class="at-body"><span class="ud-ic">'+(o.ic||(o.danger?UD_IC.del:o.no===false?UD_IC.info:UD_IC.ask))+'</span><p class="at-txt"></p><div class="at-act"><button class="at-yes" type="button"></button>'+
     (o.no===false ? '' : '<button class="at-next" type="button"></button>')+'</div></div></div>';
   P.querySelector('.at-ttl').textContent=o.t||'صلاتي';
   P.querySelector('.at-txt').textContent=o.x||'';
@@ -6152,7 +6175,7 @@ function uiPick(t, x, opts){ return new Promise(res=>{
   const P=document.createElement('div'); P.className='adh-tour sg-pop ui-dlg ui-pick'; P.id='ui-pick';
   P.setAttribute('role','dialog'); P.setAttribute('aria-modal','true');
   P.innerHTML='<div class="at-card"><div class="at-head"><div class="at-grip"></div><div class="at-ttl"></div></div>'+
-    '<div class="at-body"><p class="at-txt"></p><div class="up-list"></div><div class="at-act"><button class="at-next" type="button"></button></div></div></div>';
+    '<div class="at-body"><span class="ud-ic">'+UD_IC.mic+'</span><p class="at-txt"></p><div class="up-list"></div><div class="at-act"><button class="at-next" type="button"></button></div></div></div>';
   P.querySelector('.at-ttl').textContent=t; P.querySelector('.at-txt').textContent=x||'';
   P.querySelector('.at-next').textContent='إلغاء';
   const L=P.querySelector('.up-list');
