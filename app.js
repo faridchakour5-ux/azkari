@@ -227,7 +227,7 @@ function prefetchQuran(){
    كي يبقى خفيفًا، فتُنزَّل هنا بهدوءٍ بعد دقيقةٍ من الإقلاع، ملفًّا بعد ملفّ، وما كان في المخزن لا يُطلَب.
    ليس في التطبيق الأصليّ (ملفّاتُه في الحزمة) ولا مع «توفير البيانات» أو شبكة 2G. */
 const PREFETCH_LATER=['waqf.html','khayr.html','qudsi.html','tajweed.html','pagepdf.js',
-  'fiqh.js','thabat.js','sunna.js','fadl.js','wasaya.js','quiz.js','quiz2.js','sharh.js','mutash.js','riwmap.js'];
+  'fiqh.js','thabat.js','sunna.js','fadl.js','wasaya.js','quiz.js','quiz2.js','quiz3.js','sharh.js','mutash.js','riwmap.js'];
 async function prefetchPages(){
   try{
     if(prefetchPages.done || isNative() || !navigator.serviceWorker || !navigator.serviceWorker.controller || !window.caches) return;
@@ -3542,10 +3542,10 @@ let __qzLoading=null, __qzCat='all', __qzSet=[], __qzI=0, __qzScore=0, __qzAnswe
 function loadQuiz(){
   if(window.QUIZ && window.__qz2) return Promise.resolve(true);
   if(__qzLoading) return __qzLoading;
-  /* quiz.js (الأسئلةُ الأولى والمجالات) ثم quiz2.js (الإضافة)؛ فإن تعذّر الثاني بقي الأوّل يعمل */
+  /* quiz.js (الأسئلةُ الأولى والمجالات) ثم quiz2.js وquiz3.js (الإضافات)؛ فإن تعذّر أحدُهما بقي ما قبله يعمل */
   __qzLoading=loadScriptOnce('quiz.js').then(ok=>{
     if(!ok||!window.QUIZ){ __qzLoading=null; return false; }
-    return loadScriptOnce('quiz2.js').then(()=>{ window.__qz2=true; return true; });
+    return loadScriptOnce('quiz2.js').then(()=>loadScriptOnce('quiz3.js')).catch(()=>{}).then(()=>{ window.__qz2=true; return true; });
   });
   return __qzLoading;
 }
@@ -3558,6 +3558,29 @@ function qzRng(seed){ let t=seed>>>0; return ()=>{ t=(t+0x6D2B79F5)>>>0; let r=M
 function shuffle(a, rnd){ rnd=rnd||Math.random; for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function qzSub(t){ const el=$('#tasbih-sub'); if(el) el.textContent=t; }
 function qzCatName(id){ return (QUIZ_CATS.find(c=>c.id===id)||{name:''}).name; }
+/* أيقوناتُ مجالات الاختبار (خطوطٌ بسيطة بلون التطبيق) */
+const QZ_ICONS={
+  all:'<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+  quran:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+  sira:'<path d="M4 20V11.5a8 8 0 0116 0V20"/><path d="M2.5 20h19M12 3.5V2M9.5 20v-4a2.5 2.5 0 015 0v4"/>',
+  anbiya:'<path d="M2.5 19.5l6.5-11 4 6.5 3-4.5 5.5 9z"/><circle cx="17.5" cy="5.5" r="2"/>',
+  ghazwa:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4.5"/>',
+  asma:'<path d="M12 3l2.3 4.9 5.2.7-3.8 3.6.9 5.2L12 15l-4.6 2.4.9-5.2-3.8-3.6 5.2-.7z"/>',
+  fiqh:'<path d="M12 3.5s6 6.5 6 10.5a6 6 0 01-12 0c0-4 6-10.5 6-10.5z"/><path d="M9.5 14.5a2.5 2.5 0 002.5 2.5"/>',
+  sahaba:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0111 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.6 14.2A4.5 4.5 0 0121 18.5"/>',
+  amma:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/>',
+  hadith:'<path d="M4 5h16v11H9.5L4 20z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/>',
+  aqeeda:'<path d="M18.5 15.5A7.5 7.5 0 118.5 4a6 6 0 0010 11.5z"/>',
+  tajweed:'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
+  akhlaq:'<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0112 7.3 4.2 4.2 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  tarikh:'<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>'
+};
+function qzIc(id){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(QZ_ICONS[id]||QZ_ICONS.all)+'</svg>'; }
+/* نصُّ السؤال: يُهرَّب، وما بين ﴿ ﴾ يُعرض بخطّ المصحف كما هو (بلا تلوين) */
+function qzFmt(t){ return escapeHtml(String(t||'')).replace(/﴿[^﴾]*﴾/g, m=>'<span class="qz-aya">'+m+'</span>'); }
+/* إحصاءٌ على الجهاز وحدَه: عددُ الجولات والإجاباتُ الصحيحة */
+function qzStats(){ const s=store.get('az_qzstats', null); return (s && typeof s==='object') ? s : {r:0, ok:0, n:0}; }
+const QZ_LETTERS=['أ','ب','ج','د','هـ','و'];
 async function qzHome(){
   const body=$('#quiz-body'); qzSub('اختر المجال ثمّ ابدأ الاختبار');
   body.innerHTML='<div class="qz-intro">…جارٍ التحميل</div>';
@@ -3567,33 +3590,59 @@ async function qzHome(){
   if(ch){
     qzSub('تحدٍّ من صديق');
     body.innerHTML=
-      '<div class="qz-chal"><div class="t">'+(ch.name?'تحدّاك «'+escapeHtml(ch.name)+'»':'تحدّاك صديقٌ')+'</div>'+
+      '<div class="qz-chal"><span class="qz-chal-ic">'+qzIc(ch.cat)+'</span><div class="t">'+(ch.name?'تحدّاك «'+escapeHtml(ch.name)+'»':'تحدّاك صديقٌ')+'</div>'+
       '<div class="d">حصل على <b>'+AR(ch.from)+' من '+AR(QZ_LEN)+'</b> في مجال «'+escapeHtml(qzCatName(ch.cat))+'».<br>أجِبْ عن الأسئلة نفسها وحاول أن تتجاوزه!</div></div>'+
       '<div class="qz-name"><label for="qz-name">اسمك (اختياري)</label><input id="qz-name" type="text" maxlength="24" autocomplete="off" value="'+escapeHtml(qzName())+'"></div>'+
       '<button class="qz-start" id="qz-start">ابدأ التحدّي</button>'+
-      '<button class="qz-next" id="qz-free" style="background:var(--fill-2); color:var(--text)">اختبارٌ حرّ بدل التحدّي</button>';
+      '<button class="qz-next qz-soft" id="qz-free">اختبارٌ حرّ بدل التحدّي</button>';
     const ni0=$('#qz-name'); if(ni0) ni0.addEventListener('input', ()=>qzSetName(ni0.value));
     $('#qz-start').addEventListener('click', ()=>qzStart());
     $('#qz-free').addEventListener('click', ()=>{ __qzChal=null; qzHome(); });
     return;
   }
-  const best=qzBest(), b=best[__qzCat];
+  const best=qzBest(), st=qzStats(), cnt={};
+  QUIZ.forEach(q=>{ cnt[q.c]=(cnt[q.c]||0)+1; });
+  const nCats=QUIZ_CATS.filter(c=>c.id!=='all' && cnt[c.id]).length;
+  const pct=st.n ? Math.round(st.ok/st.n*100) : null;
   body.innerHTML=
-    '<div class="qz-intro">'+AR(QZ_LEN)+' سؤالًا في كل جولة، ونتيجتُك من '+AR(QZ_LEN)+' — اختر المجال ثم ابدأ.<br>'+AR(QUIZ.length)+' سؤالًا في المجموع.</div>'+
-    '<div class="qz-cats">'+QUIZ_CATS.map(c=>'<button data-c="'+c.id+'"'+(c.id===__qzCat?' class="on"':'')+'>'+c.name+'</button>').join('')+'</div>'+
+    '<div class="qz-hero">'+
+      '<div class="qz-hero-t">'+AR(QZ_LEN)+' سؤالًا في كلّ جولة</div>'+
+      '<div class="qz-hero-d">تُختار الأسئلةُ عشوائيًّا، وبعد كلّ إجابةٍ تظهر الإجابةُ الصحيحة ومصدرُها إن وُجد.</div>'+
+      '<div class="qz-kpis">'+
+        '<div><b>'+AR(QUIZ.length)+'</b><span>سؤالًا</span></div>'+
+        '<div><b>'+AR(nCats)+'</b><span>مجالًا</span></div>'+
+        '<div><b>'+AR(st.r||0)+'</b><span>جولةً لعبتَها</span></div>'+
+        '<div><b>'+(pct==null?'—':AR(pct)+'٪')+'</b><span>إجاباتُك الصحيحة</span></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="qz-sec">اختر المجال</div>'+
+    '<div class="qz-grid">'+QUIZ_CATS.filter(c=>c.id==='all'||cnt[c.id]).map(c=>{
+      const n=c.id==='all' ? QUIZ.length : cnt[c.id], b=best[c.id];
+      return '<button data-c="'+c.id+'"'+(c.id===__qzCat?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+
+        '<span class="qz-gi">'+qzIc(c.id)+'</span>'+
+        '<span class="qz-gt"><span class="qz-gn">'+escapeHtml(c.name)+'</span><span class="qz-gc">'+AR(n)+' سؤالًا</span></span>'+
+        (b!=null?'<span class="qz-gb" title="أفضل نتيجة">'+AR(b)+'/'+AR(QZ_LEN)+'</span>':'')+
+      '</button>';
+    }).join('')+'</div>'+
     '<div class="qz-name"><label for="qz-name">اسمك (اختياري — يظهر عند مشاركة نتيجتك)</label><input id="qz-name" type="text" maxlength="24" autocomplete="off" value="'+escapeHtml(qzName())+'"></div>'+
-    '<button class="qz-start" id="qz-start">ابدأ الاختبار</button>'+
-    (b!=null?'<div class="qz-best">أفضل نتيجة في هذا المجال: '+AR(b)+' من '+AR(QZ_LEN)+'</div>':'');
-  body.querySelectorAll('.qz-cats button').forEach(btn=> btn.addEventListener('click', ()=>{ __qzCat=btn.dataset.c; vibrate(5); qzHome(); }));
+    '<button class="qz-start" id="qz-start"><span>ابدأ الاختبار</span><small>«'+escapeHtml(qzCatName(__qzCat))+'» · '+AR(QZ_LEN)+' سؤالًا</small></button>';
+  body.querySelectorAll('.qz-grid button').forEach(btn=> btn.addEventListener('click', ()=>{
+    __qzCat=btn.dataset.c; vibrate(5);
+    body.querySelectorAll('.qz-grid button').forEach(x=>{ const on=x===btn; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on?'true':'false'); });
+    const sm=$('#qz-start small'); if(sm) sm.textContent='«'+qzCatName(__qzCat)+'» · '+AR(QZ_LEN)+' سؤالًا';
+  }));
   const ni=$('#qz-name'); if(ni) ni.addEventListener('input', ()=>qzSetName(ni.value));
   $('#qz-start').addEventListener('click', ()=>qzStart());
 }
 /* اختيارُ الجولة: في «الكل» تتناوب المجالاتُ بالتناوب فلا يطغى مجالٌ كثيرُ الأسئلة (كالقرآن) على الجولة.
-   وكلُّه بالبذرة نفسِها، فيلعب المتحدَّى الأسئلةَ ذاتَها. */
-function qzPick(cat, seed){
+   وكلُّه بالبذرة نفسِها، فيلعب المتحدَّى الأسئلةَ ذاتَها.
+   v = عددُ الأسئلة حين أُنشئ التحدّي: تُؤخذ الأسئلةُ الأولى بهذا العدد فقط، فيبقى رابطٌ قديمٌ يعطي أسئلتَه نفسَها
+   بعد إضافة أسئلةٍ جديدة (الإضافاتُ تُلحَق في آخر القائمة دائمًا). */
+function qzPick(cat, seed, v){
   const rnd=qzRng(seed);
-  if(cat!=='all'){ const pool=QUIZ.filter(q=>q.c===cat); return shuffle(pool, rnd).slice(0, Math.min(QZ_LEN, pool.length)); }
-  const by={}; QUIZ.forEach(q=>{ (by[q.c]=by[q.c]||[]).push(q); });
+  const ALL=(v>0 && v<QUIZ.length) ? QUIZ.slice(0, v) : QUIZ;
+  if(cat!=='all'){ const pool=ALL.filter(q=>q.c===cat); return shuffle(pool, rnd).slice(0, Math.min(QZ_LEN, pool.length)); }
+  const by={}; ALL.forEach(q=>{ (by[q.c]=by[q.c]||[]).push(q); });
   const ids=shuffle(Object.keys(by).sort(), rnd); ids.forEach(id=>shuffle(by[id], rnd));
   const out=[]; let i=0;
   while(out.length<QZ_LEN && ids.some(id=>by[id].length)){
@@ -3601,39 +3650,66 @@ function qzPick(cat, seed){
   }
   return shuffle(out, rnd);
 }
+let __qzV=0, __qzLog=[];
 function qzStart(){
   const ch=__qzChal;
-  if(ch){ __qzCat=ch.cat; __qzSeed=ch.seed; }
-  else __qzSeed=1+Math.floor(Math.random()*999998);
-  __qzSet=qzPick(__qzCat, __qzSeed);
-  __qzI=0; __qzScore=0; vibrate(8); qzRender();
+  if(ch){ __qzCat=ch.cat; __qzSeed=ch.seed; __qzV=ch.v; }
+  else { __qzSeed=1+Math.floor(Math.random()*999998); __qzV=QUIZ.length; }
+  __qzSet=qzPick(__qzCat, __qzSeed, __qzV);
+  __qzI=0; __qzScore=0; __qzLog=[]; vibrate(8); qzRender();
+}
+function qzQuit(){
+  const go=()=>{ __qzChal=null; qzHome(); };
+  if(!__qzLog.length) return go();
+  uiDialog({t:'إنهاء الجولة', x:'هل تريد إنهاء هذه الجولة؟ لن تُحسب نتيجتُها.', ok:'إنهاء', no:'متابعة', danger:true}).then(y=>{ if(y) go(); });
 }
 function qzRender(){
   const body=$('#quiz-body');
   if(__qzI>=__qzSet.length) return qzResult();
-  const item=__qzSet[__qzI];
+  const item=__qzSet[__qzI], n=__qzSet.length;
   __qzAnswered=false;
-  qzSub('سؤال '+AR(__qzI+1)+' من '+AR(__qzSet.length));
+  qzSub('سؤال '+AR(__qzI+1)+' من '+AR(n));
   const opts=shuffle(item.o.map((t,i)=>({t, ok:i===item.a})), qzRng(__qzSeed*131+__qzI));
+  const seg=__qzSet.map((_,k)=>'<i class="'+(k<__qzLog.length ? (__qzLog[k].ok?'ok':'no') : k===__qzI ? 'cur' : '')+'"></i>').join('');
   body.innerHTML=
-    '<div class="qz-bar"><i style="width:'+Math.round(__qzI/__qzSet.length*100)+'%"></i></div>'+
-    '<div class="qz-meta"><span>'+qzCatName(item.c)+'</span><span>النتيجة: '+AR(__qzScore)+'</span></div>'+
-    '<div class="qz-q">'+escapeHtml(item.q)+'</div>'+
-    '<div class="qz-opts">'+opts.map((o,i)=>'<button data-i="'+i+'">'+escapeHtml(o.t)+'</button>').join('')+'</div>';
+    '<div class="qz-top">'+
+      '<span class="qz-chip">'+qzIc(item.c)+escapeHtml(qzCatName(item.c))+'</span>'+
+      '<span class="qz-pill" aria-label="الإجابات الصحيحة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'+AR(__qzScore)+'</span>'+
+      '<button class="qz-quit" id="qz-quit" aria-label="إنهاء الجولة">إنهاء</button>'+
+    '</div>'+
+    '<div class="qz-seg" aria-hidden="true">'+seg+'</div>'+
+    '<div class="qz-card qz-in">'+
+      '<div class="qz-num">السؤال '+AR(__qzI+1)+' من '+AR(n)+'</div>'+
+      '<div class="qz-q">'+qzFmt(item.q)+'</div>'+
+    '</div>'+
+    '<div class="qz-opts">'+opts.map((o,i)=>'<button data-i="'+i+'"><span class="qz-l">'+QZ_LETTERS[i]+'</span><span class="qz-ot">'+qzFmt(o.t)+'</span></button>').join('')+'</div>'+
+    '<div id="qz-after"></div>';
+  $('#qz-quit').addEventListener('click', qzQuit);
   const btns=[...body.querySelectorAll('.qz-opts button')];
   btns.forEach((btn,i)=> btn.addEventListener('click', ()=>{
     if(__qzAnswered) return; __qzAnswered=true;
-    const right=opts[i].ok;
+    const right=opts[i].ok, ri=opts.findIndex(o=>o.ok);
+    btns.forEach(b=>b.disabled=true);
     if(right){ __qzScore++; btn.classList.add('ok'); vibrate(10); }
-    else { btn.classList.add('no'); btns[opts.findIndex(o=>o.ok)].classList.add('ok'); vibrate([30,60,30]); }
-    const nx=document.createElement('button');
-    nx.className='qz-next'; nx.textContent = (__qzI+1<__qzSet.length) ? 'السؤال التالي' : 'عرض النتيجة';
-    nx.addEventListener('click', ()=>{ __qzI++; qzRender(); });
-    body.appendChild(nx); nx.scrollIntoView({block:'nearest'});
+    else { btn.classList.add('no'); btns[ri].classList.add('ok'); vibrate([30,60,30]); }
+    btns.forEach((b,k)=>{ if(k!==i && k!==ri) b.classList.add('dim'); });
+    __qzLog.push({item, pick:opts[i].t, ok:right});
+    const segEl=body.querySelectorAll('.qz-seg i')[__qzI]; if(segEl) segEl.className=right?'ok':'no';
+    const pill=body.querySelector('.qz-pill'); if(pill && right){ pill.lastChild.textContent=AR(__qzScore); pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); }
+    const last=__qzI+1>=__qzSet.length;
+    const after=$('#qz-after');
+    after.innerHTML=
+      '<div class="qz-fb '+(right?'ok':'no')+'">'+
+        '<div class="qz-fb-t">'+(right?'أحسنت، إجابةٌ صحيحة':'الإجابةُ الصحيحة: '+qzFmt(opts[ri].t))+'</div>'+
+        (item.s?'<div class="qz-fb-s"><b>المصدر:</b> '+escapeHtml(item.s)+'</div>':'')+
+      '</div>'+
+      '<button class="qz-next" id="qz-nx">'+(last?'عرض النتيجة':'السؤال التالي')+'</button>';
+    $('#qz-nx').addEventListener('click', ()=>{ __qzI++; qzRender(); try{ const t=$('#quiz-body .qz-top'); if(t) t.scrollIntoView({block:'nearest'}); }catch(e){} });
+    try{ after.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
   }));
 }
-/* رابط التحدّي: المجال والبذرة ونتيجةُ صاحبه */
-function qzLink(){ const n=qzName(); return QZ_URL+'?quiz=1&c='+encodeURIComponent(__qzCat)+'&s='+__qzSeed+'&f='+__qzScore+(n?'&n='+encodeURIComponent(n):''); }
+/* رابط التحدّي: المجال والبذرة ونتيجةُ صاحبه وعددُ الأسئلة (v) */
+function qzLink(){ const n=qzName(); return QZ_URL+'?quiz=1&c='+encodeURIComponent(__qzCat)+'&s='+__qzSeed+'&f='+__qzScore+'&v='+(__qzV||QUIZ.length)+(n?'&n='+encodeURIComponent(n):''); }
 function qzShareText(){
   const n=qzName(), cat=qzCatName(__qzCat);
   return (n ? 'نتيجة «'+n+'» في اختبار الثقافة الإسلامية («'+cat+'»): '+__qzScore+' من '+QZ_LEN+' في تطبيق «صلاتي».\nهل تستطيع تجاوزَها؟ أجِبْ عن الأسئلة نفسها:\n'
@@ -3704,6 +3780,7 @@ function qzFx(level, anchor){
 function qzResult(){
   const n=__qzSet.length, s=__qzScore, pct=s/n, lv=qzLevel(pct), C=439.8;
   const best=qzBest(); if(best[__qzCat]==null || s>best[__qzCat]){ best[__qzCat]=s; store.set('az_quizbest20', best); }
+  const st=qzStats(); st.r=(st.r||0)+1; st.ok=(st.ok||0)+s; st.n=(st.n||0)+n; store.set('az_qzstats', st);
   const nm=qzName();
   const msg = lv===5 ? 'ما شاء الله، تبارك الله! إجاباتٌ كاملة'
             : lv===4 ? 'ممتاز، ما شاء الله — قاربتَ الكمال'
@@ -3714,15 +3791,34 @@ function qzResult(){
   const ch=__qzChal, who=ch ? (ch.name?'«'+escapeHtml(ch.name)+'»':'صديقُك') : '';
   const vs = ch ? '<div class="qz-vs">'+(s>ch.from?'تجاوزتَ '+who+'! ('+AR(ch.from)+' ← '+AR(s)+')': s===ch.from?'تعادلتما: '+AR(s)+' من '+AR(n): who+' حصل على '+AR(ch.from)+' وأنت '+AR(s)+' — أعِد المحاولة!')+'</div>' : '';
   const STAR='<svg class="qz-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+  const wrong=__qzLog.filter(x=>!x.ok);
+  const review = wrong.length ?
+    '<div class="qz-sec">راجِع ما أخطأتَ فيه ('+AR(wrong.length)+')</div>'+
+    '<div class="qz-rev">'+wrong.map(x=>{
+      const it=x.item, rt=it.o[it.a];
+      return '<div class="qz-rv">'+
+        '<div class="qz-rv-c">'+qzIc(it.c)+escapeHtml(qzCatName(it.c))+'</div>'+
+        '<div class="qz-rv-q">'+qzFmt(it.q)+'</div>'+
+        '<div class="qz-rv-a no"><span>إجابتك</span>'+qzFmt(x.pick)+'</div>'+
+        '<div class="qz-rv-a ok"><span>الصحيحة</span>'+qzFmt(rt)+'</div>'+
+        (it.s?'<div class="qz-rv-s"><b>المصدر:</b> '+escapeHtml(it.s)+'</div>':'')+
+      '</div>';
+    }).join('')+'</div>' : '';
   const body=$('#quiz-body');
   body.innerHTML='<div class="qz-res L'+lv+'">'+
     (nm?'<div class="qz-who">'+escapeHtml(nm)+'</div>':'')+
     '<div class="qz-ring L'+lv+'" id="qz-ring"><svg viewBox="0 0 160 160"><circle class="bg" cx="80" cy="80" r="70"/><circle class="fg" cx="80" cy="80" r="70" stroke-dasharray="'+C+'" stroke-dashoffset="'+C+'"/></svg>'+
       (lv>=4?STAR:'')+'<div class="in"><div class="score" id="qz-score">0</div><div class="of">من '+AR(n)+'</div></div></div>'+
-    '<div class="msg">'+msg+'</div>'+vs+'</div>'+
+    '<div class="msg">'+msg+'</div>'+vs+
+    '<div class="qz-kpis qz-kpis3">'+
+      '<div class="ok"><b>'+AR(s)+'</b><span>صحيحة</span></div>'+
+      '<div class="no"><b>'+AR(n-s)+'</b><span>خاطئة</span></div>'+
+      '<div><b>'+AR(Math.round(pct*100))+'٪</b><span>النسبة</span></div>'+
+    '</div></div>'+
     '<button class="qz-start" id="qz-share">شارِك نتيجتك وتحدَّ أصدقاءك</button>'+
-    '<button class="qz-next" id="qz-again" style="background:var(--fill-2); color:var(--text)">إعادة الاختبار بأسئلةٍ جديدة</button>'+
-    '<button class="qz-next" id="qz-home" style="background:var(--fill-2); color:var(--text)">اختيار مجال آخر</button>';
+    '<button class="qz-next qz-soft" id="qz-again">إعادة الاختبار بأسئلةٍ جديدة</button>'+
+    '<button class="qz-next qz-soft" id="qz-home">اختيار مجال آخر</button>'+
+    review;
   $('#qz-share').addEventListener('click', qzShare);
   $('#qz-again').addEventListener('click', ()=>{ __qzChal=null; qzStart(); });
   $('#qz-home').addEventListener('click', ()=>{ __qzChal=null; qzHome(); });
@@ -3741,7 +3837,8 @@ async function openQuizChallenge(q){
     if(!(await loadQuiz())) return;
     const cat=q.get('c')||'all', seed=parseInt(q.get('s'),10), from=parseInt(q.get('f'),10);
     if(!QUIZ_CATS.some(c=>c.id===cat) || !(seed>0) || !(from>=0 && from<=QZ_LEN)) return;
-    __qzChal={ cat, seed, from, name:String(q.get('n')||'').replace(/[<>&"]/g,'').trim().slice(0,24) };
+    let v=parseInt(q.get('v'),10); if(!(v>0)) v=1078;   /* روابطُ ما قبل 2.0.155 بلا v: أسئلتُها من أوّل 1078 */
+    __qzChal={ cat, seed, from, v, name:String(q.get('n')||'').replace(/[<>&"]/g,'').trim().slice(0,24) };
     setTimeout(()=>{ const t=document.querySelector('.tab[data-s="s-tasbih"]'); if(t) t.click(); applyTasbihMode('quiz'); }, 900);
   }catch(e){}
 }

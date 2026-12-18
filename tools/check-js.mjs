@@ -13,7 +13,7 @@ const inline = h => [...h.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/scr
 const blocks = inline(html).concat([fs.readFileSync('app.js', 'utf8')]).concat(inline(fs.readFileSync('waqf.html', 'utf8'))).concat(inline(fs.readFileSync('qudsi.html', 'utf8')));
 blocks.forEach((src, i) => { try { new vm.Script(src, { filename: 'index.html#script' + (i + 1) }); } catch (e) { fail('index.html script ' + (i + 1) + ': ' + e.message); } });
 
-const js = ['tools.js', 'i18n_core.js', 'i18n_en.js', 'i18n_fr.js', 'quiz.js', 'quiz2.js', 'sw.js', 'fiqh.js', 'fadl.js', 'wasaya.js', 'thabat.js', 'sunna.js', 'sharh.js', 'mutash.js', 'ma-habous.js', 'pt-regions.js'];
+const js = ['tools.js', 'i18n_core.js', 'i18n_en.js', 'i18n_fr.js', 'quiz.js', 'quiz2.js', 'quiz3.js', 'sw.js', 'fiqh.js', 'fadl.js', 'wasaya.js', 'thabat.js', 'sunna.js', 'sharh.js', 'mutash.js', 'ma-habous.js', 'pt-regions.js'];
 for (const f of js) { try { new vm.Script(fs.readFileSync(f, 'utf8'), { filename: f }); } catch (e) { fail(f + ': ' + e.message); } }
 
 const seen = new Map();
