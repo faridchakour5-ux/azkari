@@ -2477,6 +2477,7 @@ function renderStories(list){
     '</button>').join('');
   box.querySelectorAll('.story-item').forEach(b=> b.addEventListener('click', ()=> playStory(parseInt(b.dataset.i))));
   markStory();
+  try{ lsHeroSeries(); }catch(e){}
 }
 function markStory(){
   const a=$('#reciter-audio');
@@ -2485,7 +2486,7 @@ function markStory(){
     const on = parseInt(b.dataset.i)===cur;
     b.classList.toggle('on', on);
     b.querySelector('.st-ic').innerHTML = on ? ICON_PAUSE : ICON_PLAY;
-  });
+  });  const k=$('#ls-cur'); if(k) k.textContent=cur!=null?AR(cur+1):'—';
 }
 function playStory(i){
   const a=$('#reciter-audio'); const c=__stories && __stories[i]; if(!a || !c) return;
@@ -2526,10 +2527,64 @@ async function pickQisas(id){
   const box=$('#stories-list');
   if(box) box.innerHTML='<div class="search-hint">…جارٍ تحميل الحلقات</div>';
   __storyLoading=true;
+  try{ lsHeroSeries(); }catch(e){}
   const list=await fetchQisas(q);
   if(__qisasCur!==q) return;
   __storyLoading=false; __stories=list;
   renderStories(list);
+}
+/* ===== أقسامُ الاستماع بطراز المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026): ترويسةٌ خضراءُ بأرقامٍ ذهبيّة،
+   وشبكةُ السلاسل/الدعاة بدل القائمة المنسدلة، ثم الحلقات. المنطقُ نفسُه (pickQisas/pickDuat) والمحتوى لم يتغيّر. ===== */
+const IC_MIC='<svg class="gh-ic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+function lsShort(n){ const p=String(n||'').split(' — '); return p.length>1 ? p.slice(1).join(' — ') : String(n||''); }
+function lsCount(n, one, two, few, many){ return n===1?one:n===2?two:AR(n)+' '+(n<=10?few:many); }
+function lsHeroSeries(){
+  const el=$('#stories-hero'); if(!el || !SERIES[__seriesKind]) return;
+  const S=seriesOf(), cat=LISTEN_CATS.find(c=>c.id===__seriesKind)||{}, q=__qisasCur;
+  const n=__stories?__stories.length:0, cur=(__storyPlaying!=null)?__storyPlaying+1:0;
+  const unit=__seriesKind==='hadith'?['مقطعٌ واحد','مقطعان','مقاطع','مقطعًا']:['حلقةٌ واحدة','حلقتان','حلقات','حلقةً'];
+  el.innerHTML='<div class="qz-hero ls-hero">'+
+      '<div class="qz-hero-t">'+escapeHtml(S.title)+'</div>'+
+      '<div class="qz-hero-d">'+(q ? escapeHtml(lsShort(q.name))+(q.src?' · المصدر: '+escapeHtml(q.src):'') : escapeHtml(cat.sub||''))+'<br>تُشغَّل من أرشيف الإنترنت (يحتاج اتصالًا)</div>'+
+      '<div class="qz-kpis qz-kpis3">'+
+        '<div><b>'+AR(S.list.length)+'</b><span>'+(__seriesKind==='hadith'?'الكتب':'السلاسل')+'</span></div>'+
+        '<div><b>'+(__storyLoading?'…':(n?AR(n):'—'))+'</b><span>'+(__seriesKind==='hadith'?'المقاطع':'الحلقات')+'</span></div>'+
+        '<div><b id="ls-cur">'+(cur?AR(cur):'—')+'</b><span>تسمعُ الآن</span></div>'+
+      '</div></div>'+
+    '<div class="qz-sec">'+escapeHtml(S.pick)+'</div>'+
+    '<div class="qz-grid ls-grid">'+S.list.map(x=>{
+      const on=q&&x.id===q.id, c=__qisasCache[x.id];
+      return '<button type="button" data-sq="'+x.id+'" class="'+(on?'on':'')+'"'+(on?' aria-current="true"':'')+'>'+
+        '<span class="qz-gi">'+(cat.ic||IC_BOOK)+'</span><span class="qz-gt"><span class="qz-gn">'+escapeHtml(lsShort(x.name))+'</span>'+
+        '<span class="qz-gc">'+(c&&c.length ? lsCount(c.length,...unit) : escapeHtml(x.src||'من أرشيف الإنترنت'))+'</span></span></button>';
+    }).join('')+'</div>'+
+    '<div class="qz-sec">'+(__seriesKind==='hadith'?'المقاطع':'الحلقات')+(q?' · '+escapeHtml(lsShort(q.name)):'')+'</div>';
+  el.querySelectorAll('[data-sq]').forEach(b=> b.addEventListener('click', ()=>{
+    const id=b.dataset.sq; if(q && id===q.id) return; vibrate(6); pickQisas(id);
+  }));
+}
+function lsHeroDuat(){
+  const el=$('#duat-hero'); if(!el) return;
+  const d=__duatCur, n=__duatItems.length, cur=(__duatPlaying!=null)?__duatPlaying+1:0;
+  el.innerHTML='<div class="qz-hero ls-hero">'+
+      '<div class="qz-hero-t">الدعاة</div>'+
+      '<div class="qz-hero-d">'+(d ? 'خُطب ودروس '+escapeHtml(d.name) : 'اختر داعيةً ثمّ التسجيل')+'<br>تُشغَّل من أرشيف الإنترنت (يحتاج اتصالًا)</div>'+
+      '<div class="qz-kpis qz-kpis3">'+
+        '<div><b>'+AR(DUAT.length)+'</b><span>الدعاة</span></div>'+
+        '<div><b>'+(__duatLoading?'…':(n?AR(n):'—'))+'</b><span>التسجيلات</span></div>'+
+        '<div><b id="ld-cur">'+(cur?AR(cur):'—')+'</b><span>تسمعُ الآن</span></div>'+
+      '</div></div>'+
+    '<div class="qz-sec">اختر الداعية</div>'+
+    '<div class="qz-grid ls-grid">'+DUAT.map(x=>{
+      const on=d&&x.id===d.id;
+      return '<button type="button" data-sd="'+x.id+'" class="'+(on?'on':'')+'"'+(on?' aria-current="true"':'')+'>'+
+        '<span class="qz-gi">'+IC_MIC+'</span><span class="qz-gt"><span class="qz-gn">'+escapeHtml(x.name)+'</span>'+
+        '<span class="qz-gc">'+(on&&n ? lsCount(n,'تسجيلٌ واحد','تسجيلان','تسجيلات','تسجيلًا') : 'خُطبٌ ودروس')+'</span></span></button>';
+    }).join('')+'</div>'+
+    (d ? '<div class="qz-sec">تسجيلات '+escapeHtml(d.name)+'</div>' : '');
+  el.querySelectorAll('[data-sd]').forEach(b=> b.addEventListener('click', ()=>{
+    const id=b.dataset.sd; if(d && id===d.id) return; vibrate(6); pickDuat(id);
+  }));
 }
 async function openStories(){
   const btn=$('#stories-pick');
@@ -3373,6 +3428,7 @@ async function fetchDuat(d, more){
 }
 function renderDuat(){
   const box=$('#duat-list'); if(!box) return;
+  try{ lsHeroDuat(); }catch(e){}
   if(!__duatCur){ box.innerHTML='<div class="search-hint">اختر داعيةً من القائمة أعلاه.</div>'; return; }
   if(__duatLoading){ box.innerHTML='<div class="search-hint">…جارٍ البحث عن التسجيلات</div>'; return; }
   if(!__duatItems.length){
@@ -3445,7 +3501,7 @@ function markDuat(){
     const on = parseInt(b.dataset.d)===cur;
     b.classList.toggle('on', on);
     b.querySelector('.st-ic').innerHTML = on ? ICON_PAUSE : ICON_PLAY;
-  });
+  });  const k=$('#ld-cur'); if(k) k.textContent=cur!=null?AR(cur+1):'—';
 }
 /* ---- مشغّلُ الفيديو داخل التطبيق ----
    كانت ضغطةُ «فيديو» تفتح صفحةً في المتصفّح فيخرج المستمعُ من التطبيق.
@@ -4504,6 +4560,17 @@ function renderHifzForm(body, picker, afterStart){
       '<div class="hz-row"><div class="hz-lbl">وقفةٌ صامتةٌ بعد كلّ آية</div>'+chips('gap',[['0','بلا وقفة'],['1','ثانية'],['2','ثانيتان'],['len','بمدّة الآية (لتردِّد أنت)']],c.gap)+'</div>'+
     '</details>'+
     '<div class="hz-hint">'+(c.riw==='warsh'?'يحتاج إنترنت: تُجلَب التلاوةُ من mp3quran.net. الصوتُ برواية ورش.':'يحتاج إنترنت: تُجلَب تلاوةُ كلّ آية من everyayah.com. الصوتُ برواية حفص.')+'</div>';
+  /* ترويسةُ التحفيظ بطراز المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026) — في صفحة «الاستماع» وحدَها */
+  if(picker){ try{
+    const rev=store.get('az_hifzrev',[])||[], tk=new Date(), td=tk.getFullYear()+'-'+String(tk.getMonth()+1).padStart(2,'0')+'-'+String(tk.getDate()).padStart(2,'0');
+    const due=rev.filter(x=>x.due<=td).length;
+    body.insertAdjacentHTML('afterbegin','<div class="qz-hero ls-hero hz-hero"><div class="qz-hero-t">التحفيظ</div>'+
+      '<div class="qz-hero-d">سورة '+HZD().sur[t.si].n+' · من الآية '+AR(t.from)+' إلى '+AR(t.to)+' · رواية '+(c.riw==='warsh'?'ورش':'حفص')+'</div>'+
+      '<div class="qz-kpis"><div><b>'+AR(Math.max(0,t.to-t.from+1))+'</b><span>آيات المقطع</span></div>'+
+      '<div><b>'+AR(c.rv)+'</b><span>تكرار الآية</span></div>'+
+      '<div><b>'+AR(rev.length)+'</b><span>في المراجعة</span></div>'+
+      '<div><b>'+AR(due)+'</b><span>تُراجَع اليوم</span></div></div></div>');
+  }catch(e){} }
   body.querySelectorAll('.hz-pre').forEach(b=> b.addEventListener('click', ()=>{
     const pr=HZ_PRESETS.find(x=>x.id===b.dataset.p); if(!pr) return;
     settings.hifz=Object.assign(hzCfg(), pr.c); saveSettings(); vibrate(5); again();
@@ -9193,3 +9260,21 @@ document.addEventListener('input', e=>{ const el=e.target; if(!el||el.type==='pa
     sync();
   }catch(e){}
 })();
+
+/* ===== ترويسةُ الإعدادات بطراز المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026): ملخّصُ ما اختاره المستخدم ===== */
+function setHero(){
+  const el=document.getElementById('set-hero'); if(!el) return;
+  try{
+    const lang={ar:'العربية',fr:'Français',en:'English'}[settings.lang]||'العربية';
+    const bgId=settings.bgPicked===false?systemBg():settings.bg, bg=(BG_LIST.find(b=>b.id===bgId)||{}).name||'—';
+    const qs=Math.round((parseFloat(settings.quranScale)||1)*100);
+    el.innerHTML='<div class="qz-hero ls-hero"><div class="qz-hero-t">إعداداتك</div>'+
+      '<div class="qz-hero-d">كلُّ ما تختاره هنا محفوظٌ على هاتفك وحدَه.</div>'+
+      '<div class="qz-kpis set-kpis"><div><b>'+(settings.riwaya==='hafs'?'حفص':'ورش')+'</b><span>الرواية</span></div>'+
+      '<div><b data-noi18n>'+lang+'</b><span>اللغة</span></div>'+
+      '<div><b>'+escapeHtml(bg)+'</b><span>الخلفيّة</span></div>'+
+      '<div><b>'+AR(qs)+'٪</b><span>خطّ القرآن</span></div></div></div>';
+  }catch(e){}
+}
+setHero();
+['click','change'].forEach(ev=> document.addEventListener(ev, e=>{ if(e.target && e.target.closest && e.target.closest('#s-settings, .tab[data-s="s-settings"], #drawer')) setTimeout(setHero, 60); }, true));

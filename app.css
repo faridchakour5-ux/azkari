@@ -2610,3 +2610,58 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
 @media (prefers-reduced-motion:reduce){ .rate-pop .rate-stars svg{animation:none} }
 .at-txt{white-space:pre-line}
 .ui-pick .up-list{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin:4px 0 12px}.ui-pick .up-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:11px 14px;border-radius:14px;border:1px solid var(--rd-line,rgba(10,84,65,.18));background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}.ui-pick .up-opt b{color:var(--rd-ink,#063D30);font-weight:700}.ui-pick .up-opt small{color:var(--text-2);font-size:12.5px}.ui-pick .up-opt.on{border-color:#D9B15C;box-shadow:inset 0 0 0 1px #D9B15C}
+
+/* ===== أقسامُ الاستماع (السيرة، قصص الأنبياء، الأحاديث، الدعاة) بطراز المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026) ===== */
+  .ls-top{margin:4px 16px 0;}
+  .ls-top:empty{display:none;}
+  #stories-box > .duat-pick, #stories-box > .stories-note, #duat-box > .duat-pick, #duat-box > .stories-note{display:none;}
+  .ls-hero .qz-kpis b{font-size:18px;}
+  .ls-grid .qz-gn{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+  :is(#stories-box,#duat-box) .story-item{border-radius:18px; padding:11px 13px; gap:11px;}
+  :is(#stories-box,#duat-box) .story-item .st-ic{width:36px; height:36px; border-radius:50%; background:var(--accent-bg); color:var(--accent);}
+  :is(#stories-box,#duat-box) .story-item .st-nm{color:var(--rd-ink); font-weight:800;}
+  :is(#stories-box,#duat-box) .story-item.on{border-color:transparent; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:var(--shadow-1), inset 0 -2px 0 #D9B15C; color:#fff;}
+  :is(#stories-box,#duat-box) .story-item.on .st-nm{color:#fff;}
+  :is(#stories-box,#duat-box) .story-item.on .st-ic{background:rgba(255,255,255,.12); color:#E8C77A;}
+  :is(#stories-box,#duat-box) .story-item.on .st-du{color:rgba(255,255,255,.78);}
+  @media (max-width:390px){ .ls-top{margin-inline:var(--gx,8px);} :is(#stories-box,#duat-box) .story-item{width:calc(100% - 2*var(--gx,8px)); margin-inline:var(--gx,8px);} }
+  /* التحفيظ في «الاستماع»: الترويسةُ الخضراء وعناوينُ الأقسام بشرطةٍ ذهبيّة */
+  #hifz-listen{padding-top:4px;}
+  #hifz-listen .hz-hero{margin:4px 0 16px;}
+  #hifz-listen .hz-row > .hz-lbl{font-size:calc(15px * var(--tscale)); font-weight:800; color:var(--rd-ink); display:flex; align-items:center; gap:8px;}
+  #hifz-listen .hz-row > .hz-lbl::before{content:''; width:16px; height:3px; border-radius:2px; background:#D9B15C; flex:0 0 auto;}
+  /* الإعدادات: ترويسةٌ خضراءُ بملخّص الاختيارات */
+  .set-top{margin:14px 16px 6px;}
+  .set-kpis b{font-size:15px !important; direction:ltr !important; unicode-bidi:plaintext; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  /* ===== القائمةُ الجانبيّة بطراز المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026) ===== */
+  #drawer .dr-g{font-size:calc(13.5px * var(--tscale)); color:var(--rd-ink); display:flex; align-items:center; gap:8px; padding:16px 18px 8px;}
+  #drawer .dr-g::before{content:''; width:16px; height:3px; border-radius:2px; background:#D9B15C; flex:0 0 auto;}
+  #drawer .dr-i{gap:12px; min-height:52px; border-radius:18px; padding:0 10px; color:var(--rd-ink); font-weight:700;}
+  #drawer .dr-i svg{box-sizing:content-box; width:20px; height:20px; padding:8px; border-radius:50%; background:var(--accent-bg); stroke:var(--accent); stroke-width:1.8;}
+  #drawer .dr-i.sub{min-height:44px; padding-inline-start:30px; font-weight:600;}
+  #drawer .dr-i.sub svg{width:16px; height:16px; padding:6px; opacity:1;}
+  #drawer .dr-i.on{background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); color:#fff; box-shadow:var(--shadow-1), inset 0 -2px 0 #D9B15C;}
+  #drawer .dr-i.on::before{display:none;}
+  #drawer .dr-i.on svg{background:rgba(255,255,255,.12); stroke:#E8C77A;}
+  #drawer .dr-sep{background:linear-gradient(90deg, transparent, rgba(217,177,92,.55) 22%, rgba(217,177,92,.55) 78%, transparent); margin:10px 22px;}
+  /* أدوات المسلم (القبلة، الصيام…): الترويسةُ الخضراء */
+  .tl-hero{margin:0 0 14px;}
+  .tl-hero .qz-kpis b{font-size:17px; direction:ltr; unicode-bidi:plaintext; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  /* ===== الجولةُ التعريفيّة بطراز المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026): ترويسةٌ خضراءُ بالزليج وعدّادُ الشاشات ===== */
+  .onb{padding-top:0 !important;}
+  .onb .onb-hd{position:relative; overflow:hidden; display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin:0 -22px 6px; padding:calc(env(safe-area-inset-top,0px) + 16px) 22px 16px; color:#fff;
+    background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30);}
+  .onb .onb-hd::before{content:''; position:absolute; inset:0; background:url('icons/drawer-zellige.webp') no-repeat left center / auto 140%; opacity:.55; pointer-events:none;}
+  :root[dir="rtl"] .onb .onb-hd::before, html[dir="rtl"] .onb .onb-hd::before{transform:scaleX(-1);}
+  .onb .onb-hd::after{content:''; position:absolute; left:0; right:0; bottom:0; height:2px; background:linear-gradient(90deg, transparent, #D9B15C 22%, #D9B15C 78%, transparent);}
+  .onb .onb-ht{position:relative; display:flex; flex-direction:column; gap:2px;}
+  .onb .onb-ht b{font-size:18px; font-weight:800;}
+  .onb .onb-ht span{font-size:13px; font-weight:700; color:#E8C77A; unicode-bidi:plaintext; text-align:start;}
+  .onb .onb-hd .skip{position:relative; align-self:center; background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.28); color:#fff;}
+  #onb .ico{background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); color:#E8C77A; box-shadow:var(--shadow-1), 0 0 0 6px var(--accent-bg), inset 0 -2px 0 #D9B15C;}
+  #onb h2{color:var(--rd-ink);}
+  #onb p{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:14px 16px; box-shadow:var(--shadow-1); position:relative;}
+  #onb p::before{content:''; position:absolute; top:0; inset-inline:22px; height:2px; border-radius:2px; background:linear-gradient(90deg, transparent, #D9B15C 22%, #D9B15C 78%, transparent);}
+  #onb .dots i.on{background:#D9B15C;}
+  #onb #onb-next{background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); color:#fff; border:0; box-shadow:var(--shadow-1), inset 0 -2px 0 #D9B15C;}

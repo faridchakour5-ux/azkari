@@ -363,6 +363,12 @@ function dialSvg(){
    '<path d="M143 2 L157 2 L150 14 Z" fill="var(--c-repeat)"/>'+
    '<circle cx="150" cy="150" r="5" fill="var(--text-2)"/></svg>';
 }
+/* ترويسةٌ خضراءُ بأرقامٍ ذهبيّة بطراز المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026): العنوان، سطرٌ تحته، ومربّعاتٌ [القيمة، التسمية] */
+function heroHtml(t, d, kp){
+  return '<div class="qz-hero ls-hero tl-hero"><div class="qz-hero-t">'+esc(t)+'</div>'+(d?'<div class="qz-hero-d">'+esc(d)+'</div>':'')+
+    '<div class="qz-kpis'+(kp.length===3?' qz-kpis3':'')+'">'+kp.map(k=>'<div><b>'+esc(String(k[0]))+'</b><span>'+esc(k[1])+'</span></div>').join('')+'</div></div>';
+}
+T.heroHtml=heroHtml;
 PAGES.qibla = { title:'اتجاه القبلة', render(body){
   const g=sget('az_geo',null);
   if(!g){
@@ -375,7 +381,7 @@ PAGES.qibla = { title:'اتجاه القبلة', render(body){
     return;
   }
   const qb=qiblaBearing(g.lat,g.lng), km=Math.round(geoKm(g,KAABA));
-  body.innerHTML='<div class="tl-card"><div class="ql-wrap">'+dialSvg()+'<div class="ql-state" id="ql-st">…</div>'+
+  body.innerHTML=heroHtml('اتجاه القبلة','من موقعك نحو الكعبة المشرّفة — يُحسب على هاتفك وحدَه',[[AR(Math.round(qb))+'°','من الشمال'],[dirName(qb),'الاتجاه'],[AR(km.toLocaleString('en-US')),'كم إلى مكّة']])+'<div class="tl-card"><div class="ql-wrap">'+dialSvg()+'<div class="ql-state" id="ql-st">…</div>'+
     '<div class="ql-deg">القبلة <b>'+AR(Math.round(qb))+'°</b> من الشمال نحو '+dirName(qb)+'<br>تبعد الكعبةُ عنك نحو '+AR(km.toLocaleString('en-US'))+' كم</div></div>'+
     '<button class="tl-btn alt" id="q-ena" style="display:none">تفعيل البوصلة</button>'+
     '<div class="tl-note">البوصلةُ تعتمد على مستشعر هاتفك: ضَعه أفقيًّا، وابتعد عن المعادن والمغانط، وحرّكه على شكل ‎8‎ لمعايرته. إن لم يكن في جهازك مستشعرٌ فاعتمد زاويةَ القبلة المكتوبة أعلاه مع بوصلةٍ أو اتجاه الشمس.</div></div>';
@@ -843,7 +849,8 @@ PAGES.fast = { title:'الصيام', render(body){
     const d=x.i===0?'اليوم':(x.i===1?'غدًا':'بعد '+AR(x.i)+' يومًا');
     return '<div class="fs-i"><div class="d"><b>'+AR(x.g.getDate())+'</b>'+GMON[x.g.getMonth()]+'</div><div class="x"><b>'+esc(x.e.t)+'</b><small>'+d+' · '+hLabel(x.h)+'</small></div></div>';
   }).join('');
-  body.innerHTML='<div class="tl-card"><h3>الصيامُ القادم</h3>'+rows+'<div class="tl-note">الاثنين والخميس (الترمذي والنسائي)، والأيّامُ البيض، وعاشوراء مع تاسوعاء، وعرفةُ لغير الحاجّ، وستٌّ من شوّال. التواريخُ بحساب أمّ القرى؛ عدِّل يومَ الشهر من «التقويم» إن خالف إعلانَ الوزارة.</div></div>'+
+  const f0=list[0], n30=list.filter(x=>x.i<30).length;
+  body.innerHTML=heroHtml('الصيام','صيامُ التطوّع القادم، ووقتُ الفجر الذي يبدأ به الصيام',[[f0?(f0.i===0?'اليوم':f0.i===1?'غدًا':AR(f0.i)):'—',f0&&f0.i>1?'يومًا للقادم':'الصيامُ القادم'],[AR(n30),'في 30 يومًا'],[HMON[hijri(now).m-1]||'—','الشهر الهجريّ']])+'<div class="tl-card"><h3>الصيامُ القادم</h3>'+rows+'<div class="tl-note">الاثنين والخميس (الترمذي والنسائي)، والأيّامُ البيض، وعاشوراء مع تاسوعاء، وعرفةُ لغير الحاجّ، وستٌّ من شوّال. التواريخُ بحساب أمّ القرى؛ عدِّل يومَ الشهر من «التقويم» إن خالف إعلانَ الوزارة.</div></div>'+
    '<div class="tl-card"><h3>أيّامٌ لا يُصام فيها</h3><div class="tl-note" style="margin:0">يومُ عيد الفطر، ويومُ عيد الأضحى (البخاري 1990)، وأيّامُ التشريق الثلاثة بعده (مسلم 1141). ويُكره إفرادُ يوم الجمعة بالصيام (البخاري 1985).</div></div>'+
    '<div class="tl-card" id="im-card"></div>';
   const im=body.querySelector('#im-card'); const g=sget('az_geo',null);
@@ -994,7 +1001,8 @@ T.onboard = function(force){
   const done=()=>{ sset('az_onb',true); el.remove(); };
   const draw=()=>{
     const x=SL[i];
-    el.innerHTML='<button class="skip" id="onb-skip">'+(i<SL.length-1?'تخطَّ':'')+'</button><div class="sl"><div class="ico">'+x.ic+'</div><h2>'+x.t+'</h2><p>'+x.p+'</p></div>'+
+    el.innerHTML='<div class="onb-hd"><div class="onb-ht"><b>الجولة التعريفيّة</b><span>'+AR(i+1)+' / '+AR(SL.length)+'</span></div><button class="skip" id="onb-skip">'+(i<SL.length-1?'تخطَّ':'')+'</button></div>'+
+      '<div class="sl"><div class="ico">'+x.ic+'</div><h2>'+x.t+'</h2><p>'+x.p+'</p></div>'+
       '<div class="dots">'+SL.map((_,k)=>'<i'+(k===i?' class="on"':'')+'></i>').join('')+'</div>'+
       '<button class="tl-btn" id="onb-next" style="margin-top:0">'+(i<SL.length-1?'التالي':'ابدأ')+'</button>';
     el.querySelector('#onb-skip').onclick=done;

@@ -80,6 +80,12 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .tabs::-webkit-scrollbar{display:none;}
 .tabs button{flex:1 0 auto; border:1px solid var(--line); background:var(--card); color:var(--text-2); font:inherit; font-size:14.5px; font-weight:700; padding:9px 18px; border-radius:20px; cursor:pointer; min-height:44px;}
 .tabs button[aria-selected=true]{background:var(--accent); border-color:var(--accent); color:#fff;}
+.kh{position:relative; overflow:hidden; border-radius:20px; padding:14px 14px 12px; margin:12px 0 4px; color:#fff; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.06), inset 0 -2px 0 #D9B15C;}
+.kh-t{font-size:16px; font-weight:800; margin-bottom:10px;}
+.kh-k{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;}
+.kh-k > div{background:rgba(255,255,255,.1); border-radius:14px; padding:8px 4px 7px; text-align:center; min-width:0;}
+.kh-k b{display:block; font-size:17px; font-weight:800; line-height:1.3; color:#E8C77A; unicode-bidi:plaintext; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.kh-k span{display:block; font-size:11px; line-height:1.4; color:rgba(255,255,255,.82); font-weight:600;}
 .card{background:var(--card); border-radius:20px; padding:18px 16px 16px; margin:12px 0; box-shadow:var(--shadow); border:1px solid var(--line);}
 .card h2{margin:0 0 8px; font-size:18.5px; font-weight:800; color:var(--accent); line-height:1.5;}
 .card h3{margin:14px 0 6px; font-size:15px; font-weight:700; color:var(--gold);}
@@ -166,6 +172,10 @@ function render(){
   $('#tabs').innerHTML = ['hafs','warsh'].map(function(id,i){ return '<button role="tab" data-t="' + id + '" aria-selected="' + (tab===id) + '">' + esc(L.tabs[i]) + '</button>'; }).join('');
   $('#tabs').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ tab = b.dataset.t; render(); window.scrollTo(0,0); }; });
   var hafs = tab === 'hafs', ls = DATA.lesson, h = '';
+  /* ترويسةٌ بأرقامٍ ذهبيّة بطراز المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026) */
+  var KL = {ar:['الدرس','الأحكام','الأمثلة','الرواية','في هذه الصفحة'], fr:['Leçon','Règles','Exemples','Lecture','Sur cette page'], en:['Lesson','Rules','Examples','Reading','On this page']}[lang] || [];
+  var nEx = 0; ls.rules.forEach(function(r){ nEx += r.ex.filter(function(e){ return !!e[tab]; }).length; });
+  h += '<div class="kh"><div class="kh-t">' + esc(KL[4]) + '</div><div class="kh-k"><div><b>1</b><span>' + esc(KL[0]) + '</span></div><div><b>' + ls.rules.length + '</b><span>' + esc(KL[1]) + '</span></div><div><b>' + nEx + '</b><span>' + esc(KL[2]) + '</span></div><div><b>' + esc(L.tabs[hafs ? 0 : 1]) + '</b><span>' + esc(KL[3]) + '</span></div></div></div>';
   h += '<div class="card"><h2>' + esc(ls.title[lang]) + '</h2>';
   ls.intro.forEach(function(p){ h += '<p>' + esc(p[lang]) + '</p>'; });
   h += '<div class="note">' + esc(L.teacher) + '</div></div>';
