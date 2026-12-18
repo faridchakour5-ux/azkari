@@ -119,6 +119,14 @@ public final class AdhanScheduler {
         bestVoice = o.optString("voice", "");
       }
     }
+    /* «تجربة حقيقيّة بعد دقيقتين» (طلبُ فريد، 18 ديسمبر 2026): وقتٌ واحدٌ يُضاف بالمنبّه نفسِه الذي يرفع الصلوات،
+       محفوظٌ وحدَه فلا يمحوه تحديثُ المواقيت ولا يمسّها. */
+    if (enabled(c)) {
+      long tAt = prefs(c).getLong("test_at", 0L);
+      if (tAt > now + 1000L && tAt < bestAt) {
+        bestAt = tAt; bestName = "تجربة"; bestFajr = false; bestVoice = prefs(c).getString("test_voice", "");
+      }
+    }
     /* تذكيرُ ما قبل الصلاة بعشر دقائق: مستقلٌّ عن تفعيل الأذان، وأقربُ المنبّهين يُسلَّح أوّلًا. كان يمرّ عبر
        إشعارات Capacitor فيتأخّر في الخمول العميق فيصل وقتَ الأذان؛ وهنا يعتمد المنبّهَ الدقيقَ نفسَه. */
     JSONArray pre = pre(c);

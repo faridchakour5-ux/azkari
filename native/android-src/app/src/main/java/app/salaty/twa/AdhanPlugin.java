@@ -205,6 +205,24 @@ public class AdhanPlugin extends Plugin {
     }
   }
 
+  /** تجربةٌ حقيقيّة: يُجدوَل أذانٌ بعد N دقائق بالمنبّه نفسِه (المستخدمُ يقفل الهاتفَ وينتظر) */
+  @PluginMethod
+  public void testIn(PluginCall call) {
+    try {
+      int min = call.getInt("minutes", 2);
+      if (min < 1) min = 1; if (min > 30) min = 30;
+      long at = System.currentTimeMillis() + min * 60000L;
+      AdhanScheduler.prefs(getContext()).edit().putLong("test_at", at)
+          .putString("test_voice", AdhanService.cleanVoice(call.getString("voice", ""))).apply();
+      AdhanService.log(getContext(), "test-armed +" + min + "m");
+      AdhanScheduler.arm(getContext());
+      JSObject r = new JSObject(); r.put("at", at); r.put("exact", AdhanScheduler.canExact(getContext())); r.put("enabled", AdhanScheduler.enabled(getContext()));
+      call.resolve(r);
+    } catch (Exception e) {
+      call.reject(e.getMessage() == null ? "testIn failed" : e.getMessage(), e);
+    }
+  }
+
   /** إبقاءُ الشاشة مضيئة ما دامت نافذةُ التطبيق ظاهرة (لا يمنع القفلَ اليدويّ ولا يعمل في الخلفيّة) */
   @PluginMethod
   public void keepScreenOn(PluginCall call) {

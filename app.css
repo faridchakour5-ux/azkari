@@ -2608,3 +2608,4 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
 .rate-pop .at-txt{text-align:center;}
 .rate-pop .rate-no{display:block; margin:10px auto 0; background:none; border:0; font:inherit; font-size:14px; font-weight:700; color:var(--text-3); padding:10px 16px; min-height:44px;}
 @media (prefers-reduced-motion:reduce){ .rate-pop .rate-stars svg{animation:none} }
+.at-txt{white-space:pre-line}

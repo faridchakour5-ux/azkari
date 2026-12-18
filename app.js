@@ -8189,6 +8189,17 @@ $('#adhan-try') && $('#adhan-try').addEventListener('click', async ()=>{
   vibrate(6);
   try{ const r=await P.preview({ name:'', voice: adhanVoice() }); if(r && r.blocked) showToast('لم يُرفع الأذان لوجود مكالمةٍ أو تسجيلٍ صوتيّ ('+r.why+')', 6000); else showToast('يُرفع الأذان الآن — اضغط «إيقاف» في الإشعار لإسكاته', 4200); }catch(e){}
 });
+$('#adhan-test2') && $('#adhan-test2').addEventListener('click', async ()=>{
+  const P = adhanPlugin(); if(!P) return;
+  vibrate(6);
+  if(!P.testIn){ showToast('هذه التجربة تحتاج آخرَ إصدارٍ من التطبيق', 4000); return; }
+  try{
+    const r=await P.testIn({ minutes:2, voice: adhanVoice() });
+    if(r && r.enabled===false){ uiAlert('الأذانُ مُطفأٌ في هذه الصفحة. فعِّله أوّلًا ثم أعِد التجربة.', 'تجربة الأذان'); return; }
+    const hm=new Date(r && r.at || Date.now()+120000); const t=String(hm.getHours()).padStart(2,'0')+':'+String(hm.getMinutes()).padStart(2,'0');
+    uiAlert('سيُرفع الأذانُ عند '+t+' (بعد دقيقتين) بالطريقة نفسِها التي تُرفع بها الصلوات.\n\nأقفِل الهاتفَ الآن وضعه جانبًا ولا تفتح التطبيق.\n\nإن رُفع الأذانُ والشاشةُ مطفأة فالأذانُ الحقيقيّ يعمل. وإن لم يُرفع فافتح «سجلّ الأذان الأخير» وأرسل صورتَه.'+(r && r.exact===false?'\n\nتنبيه: المنبّهاتُ الدقيقة غيرُ مسموحة، فقد يتأخّر.':''), 'تجربة حقيقيّة');
+  }catch(e){ showToast('تعذّرت جدولةُ التجربة', 3500); }
+});
 $('#adhan-log') && $('#adhan-log').addEventListener('click', async ()=>{
   const P = adhanPlugin(); if(!P || !P.getLog) return;
   let t=''; try{ t=(await P.getLog()).log||''; }catch(e){}
