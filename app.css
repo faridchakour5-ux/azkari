@@ -2500,3 +2500,32 @@
   @media (max-width:390px){ #fiqh-body .fq-top, .fq-nav{margin-inline:var(--gx,8px);} }
   @media (max-width:360px){ #fiqh-body .fq-hero .qz-kpis b{font-size:16px;} .fq-nb{padding:8px 10px;} }
   @media (prefers-reduced-motion: reduce){ .fq-nb{transition:none;} }
+
+  /* ===== أزرارُ صفحة القرآن بطراز التطبيق (طلبُ فريد، 18 ديسمبر 2026) =====
+     الأزرارُ وحدَها: لا قاعدةَ هنا تمسّ #wird-body ولا نصَّ القرآن ولا خطَّه ولا لونَه ولا أرقامَ آياته. */
+  #s-wird .mushaf-pick{border-radius:20px; border-color:rgba(201,160,79,.45); box-shadow:var(--shadow-1);}
+  #s-wird .mushaf-pick select{color:var(--rd-ink);}
+  #s-wird .mushaf-resume{position:relative; overflow:hidden; border-radius:16px; font-weight:800; padding:12px 14px;}
+  #s-wird #mushaf-resume{color:#FBF3DF !important; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30) !important;
+    box-shadow:var(--shadow-1), inset 0 -2px 0 #D9B15C;}
+  #s-wird #hifz-resume{color:var(--rd-gold) !important; background:var(--rd-gold-bg) !important;
+    border:1px solid color-mix(in srgb, var(--rd-gold) 40%, transparent); box-shadow:none;}
+  #s-wird #quran-search-btn{display:flex; align-items:center; justify-content:center; gap:8px; color:var(--rd-ink);
+    background:var(--card); border:1px solid rgba(201,160,79,.45); box-shadow:var(--shadow-1);}
+  #s-wird #quran-search-btn .gh-ic{width:18px; height:18px; color:var(--rd-gold);}
+  #s-wird .wird-done{background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); color:#FBF3DF; border-radius:16px;
+    box-shadow:var(--shadow-1), inset 0 -2px 0 #D9B15C;}
+  /* الأزرارُ العائمة فوق المصحف: خلفيّةُ البطاقة (ليبقى النصُّ تحتها مقروءًا) وحدٌّ ذهبيٌّ رقيق وحبرٌ زمرّديّ */
+  .mushaf-jump,.mark-float,.riwaya-float,.autoread-pill,.follow-pill{border-color:rgba(201,160,79,.5); border-radius:999px;}
+  .mushaf-jump{color:var(--rd-ink);}
+  .mushaf-jump .chev{color:var(--rd-gold);}
+  .mark-float .mf-v{color:var(--rd-ink);}
+  .riwaya-float button{border-radius:999px; color:var(--rd-ink);}
+  .riwaya-float button.on{color:#FBF3DF; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:inset 0 -2px 0 #D9B15C;}
+  .autoread-pill .ar-spd,.follow-pill .fp-adj{border-radius:50%; border-color:rgba(201,160,79,.5); background:var(--rd-box); color:var(--rd-ink);}
+  .autoread-pill .ar-main,.follow-pill .fp-main{color:var(--rd-ink);}
+  .autoread-pill .ar-main.on,.follow-pill .fp-main.on{color:var(--rd-gold);}
+  /* دائرتا البحث والعودة للأعلى: متماثلتان كما أراد فريد، بتدرّج التطبيق وخطٍّ ذهبيٍّ أسفلَهما (لا حلقة) */
+  .totop-btn{border:0; color:#FBF3DF; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30);
+    box-shadow:var(--shadow-2), inset 0 -2px 0 #D9B15C;}
+  html[data-bg="dark"] .mushaf-jump, html[data-bg="dark"] .riwaya-float button:not(.on){color:var(--rd-ink);}
