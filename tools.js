@@ -286,7 +286,7 @@ T.go = function(p){
 };
 T.isOpen = () => !!(ov && ov.classList.contains('show'));
 /* زرُّ الرجوع في أندرويد/المتصفّح */
-T.back = function(){ if(!T.isOpen()) return false; backStep(); return true; };
+T.back = function(){ if(!T.isOpen()) return false; if(window.__mzpClose){ window.__mzpClose(); return true; } backStep(); return true; };
 
 /* ============ الصفحة الرئيسيّة للأدوات ============ */
 function fridayHtml(){
@@ -697,6 +697,99 @@ PAGES.use = { title:'وقتي', render(body){
    '<div class="tl-note">يُحسب الوقتُ حين تكون شاشةُ التطبيق أمامك أو حين تعمل تلاوةٌ أو تحفيظ. كلُّه محفوظٌ على هاتفك فقط، ولا يُرسَل إلى أحد.</div>';
 }};
 
+
+/* ============ المؤذّنون (أمرٌ من فريد، 18 ديسمبر 2026) ============
+   صفحةٌ خاصّةٌ في القائمة الجانبيّة: مؤذّنُ كلّ صلاةٍ ببطاقةٍ تُلمَس فتُفتح قائمةٌ للاختيار مع الاستماع، ثم المؤذّنون كلُّهم
+   بالاستماع والتحميل والحذف. المنطقُ كلُّه في app.js (window.SalMuez) وهو نفسُه منطقُ صفحة الأذان. */
+const MZ_CSS='.mzp-hero{display:flex;gap:12px;align-items:center;padding:14px;border-radius:20px;margin:0 0 12px;background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30);color:#fff;position:relative;overflow:hidden}'+
+'.mzp-hero::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent)}'+
+'.mzp-hero .ic{flex:0 0 46px;height:46px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px #D9B15C}'+
+'.mzp-hero .ic svg{width:24px;height:24px;fill:none;stroke:#E6C377;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}'+
+'.mzp-hero b{display:block;font-size:16px;font-weight:800;margin-bottom:2px}.mzp-hero span{font-size:13px;line-height:1.8;opacity:.92}'+
+'.mzp-pr{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;font:inherit;text-align:start;padding:11px 2px;border-top:1px solid var(--line);color:inherit;cursor:pointer}'+
+'.mzp-pr:first-of-type{border-top:0}.mzp-pr:disabled{cursor:default}'+
+'.mzp-pn{flex:0 0 62px;height:62px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--rd-gold-bg,rgba(217,177,92,.14));color:var(--rd-gold,#8A6A1E);font-weight:800;font-size:14px}'+
+'.mzp-pn small{font-size:11.5px;font-weight:700;opacity:.85}'+
+'.mzp-pv{flex:1;min-width:0}.mzp-pv b{display:block;font-size:15px;font-weight:800;color:var(--rd-ink,var(--accent));line-height:1.45}.mzp-pv small{display:block;font-size:12px;color:var(--text-3)}'+
+'.mzp-go{flex:0 0 auto;font-size:12.5px;font-weight:800;color:var(--rd-bar,var(--accent));background:var(--accent-bg);padding:7px 12px;border-radius:999px}'+
+'.mzp-all{display:block;width:100%;margin-top:10px;border:1px dashed color-mix(in srgb,#D9B15C 60%,transparent);background:var(--rd-gold-bg,rgba(217,177,92,.12));color:var(--rd-gold,#8A6A1E);font:inherit;font-weight:800;font-size:14px;padding:12px;border-radius:15px}'+
+'.mzp-list .mz-r:first-child{border-top:0}.mzp-list .mz-r{padding-inline:2px}'+
+'.mzp-sheet{position:fixed;inset:0;z-index:140;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,22,17,.55);opacity:0;pointer-events:none;transition:opacity .18s}'+
+'.mzp-sheet.show{opacity:1;pointer-events:auto}'+
+'.mzp-sh{width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;background:var(--card);border-radius:26px 26px 0 0;overflow:hidden;transform:translateY(24px);transition:transform .22s}'+
+'.mzp-sheet.show .mzp-sh{transform:none}'+
+'.mzp-sh .hd{position:relative;padding:16px 18px 14px;color:#fff;background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30);text-align:center;font-weight:800;font-size:16px}'+
+'.mzp-sh .hd small{display:block;font-weight:600;font-size:12.5px;opacity:.85;margin-top:2px}'+
+'.mzp-sh .hd::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent)}'+
+'.mzp-sh .bd{overflow-y:auto;padding:6px 14px calc(14px + env(safe-area-inset-bottom,0px))}'+
+'.mzp-opt{cursor:pointer}.mzp-opt .ck{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center}'+
+'.mzp-opt.on .ck{background:var(--rd-bar,var(--accent));border-color:var(--rd-bar,var(--accent))}.mzp-opt .ck svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;display:none}.mzp-opt.on .ck svg{display:block}'+
+'.mzp-opt.on{background:var(--accent-bg);border-radius:14px}'+
+'.mzp-sh .tip{font-size:12.5px;color:var(--text-2);line-height:1.8;padding:10px 2px 2px}';
+PAGES.muez = { title:'المؤذّنون', render(body){
+  const M=window.SalMuez; if(!M){ body.innerHTML='<div class="tl-note">تعذّر فتح الصفحة.</div>'; return; }
+  if(!document.getElementById('mzp-css')){ const st=document.createElement('style'); st.id='mzp-css'; st.textContent=MZ_CSS; document.head.appendChild(st); }
+  let aud=null, btn=null, sheet=null;
+  const stop=()=>{ if(aud){ try{ aud.pause(); }catch(_){} } if(btn) btn.classList.remove('playing'); btn=null; };
+  const play=b=>{ vib(6); if(btn===b){ stop(); return; } stop(); if(!b.dataset.src) return;
+    if(!aud){ aud=new Audio(); aud.addEventListener('ended',stop); aud.addEventListener('error',()=>{ stop(); M.toast('تعذّر التشغيل — تأكّد من اتّصالك بالإنترنت',3200); }); }
+    aud.src=b.dataset.src; btn=b; b.classList.add('playing'); aud.play().catch(stop); };
+  const PLAY='<svg class="pl" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="ps" viewBox="0 0 24 24"><rect x="7" y="6" width="3.5" height="12" rx="1"/><rect x="13.5" y="6" width="3.5" height="12" rx="1"/></svg>';
+  const av=n=>'<span class="mz-av">'+escapeHtml(n.replace(/^ال/,'').charAt(0))+'</span>';
+  const nameOf=(L,v)=>{ const x=L.find(o=>o.v===v); return x?x.name:'هاشم السقاف'; };
+  function paint(){
+    const nat=M.native(), L=M.catalog();
+    let h='<div class="mzp-hero"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v2M7 21h10M8 21V11a4 4 0 0 1 8 0v10M5 21h14"/><circle cx="12" cy="8" r="1"/></svg></span><span><b>اختر مؤذّنَ كلِّ صلاة</b><span>'+
+      (nat?'المس الصلاةَ ثم اختر مؤذّنَها، واستمع قبل أن تختار. يُرفَع الأذانُ بصوته في وقته.':'استمع إلى المؤذّنين هنا. واختيارُ مؤذّنِ كلّ صلاةٍ في تطبيق «صلاتي» على أندرويد.')+'</span></span></div>';
+    h+='<div class="tl-card"><h3>مؤذّنُ كلّ صلاة</h3>'+M.prayers.map(([k,nm])=>{
+      const v=M.current(k), n=nameOf(L,v), fj=(k==='fajr' && v==='saqqaf');
+      return '<button class="mzp-pr" data-k="'+k+'"'+(nat?'':' disabled')+'><span class="mzp-pn">'+nm+'</span><span class="mzp-pv"><b>'+escapeHtml(n)+'</b><small>'+(fj?'بأذان الفجر الخاصّ':'يُرفَع به أذانُ '+nm)+'</small></span>'+(nat?'<span class="mzp-go">تغيير</span>':'')+'</button>';
+    }).join('')+(nat?'<button class="mzp-all" data-k="all">مؤذّنٌ واحدٌ لكلّ الصلوات</button>':'')+'</div>';
+    h+='<div class="tl-card"><h3>المؤذّنون</h3><div class="mzp-list">'+L.map(o=>{
+      let act='';
+      if(nat && !o.base){ act = o.got ? '<button class="mz-del del" data-del="'+o.id+'" aria-label="حذف"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>' : '<button class="mz-dl" data-dl="'+o.id+'">تحميل</button>'; }
+      const sub = o.base ? o.sub : (o.got ? 'مُحمَّلٌ على هاتفك' : o.sub);
+      return '<div class="mz-r">'+av(o.name)+'<span class="mz-nm"><b>'+escapeHtml(o.name)+'</b><small>'+escapeHtml(sub)+'</small></span>'+
+        (o.src?'<button class="mz-play" data-src="'+o.src+'" aria-label="استمع">'+PLAY+'</button>':'')+act+'</div>';
+    }).join('')+'</div>'+(nat?'<div class="tl-note">المؤذّنون الثلاثة الأوائل في التطبيق دائمًا. والباقون يُحمَّلون مرّةً واحدة ثم يعملون بلا إنترنت، ويظهرون بعدها في اختيار كلّ صلاة.</div>':'')+'</div>';
+    body.innerHTML=h;
+  }
+  function openPick(k){
+    const L=M.catalog().filter(o=>o.got), nm=k==='all'?'':(M.prayers.find(x=>x[0]===k)||['',''])[1];
+    const cur = k==='all' ? '' : M.current(k);
+    if(!sheet){ sheet=document.createElement('div'); sheet.className='mzp-sheet'; document.body.appendChild(sheet);
+      sheet.addEventListener('click',e=>{
+        if(e.target===sheet){ closePick(); return; }
+        const pl=e.target.closest('.mz-play'); if(pl){ e.stopPropagation(); play(pl); return; }
+        const op=e.target.closest('.mzp-opt'); if(!op) return;
+        vib(8); stop(); const kk=sheet.dataset.k, v=op.dataset.v, n=op.dataset.n;
+        if(kk==='all'){ M.setAll(v); M.toast('صار «'+n+'» مؤذّنَ كلّ الصلوات',3000); }
+        else { M.setFor(kk,v); M.toast('أذانُ '+(M.prayers.find(x=>x[0]===kk)||['',''])[1]+': '+n,2600); }
+        closePick(); paint();
+      }); }
+    sheet.dataset.k=k;
+    sheet.innerHTML='<div class="mzp-sh"><div class="hd">'+(k==='all'?'مؤذّنٌ واحدٌ لكلّ الصلوات':'مؤذّنُ صلاة '+nm)+'<small>المس الاسمَ لتختاره، و▶ لتستمع</small></div><div class="bd mzp-list">'+
+      L.map(o=>'<div class="mz-r mzp-opt'+(o.v===cur?' on':'')+'" data-v="'+o.v+'" data-n="'+escapeHtml(o.name)+'"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'+av(o.name)+'<span class="mz-nm"><b>'+escapeHtml(o.name)+'</b><small>'+escapeHtml(k==='fajr'&&o.v==='saqqaf'?'بأذان الفجر الخاصّ':(o.base?o.sub:'مُحمَّلٌ على هاتفك'))+'</small></span>'+
+        (o.src?'<button class="mz-play" data-src="'+(k==='fajr'&&o.v==='saqqaf'?'audio/adhan-saqqafajr.m4a':o.src)+'" aria-label="استمع">'+PLAY+'</button>':'')+'</div>').join('')+
+      '<div class="tip">لمؤذّنين آخرين: حمِّلهم من قائمة «المؤذّنون» في هذه الصفحة، فيظهرون هنا.</div></div></div>';
+    requestAnimationFrame(()=>sheet.classList.add('show'));
+    window.__mzpClose=closePick;
+  }
+  function closePick(){ stop(); if(sheet) sheet.classList.remove('show'); window.__mzpClose=null; }
+  body.addEventListener('click', async e=>{
+    const pr=e.target.closest('.mzp-pr,.mzp-all'); if(pr && !pr.disabled){ vib(6); stop(); openPick(pr.dataset.k); return; }
+    const pl=e.target.closest('.mz-play'); if(pl){ play(pl); return; }
+    const dl=e.target.closest('[data-dl]');
+    if(dl){ vib(6); stop(); dl.disabled=true; dl.textContent='…جارٍ التحميل';
+      try{ await M.download(dl.dataset.dl); M.toast('تمّ التحميل — اختره الآن لأيّ صلاة',3600); }
+      catch(err){ const why=String((err&&(err.message||err))||'').slice(0,60); M.toast('تعذّر التحميل — تأكّد من اتّصالك بالإنترنت'+(why?' ('+why+')':''),5200); }
+      paint(); return; }
+    const dd=e.target.closest('[data-del]');
+    if(dd){ vib(6); stop(); if(!(await T.ask('حذف هذا المؤذّن من هاتفك؟'))) return; try{ await M.remove(dd.dataset.del); M.toast('حُذف المؤذّن من هاتفك',2500); }catch(_){} paint(); }
+  });
+  paint();
+  return ()=>{ stop(); if(sheet){ sheet.remove(); sheet=null; } window.__mzpClose=null; };
+}};
 
 /* ============ سجلّ القراءة ============ */
 PAGES.rlog = { title:'سجلّ القراءة', render(body){

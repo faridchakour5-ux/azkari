@@ -4003,7 +4003,7 @@ async function openTools(page){
     shield:I('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'),
     photo:I('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>')
   };
-  IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.rlog=IC.wird; IC.hq=I('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'); IC.day=I('<rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M8.5 13l2.3 2.3 4.7-4.8"/>'); IC.adhan=IC.bell; IC.use=I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>');
+  IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.rlog=IC.wird; IC.hq=I('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'); IC.day=I('<rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M8.5 13l2.3 2.3 4.7-4.8"/>'); IC.adhan=IC.bell; IC.muez=I('<path d="M12 3v2M7 21h10M8 21V11a4 4 0 0 1 8 0v10M5 21h14"/><circle cx="12" cy="8" r="1"/>'); IC.use=I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>');
   const drRiwaya=r=>{ if(settings.riwaya===r) return; const b=document.querySelector('#riwaya-seg button[data-r="'+r+'"]'); if(b) b.click(); try{ syncRiwayaPills(); }catch(e){} };
   const close=()=>{ sc.classList.remove('show'); dr.classList.remove('show'); dr.setAttribute('aria-hidden','true'); document.body.classList.remove('dr-open'); tabM.classList.remove('on'); };
   const isOpen=()=>dr.classList.contains('show');
@@ -4019,14 +4019,14 @@ async function openTools(page){
     listen:goTab('s-listen'), azkar:goTab('s-azkar',()=>{ azAutoCat(catMeta(currentTab).hidden); }),
     wasaya:goTab('s-azkar',()=>showAzkarPage('wasaya')),
     fiqh:goTab('s-tasbih',()=>applyTasbihMode('fiqh')), tasbih:goTab('s-tasbih',()=>applyTasbihMode('tasbih')), quiz:goTab('s-tasbih',()=>applyTasbihMode('quiz')),
-    qibla:tool('qibla'), day:tool('day'), rlog:tool('rlog'), use:tool('use'), cal:tool('cal'), pt:tool('pt'), fast:tool('fast'), rev:tool('rev'), hq:tool('hq'), bell:tool('rem'),
+    qibla:tool('qibla'), muez:tool('muez'), day:tool('day'), rlog:tool('rlog'), use:tool('use'), cal:tool('cal'), pt:tool('pt'), fast:tool('fast'), rev:tool('rev'), hq:tool('hq'), bell:tool('rem'),
     sleep:goTab('s-listen',async()=>{ if(await loadTools()) SalTools.sleep(); }),
     hifz:goTab('s-listen',()=>applyListenMode('hifz')), seera:goTab('s-listen',()=>applyListenMode('seera')), stories:goTab('s-listen',()=>applyListenMode('stories')),
     hadith:goTab('s-listen',()=>applyListenMode('hadith')), duat:goTab('s-listen',()=>applyListenMode('duat')),
     settings:goTab('s-settings'), info:()=>later(async()=>{ if(await loadTools()) SalTools.onboard(true); })
   };
   const GROUPS=[
-    [null,[['adhan','الأذان ومواقيت الصلاة'],['wird','القرآن برواية حفص ورواية ورش'],['wirdw','رواية ورش'],['wirdh','رواية حفص'],['listen','الاستماع'],['azkar','الأذكار'],['fiqh','الفقه'],['tasbih','المسبحة'],['use','وقتي'],['settings','الإعدادات']]],
+    [null,[['adhan','الأذان ومواقيت الصلاة'],['muez','المؤذّنون'],['wird','القرآن برواية حفص ورواية ورش'],['wirdw','رواية ورش'],['wirdh','رواية حفص'],['listen','الاستماع'],['azkar','الأذكار'],['fiqh','الفقه'],['tasbih','المسبحة'],['use','وقتي'],['settings','الإعدادات']]],
     ['أدوات المسلم',[['day','يومي'],['qibla','القبلة'],['rlog','سجلّ القراءة'],['cal','التقويم الهجريّ'],['pt','صلواتي'],['fast','الصيام'],['rev','مراجعة الحفظ'],['hq','اختبر حفظك'],['sleep','مؤقّت النوم'],['bell','تذكيراتي']]],
     ['التعلّم والاستماع',[['hifz','التحفيظ'],['seera','السيرة النبوية'],['stories','قصص الأنبياء'],['hadith','الأحاديث الصحيحة'],['duat','الدعاة'],['wasaya','وصايا النبي ﷺ'],['waqf','الوقف والابتداء','waqf.html'],['khayr','أبواب الخير','khayr.html'],['qudsi','الأحاديث القدسية الصحيحة','qudsi.html'],['tajweed','تعلّم التجويد','tajweed.html'],['quiz','اختبار الثقافة الإسلامية']]],
     ['المزيد',[['info','الجولة التعريفيّة'],['shield','سياسة الخصوصية','privacy.html'],['photo','صور القرّاء (النَّسب والتراخيص)','credits.html']]]
@@ -8114,6 +8114,41 @@ function paintVoiceRow(){
     }catch(err){ paintVoiceRow(); const why=String((err&&(err.message||err))||'').slice(0,60); showToast('تعذّر التحميل — تأكّد من اتّصالك بالإنترنت'+(why?' ('+why+')':''),5200); }
   });
 })();
+/* صفحةُ «المؤذّنون» في القائمة الجانبيّة (أمرٌ من فريد، 18 ديسمبر 2026): واجهةٌ يقرؤها tools.js (PAGES.muez)
+   القيمُ المحفوظة كما في صفحة الأذان: saqqaf / amrani / wadee / alt / dl_<id> */
+window.SalMuez = {
+  prayers: PRAYER_KEYS,
+  native: ()=>!!adhanPlugin(),
+  catalog(){
+    const nat=!!adhanPlugin(), st=__adhanState||{}, have=st.voices||[];
+    const L=[{v:'saqqaf', name:'هاشم السقاف', sub:'الحرم المكي — وللفجر أذانُه الخاصّ', src:'audio/adhan-saqqaf.m4a', base:true, got:true},
+      {v:'amrani', name:'محمد العمراني', sub:'أذانٌ مغربيّ', src:'audio/adhan-amrani.m4a', base:true, got:true},
+      {v:'wadee', name:'وديع اليمني', sub:'في التطبيق دائمًا', src:'audio/adhan-wadee.mp3', base:true, got:true}];
+    if(ADHAN_ALT_NAME && st.altAvailable) L.push({v:'alt', name:ADHAN_ALT_NAME.split(' — ')[0], sub:'في التطبيق', src:'', base:true, got:true});
+    ADHAN_DL.forEach(d=>{ const [n,c]=d.name.split(' — '); L.push({v:'dl_'+d.id, id:d.id, name:n, sub:(c?c+' · ':'')+d.mb+' ميغابايت', mb:d.mb, src:(nat?'https://salatee.org/':'')+'adhan/'+d.id+'.m4a', base:false, got:have.includes(d.id)}); });
+    return L;
+  },
+  current(k){ return adhanVoiceBase(k) || adhanVoice(); },
+  setFor(k,v){
+    const by=Object.assign({}, settings.adhanVoiceBy||{}); by[k]=v; settings.adhanVoiceBy=by; saveSettings();
+    try{ scheduleNativeNotifs(); }catch(_){} try{ paintVoiceRow(); }catch(_){}
+  },
+  setAll(v){ settings.adhanVoice=v; settings.adhanVoiceBy={}; saveSettings(); try{ scheduleNativeNotifs(); }catch(_){} try{ paintVoiceRow(); }catch(_){} },
+  async download(id){
+    const P=adhanPlugin(); if(!P) throw new Error('web');
+    __adhanState=await P.downloadVoice({id, url:'https://salatee.org/adhan/'+id+'.m4a'});
+    try{ paintVoiceRow(); }catch(_){}
+  },
+  async remove(id){
+    const P=adhanPlugin(); if(!P) return;
+    __adhanState=await P.deleteVoice({id});
+    if(settings.adhanVoice==='dl_'+id) settings.adhanVoice='saqqaf';
+    const by=settings.adhanVoiceBy||{}; Object.keys(by).forEach(k=>{ if(by[k]==='dl_'+id) delete by[k]; }); settings.adhanVoiceBy=by; saveSettings();
+    try{ scheduleNativeNotifs(); }catch(_){} try{ paintVoiceRow(); }catch(_){}
+  },
+  preview(v){ const P=adhanPlugin(); if(!P) return Promise.resolve(); return P.preview({name:'', voice:v}); },
+  toast:(m,ms)=>showToast(m,ms)
+};
 /* ملحقُ الأذان الأصليّ، أو null في الويب وفي نسخةٍ أصليّةٍ لم تُزرَع فيها الطبقة */
 function adhanPlugin(){
   try{ return (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Adhan) || null; }catch(e){ return null; }
