@@ -72,8 +72,13 @@ public final class AdhanScheduler {
   }
 
   private static PendingIntent pending(Context c, String name, boolean fajr, String kind, String title, String body, String voice) {
+    return pending(c, name, fajr, kind, title, body, voice, 0L);
+  }
+
+  private static PendingIntent pending(Context c, String name, boolean fajr, String kind, String title, String body, String voice, long due) {
     Intent i = new Intent(c, AdhanReceiver.class)
         .setAction(AdhanReceiver.ACTION_FIRE)
+        .putExtra(AdhanReceiver.EXTRA_AT, due)
         .putExtra(AdhanReceiver.EXTRA_NAME, name)
         .putExtra(AdhanReceiver.EXTRA_FAJR, fajr);
     if (voice != null && !voice.isEmpty()) i.putExtra(AdhanReceiver.EXTRA_VOICE, voice);
@@ -125,9 +130,37 @@ public final class AdhanScheduler {
       bestAt = at; bestKind = "pre"; bestName = ""; bestFajr = false; bestVoice = null;
       bestTitle = o.optString("title", ""); bestBody = o.optString("body", "");
     }
+    /* أذانٌ فائت (شكوى فريد، 18 ديسمبر 2026: لم يُرفع العشاء ولا سطرَ في السجلّ): كان المنبّهُ مسلَّحًا لوقتٍ مضى
+       ولم يُطلَق — يُمحى المنبّهُ عند تحديث التطبيق، وقد تُؤخّر شاومي إعادةَ تسليحه حتّى يُفتح التطبيق. فإن وجدنا
+       أذانًا سلّحناه بأنفسنا ومضى وقتُه بين 20 ثانيةً و15 دقيقةً ولم يُطلَق، رُفع الآن (بعد 3 ثوانٍ، بالمنبّه نفسِه). */
+    long due = bestAt;
+    SharedPreferences sp = prefs(c);
+    try {
+      JSONObject a = new JSONObject(sp.getString("armed", "{}"));
+      long aAt = a.optLong("at", 0L), age = now - aAt;
+      if (enabled(c) && aAt > 0 && !a.has("kind") && aAt != sp.getLong("fired_at", 0L)
+          && age >= 20000L && age <= 15L * 60000L) {
+        bestAt = now + 3000L; due = aAt; bestKind = null; bestTitle = null; bestBody = null;
+        bestName = a.optString("name", ""); bestFajr = a.optBoolean("fajr", false); bestVoice = a.optString("voice", "");
+        if (sp.getLong("late_logged", 0L) != aAt) {
+          AdhanService.log(c, "missed " + bestName + " (" + (age / 1000) + "s) -> late");
+          sp.edit().putLong("late_logged", aAt).apply();
+        }
+      }
+    } catch (Exception ignored) {}
     if (bestAt == Long.MAX_VALUE) return;
+    try {
+      JSONObject a = new JSONObject().put("at", due).put("name", bestName).put("fajr", bestFajr).put("voice", bestVoice == null ? "" : bestVoice);
+      if (bestKind != null) a.put("kind", bestKind);
+      String js = a.toString();
+      if (!js.equals(sp.getString("armed", ""))) {
+        sp.edit().putString("armed", js).apply();
+        String hm = new java.text.SimpleDateFormat("dd HH:mm", java.util.Locale.US).format(new java.util.Date(bestAt));
+        AdhanService.log(c, "arm " + (bestKind != null ? "pre" : bestName) + " " + hm + (canExact(c) ? "" : " inexact"));
+      }
+    } catch (Exception ignored) {}
 
-    PendingIntent p = pending(c, bestName, bestFajr, bestKind, bestTitle, bestBody, bestVoice);
+    PendingIntent p = pending(c, bestName, bestFajr, bestKind, bestTitle, bestBody, bestVoice, due);
     try {
       if (canExact(c)) {
         /* setAlarmClock أقوى منبّهٍ في أندرويد: يوقظ الهاتفَ من الخمول العميق، ولا تُؤخّره

@@ -27,6 +27,7 @@ public class AdhanReceiver extends BroadcastReceiver {
   public static final String EXTRA_KIND  = "kind";     // "pre" = تذكيرُ ما قبل الصلاة (لا أذان)
   public static final String EXTRA_TITLE = "title";
   public static final String EXTRA_BODY  = "body";
+  public static final String EXTRA_AT    = "due";      // الوقتُ المجدوَل لهذا الأذان (لكشف الأذان الفائت)
 
   @Override
   public void onReceive(Context context, Intent intent) {
@@ -38,12 +39,18 @@ public class AdhanReceiver extends BroadcastReceiver {
       return;
     }
     try {
+      if (!AdhanScheduler.enabled(app)) AdhanService.log(app, "fire-off (adhan disabled)");
       if (AdhanScheduler.enabled(app)) {
         String name = intent == null ? "" : intent.getStringExtra(EXTRA_NAME);
         boolean fajr = intent != null && intent.getBooleanExtra(EXTRA_FAJR, false);
+        long due = intent == null ? 0L : intent.getLongExtra(EXTRA_AT, 0L);
+        if (due > 0) AdhanScheduler.prefs(app).edit().putLong("fired_at", due).commit();
+        AdhanService.log(app, "fire " + (name == null ? "" : name));
 
         /* مكالمةٌ جاريةٌ أو تسجيلُ صوتٍ (واتساب…): لا نرفع الأذانَ فوق صاحبِه، بل إشعارًا هادئًا باسم الصلاة */
-        if (busyAudio(app)) {
+        String busy = busyReason(app);
+        if (!busy.isEmpty()) {
+          AdhanService.log(app, "busy-quiet " + busy);
           notifyQuiet(app, name);
           try { AdhanScheduler.arm(app); } catch (Exception ignored) {}
           return;
