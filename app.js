@@ -3843,7 +3843,9 @@ function qzLink(){ const n=qzName(); return QZ_URL+'?quiz=1&c='+encodeURICompone
 function qzShareText(){
   const n=qzName(), cat=qzCatName(__qzCat);
   return (n ? 'نتيجة «'+n+'» في اختبار الثقافة الإسلامية («'+cat+'»): '+__qzScore+' من '+QZ_LEN+' في تطبيق «صلاتي».\nهل تستطيع تجاوزَها؟ أجِبْ عن الأسئلة نفسها:\n'
-            : 'حصلتُ على '+__qzScore+' من '+QZ_LEN+' في اختبار الثقافة الإسلامية («'+cat+'») في تطبيق «صلاتي».\nهل تستطيع تجاوزي؟ أجِبْ عن الأسئلة نفسها:\n')+qzLink();
+            : 'حصلتُ على '+__qzScore+' من '+QZ_LEN+' في اختبار الثقافة الإسلامية («'+cat+'») في تطبيق «صلاتي».\nهل تستطيع تجاوزي؟ أجِبْ عن الأسئلة نفسها:\n')+qzLink()+
+    /* رابطُ Google Play لمن ليس عنده التطبيق (طلبُ فريد، 18 ديسمبر 2026)، كما في «أرسِل لصديق» */
+    '\n\nليس عندك التطبيق؟ حمِّله من Google Play:\n'+PLAY_URL;
 }
 async function qzShare(){
   const text=qzShareText();

@@ -11,7 +11,7 @@ const NATIVE = self.location.protocol === 'https:' && self.location.hostname ===
 const ASSETS = [
   './index.html',
   './app.css?v=c2831cf6',
-  './app.js?v=54b743e2',
+  './app.js?v=09e5d3e9',
   './tools.js',
   './data.js',
   './adhan.min.js',
