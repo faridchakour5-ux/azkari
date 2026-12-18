@@ -2713,3 +2713,5 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
   html:not([data-bg="dark"]) .ui-dlg[role="alertdialog"] .ud-ic, html[data-bg="dark"] .ui-dlg[role="alertdialog"] .ud-ic{background:var(--k2b); color:var(--k2);}
   .ui-pick .ud-ic{background:var(--k1b); color:var(--k1);}
   .ui-dlg .ud-ic svg{width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+  /* روابطُ الصفحات المستقلّة في القائمة (الوقف، أبواب الخير، القدسيّة، التجويد، الخصوصيّة، صور القرّاء) بلا خطٍّ تحتها كبقيّة الصفوف */
+  #drawer a.dr-i, #drawer a.dr-i:visited{text-decoration:none; color:var(--rd-ink);}
