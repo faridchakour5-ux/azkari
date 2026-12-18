@@ -2529,3 +2529,23 @@
   .totop-btn{border:0; color:#FBF3DF; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30);
     box-shadow:var(--shadow-2), inset 0 -2px 0 #D9B15C;}
   html[data-bg="dark"] .mushaf-jump, html[data-bg="dark"] .riwaya-float button:not(.on){color:var(--rd-ink);}
+  /* ===== الذهبيّ في الوضع الليليّ أهدأ لراحة العين (طلبُ فريد، 18 ديسمبر 2026) =====
+     دائرةُ رقم الآية كانت قرصًا ذهبيًّا ساطعًا على الأسود؛ صارت حلقةً بلونٍ خافتٍ ورقمٍ ذهبيٍّ هادئ.
+     ألوانٌ فقط: لا نصَّ القرآن ولا خطَّه ولا لونَه ولا الأرقامَ نفسَها. والمتغيّراتُ --nq-* وحدَها تُبدَّل لتجربة لونٍ آخر. */
+  :root[data-bg="dark"]{ --nq-fill:rgba(201,164,100,.16); --nq-edge:rgba(214,180,115,.50); --nq-ink:#D5BC8A;
+    --nq-line:rgba(201,164,100,.38); --nq-text:#C9AA72; --nq-mark:#B8914C; --hm-gold:var(--nq-mark); }
+  :root[data-bg="dark"] .wird-num.circ:not(.bm):not(.hm):not(.search-hit){background:var(--nq-fill); border:1.5px solid var(--nq-edge);
+    color:var(--nq-ink); box-shadow:none; opacity:1;}
+  :root[data-bg="dark"] .wird-num.search-hit{background:var(--nq-mark); border-color:var(--nq-mark); color:#1a1308;}
+  :root[data-bg="dark"] .wird-sura{color:var(--nq-text);}
+  :root[data-bg="dark"] .mark-float .mf-n{background:var(--nq-fill); color:var(--nq-ink); box-shadow:inset 0 0 0 1px var(--nq-edge);}
+  :root[data-bg="dark"] :is(.mushaf-jump,.mark-float,.riwaya-float,.autoread-pill,.follow-pill),
+  :root[data-bg="dark"] :is(.autoread-pill .ar-spd,.follow-pill .fp-adj),
+  :root[data-bg="dark"] #s-wird :is(.mushaf-pick,#quran-search-btn){border-color:var(--nq-line);}
+  :root[data-bg="dark"] .mushaf-jump .chev,
+  :root[data-bg="dark"] #s-wird #quran-search-btn .gh-ic,
+  :root[data-bg="dark"] :is(.autoread-pill .ar-main.on,.follow-pill .fp-main.on){color:var(--nq-text);}
+  :root[data-bg="dark"] #s-wird #hifz-resume{color:var(--nq-text) !important; border-color:var(--nq-line);}
+  :root[data-bg="dark"] .totop-btn{box-shadow:var(--shadow-2), inset 0 -2px 0 var(--nq-line);}
+  :root[data-bg="dark"] #s-wird :is(#mushaf-resume,.wird-done){box-shadow:var(--shadow-1), inset 0 -2px 0 var(--nq-line);}
+  :root[data-bg="dark"] .riwaya-float button.on{box-shadow:inset 0 -2px 0 var(--nq-line);}
