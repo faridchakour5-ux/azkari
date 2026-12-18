@@ -156,7 +156,7 @@ public class AdhanService extends Service {
     PendingIntent piStop = PendingIntent.getBroadcast(this, 2, stop, f);
 
     String title = name.isEmpty() ? "الأذان" : ("حان وقتُ صلاة " + name);
-    String body  = (fajr ? "الصلاةُ خيرٌ من النوم" : "حيَّ على الصلاة · حيَّ على الفلاح") + (volStop() ? " — اضغط «خفض الصوت» للإيقاف" : (powerStop() ? " — اضغط زرّ القفل مرّتين للإيقاف" : ""));
+    String body  = (fajr ? "الصلاةُ خيرٌ من النوم" : "حيَّ على الصلاة · حيَّ على الفلاح") + (volStop() ? " — اضغط «خفض الصوت» للإيقاف" : "");
 
     Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
         ? new Notification.Builder(this, CHANNEL)
@@ -336,17 +336,11 @@ public class AdhanService extends Service {
 
   private void startScreenLog() {
     try {
-      startedAt = android.os.SystemClock.elapsedRealtime(); lastFlipAt = 0;
-      holdScreen();
       screenRx = new android.content.BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
           boolean on = Intent.ACTION_SCREEN_ON.equals(i.getAction());
           log(AdhanService.this, "screen " + (on ? "on" : "off"));
-          long now = android.os.SystemClock.elapsedRealtime();
-          /* إضاءةٌ وحدَها أو انطفاءٌ وحدَه لا يُوقف الأذانَ أبدًا (مهلةُ الشاشة، شاشةُ القفل، رفعُ الهاتف، إشعارٌ آخر…).
-             الإيقافُ بضغطتين على زرّ القفل: تبدّلان للشاشة (إضاءةٌ ثم انطفاء، أو العكس) في أقلَّ من 4 ثوانٍ. */
-          if (powerPressed(now)) { log(AdhanService.this, "power-stop " + (on ? "on" : "off") + " gap=" + (now - lastFlipAt)); stopEverything(); return; }
-          lastFlipAt = now;
+          /* إضاءةُ الشاشة وانطفاؤها لا يُوقفان الأذانَ أبدًا؛ يُسجَّلان فقط، ويُستأنف التشغيلُ إن كان متوقّفًا. */
           try { if (player != null && prepared && !player.isPlaying()) player.start(); if (player != null) player.setVolume(1f, 1f); } catch (Exception ignored) {}
         }
       };
@@ -356,37 +350,11 @@ public class AdhanService extends Service {
     } catch (Exception ignored) { screenRx = null; }
   }
 
-  /* ===== إيقافُ الأذان بزرّ القفل/التشغيل (طلبُ فريد، 16 ديسمبر 2026؛ 2.0.151؛ وأُصلح في 18 ديسمبر 2026) =====
-     أندرويد لا يُبلغ التطبيقاتِ بضغطة زرّ التشغيل نفسِها، وإنّما بإضاءة الشاشة وانطفائها؛ وتنطفئ الشاشةُ وحدَها بانتهاء مهلتها
-     (وعلى شاشة القفل بعد ثوانٍ)، وتُضيئها أشياءُ أخرى (رفعُ الهاتف، إشعار). وقد بيّن سجلُّ هاتف فريد (شاومي) أنّ كلّ انقطاعٍ للأذان
-     كان من هذا: انطفاءٌ ذاتيٌّ عُدَّ ضغطةً (قفلُ الشاشة الخافتة لا يحترمه النظام)، أو إضاءةٌ بعد سكوت الأذان عُدَّت ضغطة.
-     فصار الإيقافُ بضغطتين متتاليتين فقط: تبدّلان للشاشة في أقلَّ من 4 ثوانٍ (POWER_TAP_MS). والمهلةُ الذاتيّة لا تأتي بعد
-     إضاءةٍ بأقلَّ من ذلك، ولا يُضيء الشاشةَ شيءٌ بعد انطفائها بأقلَّ من ذلك إلّا يدُ المستخدم. ويُهمَل أوّلُ ثانيتين من الأذان.
-     قفلُ الشاشة الخافتة باقٍ (حيث يحترمه النظامُ لا تنطفئ الشاشةُ وحدَها أثناء الأذان) ولا يُضيئها إن كانت مطفأة.
-     خيارٌ في الإعدادات (مفعَّلٌ افتراضيًّا). لم يُجرَّب على هاتف. */
-  private static final long POWER_TAP_MS = 4000;
-  private PowerManager.WakeLock screenLock;
-  private long startedAt = 0, lastFlipAt = 0;
-  private boolean powerStop() {
-    try { return AdhanScheduler.prefs(this).getBoolean("power_stop", true); } catch (Exception e) { return true; }
-  }
-  @SuppressWarnings("deprecation")
-  private void holdScreen() {
-    if (!powerStop()) return;
-    try {
-      PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-      if (pm == null) return;
-      screenLock = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "salaty:adhan-screen");
-      screenLock.setReferenceCounted(false);
-      screenLock.acquire(MAX_MS);
-    } catch (Exception e) { screenLock = null; log(this, "screen-lock-fail"); }
-  }
-  /** ضغطتان على زرّ القفل: هذا التبدّلُ جاء بعد تبدّلٍ سابقٍ (أثناء هذا الأذان) بأقلَّ من 4 ثوانٍ */
-  private boolean powerPressed(long now) {
-    if (!powerStop() || !playing) return false;
-    if (now - startedAt < 2000) return false;
-    return lastFlipAt > 0 && now - lastFlipAt < POWER_TAP_MS;
-  }
+  /* ===== زرُّ القفل لا يوقف الأذان (أمرُ فريد، 18 ديسمبر 2026) =====
+     كان في 2.0.151 خيارُ «زرّ القفل يوقف الأذان». أندرويد لا يُبلغ التطبيقاتِ بضغطة زرّ التشغيل نفسِها بل بإضاءة الشاشة
+     وانطفائها، وسجلُّ هاتف فريد (شاومي) بيّن أنّ كلَّ انقطاعٍ للأذان كان من انطفاءٍ ذاتيٍّ للشاشة أو إضاءةٍ عُدَّت ضغطة.
+     جُرِّبت «ضغطتان في 4 ثوانٍ» فرفضها فريد؛ فأُلغيت الميزةُ كلُّها: لا شيءَ في الشاشة يوقف الأذان.
+     الإيقافُ: زرُّ «إيقاف» في الإشعار وفي صفحة الأذان، و«خفض الصوت» إن فُعِّل خيارُه. التفضيلُ power_stop صار مُهمَلًا. */
 
   private void acquireWake() {
     try {
@@ -507,8 +475,6 @@ public class AdhanService extends Service {
     playing = false;
     try { log(this, "stop pos=" + (player != null && prepared ? player.getCurrentPosition() : -1) + (player != null && prepared ? "/" + player.getDuration() : "")); } catch (Exception ignored) {}
     if (screenRx != null) { try { unregisterReceiver(screenRx); } catch (Exception ignored) {} screenRx = null; }
-    try { if (screenLock != null && screenLock.isHeld()) screenLock.release(); } catch (Exception ignored) {}
-    screenLock = null;
     if (signalled) { signalled = false; AdhanPlugin.emitAdhanState(false); }   // تستأنف التلاوةُ بعد الأذان
     if (guard != null) { handler.removeCallbacks(guard); guard = null; }
     stopVolumeKeyStop();

@@ -1323,16 +1323,7 @@ if(volStopToggle){
   });
 }
 
-/* زرُّ القفل/التشغيل يوقف الأذان (طلبُ فريد، 16 ديسمبر 2026؛ 2.0.151): مفعَّلٌ افتراضيًّا */
-const powerStopToggle = $('#adhan-powerstop-toggle');
-if(powerStopToggle){
-  powerStopToggle.checked = settings.adhanPowerStop!==false;
-  powerStopToggle.addEventListener('change', ()=>{
-    settings.adhanPowerStop = powerStopToggle.checked; saveSettings(); vibrate(6);
-    try{ scheduleNativeNotifs(); }catch(e){}
-    showToast(settings.adhanPowerStop ? 'اضغط زرّ القفل مرّتين لإيقاف الأذان ✓' : 'زرُّ القفل لا يوقف الأذان', 3200);
-  });
-}
+/* زرُّ القفل لا يوقف الأذان: أُلغي خيارُه (أمرُ فريد، 18 ديسمبر 2026) */
 
 /* ===== إبقاءُ الشاشة مضيئة (طلبُ فريد، 17 نوفمبر 2026): افتراضًا أثناء التلاوة/التحفيظ/الذكر المسموع/«تمرير للقراءة»، أو ما دام التطبيقُ مفتوحًا، أو لا ===== */
 let __awakeOn=false, __awakeLastActive=0, __wakeLock=null;
@@ -7949,7 +7940,7 @@ async function scheduleNativeNotifs(){
       /* المواقيتُ تُحسَب هنا بـ adhan.min.js — مصدرٌ واحدٌ لا يَختلف عمّا يَراه
          المستخدمُ في شريط المواقيت — وتُسلَّم إلى النظام أرقامًا مطلقة. */
       try{
-        __adhanState = await ADHAN_SVC.setSchedule({ times: adhanTimes, pre: preList, enabled: settings.adhan!==false, volStop: settings.adhanVolStop===true, powerStop: settings.adhanPowerStop!==false, voice: adhanPref() });
+        __adhanState = await ADHAN_SVC.setSchedule({ times: adhanTimes, pre: preList, enabled: settings.adhan!==false, volStop: settings.adhanVolStop===true, voice: adhanPref() });
         paintAdhanNote(); paintVoiceRow();
       }catch(e){}
     }
