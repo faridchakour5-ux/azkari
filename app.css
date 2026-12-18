@@ -2609,3 +2609,4 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
 .rate-pop .rate-no{display:block; margin:10px auto 0; background:none; border:0; font:inherit; font-size:14px; font-weight:700; color:var(--text-3); padding:10px 16px; min-height:44px;}
 @media (prefers-reduced-motion:reduce){ .rate-pop .rate-stars svg{animation:none} }
 .at-txt{white-space:pre-line}
+.ui-pick .up-list{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;margin:4px 0 12px}.ui-pick .up-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:11px 14px;border-radius:14px;border:1px solid var(--rd-line,rgba(10,84,65,.18));background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}.ui-pick .up-opt b{color:var(--rd-ink,#063D30);font-weight:700}.ui-pick .up-opt small{color:var(--text-2);font-size:12.5px}.ui-pick .up-opt.on{border-color:#D9B15C;box-shadow:inset 0 0 0 1px #D9B15C}

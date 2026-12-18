@@ -6079,6 +6079,27 @@ function uiDialog(o){ return new Promise(res=>{
   document.body.appendChild(P);
   requestAnimationFrame(()=> requestAnimationFrame(()=>{ P.classList.add('show'); try{ P.querySelector('.at-yes').focus({preventScroll:true}); }catch(e){} }));
 }); }
+/* اختيارٌ من قائمة بطراز النوافذ نفسِه: يُرجع قيمةَ الخيار أو null */
+function uiPick(t, x, opts){ return new Promise(res=>{
+  const old=$('#ui-pick'); if(old) old.remove();
+  const P=document.createElement('div'); P.className='adh-tour sg-pop ui-dlg ui-pick'; P.id='ui-pick';
+  P.setAttribute('role','dialog'); P.setAttribute('aria-modal','true');
+  P.innerHTML='<div class="at-card"><div class="at-head"><div class="at-grip"></div><div class="at-ttl"></div></div>'+
+    '<div class="at-body"><p class="at-txt"></p><div class="up-list"></div><div class="at-act"><button class="at-next" type="button"></button></div></div></div>';
+  P.querySelector('.at-ttl').textContent=t; P.querySelector('.at-txt').textContent=x||'';
+  P.querySelector('.at-next').textContent='إلغاء';
+  const L=P.querySelector('.up-list');
+  let done=false;
+  const close=v=>{ if(done) return; done=true; P.classList.remove('show'); setTimeout(()=>P.remove(), 320); res(v); };
+  opts.forEach(o=>{ const b=document.createElement('button'); b.type='button'; b.className='up-opt'+(o.on?' on':'');
+    b.innerHTML='<b></b><small></small>'; b.querySelector('b').textContent=o.label; b.querySelector('small').textContent=o.sub||'';
+    b.onclick=()=>{ vibrate(6); close(o.v); }; L.appendChild(b); });
+  P.querySelector('.at-next').onclick=()=>{ vibrate(6); close(null); };
+  P.addEventListener('click', e=>{ if(e.target===P) close(null); });
+  document.body.appendChild(P);
+  requestAnimationFrame(()=> requestAnimationFrame(()=> P.classList.add('show')));
+}); }
+window.__uiPickClose=()=>{ const P=$('#ui-pick'); if(!P) return false; const b=P.querySelector('.at-next'); if(b) b.click(); return true; };
 function uiConfirm(x, ok, danger){ return uiDialog({t: danger ? 'تأكيد الحذف' : 'تأكيد', x, ok: ok||'نعم', no:'إلغاء', danger}); }
 function uiAlert(x, t){ return uiDialog({t: t||'تنبيه', x, ok:'حسنًا', no:false}); }
 window.uiConfirm=uiConfirm; window.uiAlert=uiAlert;
@@ -8194,7 +8215,11 @@ $('#adhan-test2') && $('#adhan-test2').addEventListener('click', async ()=>{
   vibrate(6);
   if(!P.testIn){ showToast('هذه التجربة تحتاج آخرَ إصدارٍ من التطبيق', 4000); return; }
   try{
-    const r=await P.testIn({ minutes:2, voice: adhanVoice() });
+    const L=(window.SalMuez?SalMuez.catalog():[]).filter(o=>o.got);
+    const cur=adhanVoice();
+    const v=L.length>1 ? await uiPick('اختر المؤذّن للتجربة', 'سيُرفع الأذانُ بعد دقيقتين بصوت المؤذّن الذي تختاره.', L.map(o=>({v:o.v, label:o.name, sub:o.sub, on:o.v===cur}))) : cur;
+    if(!v) return;
+    const r=await P.testIn({ minutes:2, voice: v });
     if(r && r.enabled===false){ uiAlert('الأذانُ مُطفأٌ في هذه الصفحة. فعِّله أوّلًا ثم أعِد التجربة.', 'تجربة الأذان'); return; }
     const hm=new Date(r && r.at || Date.now()+120000); const t=String(hm.getHours()).padStart(2,'0')+':'+String(hm.getMinutes()).padStart(2,'0');
     uiAlert('سيُرفع الأذانُ عند '+t+' (بعد دقيقتين) بالطريقة نفسِها التي تُرفع بها الصلوات.\n\nأقفِل الهاتفَ الآن وضعه جانبًا ولا تفتح التطبيق.\n\nإن رُفع الأذانُ والشاشةُ مطفأة فالأذانُ الحقيقيّ يعمل. وإن لم يُرفع فافتح «سجلّ الأذان الأخير» وأرسل صورتَه.'+(r && r.exact===false?'\n\nتنبيه: المنبّهاتُ الدقيقة غيرُ مسموحة، فقد يتأخّر.':''), 'تجربة حقيقيّة');
