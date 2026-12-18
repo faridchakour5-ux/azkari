@@ -805,7 +805,8 @@ $$('#az-scope button').forEach(b=> b.addEventListener('click', ()=>{
 
 /* ---------- TASBIH: المسبحة (أُعيد بناؤها بطلب فريد، 17 ديسمبر 2026) ----------
    نصُّ كلِّ ذكرٍ ومصدرُه وفضلُه يُقرأ من data.js (حصن المسلم في التطبيق) بالمفتاح، فلا يُكتب هنا حرفٌ من حديث.
-   العددُ الافتراضيّ: 33 لما ورد فيه 33، و100 لما ورد فيه 100، وما سوى ذلك بلا حدّ (لا نقيّد عبادةً بعددٍ لم يرد). */
+   العددُ الافتراضيّ هو العددُ الوارد في مصدر الذكر أو فضله (33، 100، 7، 3)، وما لم يرد فيه عددٌ فبلا حدّ (لا نقيّد عبادةً بعددٍ لم يرد).
+   وحُذف ما يُقال مرّةً في موضعٍ بعينه ولا يُكرَّر بالمسبحة (كفّارة المجلس، سيّد الاستغفار، الشهادة بعد الوضوء، دعاءا الكرب)، بطلب فريد، 18 ديسمبر 2026. */
 const TSB_GROUPS=[['tasbih','التسبيح والتحميد والتهليل'],['istighfar','الاستغفار'],['salat','الصلاة على النبيّ ﷺ'],['dua','أذكارٌ وأدعية']];
 const TSB_LIST=[
   {id:'subhan',    g:'tasbih', k:'baad_5', goal:33},
@@ -815,21 +816,16 @@ const TSB_LIST=[
   {id:'tahlil100', g:'tasbih', k:'amma_4', goal:100},
   {id:'bihamdih',  g:'tasbih', k:'amma_5', goal:100},
   {id:'kalimatan', g:'tasbih', k:'amma_6'},
-  {id:'adada',     g:'tasbih', k:'morning_31'},
+  {id:'adada',     g:'tasbih', k:'morning_31', goal:3},
   {id:'hawqala',   g:'tasbih', k:'amma_7'},
   {id:'hasbuna',   g:'tasbih', k:'shidda_3'},
-  {id:'hasbiya',   g:'tasbih', k:'morning_17'},
-  {id:'istighfar', g:'istighfar', k:'baad_1'},
+  {id:'hasbiya',   g:'tasbih', k:'morning_17', goal:7},
+  {id:'istighfar', g:'istighfar', k:'baad_1', goal:3},
   {id:'atubu',     g:'istighfar', k:'amma_3', goal:100},
-  {id:'kaffara',   g:'istighfar', k:'amma_32'},
-  {id:'sayyid',    g:'istighfar', k:'amma_2'},
   {id:'salat',     g:'salat', t:'اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ', fk:'amma_1', note:'الصلاةُ على النبيّ ﷺ بلا حدٍّ لعددها، فأكثِر منها'},
   {id:'ibrahimiya',g:'salat', k:'amma_1'},
   {id:'dhunnun',   g:'dua', k:'shidda_4'},
-  {id:'karb',      g:'dua', k:'shidda_5'},
-  {id:'hayy',      g:'dua', k:'shidda_7'},
-  {id:'rabbana',   g:'dua', k:'amma_28'},
-  {id:'shahada',   g:'dua', k:'amma_33'}
+  {id:'rabbana',   g:'dua', k:'amma_28'}
 ];
 const TSB_OLD=['subhan','hamd','takbir','tahlil','istighfar','hawqala'];   // ترتيبُ المسبحة القديمة (للترقية)
 function tsbAz(key){
@@ -863,6 +859,9 @@ const tsbS=(function(){
     }
   }
   s.c=s.c||{}; s.g=s.g||{}; s.rec=Array.isArray(s.rec)?s.rec:[];
+  /* v2 (18 ديسمبر 2026): أذكارٌ صار لها عددُها الوارد (7، 3) فيُمحى اختيارُ «بلا حدّ» القديم لها مرّةً واحدة */
+  if((s.v|0)<2){ ['hasbiya','adada','istighfar'].forEach(id=>{ delete s.g[id]; }); s.v=2; }
+  s.rec=s.rec.filter(id=>TSB_LIST.some(x=>x.id===id));
   if(!TSB_LIST.some(x=>x.id===s.cur)) s.cur='subhan';
   return s;
 })();
@@ -905,7 +904,9 @@ function paintTasbih(fresh){
   $('#ring').style.strokeDashoffset = RING_LEN*(1-frac);
   const lit=Math.round(frac*33);
   $$('#tsb-beads .tsb-bd').forEach((b,i)=> b.classList.toggle('on', i<lit));
-  $$('#targets button').forEach(b=> b.classList.toggle('on', +b.dataset.g===goal));
+  const own=$('#t-own'), dg=it.goal;
+  if(own){ const show=!!dg && [33,99,100].indexOf(dg)<0; own.hidden=!show; if(show){ own.dataset.g=dg; own.textContent=AR(dg); } }
+  $$('#targets button').forEach(b=> b.classList.toggle('on', !b.hidden && +b.dataset.g===goal));
   tsbToday();
   $('#tsb-stats').textContent='اليوم '+AR(tsbS.today|0)+' · المجموع '+AR(tsbS.total|0);
 }
