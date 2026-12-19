@@ -219,7 +219,7 @@ function prefetchQuran(){
     if(isNative() || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
     const c=navigator.connection; if(c && c.saveData) return;
     const k=settings.riwaya; prefetchQuran.done=prefetchQuran.done||{}; if(prefetchQuran.done[k]) return; prefetchQuran.done[k]=1;
-    const files=[wirdFile(), settings.riwaya==='warsh' ? 'fonts/maghribi-6f0b5cbb.woff2' : 'fonts/naskh-tashkeel-e03ffc71.woff2'];
+    const files=[wirdFile(), settings.riwaya==='warsh' ? 'fonts/maghribi-3e1c336e.woff2' : 'fonts/naskh-tashkeel-e03ffc71.woff2'];
     files.forEach(f=> fetch(f).catch(()=>{}));
   }catch(e){}
 }
@@ -2673,7 +2673,7 @@ let __shotCss=null, __shotKey='';
 function quranFontFile(){
   const b=document.body;
   if(b.classList.contains('qtashkeel')) return { f:'NotoNaskhTashkeel', u:'fonts/naskh-tashkeel-e03ffc71.woff2' };
-  if(settings.riwaya==='warsh') return { f:'Maghribi', u:'fonts/maghribi-6f0b5cbb.woff2' };
+  if(settings.riwaya==='warsh') return { f:'Maghribi', u:'fonts/maghribi-3e1c336e.woff2' };
   return { f:'AmiriQuran', u:'fonts/amiri-quran.woff2' };
 }
 async function fontDataUrl(u){

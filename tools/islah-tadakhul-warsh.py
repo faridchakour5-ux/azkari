@@ -34,14 +34,13 @@ MINOV = 2           # أقلُّ تداخلٍ يُعدّ (بكسل)
 DESIGN = {frozenset(p) for p in [
     ('alefmesfol', 'ishmamwadamma'),
 ]}
-# الألفُ الخنجريّة تلاصق ساقَ اللام عمدًا كالمطبوع (أذن فريد، 19 ديسمبر 2026: «لا تمسّ حرفًا إلّا اللام»)
-DESIGN |= {frozenset((d, l)) for d in ('alefmhdouf.lam', 'alefmhdofwamed.lam', 'alefmhdouf.f', 'alefmhdofwamed.f')
-           for l in ('lamwast', 'lambiday', 'lamwasthahnihay')}
+
 # التلامسُ وحدَه يُعدّ تداخلًا في هذه الأزواج (طلبُ فريد، 7 ديسمبر 2026: «ءَا۬منتم» و«خلٰف» كما في المطبوع):
 # الألفُ الخنجريّة مع أيّ علامة، وأيُّ علامةٍ مع ساقِ ألفٍ — يلزم بينهما فراغٌ ولو يسير.
-DAGGER = {'alefmhdouf', 'alefmhdofwamed', 'alefmhdouf.lam', 'alefmhdofwamed.lam', 'alefmhdouf.f', 'alefmhdofwamed.f', 'uni0670', 'uni0670_uni0653'}   # ورش ثم حفص
+DAGGER = {'alefmhdouf', 'alefmhdofwamed', 'alefmhdouf.lam', 'alefmhdofwamed.lam', 'alefmhdouf.f', 'alefmhdofwamed.f', 'alefmhdouf.s', 'alefmhdofwamed.s', 'uni0670', 'uni0670_uni0653'}   # ورش ثم حفص
 ALEF = lambda n: ('alef' in n and 'maksur' not in n) or n.startswith('afii57415')
 TOUCH = 3           # بكسل (عند 123 بكسلًا للحرف)
+TOUCH_D = 4         # حول الألف الخنجريّة: فُسحةٌ أوسع تُرى على الهاتف (طلبُ فريد، 19 ديسمبر 2026: «لا تمسّ أيَّ حرف»)
 def touchy(a, b):
     for x, y in ((a, b), (b, a)):
         if x in DAGGER: return True
@@ -97,7 +96,7 @@ def dil(a, k):
 def overlap(geo, A, B, dyA=0):
     ba = geo.bmp(A['n']); bb = geo.bmp(B['n'])
     if ba and bb and touchy(A['n'], B['n']):
-        k = TOUCH; key = (B['n'], 'd')
+        k = TOUCH_D if (A['n'] in DAGGER or B['n'] in DAGGER) else TOUCH; key = (B['n'], 'd', k)
         if key not in geo.cache:
             a0 = np.pad(bb[0], k); geo.cache[key] = (dil(a0, k), bb[1] - k / S, bb[2] - k / S, bb[3])
         bb = geo.cache[key]

@@ -39,11 +39,10 @@ for w in words:
         lam = seq[b]['n'] in LAMS
         F = None if lam else next((k for k in range(b + 1, i) if seq[k]['n'] == 'fatha'), None)
         res = None
-        for dx in range(10, MAXDX + 1, 10):
+        for dx in sorted([d for d in range(-300, MAXDX + 1, 10) if d], key=abs):   # الأقربُ أوّلًا، يمينًا أو يسارًا
             A2 = dict(A, x=A['x'] + dx)
             if any(ov(geo, A2, B) > 0 for B in nxt): continue
-            if lam and dx > 160: break                      # على اللام: تدخل الساقَ قليلًا فقط
-            if not lam and ov(geo, A2, seq[b]) > 0: continue  # لا تمسّ حرفَها (غيرَ اللام)
+            if ov(geo, A2, seq[b]) > 0: continue              # لا تمسّ حرفَها ولو كان لامًا
             fdx = 0
             if F is not None:
                 while fdx <= MAXDX and ov(geo, dict(seq[F], x=seq[F]['x'] + fdx), A2) > 0: fdx += 10

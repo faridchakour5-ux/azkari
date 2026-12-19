@@ -31,18 +31,20 @@ LAMYA = ['lamwayehhamzawast', 'lamwayehhamzabiday']
 DAG = {'alefmhdouf': 'alefmhdouf.lam', 'alefmhdofwamed': 'alefmhdofwamed.lam'}
 LAM_SCALE = 0.80      # طولُ الألف من طول الأصليّة (في المطبوع طويلةٌ: من فوق الحرف إلى نحو رأس اللام)
 SLANT = 0.16          # ميلٌ خفيف كالمطبوع (أعلاها إلى اليمين)
-GAP = 60              # فُسحةُ البحث حول اللام
-LAM_HUG = 12          # بعد إيجاد الموضع الخالي: تُقرَّب الألفُ حتى تلاصق ساقَ اللام (يُبقي الفراغَ للحرف التالي)
+GAP = 70              # الفُسحةُ بين الألف وساق اللام (تُرى ولا تمسّ)
+LAM_HUG = -GAP        # لا تلاصق اللام (طلبُ فريد: لا تمسّ أيَّ حرف): تبقى على الموضع الخالي بفُسحة GAP
 FATHA_GAP = 70        # بين الألف والفتحة أفقيًّا (غيرُ اللام)
 ALEF_TOP = 1330       # رأسُ الألف بجانب الفتحة عند نحو رأس اللام (1324) كالمطبوع («ذَٰلِكَ»، «ٱلْكِتَٰبُ»)
-TOP_BELOW = {'alefmhdouf.lam': 40, 'alefmhdofwamed.lam': 210, 'alefmhdouf.f': 40, 'alefmhdofwamed.f': 210}   # رأسُ الألف دون رأس اللام (ذاتُ المدّة أخفض لتبقى المدّةُ تحت فتحة اللام)
+TOP_BELOW = {'alefmhdouf.lam': 40, 'alefmhdofwamed.lam': 210, 'alefmhdouf.f': 40, 'alefmhdofwamed.f': 210, 'alefmhdouf.s': 40, 'alefmhdofwamed.s': 210}   # رأسُ الألف دون رأس اللام (ذاتُ المدّة أخفض لتبقى المدّةُ تحت فتحة اللام)
 
 src = sys.argv[1]
 import json
 _pj = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}
 if isinstance(_pj, list): _pj = {}
 TALLEX_PAIRS = []
-MOVES = _pj.get('moves', [])                                  # (القاعدة، التالي، إزاحةُ الألف، إزاحةُ الفتحة) — من tools/dagger-pairs.py
+MOVES = _pj.get('moves', [])
+XY = _pj.get('xy', [])                                         # موضعٌ خاصّ (إزاحةٌ أفقيّة ورأسيّة) حيث لا يسع غيرُه
+NARROW = _pj.get('excl', [])                                   # لا حلَّ بالإزاحة: ألفٌ أقصر (.s)                                  # (القاعدة، التالي، إزاحةُ الألف، إزاحةُ الفتحة) — من tools/dagger-pairs.py
 tt = TTFont(src); tt.flavor = None
 b = io.BytesIO(); tt.save(b); tt = TTFont(io.BytesIO(b.getvalue()))
 glyf = tt['glyf']; hmtx = tt['hmtx']; gs = tt.getGlyphSet()
@@ -58,17 +60,17 @@ def contours(g):
     return out
 
 newtop = {}; newbot = {}
-for old, new in DAG.items():
+def make(old, new, SCALE):
     cs = contours(old)
     alef = max(cs, key=lambda c: max(p[1] for p in c[0]) - min(p[1] for p in c[0]) if min(p[1] for p in c[0]) < 600 else -1)
     y0 = min(p[1] for p in alef[0]); y1 = max(p[1] for p in alef[0]); h = y1 - y0
-    shift = h * (1 - LAM_SCALE)
+    shift = h * (1 - SCALE)
     pts, flags, ends = [], [], []
     for c in cs:
         if c is alef:
-            q = [(x + SLANT * (y - y0) * LAM_SCALE, y0 + (y - y0) * LAM_SCALE) for x, y in c[0]]
+            q = [(x + SLANT * (y - y0) * SCALE, y0 + (y - y0) * SCALE) for x, y in c[0]]
         else:                                    # المدّة: تنزل مع رأس الألف وتميل معه
-            q = [(x + SLANT * h * LAM_SCALE, y - shift) for x, y in c[0]]
+            q = [(x + SLANT * h * SCALE, y - shift) for x, y in c[0]]
         if c is alef:
             ax1 = max(x for x, _ in q)
         pts += [(round(x), round(y)) for x, y in q]; flags += c[1]; ends.append(len(pts) - 1)
@@ -78,7 +80,11 @@ for old, new in DAG.items():
     hmtx[new] = (0, g.xMin)
     if new not in order: order.append(new)
     newbot[new] = round(y0)
-    newtop[new] = (round(max(x for x, _ in pts)), round(y0 + h * LAM_SCALE))   # الحافّةُ اليمنى للمحرف كلّه (مع المدّة)
+    newtop[new] = (round(max(x for x, _ in pts)), round(y0 + h * SCALE))   # الحافّةُ اليمنى للمحرف كلّه (مع المدّة)
+for old, new in DAG.items(): make(old, new, LAM_SCALE)
+SHORT = 0.52   # في المواضع الضيّقة وحدَها (بين ساقين، tools/dagger-pairs.py): أقصرُ لتسعَها بلا تلامس
+DAGS = {o: o + '.s' for o in DAG}
+for old, new in DAGS.items(): make(old, new, SHORT)
 DAGF = {o: n.replace('.lam', '.f') for o, n in DAG.items()}   # المسبوقةُ بفتحة: يسارَ الفتحة
 for o, n in DAG.items():
     f = DAGF[o]; g = Glyph(); src_g = glyf[n]
@@ -91,7 +97,7 @@ NUL = 'alefmhdouf.null'
 g = Glyph(); g.numberOfContours = 0; glyf[NUL] = g; hmtx[NUL] = (0, 0)
 if NUL not in order: order.append(NUL)
 tt.setGlyphOrder(list(glyf.glyphOrder))
-ALLNEW = list(DAG.values()) + list(DAGF.values()) + [NUL]
+ALLNEW = list(DAG.values()) + list(DAGF.values()) + list(DAGS.values()) + [NUL]
 gdef = tt['GDEF'].table
 gdef.GlyphClassDef.classDefs.update({n: 3 for n in ALLNEW})
 if gdef.MarkAttachClassDef:
@@ -158,6 +164,24 @@ gsub.LookupList.LookupCount = len(L)
 for fr in gsub.FeatureList.FeatureRecord:
     if fr.FeatureTag == 'liga':
         fr.Feature.LookupListIndex += [i_chain, i_single, i_cn]; fr.Feature.LookupCount = len(fr.Feature.LookupListIndex)
+if NARROW:
+    ms = ot.Lookup(); ms.LookupType = 1; ms.LookupFlag = 0
+    s4 = ot.SingleSubst(); s4.mapping = {**{DAG[o]: DAGS[o] for o in DAG}, **{DAGF[o]: DAGS[o] for o in DAG}}; ms.SubTable = [s4]; ms.SubTableCount = 1
+    L.append(ms); i_ms = len(L) - 1
+    subs = []
+    for back, dg, nx in NARROW:
+        e = ot.ChainContextSubst(); e.Format = 3
+        e.BacktrackCoverage = [C([g]) for g in back]; e.BacktrackGlyphCount = len(back)
+        e.InputCoverage = [C([dg])]; e.InputGlyphCount = 1
+        e.LookAheadCoverage = [C([nx])]; e.LookAheadGlyphCount = 1
+        r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = i_ms
+        e.SubstCount = 1; e.SubstLookupRecord = [r]; subs.append(e)
+    mn = ot.Lookup(); mn.LookupType = 6; mn.LookupFlag = 0; mn.SubTable = subs; mn.SubTableCount = len(subs)
+    L.append(mn); i_mn = len(L) - 1; gsub.LookupList.LookupCount = len(L)
+    for fr in gsub.FeatureList.FeatureRecord:
+        if fr.FeatureTag == 'liga':
+            fr.Feature.LookupListIndex.append(i_mn); fr.Feature.LookupCount = len(fr.Feature.LookupListIndex)
+    print('مواضعُ ضيّقة (ألفٌ أقصر):', len(subs))
 
 # ── 3. GPOS: المرساةُ يسارَ ساق اللام ──
 SC = 0.25   # دقّةُ البحث (بكسل لكلّ وحدة)
@@ -208,7 +232,7 @@ for lk in gpos.LookupList.Lookup:
         if getattr(s, 'Format', 0) != 1 or not hasattr(s, 'BaseCoverage'): continue
         have = [o for o in DAG if o in s.MarkCoverage.glyphs]
         if not have or not any(b in s.BaseCoverage.glyphs for b in LAM_BASES): continue
-        vars_ = [(o, DAG[o]) for o in have] + [(o, DAGF[o]) for o in have]
+        vars_ = [(o, DAG[o]) for o in have] + [(o, DAGF[o]) for o in have] + [(o, DAGS[o]) for o in have]
         cls0 = s.ClassCount; s.ClassCount += len(vars_)
         marks = list(s.MarkCoverage.glyphs); recs = list(s.MarkArray.MarkRecord)
         oldrec = {o: recs[marks.index(o)] for o in have}
@@ -227,7 +251,7 @@ for lk in gpos.LookupList.Lookup:
                     a = ot.Anchor(); a.Format = 1; a.XCoordinate = int(x); a.YCoordinate = int(y)
                     br.BaseAnchor.append(a); done += 1
                 else:
-                    fz = new.endswith('.f') and frec
+                    fz = (new.endswith('.f') or new.endswith('.s')) and frec
                     br.BaseAnchor.append(shifted(br.BaseAnchor[oldrec[old].Class], oldrec[old].MarkAnchor, new,
                         br.BaseAnchor[frec.Class] if fz else None, frec.MarkAnchor if fz else None))
         # (المرساةُ تُضاف أيضًا لمكوّن اللام في المحارف المدموجة أدناه)
@@ -237,7 +261,7 @@ for lk in gpos.LookupList.Lookup:
         if not hasattr(s, 'LigatureCoverage'): continue
         have = [o for o in DAG if o in s.MarkCoverage.glyphs]
         if not have or not any(b in s.LigatureCoverage.glyphs for b in LAM_BASES): continue
-        vars_ = [(o, DAG[o]) for o in have] + [(o, DAGF[o]) for o in have]
+        vars_ = [(o, DAG[o]) for o in have] + [(o, DAGF[o]) for o in have] + [(o, DAGS[o]) for o in have]
         cls0 = s.ClassCount; s.ClassCount += len(vars_)
         marks = list(s.MarkCoverage.glyphs); recs = list(s.MarkArray.MarkRecord)
         oldrec = {o: recs[marks.index(o)] for o in have}
@@ -257,20 +281,20 @@ for lk in gpos.LookupList.Lookup:
                         a = ot.Anchor(); a.Format = 1; a.XCoordinate = int(x); a.YCoordinate = int(y)
                         comp.LigatureAnchor.append(a); done += 1
                     else:
-                        fz = new.endswith('.f') and frec
+                        fz = (new.endswith('.f') or new.endswith('.s')) and frec
                         comp.LigatureAnchor.append(shifted(comp.LigatureAnchor[oldrec[old].Class], oldrec[old].MarkAnchor, new,
                             comp.LigatureAnchor[frec.Class] if fz else None, frec.MarkAnchor if fz else None))
 print('قواعدُ لامٍ رُبطت:', done)
 
 # ── 4. إزاحاتٌ أفقيّة سياقيّة: الألفُ يسارَ الفتحة وبعدها حرفٌ طويلٌ قريب (tools/dagger-pairs.py) ──
-if MOVES:
+if MOVES or XY:
     GL = gpos.LookupList.Lookup
     singles = {}
     def xsingle(dx):
         if dx in singles: return singles[dx]
         lk = ot.Lookup(); lk.LookupType = 1; lk.LookupFlag = 0
         sp = ot.SinglePos(); sp.Format = 1; sp.ValueFormat = 0x0001
-        sp.Coverage = C(['fatha'] + list(DAG.values()) + list(DAGF.values())); v = ot.ValueRecord(); v.XPlacement = dx; sp.Value = v
+        sp.Coverage = C(['fatha'] + list(DAG.values()) + list(DAGF.values()) + list(DAGS.values())); v = ot.ValueRecord(); v.XPlacement = dx; sp.Value = v
         lk.SubTable = [sp]; lk.SubTableCount = 1; GL.append(lk); singles[dx] = len(GL) - 1
         return singles[dx]
     idx = []
@@ -280,6 +304,21 @@ if MOVES:
         st.InputCoverage = [C([g]) for g in inp]; st.InputGlyphCount = len(inp)
         st.LookAheadCoverage = [C([g]) for g in ahead]; st.LookAheadGlyphCount = len(ahead)
         r = ot.PosLookupRecord(); r.SequenceIndex = si; r.LookupListIndex = xsingle(dx)
+        st.PosCount = 1; st.PosLookupRecord = [r]
+        lk = ot.Lookup(); lk.LookupType = 8; lk.LookupFlag = 0; lk.SubTable = [st]; lk.SubTableCount = 1
+        GL.append(lk); idx.append(len(GL) - 1)
+    def xysingle(dx, dy):
+        lk = ot.Lookup(); lk.LookupType = 1; lk.LookupFlag = 0
+        sp = ot.SinglePos(); sp.Format = 1; sp.ValueFormat = 0x0003
+        sp.Coverage = C(['fatha'] + list(DAG.values()) + list(DAGF.values()) + list(DAGS.values()))
+        v = ot.ValueRecord(); v.XPlacement = dx; v.YPlacement = dy; sp.Value = v
+        lk.SubTable = [sp]; lk.SubTableCount = 1; GL.append(lk); return len(GL) - 1
+    for m in XY:
+        st = ot.ChainContextPos(); st.Format = 3
+        st.BacktrackCoverage = [C([g]) for g in m['back']]; st.BacktrackGlyphCount = len(m['back'])
+        st.InputCoverage = [C([g]) for g in m['inp']]; st.InputGlyphCount = 1
+        st.LookAheadCoverage = [C([g]) for g in m['ahead']]; st.LookAheadGlyphCount = len(m['ahead'])
+        r = ot.PosLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = xysingle(m['dx'], m['dy'])
         st.PosCount = 1; st.PosLookupRecord = [r]
         lk = ot.Lookup(); lk.LookupType = 8; lk.LookupFlag = 0; lk.SubTable = [st]; lk.SubTableCount = 1
         GL.append(lk); idx.append(len(GL) - 1)
