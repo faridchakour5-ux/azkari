@@ -5822,6 +5822,7 @@ const ICON_PLAY  = '<svg class="gh-ic" viewBox="0 0 24 24" style="fill:currentCo
 const ICON_PAUSE = '<svg class="gh-ic" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
 function setPlayBtn(playing){
   const b=$('#reciter-play'); if(b) b.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+  try{ rpDecor(playing); }catch(e){}
   try{ markListenActive(); renderReciterChips(); }catch(e){}
 }
 /* ---- شريطُ موضعِ التلاوة ---- */
@@ -5905,6 +5906,17 @@ const EQZ='<span class="eqz"><i></i><i></i><i></i></span>';
 /* صورٌ حرّةُ الترخيص (ويكيميديا كومنز) — النَّسبُ في credits.html؛ من لا صورةَ له يبقى بحرفه */
 /* ملاحظة: `'src'` مفصولةً في قوالب <img> أدناه عمدًا — ماسحُ التحميل المسبق في كروم يلتقط أحيانًا «src=\"…'+x+'…\"» من داخل السكربت فيطلب رابطًا مكسورًا (404) */
 const RC_PHOTO={ghamdi:'ghamdi',shur:'shur',minshawi:'minshawi','minshawi-mjwd':'minshawi',koshi:'koshi',maher:'maher',qtami:'qtami',turki:'turki',hzza:'hzza',sudais:'sudais',bleila:'bleila',ajmi:'ajmi',juhani:'juhani',hudhaifi:'hudhaifi','qalun-barrak':'barrak',saadi:'saadi',harraz:'harraz',souilis:'souilis',qzabri:'qzabri',abdulbasit:'abdulbasit',maarouf:'maarouf','mhmd-lfkyh':'mhmd-lfkyh',jaleel:'jaleel','yassin-j':'yassin-j',sahim:'sahim',alijaber:'alijaber',ydosari:'ydosari',ayyub:'ayyub','qalun-munir':'qalun-munir','qalun-gardelli':'qalun-gardelli','qalun-snina':'qalun-snina','qalun-kthiri':'qalun-kthiri','qalun-saadaoui':'qalun-saadaoui'};
+/* بطاقةُ ما يُتلى الآن بطراز التطبيق الأخير: صورةُ القارئ بحلقةٍ ذهبيّة، وصنفُ is-playing لحركتها (طلبُ فريد، 19 ديسمبر 2026) */
+function rpDecor(playing){
+  const pl=$('#reciter-player'), av=$('#rp-av'); if(!pl||!av) return;
+  const r=RECITERS.find(x=>x.id===settings.reciter)||RECITERS[0];
+  if(av.dataset.id!==r.id){
+    av.dataset.id=r.id;
+    av.innerHTML='<span class="rp-mono">'+escapeHtml(reciterMonogram(r.name))+'</span>'+
+      (RC_PHOTO[r.id]?'<img '+'src'+'="reciters/'+RC_PHOTO[r.id]+'.webp" alt="" width="58" height="58" decoding="async" onerror="this.remove()">':'');
+  }
+  pl.classList.toggle('is-playing', !!playing);
+}
 function renderReciterChips(){
   const wrap=$('#reciter-chips'); if(!wrap) return;
   const playing=audioPlaying();
@@ -5919,6 +5931,7 @@ function renderReciterChips(){
       '<span class="rc-nm">'+escapeHtml(r.name)+'</span>'+
     '</button>';
   }).join('');
+  try{ rpDecor(playing); }catch(e){}
   rcHintArm();
   if(!wrap.__rcBound){
     wrap.__rcBound=1;
