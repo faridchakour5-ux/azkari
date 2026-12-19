@@ -34,6 +34,9 @@ MINOV = 2           # أقلُّ تداخلٍ يُعدّ (بكسل)
 DESIGN = {frozenset(p) for p in [
     ('alefmesfol', 'ishmamwadamma'),
 ]}
+# الألفُ الخنجريّة تلاصق ساقَ اللام عمدًا كالمطبوع (أذن فريد، 19 ديسمبر 2026: «لا تمسّ حرفًا إلّا اللام»)
+DESIGN |= {frozenset((d, l)) for d in ('alefmhdouf.lam', 'alefmhdofwamed.lam', 'alefmhdouf.f', 'alefmhdofwamed.f')
+           for l in ('lamwast', 'lambiday', 'lamwasthahnihay')}
 # التلامسُ وحدَه يُعدّ تداخلًا في هذه الأزواج (طلبُ فريد، 7 ديسمبر 2026: «ءَا۬منتم» و«خلٰف» كما في المطبوع):
 # الألفُ الخنجريّة مع أيّ علامة، وأيُّ علامةٍ مع ساقِ ألفٍ — يلزم بينهما فراغٌ ولو يسير.
 DAGGER = {'alefmhdouf', 'alefmhdofwamed', 'alefmhdouf.lam', 'alefmhdofwamed.lam', 'alefmhdouf.f', 'alefmhdofwamed.f', 'uni0670', 'uni0670_uni0653'}   # ورش ثم حفص

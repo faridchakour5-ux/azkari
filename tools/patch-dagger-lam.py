@@ -29,14 +29,20 @@ LAM_BASES = ['lamwast', 'lambiday', 'lamwasthahnihay']
 # بعدها تُرسَم فارغةً — وإلّا ظهرت ألفان (ملاحظةُ فريد، 19 ديسمبر 2026).
 LAMYA = ['lamwayehhamzawast', 'lamwayehhamzabiday']
 DAG = {'alefmhdouf': 'alefmhdouf.lam', 'alefmhdofwamed': 'alefmhdofwamed.lam'}
-LAM_SCALE = 0.52      # طولُ الألف القصيرة من طول الأصليّة
+LAM_SCALE = 0.80      # طولُ الألف من طول الأصليّة (في المطبوع طويلةٌ: من فوق الحرف إلى نحو رأس اللام)
 SLANT = 0.16          # ميلٌ خفيف كالمطبوع (أعلاها إلى اليمين)
-GAP = 60              # الفُسحةُ بين الألف (ومدّتها) وساق اللام
+GAP = 60              # فُسحةُ البحث حول اللام
+LAM_HUG = 12          # بعد إيجاد الموضع الخالي: تُقرَّب الألفُ حتى تلاصق ساقَ اللام (يُبقي الفراغَ للحرف التالي)
 FATHA_GAP = 70        # بين الألف والفتحة أفقيًّا (غيرُ اللام)
-FATHA_DROP = 60       # أسفلُ الألف دون أسفل الفتحة بهذا القدر
+ALEF_TOP = 1330       # رأسُ الألف بجانب الفتحة عند نحو رأس اللام (1324) كالمطبوع («ذَٰلِكَ»، «ٱلْكِتَٰبُ»)
 TOP_BELOW = {'alefmhdouf.lam': 40, 'alefmhdofwamed.lam': 210, 'alefmhdouf.f': 40, 'alefmhdofwamed.f': 210}   # رأسُ الألف دون رأس اللام (ذاتُ المدّة أخفض لتبقى المدّةُ تحت فتحة اللام)
 
 src = sys.argv[1]
+import json
+_pj = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}
+if isinstance(_pj, list): _pj = {}
+TALLEX_PAIRS = []
+MOVES = _pj.get('moves', [])                                  # (القاعدة، التالي، إزاحةُ الألف، إزاحةُ الفتحة) — من tools/dagger-pairs.py
 tt = TTFont(src); tt.flavor = None
 b = io.BytesIO(); tt.save(b); tt = TTFont(io.BytesIO(b.getvalue()))
 glyf = tt['glyf']; hmtx = tt['hmtx']; gs = tt.getGlyphSet()
@@ -119,6 +125,14 @@ for nxt, mk in (('rehnihay', 'bidammatan'), ('tehmmefsol', 'damma')):
     e.LookAheadCoverage = [C([nxt]), C([mk])]; e.LookAheadGlyphCount = 2
     e.SubstCount = 0; e.SubstLookupRecord = []
     ex.append(e)
+TALLEX = []   # يُملأ في الجولة الثانية: (القاعدة، الحروفُ التالية التي تمسّها الألفُ يسارَ الفتحة)
+for base_g, nxts in TALLEX_PAIRS:
+    e = ot.ChainContextSubst(); e.Format = 3
+    e.BacktrackCoverage = [C(['fatha']), C([base_g])]; e.BacktrackGlyphCount = 2
+    e.InputCoverage = [C(FONLY + [DAG[o] for o in FONLY])]; e.InputGlyphCount = 1
+    e.LookAheadCoverage = [C(nxts)]; e.LookAheadGlyphCount = 1
+    e.SubstCount = 0; e.SubstLookupRecord = []
+    ex.append(e)
 chain = ot.Lookup(); chain.LookupType = 6; chain.LookupFlag = 0; chain.SubTable = ex + [st]; chain.SubTableCount = len(chain.SubTable)
 L.append(chain); i_chain = len(L) - 1
 # بعد «ل+ئ» المدموجة: لا شيء (مرشِّحُ العلامات يتخطّى الفتحةَ وغيرَها)
@@ -162,7 +176,7 @@ def place(base, new, anc):
     for x in range(int(bx1), int(bx0) - 1500, -10):  # من يمين اللام إلى يسارها: أوّلُ موضعٍ خالٍ بعد الساق
         M = ink(new, X0, Y0, W, H, x - anc[0], y - anc[1])
         if not (M & Bd).any():
-            if x < bx1 - 30 and hit_before: return x, y
+            if x < bx1 - 30 and hit_before: return x + GAP + LAM_HUG, y   # تلاصقُ ساقَ اللام (أذن فريد: الألفُ تمسّ اللامَ وحدها)
         else:
             hit_before = True
         if x == int(bx1): hit_before = False
@@ -179,7 +193,7 @@ def shifted(base_a, old_ma, new, fat_a=None, fat_ma=None):
         fx = fat_a.XCoordinate - fat_ma.XCoordinate + FG.xMin        # يسارُ الفتحة
         fy = fat_a.YCoordinate - fat_ma.YCoordinate + FG.yMin        # أسفلُها
         ox = fx - FATHA_GAP - newtop[new][0]                          # أصلُ المحرف: حافّتُه اليمنى قبل الفتحة بفُسحة
-        oy = fy - FATHA_DROP - newbot[new]
+        oy = ALEF_TOP - newtop[new][1]
         a.XCoordinate = int(ox + newtop[new][0]); a.YCoordinate = int(oy + newtop[new][1])
         return a
     a.XCoordinate = base_a.XCoordinate - old_ma.XCoordinate + newtop[new][0]
@@ -248,7 +262,38 @@ for lk in gpos.LookupList.Lookup:
                             comp.LigatureAnchor[frec.Class] if fz else None, frec.MarkAnchor if fz else None))
 print('قواعدُ لامٍ رُبطت:', done)
 
+# ── 4. إزاحاتٌ أفقيّة سياقيّة: الألفُ يسارَ الفتحة وبعدها حرفٌ طويلٌ قريب (tools/dagger-pairs.py) ──
+if MOVES:
+    GL = gpos.LookupList.Lookup
+    singles = {}
+    def xsingle(dx):
+        if dx in singles: return singles[dx]
+        lk = ot.Lookup(); lk.LookupType = 1; lk.LookupFlag = 0
+        sp = ot.SinglePos(); sp.Format = 1; sp.ValueFormat = 0x0001
+        sp.Coverage = C(['fatha'] + list(DAG.values()) + list(DAGF.values())); v = ot.ValueRecord(); v.XPlacement = dx; sp.Value = v
+        lk.SubTable = [sp]; lk.SubTableCount = 1; GL.append(lk); singles[dx] = len(GL) - 1
+        return singles[dx]
+    idx = []
+    def rule(back, inp, ahead, si, dx):
+        st = ot.ChainContextPos(); st.Format = 3
+        st.BacktrackCoverage = [C([g]) for g in back]; st.BacktrackGlyphCount = len(back)
+        st.InputCoverage = [C([g]) for g in inp]; st.InputGlyphCount = len(inp)
+        st.LookAheadCoverage = [C([g]) for g in ahead]; st.LookAheadGlyphCount = len(ahead)
+        r = ot.PosLookupRecord(); r.SequenceIndex = si; r.LookupListIndex = xsingle(dx)
+        st.PosCount = 1; st.PosLookupRecord = [r]
+        lk = ot.Lookup(); lk.LookupType = 8; lk.LookupFlag = 0; lk.SubTable = [st]; lk.SubTableCount = 1
+        GL.append(lk); idx.append(len(GL) - 1)
+    for m in MOVES:
+        rule(m['back'], m['inp'], m['ahead'], 0, m['dx'])                  # الألفُ يمينًا
+        if m['fdx']: rule(m['fback'], m['finp'], m['ahead'], 0, m['fdx'])  # والفتحةُ يمينًا لتبقى الفُسحة
+    gpos.LookupList.LookupCount = len(GL)
+    for fr in gpos.FeatureList.FeatureRecord:
+        if fr.FeatureTag == 'mkmk':
+            fr.Feature.LookupListIndex.extend(idx); fr.Feature.LookupCount = len(fr.Feature.LookupListIndex)
+    print('إزاحاتٌ سياقيّة:', len(idx))
+
 tt.flavor = 'woff2'; out = io.BytesIO(); tt.save(out); raw = out.getvalue()
 base = re.sub(r'-[0-9a-f]{8}$', '', os.path.basename(src).rsplit('.', 1)[0])
 dst = f'fonts/{base}-{hashlib.sha1(raw).hexdigest()[:8]}.woff2'
 open(dst, 'wb').write(raw); print('كُتب', dst)
+if len(sys.argv) > 3: open(sys.argv[3], 'w').write(dst)
