@@ -1821,7 +1821,7 @@ function qsalEl(){
   let o=document.getElementById('qsal');
   if(!o){
     o=document.createElement('div'); o.id='qsal'; o.setAttribute('aria-hidden','true');
-    o.innerHTML='<div class="qs-box"><div class="qs-t">صلِّ على الحبيب ﷺ</div><div class="qs-np" data-noi18n></div></div>';
+    o.innerHTML='<div class="qs-z"></div><div class="qs-box"><div class="qs-orn"><i></i><b></b><i></i></div><div class="qs-t">صلِّ على الحبيب ﷺ</div><div class="qs-orn"><i></i><b></b><i></i></div><div class="qs-np" data-noi18n></div></div>';
     o.addEventListener('click',()=>qsalHide(0));
     document.body.appendChild(o);
   }
