@@ -244,6 +244,17 @@ public class AdhanPlugin extends Plugin {
     JSObject r = new JSObject(); r.put("log", AdhanService.readLog(getContext())); call.resolve(r);
   }
 
+  /** «التشغيل من الذاكرة» التجريبيّ: {on?:boolean} يضبطه، ويُرجع الحالة */
+  @PluginMethod
+  public void memMode(PluginCall call) {
+    Boolean on = call.getBoolean("on", null);
+    if (on != null) {
+      AdhanScheduler.prefs(getContext()).edit().putBoolean("mem_mode", on).apply();
+      AdhanService.log(getContext(), "mem-mode " + (on ? "on" : "off"));
+    }
+    JSObject r = new JSObject(); r.put("on", AdhanService.memMode(getContext())); call.resolve(r);
+  }
+
   /** حالةُ الجدول: كم وقتًا مسلَّحًا، ومتى القادم، وهل يُسمح بالمنبّهات الدقيقة. */
   @PluginMethod
   public void getStatus(PluginCall call) {

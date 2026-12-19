@@ -249,15 +249,34 @@ public class AdhanService extends Service {
       } else {
         player.setAudioStreamType(AudioManager.STREAM_ALARM);
       }
-      if (dl != null) {
-        player.setDataSource(dl.getAbsolutePath());
-      } else if (assetPath != null) {
-        afd = getAssets().openFd(assetPath);
-        player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-      } else {
-        afd = getResources().openRawResourceFd(res);
+      if (dl == null) {
+        afd = assetPath != null ? getAssets().openFd(assetPath) : getResources().openRawResourceFd(res);
         if (afd == null) { stopEverything(); return; }
-        player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+      }
+      boolean mem = false;
+      /* «التشغيل من الذاكرة» (تجريبيّ، لمن فعّله من سجلّ الأذان وحدَه؛ طلبُ فريد، 19 ديسمبر 2026): يُفكّ الملفُّ كلُّه
+         صوتًا خامًا (PCM) في الذاكرة قبل البدء، فلا يقرأ المشغّلُ من الملفّ ولا يفكّ شيئًا أثناء الأذان. وإن فشل رجعنا إلى الطريقة العاديّة. */
+      if (memMode(this) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        try {
+          long t0 = android.os.SystemClock.elapsedRealtime();
+          final byte[] wav = dl != null ? decodeToWav(dl.getAbsolutePath(), null, 0, 0)
+                                        : decodeToWav(null, afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+          player.setDataSource(new android.media.MediaDataSource() {
+            @Override public int readAt(long pos, byte[] b, int off, int size) {
+              if (pos >= wav.length) return -1;
+              int n = (int) Math.min(size, wav.length - pos);
+              System.arraycopy(wav, (int) pos, b, off, n); return n;
+            }
+            @Override public long getSize() { return wav.length; }
+            @Override public void close() {}
+          });
+          mem = true;
+          log(this, "mem-play " + (wav.length / 1024) + "KB " + (android.os.SystemClock.elapsedRealtime() - t0) + "ms");
+        } catch (Throwable e) { log(this, "mem-fail " + e.getClass().getSimpleName()); }
+      }
+      if (!mem) {
+        if (dl != null) player.setDataSource(dl.getAbsolutePath());
+        else player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
       }
       player.setLooping(false);
       player.setOnCompletionListener(mp -> { log(this, "completed"); stopEverything(); });
@@ -270,6 +289,66 @@ public class AdhanService extends Service {
     } finally {
       if (afd != null) { try { afd.close(); } catch (Exception ignored) {} }
     }
+  }
+
+  /** «التشغيل من الذاكرة» مفعَّلٌ؟ (مطفأٌ افتراضيًّا؛ يُفعَّل من نافذة سجلّ الأذان) */
+  static boolean memMode(Context c) {
+    try { return AdhanScheduler.prefs(c).getBoolean("mem_mode", false); } catch (Exception e) { return false; }
+  }
+
+  /** يفكّ ملفَّ الصوت كلَّه (m4a/mp3) إلى WAV في الذاكرة بـMediaExtractor/MediaCodec */
+  static byte[] decodeToWav(String path, java.io.FileDescriptor fd, long off, long len) throws Exception {
+    android.media.MediaExtractor ex = new android.media.MediaExtractor();
+    if (path != null) ex.setDataSource(path); else ex.setDataSource(fd, off, len);
+    int tr = -1; android.media.MediaFormat f = null;
+    for (int i = 0; i < ex.getTrackCount(); i++) {
+      android.media.MediaFormat g = ex.getTrackFormat(i);
+      String m = g.getString(android.media.MediaFormat.KEY_MIME);
+      if (m != null && m.startsWith("audio/")) { tr = i; f = g; break; }
+    }
+    if (tr < 0) { ex.release(); throw new Exception("no-audio"); }
+    ex.selectTrack(tr);
+    int rate = f.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE), ch = f.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT);
+    android.media.MediaCodec dec = android.media.MediaCodec.createDecoderByType(f.getString(android.media.MediaFormat.KEY_MIME));
+    dec.configure(f, null, null, 0); dec.start();
+    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(8 << 20);
+    out.write(new byte[44]);
+    android.media.MediaCodec.BufferInfo bi = new android.media.MediaCodec.BufferInfo();
+    boolean inEnd = false, outEnd = false; byte[] tmp = new byte[0];
+    long deadline = android.os.SystemClock.elapsedRealtime() + 15000;
+    while (!outEnd) {
+      if (android.os.SystemClock.elapsedRealtime() > deadline) { dec.release(); ex.release(); throw new Exception("timeout"); }
+      if (!inEnd) {
+        int ii = dec.dequeueInputBuffer(5000);
+        if (ii >= 0) {
+          java.nio.ByteBuffer ib = dec.getInputBuffer(ii);
+          int n = ex.readSampleData(ib, 0);
+          if (n < 0) { dec.queueInputBuffer(ii, 0, 0, 0, android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEnd = true; }
+          else { dec.queueInputBuffer(ii, 0, n, ex.getSampleTime(), 0); ex.advance(); }
+        }
+      }
+      int oi = dec.dequeueOutputBuffer(bi, 5000);
+      if (oi == android.media.MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+        android.media.MediaFormat of = dec.getOutputFormat();
+        rate = of.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE); ch = of.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT);
+      } else if (oi >= 0) {
+        java.nio.ByteBuffer ob = dec.getOutputBuffer(oi);
+        if (bi.size > 0 && ob != null) {
+          if (tmp.length < bi.size) tmp = new byte[bi.size];
+          ob.position(bi.offset); ob.get(tmp, 0, bi.size); out.write(tmp, 0, bi.size);
+        }
+        dec.releaseOutputBuffer(oi, false);
+        if ((bi.flags & android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) outEnd = true;
+      }
+    }
+    dec.stop(); dec.release(); ex.release();
+    byte[] w = out.toByteArray();
+    int data = w.length - 44, br = rate * ch * 2;
+    java.nio.ByteBuffer h = java.nio.ByteBuffer.wrap(w, 0, 44).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+    h.put(new byte[]{'R','I','F','F'}).putInt(36 + data).put(new byte[]{'W','A','V','E','f','m','t',' '})
+     .putInt(16).putShort((short) 1).putShort((short) ch).putInt(rate).putInt(br).putShort((short) (ch * 2)).putShort((short) 16)
+     .put(new byte[]{'d','a','t','a'}).putInt(data);
+    return w;
   }
 
   private void requestFocus() {
