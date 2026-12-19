@@ -61,6 +61,7 @@ public class AdhanService extends Service {
   private boolean prepared = false;
   private Runnable watch;
   private int busyTicks = 0, stallTicks = 0, lastPos = -1, snapTicks = 0;
+  private long stallAt = 0; private int kicks = 0;
   private android.content.BroadcastReceiver screenRx;
 
   /* الخدمةُ الجارية: يوقفها زرُّ «إيقاف» في الإشعار (عبر AdhanReceiver) وزرُّ صفحة الأذان مباشرةً،
@@ -126,7 +127,7 @@ public class AdhanService extends Service {
       return START_NOT_STICKY;
     }
 
-    busyTicks = 0; stallTicks = 0; lastPos = -1; snapTicks = 0;
+    busyTicks = 0; stallTicks = 0; lastPos = -1; snapTicks = 0; stallAt = 0; kicks = 0;
     log(this, "start " + name + " sdk=" + Build.VERSION.SDK_INT + " " + Build.MANUFACTURER);
     acquireWake();
     requestFocus();
@@ -324,7 +325,7 @@ public class AdhanService extends Service {
       android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
       if (nm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) sb.append(" dnd=").append(nm.getCurrentInterruptionFilter());
       PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-      if (pm != null) { sb.append(" idle=").append(Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && pm.isDeviceIdleMode()).append(" scr=").append(pm.isInteractive()); }
+      if (pm != null) { sb.append(" idle=").append(Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && pm.isDeviceIdleMode()).append(" scr=").append(pm.isInteractive()).append(" save=").append(pm.isPowerSaveMode()); }
       if (player != null) sb.append(" pos=").append(player.getCurrentPosition() / 1000);
       log(this, sb.toString());
     } catch (Exception ignored) {}
@@ -403,10 +404,10 @@ public class AdhanService extends Service {
           if (player != null) {
             String why = AdhanReceiver.busyReason(AdhanService.this);
             if (!why.isEmpty()) {
-              if (++busyTicks >= 3) { log(AdhanService.this, "busy-stop " + why); stopEverything(); return; }
+              if (++busyTicks >= 6) { log(AdhanService.this, "busy-stop " + why); stopEverything(); return; }
             } else busyTicks = 0;
           }
-          if (player != null && prepared && (snapTicks++ % 10) == 0) snapshot();
+          if (player != null && prepared && (snapTicks++ % 20) == 0) snapshot();
           if (player != null && prepared) {
             player.setVolume(1f, 1f);
             int dur = player.getDuration(), pos = player.getCurrentPosition();
@@ -414,15 +415,20 @@ public class AdhanService extends Service {
               if (dur > 0 && pos < dur - 1500) { log(AdhanService.this, "restart paused pos=" + pos); player.start(); }   // لا نُعيد ما انتهى فعلًا
             } else if (pos == lastPos && dur > 0 && pos < dur - 1500) {
               /* يقول إنّه يعمل لكنّ الموضعَ لا يتقدّم (يحدث حين يوقف النظامُ المخرجَ بصمت): نُعيد تشغيلَه من موضعه */
-              if (++stallTicks >= 3) { stallTicks = 0; log(AdhanService.this, "stall-kick pos=" + pos); player.pause(); player.seekTo(pos); player.start(); }
-            } else stallTicks = 0;
+              /* كلُّ دورةٍ نصفُ ثانية: نُعيده بعد نحو ثانيةٍ من التوقّف (كان 3 ثوانٍ)، وإن تكرّر في التوقّف نفسِه نُعيد كلَّ ثانية */
+              if (stallAt == 0) stallAt = android.os.SystemClock.elapsedRealtime();
+              if (++stallTicks >= 2) { stallTicks = 0; kicks++; log(AdhanService.this, "stall-kick pos=" + pos + " n=" + kicks); player.pause(); player.seekTo(pos); player.start(); }
+            } else {
+              if (stallAt > 0 && kicks > 0) log(AdhanService.this, "stall-end gap=" + (android.os.SystemClock.elapsedRealtime() - stallAt) + "ms pos=" + pos);
+              stallAt = 0; kicks = 0; stallTicks = 0;
+            }
             lastPos = pos;
           }
         } catch (Exception ignored) {}
-        if (player != null && watch != null) handler.postDelayed(this, 1000);
+        if (player != null && watch != null) handler.postDelayed(this, 500);
       }
     };
-    handler.postDelayed(watch, 1000);
+    handler.postDelayed(watch, 500);
   }
 
   private void startVolumeKeyStop() {
