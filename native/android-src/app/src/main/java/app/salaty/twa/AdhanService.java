@@ -262,10 +262,10 @@ public class AdhanService extends Service {
               a2 = fap != null ? getAssets().openFd(fap) : getResources().openRawResourceFd(fres);
               wav = decodeToWav(null, a2.getFileDescriptor(), a2.getStartOffset(), a2.getLength());
             }
-            log(AdhanService.this, "mem-ok " + (wav.length / 1024) + "KB " + (android.os.SystemClock.elapsedRealtime() - t0) + "ms");
+            log(AdhanService.this, "mem-ok " + (wav.length / 1024) + "KB " + (android.os.SystemClock.elapsedRealtime() - t0) + "ms " + lastCodec);
           } catch (Throwable e) {
             wav = null;
-            log(AdhanService.this, "mem-fail " + e.getClass().getSimpleName() + " " + e.getMessage() + " " + (android.os.SystemClock.elapsedRealtime() - t0) + "ms");
+            log(AdhanService.this, "mem-fail " + e.getClass().getSimpleName() + " " + e.getMessage() + " " + (android.os.SystemClock.elapsedRealtime() - t0) + "ms " + lastCodec);
           } finally { if (a2 != null) { try { a2.close(); } catch (Exception ignored) {} } }
           final byte[] fw = wav;
           handler.post(() -> { if (player == mp0 && playing) setSourceAndPrepare(mp0, fw, fdl, fap, fres); });
@@ -325,6 +325,7 @@ public class AdhanService extends Service {
   }
 
   /** يفكّ ملفَّ الصوت كلَّه (m4a/mp3) إلى WAV في الذاكرة بـMediaExtractor/MediaCodec */
+  static volatile String lastCodec = "";
   static byte[] decodeToWav(String path, java.io.FileDescriptor fd, long off, long len) throws Exception {
     android.media.MediaExtractor ex = new android.media.MediaExtractor();
     if (path != null) ex.setDataSource(path); else ex.setDataSource(fd, off, len);
@@ -337,13 +338,23 @@ public class AdhanService extends Service {
     if (tr < 0) { ex.release(); throw new Exception("no-audio"); }
     ex.selectTrack(tr);
     int rate = f.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE), ch = f.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT);
-    android.media.MediaCodec dec = android.media.MediaCodec.createDecoderByType(f.getString(android.media.MediaFormat.KEY_MIME));
+    /* 2.0.174: فكّاكٌ برمجيّ (c2.android/OMX.google) إن وُجد؛ فكّاكُ الهاتف العتاديّ كان بطيئًا كالزمن الحقيقيّ على هاتف فريد (30ث لأذان 120ث) */
+    String mime = f.getString(android.media.MediaFormat.KEY_MIME); android.media.MediaCodec dec = null;
+    try {
+      for (android.media.MediaCodecInfo ci : new android.media.MediaCodecList(android.media.MediaCodecList.ALL_CODECS).getCodecInfos()) {
+        if (ci.isEncoder()) continue; String n = ci.getName().toLowerCase(java.util.Locale.ROOT);
+        if (!(n.startsWith("c2.android.") || n.startsWith("omx.google."))) continue;
+        boolean ok = false; for (String t : ci.getSupportedTypes()) if (t.equalsIgnoreCase(mime)) ok = true;
+        if (ok) { dec = android.media.MediaCodec.createByCodecName(ci.getName()); lastCodec = ci.getName(); break; }
+      }
+    } catch (Throwable ignored) {}
+    if (dec == null) { dec = android.media.MediaCodec.createDecoderByType(mime); lastCodec = "hw"; }
     dec.configure(f, null, null, 0); dec.start();
     java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(40 << 20);
     out.write(new byte[44]);
     android.media.MediaCodec.BufferInfo bi = new android.media.MediaCodec.BufferInfo();
     boolean inEnd = false, outEnd = false; byte[] tmp = new byte[0];
-    long deadline = android.os.SystemClock.elapsedRealtime() + 30000;
+    long deadline = android.os.SystemClock.elapsedRealtime() + 12000;
     while (!outEnd) {
       if (android.os.SystemClock.elapsedRealtime() > deadline) { dec.release(); ex.release(); throw new Exception("timeout"); }
       boolean moved = false;
