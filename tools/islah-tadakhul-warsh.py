@@ -36,7 +36,7 @@ DESIGN = {frozenset(p) for p in [
 ]}
 # التلامسُ وحدَه يُعدّ تداخلًا في هذه الأزواج (طلبُ فريد، 7 ديسمبر 2026: «ءَا۬منتم» و«خلٰف» كما في المطبوع):
 # الألفُ الخنجريّة مع أيّ علامة، وأيُّ علامةٍ مع ساقِ ألفٍ — يلزم بينهما فراغٌ ولو يسير.
-DAGGER = {'alefmhdouf', 'alefmhdofwamed', 'uni0670', 'uni0670_uni0653'}   # ورش ثم حفص
+DAGGER = {'alefmhdouf', 'alefmhdofwamed', 'alefmhdouf.lam', 'alefmhdofwamed.lam', 'uni0670', 'uni0670_uni0653'}   # ورش ثم حفص
 ALEF = lambda n: ('alef' in n and 'maksur' not in n) or n.startswith('afii57415')
 TOUCH = 3           # بكسل (عند 123 بكسلًا للحرف)
 def touchy(a, b):
