@@ -248,63 +248,21 @@ public class AdhanService extends Service {
       } else {
         player.setAudioStreamType(AudioManager.STREAM_ALARM);
       }
-      /* «التشغيل من الذاكرة» (تجريبيّ، لمن فعّله من سجلّ الأذان وحدَه؛ طلبُ فريد، 19 ديسمبر 2026): يُفكّ الملفُّ كلُّه
-         صوتًا خامًا (PCM) في الذاكرة قبل البدء، فلا يقرأ المشغّلُ من الملفّ ولا يفكّ شيئًا أثناء الأذان. وإن فشل رجعنا إلى الطريقة العاديّة.
-         2.0.171: الفكُّ في خيطٍ منفصل (كان يحبس الخيطَ الرئيسيّ 15 ثانيةً فتتراكم أحداثُ الشاشة)، وبحلقةٍ لا تنتظر بلا داعٍ. */
-      if (memMode(this) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        final MediaPlayer mp0 = player; final File fdl = dl; final String fap = assetPath; final int fres = res;
-        new Thread(() -> {
-          byte[] wav = null; AssetFileDescriptor a2 = null;
-          long t0 = android.os.SystemClock.elapsedRealtime();
-          try {
-            if (fdl != null) wav = decodeToWav(fdl.getAbsolutePath(), null, 0, 0);
-            else {
-              a2 = fap != null ? getAssets().openFd(fap) : getResources().openRawResourceFd(fres);
-              wav = decodeToWav(null, a2.getFileDescriptor(), a2.getStartOffset(), a2.getLength());
-            }
-            log(AdhanService.this, "mem-ok " + (wav.length / 1024) + "KB " + (android.os.SystemClock.elapsedRealtime() - t0) + "ms " + lastCodec);
-          } catch (Throwable e) {
-            wav = null;
-            log(AdhanService.this, "mem-fail " + e.getClass().getSimpleName() + " " + e.getMessage() + " " + (android.os.SystemClock.elapsedRealtime() - t0) + "ms " + lastCodec);
-          } finally { if (a2 != null) { try { a2.close(); } catch (Exception ignored) {} } }
-          final byte[] fw = wav;
-          handler.post(() -> { if (player == mp0 && playing) setSourceAndPrepare(mp0, fw, fdl, fap, fres); });
-        }, "adhan-mem").start();
-        return;
-      }
-      setSourceAndPrepare(player, null, dl, assetPath, res);
+      setSourceAndPrepare(player, dl, assetPath, res);
     } catch (Exception e) {
       stopEverything();
     }
   }
 
-  /** يضع مصدرَ الصوت (الذاكرة إن وُجد wav، وإلّا الملفّ) ثم يُحضِّر المشغّلَ ويبدأ */
-  private void setSourceAndPrepare(MediaPlayer p, final byte[] wav, File dl, String assetPath, int res) {
+  /** يضع مصدرَ الصوت (الملفّ) ثم يُحضِّر المشغّلَ ويبدأ */
+  private void setSourceAndPrepare(MediaPlayer p, File dl, String assetPath, int res) {
     AssetFileDescriptor afd = null;
     try {
-      boolean mem = false;
-      if (wav != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        try {
-          p.setDataSource(new android.media.MediaDataSource() {
-            @Override public int readAt(long pos, byte[] b, int off, int size) {
-              if (pos >= wav.length) return -1;
-              int n = (int) Math.min(size, wav.length - pos);
-              System.arraycopy(wav, (int) pos, b, off, n); return n;
-            }
-            @Override public long getSize() { return wav.length; }
-            @Override public void close() {}
-          });
-          mem = true;
-          log(this, "mem-play " + (wav.length / 1024) + "KB");
-        } catch (Throwable e) { log(this, "mem-fail set " + e.getClass().getSimpleName()); }
-      }
-      if (!mem) {
-        if (dl != null) p.setDataSource(dl.getAbsolutePath());
-        else {
-          afd = assetPath != null ? getAssets().openFd(assetPath) : getResources().openRawResourceFd(res);
-          if (afd == null) { stopEverything(); return; }
-          p.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-        }
+      if (dl != null) p.setDataSource(dl.getAbsolutePath());
+      else {
+        afd = assetPath != null ? getAssets().openFd(assetPath) : getResources().openRawResourceFd(res);
+        if (afd == null) { stopEverything(); return; }
+        p.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
       }
       p.setLooping(false);
       p.setOnCompletionListener(mp -> { log(this, "completed"); stopEverything(); });
@@ -317,82 +275,6 @@ public class AdhanService extends Service {
     } finally {
       if (afd != null) { try { afd.close(); } catch (Exception ignored) {} }
     }
-  }
-
-  /** «التشغيل من الذاكرة» مفعَّلٌ؟ (مطفأٌ افتراضيًّا؛ يُفعَّل من نافذة سجلّ الأذان) */
-  static boolean memMode(Context c) {
-    try { return AdhanScheduler.prefs(c).getBoolean("mem_mode", false); } catch (Exception e) { return false; }
-  }
-
-  /** يفكّ ملفَّ الصوت كلَّه (m4a/mp3) إلى WAV في الذاكرة بـMediaExtractor/MediaCodec */
-  static volatile String lastCodec = "";
-  static byte[] decodeToWav(String path, java.io.FileDescriptor fd, long off, long len) throws Exception {
-    android.media.MediaExtractor ex = new android.media.MediaExtractor();
-    if (path != null) ex.setDataSource(path); else ex.setDataSource(fd, off, len);
-    int tr = -1; android.media.MediaFormat f = null;
-    for (int i = 0; i < ex.getTrackCount(); i++) {
-      android.media.MediaFormat g = ex.getTrackFormat(i);
-      String m = g.getString(android.media.MediaFormat.KEY_MIME);
-      if (m != null && m.startsWith("audio/")) { tr = i; f = g; break; }
-    }
-    if (tr < 0) { ex.release(); throw new Exception("no-audio"); }
-    ex.selectTrack(tr);
-    int rate = f.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE), ch = f.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT);
-    /* 2.0.174: فكّاكٌ برمجيّ (c2.android/OMX.google) إن وُجد؛ فكّاكُ الهاتف العتاديّ كان بطيئًا كالزمن الحقيقيّ على هاتف فريد (30ث لأذان 120ث) */
-    String mime = f.getString(android.media.MediaFormat.KEY_MIME); android.media.MediaCodec dec = null;
-    try {
-      for (android.media.MediaCodecInfo ci : new android.media.MediaCodecList(android.media.MediaCodecList.ALL_CODECS).getCodecInfos()) {
-        if (ci.isEncoder()) continue; String n = ci.getName().toLowerCase(java.util.Locale.ROOT);
-        if (!(n.startsWith("c2.android.") || n.startsWith("omx.google."))) continue;
-        boolean ok = false; for (String t : ci.getSupportedTypes()) if (t.equalsIgnoreCase(mime)) ok = true;
-        if (ok) { dec = android.media.MediaCodec.createByCodecName(ci.getName()); lastCodec = ci.getName(); break; }
-      }
-    } catch (Throwable ignored) {}
-    if (dec == null) { dec = android.media.MediaCodec.createDecoderByType(mime); lastCodec = "hw"; }
-    dec.configure(f, null, null, 0); dec.start();
-    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(40 << 20);
-    out.write(new byte[44]);
-    android.media.MediaCodec.BufferInfo bi = new android.media.MediaCodec.BufferInfo();
-    boolean inEnd = false, outEnd = false; byte[] tmp = new byte[0];
-    long deadline = android.os.SystemClock.elapsedRealtime() + 12000;
-    while (!outEnd) {
-      if (android.os.SystemClock.elapsedRealtime() > deadline) { dec.release(); ex.release(); throw new Exception("timeout"); }
-      boolean moved = false;
-      while (!inEnd) {   /* نملأ كلَّ ما يتاح من مداخلَ بلا انتظار */
-        int ii = dec.dequeueInputBuffer(0);
-        if (ii < 0) break;
-        java.nio.ByteBuffer ib = dec.getInputBuffer(ii);
-        int n = ex.readSampleData(ib, 0);
-        if (n < 0) { dec.queueInputBuffer(ii, 0, 0, 0, android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEnd = true; }
-        else { dec.queueInputBuffer(ii, 0, n, ex.getSampleTime(), 0); ex.advance(); }
-        moved = true;
-      }
-      while (true) {   /* ونفرّغ كلَّ ما خرج */
-        int oi = dec.dequeueOutputBuffer(bi, moved ? 0 : 2000);
-        if (oi == android.media.MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-          android.media.MediaFormat of = dec.getOutputFormat();
-          rate = of.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE); ch = of.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT);
-          continue;
-        }
-        if (oi < 0) break;
-        java.nio.ByteBuffer ob = dec.getOutputBuffer(oi);
-        if (bi.size > 0 && ob != null) {
-          if (tmp.length < bi.size) tmp = new byte[bi.size];
-          ob.position(bi.offset); ob.get(tmp, 0, bi.size); out.write(tmp, 0, bi.size);
-        }
-        dec.releaseOutputBuffer(oi, false);
-        moved = true;
-        if ((bi.flags & android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) { outEnd = true; break; }
-      }
-    }
-    dec.stop(); dec.release(); ex.release();
-    byte[] w = out.toByteArray();
-    int data = w.length - 44, br = rate * ch * 2;
-    java.nio.ByteBuffer h = java.nio.ByteBuffer.wrap(w, 0, 44).order(java.nio.ByteOrder.LITTLE_ENDIAN);
-    h.put(new byte[]{'R','I','F','F'}).putInt(36 + data).put(new byte[]{'W','A','V','E','f','m','t',' '})
-     .putInt(16).putShort((short) 1).putShort((short) ch).putInt(rate).putInt(br).putShort((short) (ch * 2)).putShort((short) 16)
-     .put(new byte[]{'d','a','t','a'}).putInt(data);
-    return w;
   }
 
   private void requestFocus() {

@@ -8329,12 +8329,7 @@ $('#adhan-log') && $('#adhan-log').addEventListener('click', async ()=>{
   const pre=document.createElement('pre'); pre.style.cssText='margin:0;overflow:auto;font:12px/1.6 monospace;direction:ltr;text-align:left;white-space:pre-wrap;flex:1';
   pre.textContent=t||'لا سجلَّ بعد — يُسجَّل عند أوّل أذانٍ يُرفع.';
   const x=document.createElement('div'); x.className='btn-row b-blue'; x.textContent='إغلاق'; x.onclick=()=>d.remove();
-  /* «التشغيل من الذاكرة» التجريبيّ (طلبُ فريد، 19 ديسمبر 2026): مطفأٌ افتراضيًّا، ولا يظهر إلّا هنا */
-  const mm=document.createElement('div'); mm.className='btn-row'; mm.style.cssText='font-size:13px';
-  let mOn=false; const mPaint=()=>{ mm.textContent='تشغيلٌ تجريبيّ من الذاكرة: '+(mOn?'مفعَّل ✓':'مطفأ'); };
-  if(P.memMode){ try{ mOn=!!(await P.memMode({})).on; }catch(e){} mPaint();
-    mm.onclick=async()=>{ try{ mOn=!!(await P.memMode({on:!mOn})).on; }catch(e){} mPaint(); showToast(mOn?'فُعِّل التشغيلُ من الذاكرة — جرّب «التجربة الحقيقيّة»':'رجع التشغيلُ إلى الطريقة العاديّة',3200); };
-    bx.append(pre,mm,x); } else bx.append(pre,x);
+  bx.append(pre,x);
   d.append(bx); d.onclick=e=>{ if(e.target===d) d.remove(); }; document.body.append(d);
 });
 $('#err-log') && $('#err-log').addEventListener('click', ()=>{
