@@ -353,7 +353,23 @@ public class AdhanService extends Service {
       wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "salaty:adhan");
       wake.setReferenceCounted(false);
       wake.acquire(MAX_MS);
+      /* شاومي (MIUI/HyperOS) يُوقف مخرجَ الصوت لحظاتٍ والشاشةُ مطفأة (سجلّاتُ فريد، 19 ديسمبر 2026: عند ~120ث و~175ث،
+         ولم يحدث بعد إضاءة الشاشة، ولا على سامسونغ). فنُضيء الشاشةَ خافتةً طولَ الأذان على هذه الهواتف وحدَها كما تفعل
+         تطبيقاتُ المنبّه، ونُطلقها عند انتهائه. المستخدمُ يستطيع إطفاءها بزرّ القفل (لا يُوقف الأذان). */
+      if (isXiaomi()) {
+        @SuppressWarnings("deprecation")
+        PowerManager.WakeLock s = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "salaty:adhan-screen");
+        s.setReferenceCounted(false);
+        s.acquire(MAX_MS);
+        screenWake = s;
+        log(this, "screen-wake " + Build.MANUFACTURER);
+      }
     } catch (Exception ignored) {}
+  }
+  private PowerManager.WakeLock screenWake;
+  static boolean isXiaomi() {
+    String m = (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase(java.util.Locale.ROOT);
+    return m.contains("xiaomi") || m.contains("redmi") || m.contains("poco");
   }
 
   /* ===== إيقافُ الأذان بزرّ «خفض الصوت» =====
@@ -379,10 +395,10 @@ public class AdhanService extends Service {
           if (player != null) {
             String why = AdhanReceiver.busyReason(AdhanService.this);
             if (!why.isEmpty()) {
-              if (++busyTicks >= 6) { log(AdhanService.this, "busy-stop " + why); stopEverything(); return; }
+              if (++busyTicks >= 12) { log(AdhanService.this, "busy-stop " + why); stopEverything(); return; }
             } else busyTicks = 0;
           }
-          if (player != null && prepared && (snapTicks++ % 20) == 0) snapshot();
+          if (player != null && prepared && (snapTicks++ % 40) == 0) snapshot();
           if (player != null && prepared) {
             player.setVolume(1f, 1f);
             int dur = player.getDuration(), pos = player.getCurrentPosition();
@@ -390,9 +406,9 @@ public class AdhanService extends Service {
               if (dur > 0 && pos < dur - 1500) { log(AdhanService.this, "restart paused pos=" + pos); player.start(); }   // لا نُعيد ما انتهى فعلًا
             } else if (pos == lastPos && dur > 0 && pos < dur - 1500) {
               /* يقول إنّه يعمل لكنّ الموضعَ لا يتقدّم (يحدث حين يوقف النظامُ المخرجَ بصمت): نُعيد تشغيلَه من موضعه */
-              /* كلُّ دورةٍ نصفُ ثانية: نُعيده بعد نحو ثانيةٍ من التوقّف (كان 3 ثوانٍ)، وإن تكرّر في التوقّف نفسِه نُعيد كلَّ ثانية */
+              /* كلُّ دورةٍ ربعُ ثانية: نُعيده بعد نحو نصف ثانيةٍ من التوقّف (كان 3 ثوانٍ ثم ثانية)، ويتكرّر ما دام واقفًا */
               if (stallAt == 0) stallAt = android.os.SystemClock.elapsedRealtime();
-              if (++stallTicks >= 2) { stallTicks = 0; kicks++; log(AdhanService.this, "stall-kick pos=" + pos + " n=" + kicks); player.pause(); player.seekTo(pos); player.start(); }
+              if (++stallTicks >= 3) { stallTicks = 0; kicks++; log(AdhanService.this, "stall-kick pos=" + pos + " n=" + kicks); player.pause(); player.seekTo(pos); player.start(); }
             } else {
               if (stallAt > 0 && kicks > 0) log(AdhanService.this, "stall-end gap=" + (android.os.SystemClock.elapsedRealtime() - stallAt) + "ms pos=" + pos);
               stallAt = 0; kicks = 0; stallTicks = 0;
@@ -400,10 +416,10 @@ public class AdhanService extends Service {
             lastPos = pos;
           }
         } catch (Exception ignored) {}
-        if (player != null && watch != null) handler.postDelayed(this, 500);
+        if (player != null && watch != null) handler.postDelayed(this, 250);
       }
     };
-    handler.postDelayed(watch, 500);
+    handler.postDelayed(watch, 250);
   }
 
   private void startVolumeKeyStop() {
@@ -451,6 +467,8 @@ public class AdhanService extends Service {
     playing = false;
     try { log(this, "stop pos=" + (player != null && prepared ? player.getCurrentPosition() : -1) + (player != null && prepared ? "/" + player.getDuration() : "")); } catch (Exception ignored) {}
     if (screenRx != null) { try { unregisterReceiver(screenRx); } catch (Exception ignored) {} screenRx = null; }
+    try { if (screenWake != null && screenWake.isHeld()) screenWake.release(); } catch (Exception ignored) {}
+    screenWake = null;
     if (signalled) { signalled = false; AdhanPlugin.emitAdhanState(false); }   // تستأنف التلاوةُ بعد الأذان
     if (guard != null) { handler.removeCallbacks(guard); guard = null; }
     stopVolumeKeyStop();
