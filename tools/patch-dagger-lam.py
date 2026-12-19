@@ -24,12 +24,17 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphCoordinates
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.freetypePen import FreeTypePen
 
-LAM_BASES = ['lamwast', 'lambiday', 'lamwayehhamzawast', 'lamwayehhamzabiday', 'lamwasthahnihay']
+LAM_BASES = ['lamwast', 'lambiday', 'lamwasthahnihay']
+# «ل+ئ» المدموجة ترسم بنفسها الشَرطةَ المائلة (الألف) والمدّةَ فوقها كالمطبوع («مَلَٰٓئِكَة»)، فالألفُ الخنجريّة
+# بعدها تُرسَم فارغةً — وإلّا ظهرت ألفان (ملاحظةُ فريد، 19 ديسمبر 2026).
+LAMYA = ['lamwayehhamzawast', 'lamwayehhamzabiday']
 DAG = {'alefmhdouf': 'alefmhdouf.lam', 'alefmhdofwamed': 'alefmhdofwamed.lam'}
 LAM_SCALE = 0.52      # طولُ الألف القصيرة من طول الأصليّة
 SLANT = 0.16          # ميلٌ خفيف كالمطبوع (أعلاها إلى اليمين)
 GAP = 60              # الفُسحةُ بين الألف (ومدّتها) وساق اللام
-TOP_BELOW = {'alefmhdouf.lam': 40, 'alefmhdofwamed.lam': 210}   # رأسُ الألف دون رأس اللام (ذاتُ المدّة أخفض لتبقى المدّةُ تحت فتحة اللام)
+FATHA_GAP = 70        # بين الألف والفتحة أفقيًّا (غيرُ اللام)
+FATHA_DROP = 60       # أسفلُ الألف دون أسفل الفتحة بهذا القدر
+TOP_BELOW = {'alefmhdouf.lam': 40, 'alefmhdofwamed.lam': 210, 'alefmhdouf.f': 40, 'alefmhdofwamed.f': 210}   # رأسُ الألف دون رأس اللام (ذاتُ المدّة أخفض لتبقى المدّةُ تحت فتحة اللام)
 
 src = sys.argv[1]
 tt = TTFont(src); tt.flavor = None
@@ -46,7 +51,7 @@ def contours(g):
         out.append(([tuple(p) for p in c[s:e + 1]], list(fl[s:e + 1]))); s = e + 1
     return out
 
-newtop = {}
+newtop = {}; newbot = {}
 for old, new in DAG.items():
     cs = contours(old)
     alef = max(cs, key=lambda c: max(p[1] for p in c[0]) - min(p[1] for p in c[0]) if min(p[1] for p in c[0]) < 600 else -1)
@@ -66,23 +71,79 @@ for old, new in DAG.items():
     glyf[new] = g; g.recalcBounds(glyf)
     hmtx[new] = (0, g.xMin)
     if new not in order: order.append(new)
+    newbot[new] = round(y0)
     newtop[new] = (round(max(x for x, _ in pts)), round(y0 + h * LAM_SCALE))   # الحافّةُ اليمنى للمحرف كلّه (مع المدّة)
+DAGF = {o: n.replace('.lam', '.f') for o, n in DAG.items()}   # المسبوقةُ بفتحة: يسارَ الفتحة
+for o, n in DAG.items():
+    f = DAGF[o]; g = Glyph(); src_g = glyf[n]
+    g.numberOfContours = src_g.numberOfContours; g.coordinates = GlyphCoordinates(list(src_g.coordinates))
+    g.flags = bytearray(src_g.flags); g.endPtsOfContours = list(src_g.endPtsOfContours); g.program = src_g.program
+    glyf[f] = g; g.recalcBounds(glyf); hmtx[f] = hmtx[n]; newtop[f] = newtop[n]; newbot[f] = newbot[n]
+    if f not in order: order.append(f)
 tt.setGlyphOrder(list(glyf.glyphOrder))
+NUL = 'alefmhdouf.null'
+g = Glyph(); g.numberOfContours = 0; glyf[NUL] = g; hmtx[NUL] = (0, 0)
+if NUL not in order: order.append(NUL)
+tt.setGlyphOrder(list(glyf.glyphOrder))
+ALLNEW = list(DAG.values()) + list(DAGF.values()) + [NUL]
 gdef = tt['GDEF'].table
-gdef.GlyphClassDef.classDefs.update({n: 3 for n in DAG.values()})
+gdef.GlyphClassDef.classDefs.update({n: 3 for n in ALLNEW})
 if gdef.MarkAttachClassDef:
-    for o, n in DAG.items():
-        if o in gdef.MarkAttachClassDef.classDefs: gdef.MarkAttachClassDef.classDefs[n] = gdef.MarkAttachClassDef.classDefs[o]
+    for o in DAG:
+        for n in (DAG[o], DAGF[o]):
+            if o in gdef.MarkAttachClassDef.classDefs: gdef.MarkAttachClassDef.classDefs[n] = gdef.MarkAttachClassDef.classDefs[o]
 
 # ── 2. GSUB: كلُّ ألفٍ خنجريّةٍ ← القصيرة (بعد ccmp الذي يُكوّن ذاتَ المدّة) ──
 gsub = tt['GSUB'].table; L = gsub.LookupList.Lookup
 single = ot.Lookup(); single.LookupType = 1; single.LookupFlag = 0
 ss = ot.SingleSubst(); ss.mapping = dict(DAG); single.SubTable = [ss]; single.SubTableCount = 1
 L.append(single); i_single = len(L) - 1
+sf = ot.Lookup(); sf.LookupType = 1; sf.LookupFlag = 0
+FONLY = ['alefmhdouf']   # ذاتُ المدّة تتلوها همزةٌ غالبًا على ألفٍ طويلة فلا تُزاح يسارًا
+s2 = ot.SingleSubst(); s2.mapping = {**{o: DAGF[o] for o in FONLY}, **{DAG[o]: DAGF[o] for o in FONLY}}; sf.SubTable = [s2]; sf.SubTableCount = 1
+L.append(sf); i_sf = len(L) - 1
+def C(names):
+    c = ot.Coverage(); c.glyphs = sorted(names, key=tt.getGlyphID); return c
+st = ot.ChainContextSubst(); st.Format = 3
+st.BacktrackCoverage = [C(['fatha'])]; st.BacktrackGlyphCount = 1
+st.InputCoverage = [C(FONLY + [DAG[o] for o in FONLY])]; st.InputGlyphCount = 1   # البحثُ البسيط أقلُّ رقمًا فيسبق
+st.LookAheadCoverage = []; st.LookAheadGlyphCount = 0
+r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = i_sf
+st.SubstCount = 1; st.SubstLookupRecord = [r]
+# استثناءان: الحرفُ التالي فوقه ضمّةٌ تمسّها الألفُ لو أُزيحت يسارًا («وَأَنْهَٰرٞ»، «اِ۬لْمُنشَأَٰتُ») — تبقى فوق الفتحة
+ex = []
+for nxt, mk in (('rehnihay', 'bidammatan'), ('tehmmefsol', 'damma')):
+    e = ot.ChainContextSubst(); e.Format = 3
+    e.BacktrackCoverage = [C(['fatha'])]; e.BacktrackGlyphCount = 1
+    e.InputCoverage = [C(FONLY + [DAG[o] for o in FONLY])]; e.InputGlyphCount = 1
+    e.LookAheadCoverage = [C([nxt]), C([mk])]; e.LookAheadGlyphCount = 2
+    e.SubstCount = 0; e.SubstLookupRecord = []
+    ex.append(e)
+chain = ot.Lookup(); chain.LookupType = 6; chain.LookupFlag = 0; chain.SubTable = ex + [st]; chain.SubTableCount = len(chain.SubTable)
+L.append(chain); i_chain = len(L) - 1
+# بعد «ل+ئ» المدموجة: لا شيء (مرشِّحُ العلامات يتخطّى الفتحةَ وغيرَها)
+sn = ot.Lookup(); sn.LookupType = 1; sn.LookupFlag = 0
+s3 = ot.SingleSubst(); s3.mapping = {n: NUL for n in list(DAG) + list(DAG.values()) + list(DAGF.values())}; sn.SubTable = [s3]; sn.SubTableCount = 1
+L.append(sn); i_sn = len(L) - 1
+if gdef.Version < 0x00010002:
+    gdef.Version = 0x00010002; gdef.MarkGlyphSetsDef = None
+if not gdef.MarkGlyphSetsDef:
+    m = ot.MarkGlyphSetsDef(); m.MarkSetTableFormat = 1; m.Coverage = []; m.MarkSetCount = 0; gdef.MarkGlyphSetsDef = m
+gdef.MarkGlyphSetsDef.Coverage.append(C(list(s3.mapping)))
+gdef.MarkGlyphSetsDef.MarkSetCount = len(gdef.MarkGlyphSetsDef.Coverage)
+st = ot.ChainContextSubst(); st.Format = 3
+st.BacktrackCoverage = [C(LAMYA)]; st.BacktrackGlyphCount = 1
+st.InputCoverage = [C(list(s3.mapping))]; st.InputGlyphCount = 1
+st.LookAheadCoverage = []; st.LookAheadGlyphCount = 0
+r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = i_sn
+st.SubstCount = 1; st.SubstLookupRecord = [r]
+cn = ot.Lookup(); cn.LookupType = 6; cn.LookupFlag = 0x0010; cn.MarkFilteringSet = gdef.MarkGlyphSetsDef.MarkSetCount - 1
+cn.SubTable = [st]; cn.SubTableCount = 1
+L.append(cn); i_cn = len(L) - 1
 gsub.LookupList.LookupCount = len(L)
 for fr in gsub.FeatureList.FeatureRecord:
     if fr.FeatureTag == 'liga':
-        fr.Feature.LookupListIndex.append(i_single); fr.Feature.LookupCount = len(fr.Feature.LookupListIndex)
+        fr.Feature.LookupListIndex += [i_chain, i_single, i_cn]; fr.Feature.LookupCount = len(fr.Feature.LookupListIndex)
 
 # ── 3. GPOS: المرساةُ يسارَ ساق اللام ──
 SC = 0.25   # دقّةُ البحث (بكسل لكلّ وحدة)
@@ -108,10 +169,19 @@ def place(base, new, anc):
     raise SystemExit('لم يوجد موضعٌ خالٍ: ' + base)
 hit_before = False
 
-def shifted(base_a, old_ma, new):
-    """غيرُ اللام: الموضعُ القديم نفسُه (أسفلُ الألف حيث كان)؛ المحرفُ أقصرُ فقط."""
+FG = glyf['fatha']; FG.recalcBounds(glyf)
+def shifted(base_a, old_ma, new, fat_a=None, fat_ma=None):
+    """غيرُ اللام: يسارَ الفتحة كالمطبوع (طلبُ فريد: الألفُ لا تمسّ الفتحة)، وأسفلُها قربَ أسفل الفتحة.
+    إن لم تُعرَف مرساةُ الفتحة على هذه القاعدة فالموضعُ القديم نفسُه وهي أقصر."""
     if base_a is None: return None
     a = ot.Anchor(); a.Format = 1
+    if fat_a is not None:
+        fx = fat_a.XCoordinate - fat_ma.XCoordinate + FG.xMin        # يسارُ الفتحة
+        fy = fat_a.YCoordinate - fat_ma.YCoordinate + FG.yMin        # أسفلُها
+        ox = fx - FATHA_GAP - newtop[new][0]                          # أصلُ المحرف: حافّتُه اليمنى قبل الفتحة بفُسحة
+        oy = fy - FATHA_DROP - newbot[new]
+        a.XCoordinate = int(ox + newtop[new][0]); a.YCoordinate = int(oy + newtop[new][1])
+        return a
     a.XCoordinate = base_a.XCoordinate - old_ma.XCoordinate + newtop[new][0]
     a.YCoordinate = base_a.YCoordinate - old_ma.YCoordinate + newtop[new][1]
     return a
@@ -124,11 +194,12 @@ for lk in gpos.LookupList.Lookup:
         if getattr(s, 'Format', 0) != 1 or not hasattr(s, 'BaseCoverage'): continue
         have = [o for o in DAG if o in s.MarkCoverage.glyphs]
         if not have or not any(b in s.BaseCoverage.glyphs for b in LAM_BASES): continue
-        cls0 = s.ClassCount; s.ClassCount += len(have)
+        vars_ = [(o, DAG[o]) for o in have] + [(o, DAGF[o]) for o in have]
+        cls0 = s.ClassCount; s.ClassCount += len(vars_)
         marks = list(s.MarkCoverage.glyphs); recs = list(s.MarkArray.MarkRecord)
         oldrec = {o: recs[marks.index(o)] for o in have}
-        for k, old in enumerate(have):
-            new = DAG[old]
+        frec = recs[marks.index('fatha')] if 'fatha' in marks else None
+        for k, (old, new) in enumerate(vars_):
             mr = ot.MarkRecord(); mr.Class = cls0 + k
             a = ot.Anchor(); a.Format = 1; a.XCoordinate, a.YCoordinate = newtop[new]; mr.MarkAnchor = a
             marks.append(new); recs.append(mr)
@@ -136,13 +207,15 @@ for lk in gpos.LookupList.Lookup:
         s.MarkCoverage.glyphs = [p[0] for p in pairs]; s.MarkArray.MarkRecord = [p[1] for p in pairs]
         s.MarkArray.MarkCount = len(pairs)
         for bn, br in zip(s.BaseCoverage.glyphs, s.BaseArray.BaseRecord):
-            for old in have:
+            for old, new in vars_:
                 if bn in LAM_BASES:
-                    x, y = place(bn, DAG[old], newtop[DAG[old]])
+                    x, y = place(bn, new, newtop[new])
                     a = ot.Anchor(); a.Format = 1; a.XCoordinate = int(x); a.YCoordinate = int(y)
-                    br.BaseAnchor.append(a); done += 1; print('  ', bn, DAG[old], int(x), int(y))
+                    br.BaseAnchor.append(a); done += 1
                 else:
-                    br.BaseAnchor.append(shifted(br.BaseAnchor[oldrec[old].Class], oldrec[old].MarkAnchor, DAG[old]))
+                    fz = new.endswith('.f') and frec
+                    br.BaseAnchor.append(shifted(br.BaseAnchor[oldrec[old].Class], oldrec[old].MarkAnchor, new,
+                        br.BaseAnchor[frec.Class] if fz else None, frec.MarkAnchor if fz else None))
         # (المرساةُ تُضاف أيضًا لمكوّن اللام في المحارف المدموجة أدناه)
 for lk in gpos.LookupList.Lookup:
     for s in lk.SubTable:
@@ -150,11 +223,12 @@ for lk in gpos.LookupList.Lookup:
         if not hasattr(s, 'LigatureCoverage'): continue
         have = [o for o in DAG if o in s.MarkCoverage.glyphs]
         if not have or not any(b in s.LigatureCoverage.glyphs for b in LAM_BASES): continue
-        cls0 = s.ClassCount; s.ClassCount += len(have)
+        vars_ = [(o, DAG[o]) for o in have] + [(o, DAGF[o]) for o in have]
+        cls0 = s.ClassCount; s.ClassCount += len(vars_)
         marks = list(s.MarkCoverage.glyphs); recs = list(s.MarkArray.MarkRecord)
         oldrec = {o: recs[marks.index(o)] for o in have}
-        for k, old in enumerate(have):
-            new = DAG[old]
+        frec = recs[marks.index('fatha')] if 'fatha' in marks else None
+        for k, (old, new) in enumerate(vars_):
             mr = ot.MarkRecord(); mr.Class = cls0 + k
             a = ot.Anchor(); a.Format = 1; a.XCoordinate, a.YCoordinate = newtop[new]; mr.MarkAnchor = a
             marks.append(new); recs.append(mr)
@@ -163,13 +237,15 @@ for lk in gpos.LookupList.Lookup:
         s.MarkArray.MarkCount = len(pairs)
         for bn, la in zip(s.LigatureCoverage.glyphs, s.LigatureArray.LigatureAttach):
             for k, comp in enumerate(la.ComponentRecord):
-                for old in have:
+                for old, new in vars_:
                     if bn in LAM_BASES and k == 0:      # المكوّنُ الأوّل منطقيًّا = اللام
-                        x, y = place(bn, DAG[old], newtop[DAG[old]])
+                        x, y = place(bn, new, newtop[new])
                         a = ot.Anchor(); a.Format = 1; a.XCoordinate = int(x); a.YCoordinate = int(y)
-                        comp.LigatureAnchor.append(a); done += 1; print('  ', bn, DAG[old], int(x), int(y))
+                        comp.LigatureAnchor.append(a); done += 1
                     else:
-                        comp.LigatureAnchor.append(shifted(comp.LigatureAnchor[oldrec[old].Class], oldrec[old].MarkAnchor, DAG[old]))
+                        fz = new.endswith('.f') and frec
+                        comp.LigatureAnchor.append(shifted(comp.LigatureAnchor[oldrec[old].Class], oldrec[old].MarkAnchor, new,
+                            comp.LigatureAnchor[frec.Class] if fz else None, frec.MarkAnchor if fz else None))
 print('قواعدُ لامٍ رُبطت:', done)
 
 tt.flavor = 'woff2'; out = io.BytesIO(); tt.save(out); raw = out.getvalue()
