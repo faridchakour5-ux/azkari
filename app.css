@@ -277,44 +277,35 @@
   .swatch.on .lbl{color:var(--accent); font-weight:700;}
 
   /* splash screen — auto-hides via CSS so it can never get stuck */
-  /* ════ شاشةُ الافتتاح: «صَلِّ على الحبيب ﷺ» ════
-     نجمةٌ ثُمانيّةٌ تُرسَم ثمّ تدور، والعبارةُ تنكشف من اليمين كأنّها تُكتب
-     بخطّ الرقعة، ثمّ ﷺ بتوهّجٍ هادئ، فالصلاةُ الإبراهيميّة، ثمّ تتلاشى
-     الشاشة (نحو ثانيتين، بطلب فريد 13 ديسمبر 2026؛ كانت 4). لمسةٌ تُغلقها، وتقليلُ الحركة يُكتفى معه بالتلاشي. */
+  /* ════ شاشةُ الافتتاح: «صلِّ على الحبيب ﷺ» بطراز #qsal (الانبثاق الهادئ، طلبُ فريد 19 ديسمبر 2026) ════
+     خلفيّةُ التطبيق وزليجٌ ذهبيٌّ خافت، خطّان ذهبيّان ينبسطان من معيّن، العبارةُ بالمغربيّ تنبثق
+     ثم تمرّ عليها لمعةٌ ذهبيّة، فالصلاةُ الإبراهيميّة، ثم تتلاشى الشاشة (نحو ثانيتين). لمسةٌ تُغلقها. */
   #splash{position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex;
     align-items:center; justify-content:center; opacity:1; overflow:hidden;
     animation:splashAuto 2.2s ease forwards;}
   @keyframes splashAuto{ 0%,84%{opacity:1; visibility:visible;} 100%{opacity:0; visibility:hidden;} }
   #splash.gone{animation:splashOut .35s ease forwards;}
   @keyframes splashOut{ to{opacity:0; visibility:hidden;} }
-  #splash .sp-glow{position:absolute; width:120vmin; height:120vmin; border-radius:50%;
-    background:radial-gradient(circle, var(--accent-bg) 0%, transparent 62%); opacity:0;
-    animation:spGlow 1.4s .1s ease forwards;}
-  @keyframes spGlow{ 0%{opacity:0; transform:scale(.7);} 60%{opacity:1;} 100%{opacity:.75; transform:scale(1);} }
-  #splash .sp-star{position:absolute; width:min(78vmin,420px); height:min(78vmin,420px); opacity:.55;
-    animation:spSpin 26s linear infinite;}
-  #splash .sp-star rect, #splash .sp-star circle{stroke:var(--accent); stroke-width:1.1;
-    stroke-dasharray:480; stroke-dashoffset:480; animation:spDraw 1s cubic-bezier(.6,.05,.3,1) forwards;}
-  #splash .sp-star .b{animation-delay:.15s;}
-  #splash .sp-star .sp-ring{stroke-width:.7; stroke-dasharray:580; stroke-dashoffset:580; opacity:.7; animation-delay:.3s;}
-  @keyframes spDraw{ to{stroke-dashoffset:0;} }
-  @keyframes spSpin{ to{transform:rotate(360deg);} }
-  #splash .sp-body{position:relative; display:flex; flex-direction:column; align-items:center; gap:14px; padding:0 24px;}
-  #splash .salat{display:flex; align-items:center; gap:12px; color:var(--text); line-height:1.6; white-space:nowrap;}
-  #splash .sp-w{font-family:'fRuqaa','AmiriQuran',serif; font-size:clamp(38px,11vw,54px);
-    clip-path:inset(0 0 0 100%); animation:spWrite .8s .2s cubic-bezier(.65,0,.35,1) forwards;}
-  @keyframes spWrite{ to{clip-path:inset(0 0 0 0);} }
-  #splash .pbuh{font-family:'AmiriQuran',serif; font-size:clamp(40px,11.5vw,58px); color:var(--accent);
-    opacity:0; transform:scale(.6); animation:spPbuh .5s .85s cubic-bezier(.2,1.4,.4,1) forwards;}
-  @keyframes spPbuh{ 0%{opacity:0; transform:scale(.6); text-shadow:none;}
-    60%{opacity:1; text-shadow:0 0 22px var(--accent-bg);} 100%{opacity:1; transform:scale(1); text-shadow:0 0 12px var(--accent-bg);} }
-  #splash .sub{font-size:15px; font-weight:600; color:var(--text-2); letter-spacing:.2px; opacity:0;
-    animation:splashIn .5s 1.05s ease forwards;}
-  @keyframes splashIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;} }
+  #splash .sp-z{position:absolute; inset:-6%; background:#B8892E; opacity:.12; -webkit-mask:url('icons/adhan-zellige-mask.webp') center/cover no-repeat; mask:url('icons/adhan-zellige-mask.webp') center/cover no-repeat;
+    animation:qsDrift 14s ease-in-out infinite alternate;}
+  #splash .sp-body{position:relative; display:flex; flex-direction:column; align-items:center; gap:14px; padding:0 18px;}
+  #splash .sp-orn{display:flex; align-items:center; gap:10px; width:min(72vw,300px);}
+  #splash .sp-orn i{flex:1; height:1.5px; background:linear-gradient(90deg,transparent,#C9A24D,transparent); transform:scaleX(0); animation:qsLine .6s cubic-bezier(.22,.8,.3,1) .08s forwards;}
+  #splash .sp-orn i:first-child{transform-origin:100% 50%;} #splash .sp-orn i:last-child{transform-origin:0 50%;}
+  #splash .sp-orn b{width:9px; height:9px; background:#C9A24D; transform:rotate(45deg) scale(0); animation:qsDia .35s ease forwards;}
+  #splash .sp-t{font-family:'Maghribi','AmiriQuran',serif; font-size:clamp(40px,12vw,60px); line-height:1.5; white-space:nowrap; opacity:0; transform:scale(.96);
+    color:transparent; background:linear-gradient(100deg,#063D30 42%,#3F8A6C 47%,#C9A24D 50%,#3F8A6C 53%,#063D30 58%) 100% 0/300% 100% no-repeat; -webkit-background-clip:text; background-clip:text; filter:drop-shadow(0 1px 8px rgba(6,61,48,.18));
+    animation:qsRise .7s cubic-bezier(.22,.8,.3,1) .05s forwards, qsShine 1.1s ease .7s 1;}
+  #splash .sub{font-size:15px; font-weight:600; color:var(--text-2); letter-spacing:.2px; opacity:0; text-align:center;
+    animation:qsIn .4s .9s ease forwards;}
+  html[data-bg="dark"] #splash .sp-z{background:#D9B15C; opacity:.09;}
+  html[data-bg="dark"] #splash .sp-orn i{background:linear-gradient(90deg,transparent,#D9B15C,transparent);}
+  html[data-bg="dark"] #splash .sp-orn b{background:#D9B15C;}
+  html[data-bg="dark"] #splash .sp-t{background-image:linear-gradient(100deg,#35B087 42%,#7FD3B3 47%,#E6C377 50%,#7FD3B3 53%,#35B087 58%); filter:drop-shadow(0 2px 10px rgba(0,0,0,.35));}
   @media (prefers-reduced-motion: reduce){
-    #splash .sp-star, #splash .sp-star *{animation:none; stroke-dashoffset:0;}
-    #splash .sp-w{clip-path:none; animation:none;}
-    #splash .pbuh, #splash .sub, #splash .sp-glow{animation:none; opacity:1; transform:none;}
+    #splash .sp-z{animation:none;}
+    #splash .sp-orn i{animation:none; transform:none;} #splash .sp-orn b{animation:none; transform:rotate(45deg);}
+    #splash .sp-t{animation:qsIn .3s ease forwards; transform:none;}
   }
   /* iOS switch */
   .sw{position:relative; width:51px; height:31px; flex:0 0 auto;}
