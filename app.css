@@ -2715,3 +2715,58 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
   .ui-dlg .ud-ic svg{width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
   /* روابطُ الصفحات المستقلّة في القائمة (الوقف، أبواب الخير، القدسيّة، التجويد، الخصوصيّة، صور القرّاء) بلا خطٍّ تحتها كبقيّة الصفوف */
   #drawer a.dr-i, #drawer a.dr-i:visited{text-decoration:none; color:var(--rd-ink);}
+
+  /* ═══ صفحاتُ أدوات المسلم بالطراز الأخير (طلبُ فريد، 19 ديسمبر 2026): صلواتي، يومي، سجلّ القراءة، اختبر حفظك، تذكيراتي ═══ */
+  .tl-hero .qz-kpis b{unicode-bidi:plaintext;}
+  .pt-bars{display:flex; flex-direction:column; gap:9px;}
+  .pt-bars > div{display:grid; grid-template-columns:62px 1fr auto; align-items:center; gap:10px; font-size:14px; font-weight:700; color:var(--rd-ink,var(--text));}
+  .pt-bars i{display:block; height:9px; border-radius:6px; background:var(--fill-2); overflow:hidden;}
+  .pt-bars i b{display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#0E6B52,#2E9A72);}
+  html[dir="rtl"] .pt-bars i b{background:linear-gradient(270deg,#0E6B52,#2E9A72); margin-inline-start:0;}
+  .pt-bars em{font-style:normal; font-size:12.5px; color:var(--text-2); unicode-bidi:plaintext;}
+  .pt-heat{display:grid; grid-template-columns:repeat(10,1fr); gap:6px;}
+  .pt-heat i, .pt-lg i{display:block; aspect-ratio:1; border-radius:6px; background:var(--fill-2);}
+  .pt-heat i.h1,.pt-lg i.h1{background:rgba(14,107,82,.22);} .pt-heat i.h2{background:rgba(14,107,82,.38);}
+  .pt-heat i.h3,.pt-lg i.h3{background:rgba(14,107,82,.55);} .pt-heat i.h4{background:rgba(14,107,82,.75);}
+  .pt-heat i.h5,.pt-lg i.h5{background:#0A5441; box-shadow:inset 0 -2px 0 #D9B15C;}
+  .pt-heat i.t{outline:2px solid #D9B15C; outline-offset:1px;}
+  html[data-bg="dark"] .pt-heat i.h5, html[data-bg="dark"] .pt-lg i.h5{background:#2E9A72;}
+  .pt-lg{display:flex; align-items:center; gap:6px; margin-top:10px; font-size:11.5px; color:var(--text-3);} .pt-lg i{width:14px;}
+  .dy-miss{display:flex; flex-wrap:wrap; gap:7px;}
+  .dy-miss span, .dy-miss button{font:inherit; font-size:13.5px; font-weight:700; padding:7px 12px; border-radius:999px; border:1px solid var(--line); background:var(--rd-box,var(--fill-2)); color:var(--rd-ink,var(--text));}
+  .dy-miss button{background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); color:#fff; border-color:transparent; box-shadow:inset 0 -2px 0 #D9B15C;}
+  .dy-full{background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30) !important; border-color:transparent !important; box-shadow:var(--shadow-1), inset 0 -2px 0 #D9B15C !important;}
+  .dy-full h3, .dy-full .tl-note{color:#fff !important;} .dy-full h3{color:#E8C77A !important;}
+  .rl-bars{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; height:120px;}
+  .rl-bars > div{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:4px; min-width:0;}
+  .rl-bars i{display:block; width:70%; max-width:26px; border-radius:7px 7px 3px 3px; background:rgba(14,107,82,.35);}
+  .rl-bars > div.t i{background:linear-gradient(180deg,#2E9A72,#0A5441); box-shadow:inset 0 -2px 0 #D9B15C;}
+  .rl-bars em{font-style:normal; font-size:11px; font-weight:800; color:var(--rd-ink,var(--text));}
+  .rl-bars span{font-size:10.5px; color:var(--text-3); font-weight:600;}
+  .hq-hist{display:flex; flex-direction:column; gap:8px;}
+  .hq-hist > div{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; border-radius:14px; background:var(--rd-box,var(--fill-2));}
+  .hq-hist span{font-weight:800; color:var(--rd-ink,var(--text)); font-size:14.5px;} .hq-hist small{display:block; font-weight:600; font-size:11.5px; color:var(--text-3);}
+  .hq-hist b{font-size:15px; color:var(--rd-gold,#A9741A); unicode-bidi:plaintext;} .hq-hist b.ok{color:#0A7A5C;}
+
+  /* ═══ أزرارُ التمرير في القرآن (طلبُ فريد، 19 ديسمبر 2026): «تمرير للقراءة» و«التتبّع» ═══
+     الزرُّ الرئيسيّ أخضرُ متدرّجٌ بخطٍّ ذهبيّ وأيقونةٍ ذهبيّةٍ في دائرة، و−/+ دائرتان أكبر (40px)،
+     وأثناء التمرير مقياسٌ ذهبيٌّ للسرعة تحت التسمية. المعرّفاتُ والمنطقُ كما هي؛ نصُّ المصحف لم يُمَسّ. */
+  #autoread-pill, #follow-pill{padding:5px; gap:7px; background:var(--card); box-shadow:0 6px 22px rgba(4,40,30,.16), 0 1px 3px rgba(0,0,0,.08);}
+  #autoread-pill .ar-spd, #follow-pill .fp-adj{width:40px; height:40px; font-size:22px; font-weight:700; display:grid; place-items:center;
+    border:1.5px solid rgba(201,160,79,.55); background:var(--card); color:var(--rd-ink); transition:transform .12s, background .15s;}
+  #autoread-pill .ar-spd:active, #follow-pill .fp-adj:active{transform:scale(.88); background:var(--rd-box);}
+  #autoread-pill .ar-main, #follow-pill .fp-main{position:relative; min-height:40px; min-width:132px; padding:0 14px 0 10px; gap:8px; border-radius:999px;
+    color:#FBF3DF; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:inset 0 -2px 0 #D9B15C; font-size:14px;}
+  #autoread-pill .ar-main.on, #follow-pill .fp-main.on{color:#fff; padding-bottom:5px;}
+  #autoread-pill .ar-ic, #follow-pill .fp-main .fp-ic{width:26px; height:26px; flex:0 0 26px; display:grid; place-items:center; border-radius:50%;
+    background:rgba(255,255,255,.14); color:#E8C77A;}
+  #autoread-pill .ar-ic svg, #follow-pill .fp-main .fp-ic svg{width:14px; height:14px;}
+  #autoread-pill .ar-meter{position:absolute; left:50%; bottom:6px; transform:translateX(-50%); width:54px; height:3px; border-radius:2px; background:rgba(255,255,255,.22); overflow:hidden; display:none;}
+  #autoread-pill .ar-main.on .ar-meter{display:block;}
+  #autoread-pill .ar-meter i{display:block; height:100%; background:#E8C77A; border-radius:2px; transition:width .2s;}
+  html[dir="rtl"] #autoread-pill .ar-meter i{margin-inline-start:0;}
+  #autoread-pill .ar-main.ar-hint{color:#FBF3DF; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30);}
+  :root[data-bg="dark"] #autoread-pill, :root[data-bg="dark"] #follow-pill{box-shadow:0 6px 22px rgba(0,0,0,.45);}
+  :root[data-bg="dark"] :is(#autoread-pill .ar-main, #follow-pill .fp-main){box-shadow:inset 0 -2px 0 var(--nq-line,#D9B15C);}
+  :root[data-bg="dark"] :is(#autoread-pill .ar-ic, #follow-pill .fp-main .fp-ic){color:var(--nq-text,#E8C77A);}
+  .dy-miss button::after{content:' ←'; color:#E8C77A;} html[dir="ltr"] .dy-miss button::after{content:' →';}

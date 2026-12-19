@@ -6672,6 +6672,9 @@ function renderAutoReadPill(){
   if(ic && ic.dataset.k!==icKey){ ic.innerHTML = __autoRead ? FOLLOW_ICON_ON : FOLLOW_ICON_OFF; ic.dataset.k=icKey; }
   const lbl=$('#autoread-label'); const lblTxt = __autoRead ? ('سرعة '+fmtLevel(autoReadLevel())) : 'تمرير للقراءة';
   if(lbl && lbl.textContent!==lblTxt) lbl.textContent = lblTxt;
+  /* مقياسُ السرعة تحت التسمية أثناء التمرير (طلبُ فريد، 19 ديسمبر 2026) */
+  if(main){ let m=main.querySelector('.ar-meter'); if(!m){ m=document.createElement('span'); m.className='ar-meter'; m.setAttribute('aria-hidden','true'); m.innerHTML='<i></i>'; main.appendChild(m); }
+    const f=Math.round((Math.round(autoReadLevel()*10)-AR_MIN)*100/(AR_MAX-AR_MIN)); const w=Math.max(6,f)+'%'; if(m.firstChild.style.width!==w) m.firstChild.style.width=w; }
 }
 function autoReadTick(ts){
   __autoReadRAF=null;

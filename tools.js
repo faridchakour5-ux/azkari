@@ -369,6 +369,10 @@ function heroHtml(t, d, kp){
     '<div class="qz-kpis'+(kp.length===3?' qz-kpis3':'')+'">'+kp.map(k=>'<div><b>'+esc(String(k[0]))+'</b><span>'+esc(k[1])+'</span></div>').join('')+'</div></div>';
 }
 T.heroHtml=heroHtml;
+/* انتقالٌ من الأدوات إلى صفحات التطبيق (يومي، سجلّ القراءة) */
+T.goAzkar=function(id){ T.close(); try{ document.querySelector('.tab[data-s="s-azkar"]').click(); setTimeout(()=>{ try{ showAzkarPage(id); }catch(e){} },80); }catch(e){} };
+T.goQuran=function(){ T.close(); try{ document.querySelector('.tab[data-s="s-wird"]').click(); const m=settings.mushafMark; if(m&&m.ai!=null) setTimeout(()=>{ try{ jumpToMark(m.ai); }catch(e){} },400); }catch(e){} };
+const WDN=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
 PAGES.qibla = { title:'اتجاه القبلة', render(body){
   const g=sget('az_geo',null);
   if(!g){
@@ -528,11 +532,16 @@ PAGES.pt = { title:'صلواتي', render(body){
     const g=sget('az_geo',null); let pt=null; try{ if(g) pt=computePrayers(g.lat,g.lng); }catch(e){}
     let wk=''; for(let i=6;i>=0;i--){ const d=addDays(now,-i), c=ptCount(D[lk(d)]); wk+='<div class="pt-wd'+(c===5?' full':'')+(i===0?' today':'')+'">'+['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'][d.getDay()]+'<i>'+AR(c)+'</i></div>'; }
     const mon=now.getMonth(); let mTot=0; Object.keys(D).forEach(k=>{ const dd=new Date(k+'T12:00:00'); if(dd.getMonth()===mon && dd.getFullYear()===now.getFullYear()) mTot+=ptCount(D[k]); });
-    const st=ptStreak(D);
-    body.innerHTML='<div class="pt-stat"><div><b>'+AR(ptCount(rec))+'/5</b>اليوم</div><div><b>'+AR(st)+'</b>أيّامٌ متتالية بخمسٍ كاملة</div><div><b>'+AR(mTot)+'</b>هذا الشهر</div></div>'+
+    const st=ptStreak(D), dom=now.getDate(), pct=Math.round(mTot*100/(5*dom));
+    /* لكلّ صلاةٍ: كم يومًا أُدّيت هذا الشهر */
+    const per=PK.map(p=>{ let n=0; for(let i=0;i<dom;i++){ const r=D[lk(addDays(now,-i))]; if(r&&r[p[0]]) n++; } return [p[1],n]; });
+    let heat=''; for(let i=29;i>=0;i--){ const d=addDays(now,-i), c=ptCount(D[lk(d)]); heat+='<i class="h'+c+(i===0?' t':'')+'" title="'+gLabel(d,true)+'"></i>'; }
+    body.innerHTML=heroHtml('صلواتي','سجلٌّ بينك وبين نفسك، محفوظٌ على هاتفك وحدَه',[[AR(ptCount(rec))+'/5','اليوم'],[AR(st),'أيّامٌ كاملة متتالية'],[AR(mTot),'صلاةً هذا الشهر'],[AR(Math.min(100,pct))+'%','من صلوات الشهر']])+
       '<div class="tl-card"><h3>صلوات اليوم — '+gLabel(now,true)+'</h3><div class="pt-day">'+PK.map(p=>'<button class="pt-p'+(rec[p[0]]?' on':'')+'" data-k="'+p[0]+'"><i>'+(rec[p[0]]?'✓':'')+'</i>'+p[1]+(pt&&pt[p[0]]?'<small>'+fmtTime(pt[p[0]])+'</small>':'')+'</button>').join('')+'</div>'+
       '<div class="tl-note">اضغط على الصلاة التي أدّيتَها. هذا سجلٌّ بينك وبين نفسك: محفوظٌ على هاتفك فقط، ولا يُرسَل ولا يُقارَن بأحد.</div></div>'+
-      '<div class="tl-card"><h3>آخر 7 أيّام</h3><div class="pt-week">'+wk+'</div><div class="tl-note">الدائرةُ الخضراء: خمسُ صلواتٍ كاملة. وإن فاتك يومٌ فلا تيأس، بل عُد فالسلسلةُ تبدأ من جديد بإذن الله.</div></div>';
+      '<div class="tl-card"><h3>آخر 7 أيّام</h3><div class="pt-week">'+wk+'</div><div class="tl-note">الدائرةُ الخضراء: خمسُ صلواتٍ كاملة. وإن فاتك يومٌ فلا تيأس، بل عُد فالسلسلةُ تبدأ من جديد بإذن الله.</div></div>'+
+      '<div class="tl-card"><h3>كلُّ صلاةٍ هذا الشهر</h3><div class="pt-bars">'+per.map(x=>'<div><span>'+x[0]+'</span><i><b style="width:'+Math.round(x[1]*100/dom)+'%"></b></i><em>'+AR(x[1])+'/'+AR(dom)+'</em></div>').join('')+'</div></div>'+
+      '<div class="tl-card"><h3>آخر 30 يومًا</h3><div class="pt-heat">'+heat+'</div><div class="pt-lg"><span>أقلّ</span><i class="h1"></i><i class="h3"></i><i class="h5"></i><span>خمسٌ كاملة</span></div></div>';
     body.querySelectorAll('.pt-p').forEach(b=>b.onclick=()=>{
       const D2=ptData(), k=lk(new Date()), r=Object.assign({},D2[k]||{}); r[b.dataset.k]=r[b.dataset.k]?0:1;
       if(!PK.some(p=>r[p[0]])) delete D2[k]; else D2[k]=r;
@@ -565,13 +574,14 @@ PAGES.day = { title:'يومي', render(body){
   const draw=()=>{
     const now=new Date(), r=dyRec(now), c=dyCount(r), opt=sget('az_day_opt',{streak:true});
     const g=sget('az_geo',null); let pt=null; try{ if(g) pt=computePrayers(g.lat,g.lng); }catch(e){}
-    const C=2*Math.PI*26, off=C*(1-c/8);
+    let wkN=0; for(let i=0;i<7;i++) wkN+=dyCount(dyRec(addDays(now,-i)));
+    const miss=[]; PK.forEach(p=>{ if(!r[p[0]]) miss.push(['p',p[1]]); }); DY_EXTRA.forEach(x=>{ if(!r[x[0]]) miss.push([x[0],x[1]]); });
     let wk=''; for(let i=6;i>=0;i--){ const d=addDays(now,-i), n=dyCount(dyRec(d)); wk+='<div class="pt-wd'+(n===8?' full':'')+(i===0?' today':'')+'">'+['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'][d.getDay()]+'<i>'+AR(n)+'</i></div>'; }
     const st=opt.streak?dyStreak():0;
     body.innerHTML=
-      '<div class="dy-ring" role="img" aria-label="'+AR(c)+' من 8 اليوم"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--fill-2)" stroke-width="7"/>'+
-        '<circle cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>'+
-        '<div><b>'+AR(c)+' / 8</b><small>'+gLabel(now,true)+(opt.streak&&st?'<br>أيّامٌ كاملةٌ متتالية: <b style="display:inline;font-size:inherit">'+AR(st)+'</b>':'')+'</small></div></div>'+
+      heroHtml('يومي','الصلواتُ الخمس وأذكارُ الصباح والمساء والقراءة',[[AR(c)+'/8','اليوم'],[opt.streak?AR(st):'—','أيّامٌ كاملة متتالية'],[AR(Math.round(wkN*100/56))+'%','آخر 7 أيّام']])+
+      (miss.length?'<div class="tl-card"><h3>'+(c?'ما بقي لك اليوم':'ابدأ يومك')+'</h3><div class="dy-miss">'+miss.map(x=>x[0]==='p'?'<span>'+x[1]+'</span>':'<button data-go="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><div class="tl-note">المسْ «أذكار الصباح» أو «المساء» أو «قراءة القرآن» لتفتحها مباشرة.</div></div>'
+        :'<div class="tl-card dy-full"><h3>أتممتَ يومك</h3><div class="tl-note" style="margin:0">الصلواتُ الخمس والأذكارُ والقراءة. تقبّل الله منك.</div></div>')+
       '<div class="tl-card"><h3>الصلوات</h3><div class="pt-day">'+PK.map(p=>'<button class="pt-p'+(r[p[0]]?' on':'')+'" data-k="'+p[0]+'" aria-pressed="'+(r[p[0]]?'true':'false')+'"><i>'+(r[p[0]]?'✓':'')+'</i>'+p[1]+(pt&&pt[p[0]]?'<small>'+fmtTime(pt[p[0]])+'</small>':'')+'</button>').join('')+'</div></div>'+
       '<div class="tl-card"><h3>الأذكار والقرآن</h3><div class="dy-rows">'+DY_EXTRA.map(x=>'<button class="dy-r'+(r[x[0]]?' on':'')+'" data-x="'+x[0]+'" aria-pressed="'+(r[x[0]]?'true':'false')+'"><i>'+(r[x[0]]?'✓':'')+'</i><span>'+x[1]+'<small>'+(x[0]==='q'?'يُعلَّم وحدَه حين تقرأ في المصحف':'يُعلَّم وحدَه حين تُتمّها في التطبيق')+'</small></span></button>').join('')+'</div>'+
         '<div class="tl-note">وإن صلّيتَ أو ذكرتَ أو قرأتَ من غير التطبيق فاضغط لتعليمه بنفسك.</div></div>'+
@@ -591,6 +601,7 @@ PAGES.day = { title:'يومي', render(body){
         if(Object.keys(rr).length) D[k]=rr; else delete D[k]; const ks=Object.keys(D).sort(); while(ks.length>400) delete D[ks.shift()]; sset('az_daily',D); }
       vib(8); draw();
     });
+    body.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ vib(6); const g=b.dataset.go; if(g==='q') T.goQuran(); else T.goAzkar(g==='m'?'morning':'evening'); });
     const sb=body.querySelector('#dy-st'); if(sb) sb.onclick=()=>{ const o=sget('az_day_opt',{streak:true}); o.streak=!o.streak; sset('az_day_opt',o); vib(6); draw(); };
   };
   draw();
@@ -623,7 +634,10 @@ PAGES.hq = { title:'اختبر حفظك', render(body){
     D=await hqData(cfg.riw); if(!D){ body.innerHTML='<div class="tl-card"><div class="tl-note">تعذّر تحميل بيانات المصحف. تحقّق من الإنترنت ثم أعد المحاولة.</div></div>'; return; }
     if(cfg.si>=D.sur.length) cfg.si=0;
     const N=nAyat(cfg.si); if(!cfg.to||cfg.to>N) cfg.to=N; if(cfg.from<1||cfg.from>cfg.to) cfg.from=1;
-    body.innerHTML='<div class="tl-card"><h3>كيف يعمل؟</h3><div class="tl-note" style="margin:0">تظهر لك الآيةُ السابقة، فتتلو التاليةَ من حفظك، ثم تُظهرها لتقارن. هذا بينك وبين نفسك، ولا يغني عن معلّمٍ يسمعك.</div></div>'+
+    const HH=sget('az_hq_hist',[])||[]; let hOk=0,hN=0; HH.forEach(x=>{ hOk+=x.ok; hN+=x.n; }); const L0=HH[HH.length-1];
+    body.innerHTML=heroHtml('اختبر حفظك','الآيةُ السابقة أمامك، والتاليةُ من حفظك',[[AR(HH.length),'اختبارًا'],[hN?AR(Math.round(hOk*100/hN))+'%':'—','نسبة الإتقان'],[L0?AR(L0.ok)+'/'+AR(L0.n):'—','آخر اختبار']])+
+      (HH.length?'<div class="tl-card"><h3>آخر اختباراتك</h3><div class="hq-hist">'+HH.slice(-5).reverse().map(x=>'<div><span>'+escapeHtml(x.s)+' <small>'+(x.riw==='warsh'?'ورش':'حفص')+' · '+gLabel(new Date(x.t),true)+'</small></span><b class="'+(x.ok===x.n?'ok':'')+'">'+AR(x.ok)+'/'+AR(x.n)+'</b></div>').join('')+'</div></div>':'')+
+      '<div class="tl-card"><h3>كيف يعمل؟</h3><div class="tl-note" style="margin:0">تظهر لك الآيةُ السابقة، فتتلو التاليةَ من حفظك، ثم تُظهرها لتقارن. هذا بينك وبين نفسك، ولا يغني عن معلّمٍ يسمعك.</div></div>'+
       '<div class="tl-card">'+
         '<div class="tl-row"><span>الرواية</span><div class="hq-seg" id="hq-riw" role="group" aria-label="الرواية"><button data-r="warsh" aria-pressed="'+(cfg.riw==='warsh')+'" class="'+(cfg.riw==='warsh'?'on':'')+'">ورش</button><button data-r="hafs" aria-pressed="'+(cfg.riw==='hafs')+'" class="'+(cfg.riw==='hafs'?'on':'')+'">حفص</button></div></div>'+
         '<div class="tl-row"><span>السورة</span><select id="hq-sura" aria-label="السورة">'+D.sur.map((x,i)=>'<option value="'+i+'"'+(i===cfg.si?' selected':'')+'>'+AR(x.s)+' · '+escapeHtml(x.n)+'</option>').join('')+'</select></div>'+
@@ -659,11 +673,12 @@ PAGES.hq = { title:'اختبر حفظك', render(body){
   };
   const done=()=>{
     const si=cfg.si, n=Q.L.length;
+    if(!Q.retry){ const HH=sget('az_hq_hist',[])||[]; HH.push({t:Date.now(),n,ok:Q.ok,s:D.sur[si].n,riw:cfg.riw}); while(HH.length>60) HH.shift(); sset('az_hq_hist',HH); }
     body.innerHTML='<div class="tl-card hq-res"><b>'+AR(Q.ok)+' / '+AR(n)+'</b>'+(Q.ok===n?'أحسنتَ، أتقنتَها كلَّها. بارك الله فيك.':'بارك الله فيك. راجِع الآياتِ التي تحتاج مراجعة ثم أعِد الاختبار.')+
       (Q.miss.length?'<div class="hq-miss">'+Q.miss.map(ai=>'<span>'+escapeHtml(D.sur[si].n)+' '+AR(ai-D.sur[si].i+1)+'</span>').join('')+'</div>':'')+'</div>'+
       (Q.miss.length?'<button class="tl-btn" id="hq-again">أعِد ما يحتاج مراجعة</button>':'')+
       '<button class="tl-btn alt" id="hq-new">اختبارٌ جديد</button>';
-    const ag=body.querySelector('#hq-again'); if(ag) ag.onclick=()=>{ Q={L:Q.miss.slice(), k:0, ok:0, miss:[], shown:false}; ask(); };
+    const ag=body.querySelector('#hq-again'); if(ag) ag.onclick=()=>{ Q={L:Q.miss.slice(), k:0, ok:0, miss:[], shown:false, retry:true}; ask(); };
     body.querySelector('#hq-new').onclick=()=>setup();
   };
   setup();
@@ -800,15 +815,23 @@ PAGES.muez = { title:'المؤذّنون', render(body){
 /* ============ سجلّ القراءة ============ */
 PAGES.rlog = { title:'سجلّ القراءة', render(body){
   const log=(sget('az_readlog',[])||[]).slice().reverse();
+  const goBtn='<button class="tl-btn" id="rl-go">'+(settings.mushafMark&&settings.mushafMark.ai!=null?'تابِع القراءة من حيث وصلت':'افتح المصحف')+'</button>';
+  const bindGo=()=>{ const g=body.querySelector('#rl-go'); if(g) g.onclick=()=>{ vib(6); T.goQuran(); }; };
   if(!log.length){
-    body.innerHTML='<div class="tl-card"><h3>لا قراءةَ مسجَّلةً بعد</h3><div class="tl-note">في صفحة القرآن اضغط على رقم الآية التي وصلتَ إليها، ثم على رقم آيةٍ أبعدَ بعد أن تقرأ: يظهر لك كم آيةً قرأتَ وكم استغرق ذلك، ويُسجَّل هنا باليوم والساعة. كلُّه محفوظٌ على هاتفك فقط.</div></div>';
-    return;
+    body.innerHTML=heroHtml('سجلّ القراءة','كم آيةً قرأتَ، ومتى، وكم استغرق ذلك',[['0','آياتُ اليوم'],['0','آخر 7 أيّام'],['0','المجموع']])+
+      '<div class="tl-card"><h3>لا قراءةَ مسجَّلةً بعد</h3><div class="tl-note">في صفحة القرآن اضغط على رقم الآية التي وصلتَ إليها، ثم على رقم آيةٍ أبعدَ بعد أن تقرأ: يظهر لك كم آيةً قرأتَ وكم استغرق ذلك، ويُسجَّل هنا باليوم والساعة. كلُّه محفوظٌ على هاتفك فقط.</div></div>'+goBtn;
+    bindGo(); return;
   }
   const now=new Date(), todayK=lk(now), yK=lk(addDays(now,-1));
   const weekAgo=addDays(now,-6); weekAgo.setHours(0,0,0,0);
   let td=0, wk=0, tot=0;
   log.forEach(e=>{ tot+=e.n||0; const d=new Date(e.t); if(lk(d)===todayK) td+=e.n||0; if(d>=weekAgo) wk+=e.n||0; });
-  let html='<div class="us-kpis"><div><b class="n">'+AR(td)+'</b><span>آياتُ اليوم</span></div><div><b class="n">'+AR(wk)+'</b><span>آخر 7 أيّام</span></div><div><b class="n">'+AR(tot)+'</b><span>المجموع</span></div></div>';
+  const days=new Set(log.map(e=>lk(new Date(e.t)))).size;
+  const bars=[]; for(let i=6;i>=0;i--){ const d=addDays(now,-i), k=lk(d); let n=0; log.forEach(e=>{ if(lk(new Date(e.t))===k) n+=e.n||0; }); bars.push([WDN[d.getDay()],n,i===0]); }
+  const bmx=Math.max(1,...bars.map(b=>b[1]));
+  let html=heroHtml('سجلّ القراءة','كم آيةً قرأتَ، ومتى، وكم استغرق ذلك',[[AR(td),'آياتُ اليوم'],[AR(wk),'آخر 7 أيّام'],[AR(tot),'المجموع'],[AR(days),'أيّامُ القراءة']])+goBtn+
+    '<div class="tl-card"><h3>آخر 7 أيّام</h3><div class="rl-bars">'+bars.map(b=>'<div class="'+(b[2]?'t':'')+'"><em>'+(b[1]?AR(b[1]):'')+'</em><i style="height:'+Math.max(4,Math.round(b[1]*100/bmx))+'%"></i><span>'+b[0]+'</span></div>').join('')+'</div></div>'+
+    '<div class="qz-sec">القراءات</div>';
   let lastK='';
   log.forEach(e=>{
     const d=new Date(e.t), k=lk(d);
@@ -822,7 +845,7 @@ PAGES.rlog = { title:'سجلّ القراءة', render(body){
     html+='<div class="rl-i"><span class="tm">'+hm+'</span><span class="tx">'+where+'<small>'+AR(e.n)+' '+(e.n===1?'آية':'آيات')+dur+'</small></span></div>';
   });
   html+='<button class="tl-btn alt" id="rl-clear">حذف السجلّ</button><div class="tl-note">يُسجَّل كلُّ انتقالٍ للعلامة إلى آيةٍ أبعدَ. وتُعرض المدّةُ إن لم تزد على ساعة. السجلُّ على هاتفك فقط، ولا يُرسَل إلى أحد.</div>';
-  body.innerHTML=html;
+  body.innerHTML=html; bindGo();
   body.querySelector('#rl-clear').addEventListener('click',async()=>{ if(await T.ask('حذف سجلّ القراءة كلِّه؟')){ sset('az_readlog',[]); vib(8); T.go('rlog'); } });
 }};
 /* ============ الصيام ووقت الفجر ============ */
@@ -919,19 +942,24 @@ PAGES.rev = { title:'مراجعة الحفظ', render(body){
 }};
 
 /* ============ تذكيراتي (التطبيق الأصليّ) ============ */
-const remGet = () => Object.assign({fast:false, rev:false}, sget('az_tl_rem',{}));
+const remGet = () => Object.assign({fast:false, rev:false, mulk:false}, sget('az_tl_rem',{}));
 PAGES.rem = { title:'تذكيراتي', render(body){
   const R=remGet(); const native=(typeof isNative==='function') && isNative();
   const sw=(k,t,s)=>'<div class="tl-row"><span>'+t+'<div class="tl-note" style="margin:2px 0 0">'+s+'</div></span><button class="tl-sw'+(R[k]?' on':'')+'" data-k="'+k+'" aria-label="'+t+'"></button></div>';
-  body.innerHTML='<div class="tl-card"><h3>تذكيراتٌ اختياريّة</h3>'+
+  const on=['fast','rev','mulk'].filter(k=>R[k]).length; let due=0; try{ due=rvAll().length; }catch(e){}
+  const t1=new Date(); t1.setDate(t1.getDate()+1); let tmr='—'; try{ const ev=hEvents(hijri(t1),t1).find(e=>e.k==='fast'||e.k==='white'||e.k==='mt'); if(ev) tmr='غدًا'; }catch(e){}
+  body.innerHTML=heroHtml('تذكيراتي','تنبيهاتٌ هادئةٌ تختارها أنت، بلا إلحاح',[[AR(on)+'/3','مفعّلة'],[AR(due),'مقاطعُ في المراجعة'],[tmr,'صيامُ تطوّع']])+
+    '<div class="tl-card"><h3>تذكيراتٌ اختياريّة</h3>'+
     sw('fast','تذكير الصيام','مساءَ اليوم السابق: الاثنين والخميس، والأيّام البيض، وتاسوعاء وعاشوراء، وعرفة (الساعة 20:30)')+
-    sw('rev','تذكير مراجعة الحفظ','كلَّ مساءٍ الساعة 20:00 إن كان لديك مقاطعُ في المراجعة')+'</div>'+
+    sw('rev','تذكير مراجعة الحفظ','كلَّ مساءٍ الساعة 20:00 إن كان لديك مقاطعُ في المراجعة')+
+    sw('mulk','سورة الملك قبل النوم','كلَّ ليلةٍ الساعة 21:30. كان النبيّ ﷺ لا ينام حتى يقرأ «الم تنزيل» و«تبارك الذي بيده الملك» (رواه الترمذي)')+'</div>'+
     '<div class="tl-card"><h3>الجمعة</h3><div class="tl-note" style="margin:0">تذكيراتُ الجمعة (سورة الكهف، والصلاة على النبيّ ﷺ بلا عدد) موجودةٌ في الإعدادات ضمن «التذكيرات».</div></div>'+
     (native?'':'<div class="tl-note">هذه التذكيراتُ تعمل في تطبيق أندرويد؛ ففي الموقع لا يمكن للمتصفّح جدولةُ إشعاراتٍ محلّيّةٍ مضمونة.</div>');
   body.querySelectorAll('.tl-sw').forEach(b=>b.onclick=async()=>{
     const k=b.dataset.k; const R2=remGet(); R2[k]=!R2[k]; sset('az_tl_rem',R2); b.classList.toggle('on',R2[k]); vib(8);
     if(R2[k] && native){ try{ await askNotifPerm(); }catch(e){} }
     try{ scheduleNativeNotifs(); }catch(e){}
+    PAGES.rem.render(body);
   });
 }};
 /* تُستدعى من scheduleNativeNotifs: إشعاراتُ الأيّام القادمة */
@@ -946,13 +974,16 @@ T.notifs = function(nowMs, days, nextId){
       const a=at(20,30);
       if(ev && a.getTime()>nowMs+60000) out.push({ id:id++, channelId:'reminders', title:'غدًا: '+ev.t, body:'يُستحبّ صيامُه — '+(ev.k==='mt'?'تقبّل الله منك':'نوِ الصيامَ إن شئت'), schedule:{ at:a, allowWhileIdle:true }, smallIcon:'ic_stat_icon', largeIcon:'ic_notif_large' });
     }
+    if(R.mulk){ const a=at(21,30);
+      if(a.getTime()>nowMs+60000) out.push({ id:id++, channelId:'reminders', title:'سورة الملك قبل النوم', body:'كان النبيّ ﷺ لا ينام حتى يقرأ «الم تنزيل» و«تبارك الذي بيده الملك» (رواه الترمذي)', schedule:{ at:a, allowWhileIdle:true }, smallIcon:'ic_stat_icon', largeIcon:'ic_notif_large' });
+    }
     if(R.rev && T.reviewDue){ const a=at(20,0); const any=rvAll().length>0;
       if(any && a.getTime()>nowMs+60000) out.push({ id:id++, channelId:'reminders', title:'مراجعة الحفظ', body:'حان وقتُ مراجعة محفوظك — افتح «مراجعة الحفظ» لترى ما حان موعدُه', schedule:{ at:a, allowWhileIdle:true }, smallIcon:'ic_stat_icon', largeIcon:'ic_notif_large' });
     }
   }
   return out;
 };
-T.anyReminder = () => { const R=remGet(); return !!(R.fast||R.rev); };
+T.anyReminder = () => { const R=remGet(); return !!(R.fast||R.rev||R.mulk); };
 
 
 /* ============ الجولة التعريفيّة (أوّل فتح) ============ */
@@ -979,7 +1010,7 @@ T.onboard = function(force){
     {ic:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', t:'مرحبًا بك في صلاتي',
      p:'لا حسابَ ولا إعلانات. في أسفل الشاشة خمسةُ أزرار: «الأذان» و«القرآن» و«الاستماع» و«الأذكار» و«القائمة» التي تفتح بقيّةَ الصفحات والإعدادات. سنمرّ سريعًا على كلّ شيء.'},
     {ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', t:'مواقيت الصلاة والأذان',
-     p:'صفحةُ «الأذان» أوّلُ ما تراه: فعِّل موقعك فيها ليُحسب لك وقتُ كلّ صلاة حسب مدينتك، مع عدٍّ تنازليٍّ للصلاة القادمة. وفي تطبيق أندرويد يرفع التطبيقُ الأذانَ بصوت المؤذّن عند دخول الوقت حتى وهو مغلق.'},
+     p:'صفحةُ «الأذان» أوّلُ ما تراه: فعِّل موقعك فيها ليُحسب لك وقتُ كلّ صلاة حسب مدينتك، مع عدٍّ تنازليٍّ للصلاة القادمة. وفي تطبيق أندرويد يُرفَع الأذانُ في وقته حتى والتطبيقُ مغلق، وتختار من «المؤذّنون» مؤذّنًا لكلّ صلاة. ضغطتان على زرّ القفل توقفان الأذان، و«تجربة حقيقيّة بعد دقيقتين» تطمئنك أنّه يعمل وهاتفك مقفل.'},
     {ic:'<svg viewBox="0 0 24 24"><path d="M2 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg>', t:'القرآن',
      p:'مصحفٌ برواية ورش أو حفص، تبدّل بينهما من أعلى الصفحة. المسْ أيَّ آيةٍ يتجلَّ لك شرحُها من التفسير الميسّر، والمسْ رقمَها يُحفَظْ موضعُك — للتلاوة، أو للحفظ إن اخترتَه من الإعدادات — فتعود إليه متى شئت. وفيه البحثُ عن سورةٍ أو كلمة، و«تمرير للقراءة» يمضي بالصفحة معك.'},
     {ic:'<svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg>', t:'الاستماع',
@@ -987,13 +1018,15 @@ T.onboard = function(force){
     {ic:'<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>', t:'التحفيظ ومراجعته',
      p:'اختر سورةً ومقطعًا ورواية (ورش أو حفص) فتتكرّر الآيات لتحفظها. وبطريقة «ردِّد وقارِن» يُسجَّل صوتُك على جهازك ثم يُعاد عليك لتقارنه بالقارئ. ومن «مراجعة الحفظ» تراجع ما حفظتَه مراجعةً متباعدة. وهذا لا يغني عن معلّمٍ يسمع قراءتك.'},
     {ic:'<svg viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>', t:'الأذكار والمسبحة',
-     p:'أذكار الصباح والمساء وبعد الصلاة والنوم والاستيقاظ وغيرها، مع «فضل الذكر»، وتُفتح الصفحةُ على أذكار وقتك. وفي «المسبحة» عدّادٌ للتسبيح بلمسة.'},
+     p:'أذكار الصباح والمساء وبعد الصلاة والنوم والاستيقاظ وغيرها، مع «فضل الذكر»، وتُفتح الصفحةُ على أذكار وقتك. و«العرض المتتالي» يعرض الذكرَ كبيرًا ويعدّه بلمسة ثم ينتقل وحدَه. وفي «المسبحة» أذكارٌ صحيحةٌ بمصادرها وفضلها، وعدّادٌ ليومك ومجموعك.'},
     {ic:'<svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 8h7"/><path d="M8 12h7"/></svg>', t:'الفقه والثقافة الإسلاميّة',
      p:'الفقه المبسّط: الطهارة والصلاة وفقه النساء والصيام والزكاة والحجّ، مع التنبيه على مواضع الخلاف. وفيه «اختبار الثقافة الإسلاميّة»، و«وصايا النبي ﷺ». وهو عرضٌ تعليميّ لا يغني عن سؤال أهل العلم.'},
     {ic:'<svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg>', t:'التجويد والوقف وأبواب الخير',
-     p:'«تعلّم التجويد»: درسٌ في النون الساكنة والتنوين بحفص وورش مع استماع وترديد. و«الوقف والابتداء»: أين تقف وأين تبدأ. و«أبواب الخير»: أعمالٌ بسيطة تعملها يومًا بيوم وتسجّل أنّك فعلتَها. وكلّها في «القائمة».'},
+     p:'«تعلّم التجويد»: درسٌ في النون الساكنة والتنوين بحفص وورش مع استماع وترديد. و«الوقف والابتداء»: أين تقف وأين تبدأ. و«أبواب الخير»: أعمالٌ بسيطة تعملها يومًا بيوم وتسجّل أنّك فعلتَها. و«الأحاديث القدسية الصحيحة» من البخاري ومسلم. وكلّها في «القائمة».'},
     {ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z"/></svg>', t:'أدوات المسلم',
-     p:'«يومي» لمتابعة صلواتك وأذكارك وقراءتك على هاتفك وحدَه، والقِبلة، والتقويم الهجريّ، و«صلواتي»، والصيام، و«مؤقّت النوم» لإيقاف الاستماع بعد مدّة، و«تذكيراتي» لضبط التنبيهات. وتجدها كلّها في «القائمة».'},
+     p:'«يومي» لمتابعة صلواتك وأذكارك وقراءتك، و«صلواتي» بإحصاء كلّ صلاة، و«سجلّ القراءة» لما قرأتَ ومتى، و«اختبر حفظك»، و«وقتي»، والقِبلة، والتقويم الهجريّ، والصيام، و«مؤقّت النوم»، و«تذكيراتي». كلُّه على هاتفك وحدَه، وتجده في «القائمة».'},
+    {ic:'<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>', t:'شارِك الخير',
+     p:'من أيّ ذكرٍ أو آيةٍ أو بابٍ في الفقه: «أرسِل لصديق» برابطٍ يفتح التطبيقَ عنده على الموضع نفسِه، أو صورةً أو ملفَّ PDF. وتحدَّ أصدقاءك في اختبار الثقافة الإسلاميّة. «مَن دلَّ على خيرٍ فله مثلُ أجرِ فاعلِه» (رواه مسلم).'},
     {ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>', t:'الإعدادات وخصوصيّتك',
      p:'من «الإعدادات»: الرواية، وحجمُ الخطّ ولونُ القرآن، والخلفيّة، والأذان وتذكيراتك. المصحفُ والأذكارُ والأدواتُ تعمل دون إنترنت، والاستماعُ يحتاجه إلا ما نزّلتَه، وتقدّمُك محفوظٌ على هاتفك. ويمكنك إعادة هذه الجولة من «القائمة ← الجولة التعريفيّة».'},
   ];

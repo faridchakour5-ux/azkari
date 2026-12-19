@@ -80,6 +80,13 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .act span{font-size:13px; color:var(--text-2);}
 .qrf{margin:14px 14px 0; text-align:center; color:var(--text-3); font-size:12.5px;} .qrf .qrb{display:block; margin:10px auto 0; width:92px;} .qrf .qrb svg{display:block; width:92px; height:92px; border-radius:10px; border:1px solid var(--sep);}
 .foot{margin:22px 14px 0; text-align:center; color:var(--text-3); font-size:12.5px; line-height:1.8;}
+.kh{position:relative; overflow:hidden; border-radius:20px; padding:14px 14px 12px; margin:0 0 14px; color:#fff; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.06), inset 0 -2px 0 #D9B15C;}
+.kh-t{font-size:16px; font-weight:800; margin-bottom:10px;}
+.kh-k{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;}
+.kh-k > div{background:rgba(255,255,255,.1); border-radius:14px; padding:8px 4px 7px; text-align:center; min-width:0;}
+.kh-k b{display:block; font-size:18px; font-weight:800; line-height:1.3; color:#E8C77A; unicode-bidi:plaintext;}
+.kh-k span{display:block; font-size:11px; line-height:1.4; color:rgba(255,255,255,.82); font-weight:600;}
+.kh-d{display:flex; gap:5px; justify-content:center; margin-top:11px;} .kh-d i{width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.22);} .kh-d i.on{background:#E8C77A;}
 </style>
 </head>
 <body>
@@ -135,8 +142,14 @@ function render(){
   $('#h1').textContent = L.title; $('#sub').textContent = L.sub; $('#back-t').textContent = L.back; $('#foot').textContent = L.foot; $('#qr-t').textContent = L.qrT;
   document.querySelectorAll('.langs button').forEach(function(b){ b.classList.toggle('on', b.dataset.l === lang); });
   var n = DATA.doors.filter(function(d){ return isDone(P, d.id, k); }).length;
-  var h = '<div class="prog"><div class="big">' + n + ' <small>' + L.of + ' ' + DATA.doors.length + '</small></div><div class="tx"><b>' + esc(L.today) + '</b>' + esc(L.doorsDone) + '</div><div class="dots" aria-hidden="true">' +
-    DATA.doors.map(function(d){ return '<i class="' + (isDone(P, d.id, k) ? 'on' : '') + '"></i>'; }).join('') + '</div></div>';
+  /* ترويسةٌ بالأرقام بطراز التطبيق (طلبُ فريد، 19 ديسمبر 2026): اليوم، هذا الشهر، الأيّامُ المتتالية، الأبوابُ التي طرقتَها */
+  var KH = {ar:['في هذه الصفحة','اليوم','هذا الشهر','أيّامٌ متتالية','أبوابٌ طرقتَها'], fr:['Sur cette page','Aujourd’hui','Ce mois','Jours d’affilée','Portes ouvertes'], en:['On this page','Today','This month','Days in a row','Doors opened']}[lang] || [];
+  var mTot = 0, ever = 0, anyDay = {};
+  DATA.doors.forEach(function(d){ mTot += monthCount(P, d.id); var ks = Object.keys(P[d.id] || {}); if (ks.length) ever++; ks.forEach(function(x){ anyDay[x] = 1; }); });
+  var st = 0, dd = new Date(); if (!anyDay[dayKey(dd)]) dd.setDate(dd.getDate() - 1);
+  while (anyDay[dayKey(dd)] && st < 400){ st++; dd.setDate(dd.getDate() - 1); }
+  var h = '<div class="kh"><div class="kh-t">' + esc(KH[0]) + '</div><div class="kh-k"><div><b>' + n + '/' + DATA.doors.length + '</b><span>' + esc(KH[1]) + '</span></div><div><b>' + mTot + '</b><span>' + esc(KH[2]) + '</span></div><div><b>' + st + '</b><span>' + esc(KH[3]) + '</span></div><div><b>' + ever + '/' + DATA.doors.length + '</b><span>' + esc(KH[4]) + '</span></div></div>' +
+    '<div class="kh-d" aria-hidden="true">' + DATA.doors.map(function(d){ return '<i class="' + (isDone(P, d.id, k) ? 'on' : '') + '"></i>'; }).join('') + '</div></div>';
   DATA.doors.forEach(function(d){
     var done = isDone(P, d.id, k), open = openId === d.id;
     h += '<article class="door' + (done ? ' done' : '') + (open ? ' open' : '') + '" id="d-' + d.id + '"><button type="button" data-id="' + d.id + '" aria-expanded="' + open + '">' +
