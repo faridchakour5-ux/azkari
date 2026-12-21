@@ -31,7 +31,7 @@ try{ localStorage.removeItem('az_zakat'); }catch(e){}
 /* الخطُّ المغربيُّ لورشٍ وحدَها: هو خطُّها الأصيل. وحفصٌ بخطّ مصحف الملك
    فهد وحدَه — إذ لا يرسم المغربيُّ رموزَ حفص كما هي: الفاءُ نقطتُها تحتها،
    والقافُ نقطةٌ واحدة، وسكونُ حفص (رأسُ الخاء) لا مِحرفَ له فيه أصلًا. */
-const SETTINGS_DEFAULTS = { riwaya:'warsh', bg:'soft', font:'1.1', notif:true, salat:true, adhan:true, duaFont:'plex', wirdAmount:'lines4', quranScale:1.2, reciter:'ghamdi', quranColor:'g5', autoReadLevel:1.6, bgPicked:false };
+const SETTINGS_DEFAULTS = { riwaya:'warsh', warshFont:'maghribi', bg:'soft', font:'1.1', notif:true, salat:true, adhan:true, duaFont:'plex', wirdAmount:'lines4', quranScale:1.2, reciter:'ghamdi', quranColor:'g5', autoReadLevel:1.6, bgPicked:false };
 /* هل للتطبيق إعداداتٌ محفوظةٌ من قبل؟ يُسأل قبل الدمج، ويُبنى عليه في
    ترقية ‎__d12‎: من كان يستعمل التطبيقَ لا يُغيَّر عليه لونُه. */
 const __hadSettings = store.get('az_settings', null) !== null;
@@ -218,8 +218,8 @@ function prefetchQuran(){
   try{
     if(isNative() || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
     const c=navigator.connection; if(c && c.saveData) return;
-    const k=settings.riwaya; prefetchQuran.done=prefetchQuran.done||{}; if(prefetchQuran.done[k]) return; prefetchQuran.done[k]=1;
-    const files=[wirdFile(), settings.riwaya==='warsh' ? 'fonts/maghribi-3e1c336e.woff2' : 'fonts/naskh-tashkeel-e03ffc71.woff2'];
+    const k=settings.riwaya+(warshNaskh()?'n':''); prefetchQuran.done=prefetchQuran.done||{}; if(prefetchQuran.done[k]) return; prefetchQuran.done[k]=1;
+    const files=[wirdFile(), quranFontFile().u];
     files.forEach(f=> fetch(f).catch(()=>{}));
   }catch(e){}
 }
@@ -241,11 +241,16 @@ async function prefetchPages(){
     }
   }catch(e){}
 }
+/* خطُّ نصّ ورش: المغربيّ (الافتراضيّ) أو نسخُ مجمع الملك فهد */
+function warshNaskh(){ return settings.warshFont==='naskh'; }
+function warshFF(){ return warshNaskh() ? "'KFGQPCWarsh','Maghribi','AmiriQuran',serif" : "'Maghribi','AmiriQuran',serif"; }
+function applyWarshFont(){ document.body.classList.toggle('wf-naskh', warshNaskh()); }
 function applyRiwaya(){
   try{ paintQPreview(); }catch(e){}
   setTimeout(prefetchQuran, 4000);
   document.body.classList.toggle('riw-warsh', settings.riwaya==='warsh');
   document.body.classList.toggle('riw-hafs', settings.riwaya==='hafs');
+  applyWarshFont();
   if(currentTab==='evening'||currentTab==='morning') renderAzkar();
   if(window.__wirdReady){ WIRD=null; if($('#s-wird').classList.contains('active')) qsalHold(async()=>{ openWird({part:true}); await waitFor(()=>mushafReady()||$('#wird-body').dataset.mode==='first', 6000); }, 900); }
   if(typeof syncRiwayaPills==='function') syncRiwayaPills();
@@ -1050,6 +1055,7 @@ function bindSeg(sel, key, after){
 function syncSeg(sel,key){ $$(sel+' button').forEach(b=> b.classList.toggle('on',(b.dataset.r||b.dataset.th||b.dataset.f)===settings[key])); }
 
 bindSeg('#riwaya-seg','riwaya', applyRiwaya);
+bindSeg('#wfont-seg','warshFont', ()=>{ applyWarshFont(); prefetchQuran(); });
 bindSeg('#qcolor-seg','quranColor', applyQuranColor);
 function renderSwatches(){
   /* في الإعدادات وفي صفحة الأذان تحت زرّ القبلة (طلبُ فريد، 6 ديسمبر 2026) */
@@ -2673,6 +2679,7 @@ let __shotCss=null, __shotKey='';
 function quranFontFile(){
   const b=document.body;
   if(b.classList.contains('qtashkeel')) return { f:'NotoNaskhTashkeel', u:'fonts/naskh-tashkeel-e03ffc71.woff2' };
+  if(settings.riwaya==='warsh' && warshNaskh()) return { f:'KFGQPCWarsh', u:'fonts/kfgqpc-warsh-eeb39adc.woff2' };
   if(settings.riwaya==='warsh') return { f:'Maghribi', u:'fonts/maghribi-3e1c336e.woff2' };
   return { f:'AmiriQuran', u:'fonts/amiri-quran.woff2' };
 }
@@ -2737,7 +2744,7 @@ function shotStyleAya(el){
   const color = qc ? 'var(--qc-'+qc+')' : 'var(--accent)';
   el.querySelectorAll('.t-aya').forEach(a=>{
     let st='color:'+color+';font-size:'+(warsh?'25px':'22px')+';line-height:2.1;';
-    if(warsh) st+="font-family:'Maghribi','AmiriQuran',serif;";
+    if(warsh) st+="font-family:"+warshFF()+";"+(warshNaskh()?"-webkit-text-stroke:var(--qink) currentColor;":"");
     else if(tash) st+="font-family:'NotoNaskhTashkeel','AmiriQuran',serif;font-palette:--"+(qc?(dark?'htd-':'ht-')+qc:(dark?'hafsTashkeelDark':'hafsTashkeel'))+";-webkit-text-stroke:var(--qink) currentColor;";
     else st+="font-family:'AmiriQuran',serif;-webkit-text-stroke:var(--qink) currentColor;";
     a.style.cssText+=st;
@@ -7514,7 +7521,7 @@ function cssVar(n, fb){
 function quranFontFamily(){
   const b=document.body;
   if(b.classList.contains('qtashkeel')) return "'NotoNaskhTashkeel','AmiriQuran',serif";
-  if(settings.riwaya==='warsh') return "'Maghribi','AmiriQuran',serif";
+  if(settings.riwaya==='warsh') return warshFF();
   return "'AmiriQuran',serif";
 }
 function wrapAr(ctx, text, maxW){
@@ -7571,6 +7578,7 @@ function qpDrawLine(c, ln, sp, cx, y, D, qsz, cRep, numInk){
 }
 async function qpEnsureFonts(){
   const list=['700 30px PlexAr','600 17px PlexAr','400 16px PlexAr','40px AmiriQuran','40px Maghribi','40px NotoNaskhTashkeel','700 14px ReemKufiNum'];
+  if(warshNaskh()) list.push('40px KFGQPCWarsh');
   try{ await Promise.all(list.map(f=> document.fonts.load(f).catch(()=>{}))); await document.fonts.ready; }catch(e){}
 }
 
@@ -8860,7 +8868,7 @@ function rateOpen(){
 window.rateMaybe=rateMaybe;
 
 applyBg(); applyFont(); applyRiwaya(); applyDuaFont();
-syncSeg('#riwaya-seg','riwaya'); syncSeg('#qcolor-seg','quranColor'); renderSwatches();
+syncSeg('#riwaya-seg','riwaya'); syncSeg('#wfont-seg','warshFont'); syncSeg('#qcolor-seg','quranColor'); renderSwatches();
 applyHafsFont(); applyQuranColor();
 (function(){
   const mt=$('#mut-toggle');

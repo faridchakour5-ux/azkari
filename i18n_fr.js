@@ -145,6 +145,7 @@ add([[`الأحاديث القدسية الصحيحة`,`Hadiths qudsi authentiqu
 [`مصحف الملك فهد`,`Mushaf du roi Fahd`], [`المصحف المحمدي`,`Mushaf mohammadien`], [`ورش — الخط المغربي`,`Warsh — écriture maghrébine`], [`حفص — مصحف الملك فهد`,`Hafs — Mushaf du roi Fahd`], [`تبديل الرواية`,`Changer de récitation`],
 [`رواية حفص عن عاصم — عن مصحف الملك فهد، بخطّه ورموزِه.`,`Récitation de Hafs d’après ʿĀsim — selon le Mushaf du roi Fahd, avec son écriture et ses signes.`],
 [`رواية ورش عن نافع — عن المصحف المحمدي، بالخطّ المغربي. الأدعية موحَّدة في الروايتين.`,`Récitation de Warsh d’après Nāfiʿ — selon le Mushaf mohammadien, en écriture maghrébine. Les invocations sont les mêmes dans les deux récitations.`],
+[`خطّ ورش`,`Police Warsh`],[`مغربيّ`,`Maghrébin`],
 [`لون خطّ القرآن`,`Couleur du texte coranique`], [`عادي`,`Normal`], [`أزرق`,`Bleu`], [`أزرق أقلّ قتامةً`,`Bleu moins foncé`], [`أزرق غامق`,`Bleu foncé`], [`زمرّديّ 1 — فاتح`,`Émeraude 1 — clair`], [`زمرّديّ 2 — متوسط`,`Émeraude 2 — moyen`], [`زمرّديّ 3 — عميق`,`Émeraude 3 — profond`], [`زمرّديّ 4 — غامق جدًّا`,`Émeraude 4 — très foncé`],
 [`ترجمة معاني الآية`,`Traduction du sens du verset`], [`بلا`,`Aucune`], [`عرض ‹`,`Afficher ‹`], [`عرض ↗`,`Afficher ↗`],
 [`لون الخلفية`,`Couleur de fond`], [`المظهر`,`Apparence`], [`نمط الكتابة`,`Style d’écriture`], [`الخط`,`Police`], [`حديث (افتراضي)`,`Moderne (par défaut)`], [`نسخ`,`Naskh`], [`كوفي`,`Coufique`], [`القاهرة`,`Le Caire`], [`تجوّل`,`Tajawal`], [`رقعة`,`Roqʿa`], [`مغربي`,`Maghrébin`],
