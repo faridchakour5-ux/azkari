@@ -198,7 +198,7 @@ function paintQPreview(){
   try{
     const z=(window.AZKAR && AZKAR.baad || []).find(x=>x.quran && x.hafs && x.warsh); if(!z) return;
     const raw=(settings.riwaya==='warsh' ? z.warsh : z.hafs).split('\n').pop().replace(/[﴿﴾]/g,'');
-    el.textContent=qFix(raw.split(/\s+/).slice(0,6).join(' '));
+    const pv=raw.split(/\s+/).slice(0,6).join(' '); el.textContent=settings.riwaya==='warsh' ? qWarsh(pv) : qFix(pv);
   }catch(e){}
 }
 function bumpQuranScale(delta){
@@ -219,7 +219,7 @@ function prefetchQuran(){
     if(isNative() || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
     const c=navigator.connection; if(c && c.saveData) return;
     const k=settings.riwaya+(warshNaskh()?'n':''); prefetchQuran.done=prefetchQuran.done||{}; if(prefetchQuran.done[k]) return; prefetchQuran.done[k]=1;
-    const files=[wirdFile(), quranFontFile().u];
+    const files=[wirdFile(), quranFontFile().u]; if(warshNaskh()) files.push('wird_warsh_kf.js');
     files.forEach(f=> fetch(f).catch(()=>{}));
   }catch(e){}
 }
@@ -242,7 +242,45 @@ async function prefetchPages(){
   }catch(e){}
 }
 /* خطُّ نصّ ورش: المغربيّ (الافتراضيّ) أو نسخُ مجمع الملك فهد */
-function warshNaskh(){ return settings.warshFont==='naskh'; }
+/* يعمل الخيارُ بخطّ المجمع ونصِّه معًا (wird_warsh_kf.js: وثيقةُ المجمع نفسُها، بترميزها الجديد الذي لا يرسمه خطٌّ آخر)،
+   فلا يُفعَّل قبل تحميل النصّ. والفهرسُ واحد: الآيةُ i هنا هي WIRD_WARSH.a[i]، فالعلاماتُ والتفسيرُ والبحثُ كما هي. */
+function warshNaskh(){ return settings.warshFont==='naskh' && !!window.WIRD_WARSH_KF; }
+/* حروفُ ترميز المجمع من Unicode 14: متصفّحٌ أقدمُ منه يفكّ وصلَ الكلمات، فلا يُفعَّل فيه */
+const KF_OK=(()=>{ try{ return new RegExp('^\\p{L}\\p{M}$','u').test('\u0870\u08CC'); }catch(e){ return false; } })();
+async function loadWarshKf(){
+  if(settings.warshFont!=='naskh' || !KF_OK) return false;
+  if(!window.WIRD_WARSH_KF){ try{ await loadScript('wird_warsh_kf.js'); }catch(e){ return false; } }
+  return warshNaskh();
+}
+/* نصُّ الآية المعروض */
+function qAya(i, t, riw){ return ((riw||settings.riwaya)==='warsh' && warshNaskh()) ? window.WIRD_WARSH_KF.a[i] : qFix(t); }
+/* آياتُ ورش خارج المصحف (الأذكار، البسملة…): الكلمةُ بترميز التطبيق ← الكلمةُ نفسُها في نصّ المجمع */
+function qWarsh(t){
+  if(!warshNaskh()) return qFix(t);
+  const X=window.WIRD_WARSH_KF.x;
+  return qFix(t).replace(/[^\s﴿﴾]+/g, w=> Object.prototype.hasOwnProperty.call(X,w) ? X[w] : w);
+}
+function basmalaTxt(sn){
+  if(settings.riwaya==='warsh' && warshNaskh()){ const K=window.WIRD_WARSH_KF; return K.b+(K.bq.includes(sn)?'\u08CC':''); }
+  return BASMALA[settings.riwaya]||BASMALA.hafs;
+}
+/* عند تبديل الخطّ أو وصول نصّه: يُعاد رسمُ ما يعرض القرآن */
+async function setWarshFont(user){
+  if(settings.warshFont==='naskh' && !(await loadWarshKf())){
+    if(user){ settings.warshFont='maghribi'; saveSettings(); syncSeg('#wfont-seg','warshFont');
+      showToast(KF_OK ? 'تعذّر تحميل خطّ النسخ — تحقّق من الاتصال ثم أعد المحاولة' : 'هذا الخطّ يحتاج تحديث «Android System WebView» في هاتفك', 4200); }
+    return;
+  }
+  const was=document.body.classList.contains('wf-naskh');
+  applyWarshFont(); if(was===warshNaskh()) return;
+  try{ paintQPreview(); }catch(e){} try{ prefetchQuran(); }catch(e){}
+  if(settings.riwaya!=='warsh') return;
+  try{ const b=$('#wird-body');
+    if(b && b.dataset.mode==='mushaf'){ __mushafRenderedRiwaya=null;
+      if($('#s-wird').classList.contains('active')) renderMushaf(true); } }catch(e){}
+  try{ renderAzkar(); }catch(e){}
+  try{ const s=$('#adh-since'); if(s) delete s.dataset.k; }catch(e){}
+}
 function warshFF(){ return warshNaskh() ? "'KFGQPCWarsh','Maghribi','AmiriQuran',serif" : "'Maghribi','AmiriQuran',serif"; }
 function applyWarshFont(){ document.body.classList.toggle('wf-naskh', warshNaskh()); }
 function applyRiwaya(){
@@ -547,7 +585,7 @@ function renderAzkar(){
     const done = prog[pid]||0;
     const isDone = done>=d.count;
     if(isDone) doneCount++;
-    const text = d.quran ? qFix(settings.riwaya==='warsh'? d.warsh : d.hafs) : d.text;
+    const text = d.quran ? (settings.riwaya==='warsh'? qWarsh(d.warsh) : qFix(d.hafs)) : d.text;
 
     const card = document.createElement('div');
     card.className = 'card'+(d.quran?' quran':'')+(isDone?' done':'');
@@ -581,7 +619,7 @@ function renderAzkar(){
       if(e.target.closest('.share-btn')){
         e.stopPropagation();
         openShareSheet(()=> dhikrShotHTML(d), meta.title, null, 'salaty-dhikr',
-          {url:shareUrl({go:'dhikr', c:currentTab, i:d.id}), text:'من «'+meta.title+'»:\n'+clipTxt(text, 260)});
+          {url:shareUrl({go:'dhikr', c:currentTab, i:d.id}), text:'من «'+meta.title+'»:\n'+clipTxt(d.quran && settings.riwaya==='warsh' ? qFix(d.warsh) : text, 260)});
         return;
       }
       if(e.target.closest('.fadl')) return;
@@ -643,7 +681,7 @@ function swipeNav(el, onNext, onPrev){
   el.addEventListener('click', e=>{ if(Date.now()-kill<450){ e.stopPropagation(); e.preventDefault(); } }, true);
 }
 let __azs=null;
-function azsText(d){ return d.quran ? qFix(settings.riwaya==='warsh'? d.warsh : d.hafs) : d.text; }
+function azsText(d){ return d.quran ? (settings.riwaya==='warsh'? qWarsh(d.warsh) : qFix(d.hafs)) : d.text; }
 function azsOpen(startIdx){
   if(ARTICLES[currentTab]) return;
   const list=azkarList(currentTab); if(!list.length) return;
@@ -1055,7 +1093,7 @@ function bindSeg(sel, key, after){
 function syncSeg(sel,key){ $$(sel+' button').forEach(b=> b.classList.toggle('on',(b.dataset.r||b.dataset.th||b.dataset.f)===settings[key])); }
 
 bindSeg('#riwaya-seg','riwaya', applyRiwaya);
-bindSeg('#wfont-seg','warshFont', ()=>{ applyWarshFont(); prefetchQuran(); });
+bindSeg('#wfont-seg','warshFont', ()=>setWarshFont(true));
 bindSeg('#qcolor-seg','quranColor', applyQuranColor);
 function renderSwatches(){
   /* في الإعدادات وفي صفحة الأذان تحت زرّ القبلة (طلبُ فريد، 6 ديسمبر 2026) */
@@ -1996,7 +2034,7 @@ function renderWirdFirst(body, P){
   const S=P.sur.map((s,k)=> s.k!=null ? s : Object.assign({k}, s));
   const sOf=gi=>{ let ans=0; for(let k=0;k<S.length;k++){ if(S[k].i<=gi) ans=k; } return ans; };
   const basm=si=>{ if(S[si].s===9) return ''; const t=P.a[S[si].i-o].t||''; if(/^بِس[ْۡ]مِ/.test(t)) return '';
-    return '<div class="wird-basmala">'+(BASMALA[settings.riwaya]||BASMALA.hafs)+'</div>'; };
+    return '<div class="wird-basmala">'+basmalaTxt(S[si].s)+'</div>'; };
   const more='<div class="wird-more" data-noi18n role="status"><span class="wm-txt">'+wirdFirstMore()+'</span><i class="wm-bar"><b></b></i></div>';
   const parts=[o>0 ? more : '', '<div class="wird-card">'];
   let textOpen=false, pgOpen=false, curSura=-1, prevPage= o>0 ? -1 : parseInt(P.a[0].p);
@@ -2018,7 +2056,7 @@ function renderWirdFirst(body, P){
       }
     }
     if(!textOpen){ parts.push('<div class="wird-text">'); textOpen=true; }
-    parts.push('<span class="aya-t" data-tai="'+gi+'">'+qFix(a.t)+'</span> <span class="wird-num circ" data-ai="'+gi+'">'+(gi-S[si].i+1)+'</span> ');
+    parts.push('<span class="aya-t" data-tai="'+gi+'">'+qAya(gi,a.t)+'</span> <span class="wird-num circ" data-ai="'+gi+'">'+(gi-S[si].i+1)+'</span> ');
   }
   if(textOpen) parts.push('</div>');
   if(pgOpen) parts.push('</div>');
@@ -2069,6 +2107,7 @@ async function openWird(opt){
   if(WIRD && WIRD.__riwaya===settings.riwaya){ renderWirdKpi(); applyWirdMode(); return; }
   if(wirdLoading) return;
   wirdLoading=true;
+  if(settings.warshFont==='naskh' && !warshNaskh()){ try{ await setWarshFont(); }catch(e){} }
   let first=false;
   if(opt && opt.first && !wirdGlobal() && quranFirstUse()){
     try{ await loadScript(wirdH1File()); const P=wirdH1Global(); if(P && P.a && P.a.length){ renderWirdFirst($('#wird-body'), P); $('#wird-body').dataset.qf='1'; first=true; } }catch(e){}
@@ -2171,13 +2210,13 @@ function qFix(t){
 let __mutLoad=null;
 function loadMutash(){ if(window.MUTASH) return Promise.resolve(true); return __mutLoad || (__mutLoad=loadScriptOnce('mutash.js').then(ok=>{ if(!ok) __mutLoad=null; return ok; })); }
 const MS_DIA=/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
-const mSkel=w=>w.replace(MS_DIA,'').replace(/[آأإٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064A]/g,'');
+const mSkel=w=>w.replace(MS_DIA,'').replace(/[\u0887\u0888\u08C9-\u08FF]/g,'').replace(/[\u0870-\u0882]/g,'ا').replace(/[آأإٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064A]/g,'');
 function similarHtml(ai){
   const M=window.MUTASH && window.MUTASH[settings.riwaya==='warsh'?'w':'h']; const L=M && M[ai]; if(!L||!L.length) return '';
-  const mine=new Set(String(WIRD.a[ai].t).split(/\s+/).map(mSkel).filter(Boolean));
+  const mine=new Set(String(qAya(ai,WIRD.a[ai].t)).split(/\s+/).map(mSkel).filter(Boolean));
   const rows=L.map(j=>{
     const sj=suraOf(j), no=j-WIRD.sur[sj].i+1;
-    const tx=String(WIRD.a[j].t).split(/\s+/).map(w=>{ const k=mSkel(w); return (k && !mine.has(k)) ? '<span class="df">'+w+'</span>' : w; }).join(' ');
+    const tx=String(qAya(j,WIRD.a[j].t)).split(/\s+/).map(w=>{ const k=mSkel(w); return (k && !mine.has(k)) ? '<span class="df">'+w+'</span>' : w; }).join(' ');
     return '<div class="sv"><b>سورة '+WIRD.sur[sj].n+' — آية '+AR(no)+'</b><div class="tx">'+tx+'</div></div>';
   }).join('');
   return '<div class="t-sim"><h4>آياتٌ متشابهة اللفظ</h4><div class="nt">تُبرَز بالذهبيّ الكلماتُ المختلفة عن آيتك. هذا تشابهٌ آليٌّ من نصّ المصحف (كلماتٌ متتاليةٌ مشتركة)، وليس قائمةَ علماء المتشابه اللفظيّ.</div>'+rows+'</div>';
@@ -2191,7 +2230,7 @@ function basmalaHtml(si){
   if(WIRD.sur[si].s===9) return '';                 // التوبة: بلا بسملة
   const t = WIRD.a[WIRD.sur[si].i].t || '';
   if(/^بِس[ْۡ]مِ/.test(t)) return '';                // الآية الأولى هي البسملة أصلاً (الفاتحة برواية حفص)
-  return '<div class="wird-basmala">'+(BASMALA[settings.riwaya]||BASMALA.hafs)+'</div>';
+  return '<div class="wird-basmala">'+basmalaTxt(WIRD.sur[si].s)+'</div>';
 }
 function suraOrn(si){ return '﴾ سورة '+WIRD.sur[si].n+' ﴿'; }
 let __progScroll=false, __progScrollT=null;
@@ -2296,7 +2335,7 @@ function buildMushaf(body){
       const b=basmalaHtml(si); if(b) parts.push(b);
     }
     if(!textOpen){ parts.push('<div class="wird-text">'); textOpen=true; }
-    parts.push('<span class="aya-t" data-tai="'+i+'">'+qFix(a.t)+'</span>\u00A0<span class="wird-num circ" data-ai="'+i+'">'+(i-WIRD.sur[si].i+1)+'</span> ');
+    parts.push('<span class="aya-t" data-tai="'+i+'">'+qAya(i,a.t)+'</span>\u00A0<span class="wird-num circ" data-ai="'+i+'">'+(i-WIRD.sur[si].i+1)+'</span> ');
   }
   if(textOpen) parts.push('</div>');
   if(pgOpen) parts.push('</div>');
@@ -2637,7 +2676,7 @@ function loadSharh(){
   return __sharhLoading;
 }
 function sharhHTML(sh, d, text){
-  let h='<div class="sharh-txt">'+escapeHtml(text)+'</div>';
+  let h='<div class="sharh-txt">'+escapeHtml(d.quran && settings.riwaya==='warsh' ? qFix(d.warsh) : text)+'</div>';
   if(sh){
     if(sh.m) h+='<div class="sh-h">المعنى</div><div class="t-txt">'+escapeHtml(sh.m)+'</div>';
     if(sh.k && sh.k.length){
@@ -2679,7 +2718,7 @@ let __shotCss=null, __shotKey='';
 function quranFontFile(){
   const b=document.body;
   if(b.classList.contains('qtashkeel')) return { f:'NotoNaskhTashkeel', u:'fonts/naskh-tashkeel-e03ffc71.woff2' };
-  if(settings.riwaya==='warsh' && warshNaskh()) return { f:'KFGQPCWarsh', u:'fonts/kfgqpc-warsh-eeb39adc.woff2' };
+  if(settings.riwaya==='warsh' && warshNaskh()) return { f:'KFGQPCWarsh', u:'fonts/kfgqpc-warsh-ca45fb74.woff' };
   if(settings.riwaya==='warsh') return { f:'Maghribi', u:'fonts/maghribi-3e1c336e.woff2' };
   return { f:'AmiriQuran', u:'fonts/amiri-quran.woff2' };
 }
@@ -2705,7 +2744,7 @@ async function shotCss(){
                {f:qf.f,   w:400,u:qf.u} ];
   const faces=[];
   for(const x of list){
-    try{ faces.push("@font-face{font-family:'"+x.f+"';font-weight:"+x.w+";src:url("+(await fontDataUrl(x.u))+") format('woff2');}"); }
+    try{ faces.push("@font-face{font-family:'"+x.f+"';font-weight:"+x.w+";src:url("+(await fontDataUrl(x.u))+") format('"+x.u.split('.').pop()+"');"+(x.f==='KFGQPCWarsh'?'unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;':'')+"}"); }
     catch(e){}
   }
   // داخل SVG لا يوجد عنصر body، فتُحوَّل قواعده إلى جذر البطاقة نفسها
@@ -2983,7 +3022,7 @@ function cardShotHTML(sel){
   return c.outerHTML;
 }
 function dhikrShotHTML(d){
-  const text = d.quran ? qFix(settings.riwaya==='warsh'? d.warsh : d.hafs) : d.text;
+  const text = d.quran ? (settings.riwaya==='warsh'? qWarsh(d.warsh) : qFix(d.hafs)) : d.text;
   return '<div class="card'+(d.quran?' quran':'')+'">'+
       '<div class="txt">'+dhikrHtml(text)+'</div>'+
       '<div class="meta"><span class="badge">'+(d.steps?azStepsLbl(d):d.count>1?('تكرار '+AR(d.count)):'مرّة\u200c')+'</span></div>'+
@@ -4403,7 +4442,7 @@ async function openTafsir(ai){
   const si=suraOf(ai), no=ai-WIRD.sur[si].i+1;
   $('#tafsir-title').textContent='سورة '+WIRD.sur[si].n+' — آية '+AR(no);
   ov.classList.add('show'); body.scrollTop=0;
-  const aya='<div class="t-aya">'+qFix(WIRD.a[ai].t)+'</div>';
+  const aya='<div class="t-aya">'+qAya(ai,WIRD.a[ai].t)+'</div>';
   body.innerHTML=aya+'<div class="t-note">…جارٍ تحميل التفسير</div>';
   const ok=await loadTafsir();
   if(!ov.classList.contains('show')) return;           // أُغلقت أثناء التحميل
@@ -4695,7 +4734,7 @@ function hzAyaPaint(){
   if(!on){ box.classList.remove('show'); return; }
   const it=hzCur(), D=HZD(); if(!it||!D){ box.classList.remove('show'); return; }
   const ai=D.sur[h.si].i+it.no-1, row=D.a[ai]; if(!row){ box.classList.remove('show'); return; }
-  let x=qFix(row.t); if(h.c.riw==='warsh' && settings.riwaya!=='warsh'){ try{ for(const [re,rep] of QWFIX) x=x.replace(re,rep); }catch(e){} }
+  let x=qAya(ai,row.t,h.c.riw==='warsh'?'warsh':'hafs'); if(h.c.riw==='warsh' && !warshNaskh() && settings.riwaya!=='warsh'){ try{ for(const [re,rep] of QWFIX) x=x.replace(re,rep); }catch(e){} }
   box.classList.toggle('w', h.c.riw==='warsh'); box.classList.toggle('h', h.c.riw!=='warsh');
   const tj=(h.c.riw!=='warsh' && hzCfg().tj==='on') ? hzTjHtml(row.t, ai) : null;
   box.innerHTML='<span class="n">'+escapeHtml(D.sur[h.si].n)+'</span><div class="wird-text"><span class="aya-t">'+(tj?tj.html:x)+'</span><span class="wird-num circ">'+AR(it.no)+'</span></div>'+(tj&&tj.legend?'<div class="hz-tjl">'+tj.legend+'</div>':'');
@@ -5470,7 +5509,12 @@ function runQuranSearch(q){
         html += '<div class="search-hint" style="text-align:right; padding:10px 20px 4px;">آيات ('+hits.length+(hits.length>=40?'+':'')+')</div>';
         hits.forEach(h=>{
           const si=suraOf(h.i), t=qFix(WIRD.a[h.i].t), mi=h.m.index, ml=h.m[0].length;
-          const snippet = escapeHtml(t.slice(0,mi))+'<mark>'+escapeHtml(t.slice(mi,mi+ml))+'</mark>'+escapeHtml(t.slice(mi+ml));
+          let snippet=null;
+          if(settings.riwaya==='warsh' && warshNaskh()){            // نصُّ المجمع: تُبرَز الكلماتُ نفسُها
+            const kw=qAya(h.i).split(/\s+/), n=x=>x.split(/\s+/).filter(Boolean).length, p=t.slice(0,mi), a=n(p)-(p && !/\s$/.test(p) ? 1 : 0), b=n(t.slice(0,mi+ml));
+            snippet = kw.length===n(t) ? escapeHtml(kw.slice(0,a).join(' '))+' <mark>'+escapeHtml(kw.slice(a,b).join(' '))+'</mark> '+escapeHtml(kw.slice(b).join(' ')) : escapeHtml(kw.join(' '));
+          }
+          if(snippet===null) snippet = escapeHtml(t.slice(0,mi))+'<mark>'+escapeHtml(t.slice(mi,mi+ml))+'</mark>'+escapeHtml(t.slice(mi+ml));
           html += '<button type="button" class="search-result" data-jump-aya="'+h.i+'"><span class="sr-sura">سورة '+escapeHtml(WIRD.sur[si].n)+' — آية '+AR(h.i-WIRD.sur[si].i+1)+'</span><span class="sr-txt">'+snippet+'</span></button>';
         });
       } else if(!suraHits.length){
@@ -7305,7 +7349,7 @@ function renderWird(){
     const atSuraStart = (i===WIRD.sur[sura].i);
     html+='<div class="wird-sura" data-si="'+sura+'">'+suraOrn(sura)+'</div>'+(atSuraStart?basmalaHtml(sura):'')+'<div class="wird-text">';
     while(i<e && suraOf(i)===sura){
-      html+='<span class="aya-t" data-tai="'+i+'">'+qFix(WIRD.a[i].t)+'</span>\u00A0<span class="wird-num circ">'+ayaNoOf(i)+'</span> ';
+      html+='<span class="aya-t" data-tai="'+i+'">'+qAya(i,WIRD.a[i].t)+'</span>\u00A0<span class="wird-num circ">'+ayaNoOf(i)+'</span> ';
       i++;
     }
     html+='</div>';
@@ -7401,7 +7445,7 @@ function quarterPage(){
   const suraEnd=(si+1<WIRD.sur.length)? WIRD.sur[si+1].i : WIRD.a.length;
   if(e>suraEnd) e=suraEnd;
   if(s>=e) e=s+1;
-  const ayat=[]; for(let i=s;i<e;i++) ayat.push({ i, t:qFix(WIRD.a[i].t), no:i-WIRD.sur[si].i+1 });
+  const ayat=[]; for(let i=s;i<e;i++) ayat.push({ i, t:qAya(i,WIRD.a[i].t), no:i-WIRD.sur[si].i+1 });
   st.pg=pg; qpSave(st);
   return { pg, si, name:WIRD.sur[si].n, ayat, from:s };
 }
@@ -7502,7 +7546,7 @@ function qpShareText(){
   if(__qpKind==='hadith' && __qpHadith){ L.push('حديثٌ صحيح:'); L.push(__qpHadith.v); L.push(''); L.push(__qpHadith.s); }
   else if(__qpKind==='quran' && __qpQuran){
     L.push('ربع صفحة من سورة '+__qpQuran.name+':');
-    L.push(__qpQuran.ayat.map(a=> a.t+' ۝'+a.no).join(' '));
+    L.push(__qpQuran.ayat.map(a=> qFix(WIRD.a[a.i].t)+' ۝'+a.no).join(' '));
   } else {
     const st=qpState();
     L.push('صلِّ على الحبيب ﷺ:'); L.push('﴿ '+QP_SALAT[Math.max(st.sal,0)].t+' ﴾');
@@ -8487,7 +8531,7 @@ function adhSince(){
   const now=new Date(), el=now-hit.t, left=Math.max(0, ADH_SINCE_MIN*60000-el);
   if(box.dataset.k!==hit.k+'|'+hit.t.getTime()){
     box.dataset.k=hit.k+'|'+hit.t.getTime();
-    const ar=settings.riwaya==='warsh' ? AYA_MAWQUT.warsh : AYA_MAWQUT.hafs, L=uiLang();
+    const ar=settings.riwaya==='warsh' ? qWarsh(AYA_MAWQUT.warsh) : AYA_MAWQUT.hafs, L=uiLang();
     const FR_N={fajr:'Fajr',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'}, EN_N=FR_N;
     box.innerHTML='<div class="as-top"><div class="as-ring"><svg viewBox="0 0 86 86"><circle class="bg" cx="43" cy="43" r="37"/><circle class="fg" cx="43" cy="43" r="37"/></svg><span class="as-clock" data-noi18n></span></div>'+
       '<div class="as-t"><b data-noi18n>'+(L==='fr'?'C’est l’heure de '+FR_N[hit.k]:L==='en'?'It is time for '+EN_N[hit.k]:'دخل وقتُ صلاة '+SINCE_NAMES[hit.k])+'</b><small class="as-ago" data-noi18n></small><span class="as-pill" data-noi18n>'+(L==='fr'?'La prière à son heure':L==='en'?'Prayer on time':'الصلاةُ في أوّل وقتها')+'</span></div></div>'+
@@ -8867,7 +8911,7 @@ function rateOpen(){
 }
 window.rateMaybe=rateMaybe;
 
-applyBg(); applyFont(); applyRiwaya(); applyDuaFont();
+applyBg(); applyFont(); applyRiwaya(); applyDuaFont(); setWarshFont();
 syncSeg('#riwaya-seg','riwaya'); syncSeg('#wfont-seg','warshFont'); syncSeg('#qcolor-seg','quranColor'); renderSwatches();
 applyHafsFont(); applyQuranColor();
 (function(){

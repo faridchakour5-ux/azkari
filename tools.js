@@ -617,8 +617,8 @@ async function hqData(riw){
   return window[g]||null;
 }
 function hqText(D, riw, ai){
-  let x=qFix(D.a[ai].t);
-  if(riw==='warsh' && settings.riwaya!=='warsh'){ try{ for(const [re,rep] of QWFIX) x=x.replace(re,rep); }catch(e){} }
+  let x=qAya(ai, D.a[ai].t, riw);
+  if(riw==='warsh' && !warshNaskh() && settings.riwaya!=='warsh'){ try{ for(const [re,rep] of QWFIX) x=x.replace(re,rep); }catch(e){} }
   return x;
 }
 function hqAyaBox(D, riw, si, ai, hid){

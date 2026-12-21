@@ -1,5 +1,5 @@
 /* صلاتي — service worker v256 */
-const CACHE = 'azkari-v462';
+const CACHE = 'azkari-v463';
 /* في تطبيق أندرويد (Capacitor: https://localhost) ملفّاتُ التطبيق على الجهاز أصلًا، فلا نخزّن منها نسخةً ثانيةً
    ولا نمرّر طلباتِها بالعامل (طلبُ فريد «جدّ سريع»، 13 ديسمبر 2026): كان فتحُ القرآن يكتب نسخةَ المصحف
    (نحو 1.5 ميغابايت) في المخزن كلَّ مرّة. التلاواتُ المُنزَّلة (مخزنُ azkari-qdl) تبقى كما هي. */
@@ -10,8 +10,8 @@ const NATIVE = self.location.protocol === 'https:' && self.location.hostname ===
    يُنزَّلان بهدوءٍ بعد الإقلاع (prefetchQuran في index.html) فيبقى القرآنُ دون إنترنت. */
 const ASSETS = [
   './index.html',
-  './app.css?v=7a29e8f6',
-  './app.js?v=beed58db',
+  './app.css?v=aef57596',
+  './app.js?v=2f501fc5',
   './tools.js',
   './data.js',
   './adhan.min.js',
@@ -122,7 +122,7 @@ self.addEventListener('fetch', e => {
   if (NATIVE) return;
   const isNav  = e.request.mode === 'navigate' || /\.html(\?|$)/.test(url);
   const isData = /\/(data|adhan\.min)\.js/.test(url);
-  const isQuran = /\/(wird_hafs(_h1)?|wird_warsh(_h1)?|wird\/[a-z]+(-\d+)?|tafsir)\.js(\?|$)/.test(url);
+  const isQuran = /\/(wird_hafs(_h1)?|wird_warsh(_h1|_kf)?|wird\/[a-z]+(-\d+)?|tafsir)\.js(\?|$)/.test(url);
 
   if (isQuran) {
     e.respondWith(
