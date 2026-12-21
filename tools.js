@@ -622,7 +622,7 @@ function hqText(D, riw, ai){
   return x;
 }
 function hqAyaBox(D, riw, si, ai, hid){
-  return '<div class="hz-aya show '+(riw==='warsh'?'w':'h')+(hid?' hid':'')+'"><span class="n">'+escapeHtml(D.sur[si].n)+'</span>'+
+  return '<div class="hz-aya show '+(riw==='warsh'?'w':'h'+(kfOn('hafs')?' kf':''))+(hid?' hid':'')+'"><span class="n">'+escapeHtml(D.sur[si].n)+'</span>'+
     '<div class="wird-text"><span class="aya-t">'+hqText(D,riw,ai)+'</span><span class="wird-num circ">'+AR(ai-D.sur[si].i+1)+'</span></div></div>';
 }
 PAGES.hq = { title:'اختبر حفظك', render(body){

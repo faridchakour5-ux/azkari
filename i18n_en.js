@@ -239,7 +239,7 @@ add([[`الأحاديث القدسية الصحيحة`,`Authentic Hadith Qudsi`]
 [`القاهرة`,`Cairo`],
 [`تجوّل`,`Tajawal`],
 [`رقعة`,`Ruqʿa`],
-[`خطّ ورش`,`Warsh font`],[`مغربيّ`,`Maghrebi`],
+[`خطّ حفص`,`Hafs font`],[`مصحف المدينة`,`Madinah Mushaf`],[`مصحف المدينة — ورش`,`Madinah Mushaf — Warsh`],[`مصحف المدينة — حفص`,`Madinah Mushaf — Hafs`],[`رواية ورش — الخطّ المغربيّ`,`Warsh — Maghrebi script`],[`خطّ ورش`,`Warsh font`],[`مغربيّ`,`Maghrebi`],
 [`مغربي`,`Maghrebi`],
 [`حجم خطّ القرآن`,`Quran text size`],
 [`حجم كتابة الأذكار والفقه`,`Size of adhkar and fiqh text`],
