@@ -16,7 +16,6 @@
   @font-face{font-family:'fTajawal'; src:url('fonts/tajawal.woff2') format('woff2'); font-display:swap;}
   @font-face{font-family:'fRuqaa'; src:url('fonts/ruqaa.woff2') format('woff2'); font-display:swap;}
   /* حفص/نسخ (خط مجمع الملك فهد العثماني KFGQPC HAFS) بتشكيل أخضر: خط ملوّن (COLR) تُطبع فيه الحركات فقط بلون من لوحة الألوان */
-  @font-face{font-family:'NotoNaskhTashkeel'; src:url('fonts/naskh-tashkeel-e03ffc71.woff2') format('woff2'); font-display:swap;}
   /* الأرقام اللاتينيّة 0-9 في كلّ التطبيق بخطّ Reem Kufi (اختيار فريد 19 أكتوبر 2026؛ SIL OFL): تُعلَن بعد الخطوط الأصليّة فتغلب في نطاق الأرقام وحدَه ولا تمسّ حرفًا آخر */
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:400; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:600; font-display:swap; unicode-range:U+0030-0039;}
@@ -27,8 +26,6 @@
   @font-face{font-family:'fCairo'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:normal; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'fTajawal'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:normal; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'fRuqaa'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:normal; font-display:swap; unicode-range:U+0030-0039;}
-  @font-palette-values --hafsTashkeel{ font-family:'NotoNaskhTashkeel'; override-colors:0 #2E8B4E; }
-  @font-palette-values --hafsTashkeelDark{ font-family:'NotoNaskhTashkeel'; override-colors:0 #56C57F; }
 
   :root{
     --scale:1;
@@ -1141,7 +1138,6 @@
   body.qc-g4 .wird-text, body.qc-g4 .wird-basmala, body.qc-g4 .card.quran .txt{ color:var(--qc-g4); }
   body.qc-g5 .wird-text, body.qc-g5 .wird-basmala, body.qc-g5 .card.quran .txt{ color:var(--qc-g5); }
   body.qc-brown .wird-text, body.qc-brown .wird-basmala, body.qc-brown .card.quran .txt{ color:var(--qc-brown); }
-  /* حفص + نسخ نوتو: التشكيل أخضر دائمًا (من لوحة ألوان الخط)، ولون الحروف يتبع اختيار «لون خط القرآن» */
   /* سُمكُ خطّ المصحف: خطُّ حفص (الملك فهد) وخطُّ أميري رفيعان بجانب الخطّ
      المغربيّ، فيبدو نصُّ حفص باهتًا بجانب ورش. لا وزنَ ثقيلًا في الملفَّين
      (كلاهما Regular ولا محورَ أوزان فيهما)، فيُغلَّظ الحرفُ بحدٍّ رفيعٍ بلونه
@@ -1157,10 +1153,6 @@
   body:not(.riw-warsh) .qp-qtext{
     -webkit-text-stroke:var(--qink) currentColor;}
 
-  body.qtashkeel .wird-text, body.qtashkeel .wird-basmala, body.qtashkeel .card.quran .txt{
-    font-family:'NotoNaskhTashkeel','AmiriQuran',serif; font-palette:--hafsTashkeel;}
-  html[data-bg="dark"] body.qtashkeel .wird-text, html[data-bg="dark"] body.qtashkeel .wird-basmala, html[data-bg="dark"] body.qtashkeel .card.quran .txt{
-    font-palette:--hafsTashkeelDark;}
   /* منتقي ألوان خطّ القرآن */
   .qcolor-swatches{display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-end; max-width:176px;}
   .qcolor-swatches button{border:0; background:transparent; padding:0; cursor:pointer; line-height:0;}
@@ -1315,7 +1307,6 @@
   .tafsir-body .t-sim .sv{padding:9px 0; border-top:1px solid var(--sep);}
   .tafsir-body .t-sim .sv b{display:block; font-size:12.5px; color:var(--c-repeat); margin-bottom:3px;}
   .tafsir-body .t-sim .sv .tx{font-size:18px; line-height:2.1;}
-  body.qtashkeel .tafsir-body .t-sim .sv .tx{font-family:'NotoNaskhTashkeel','AmiriQuran',serif; font-palette:--hafsTashkeel;}
   body.riw-warsh .tafsir-body .t-sim .sv .tx{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif;}
   .tafsir-body .t-sim .sv .df{color:var(--c-repeat); font-weight:800;}
 
@@ -1382,8 +1373,6 @@
   .tafsir-body .t-aya{font-family:'AmiriQuran',serif; font-size:19px; line-height:2.1; color:var(--accent);
     padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--sep); text-align:center;}
   body.riw-warsh .tafsir-body .t-aya{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif; font-size:21px;}
-  body.qtashkeel .tafsir-body .t-aya{font-family:'NotoNaskhTashkeel','AmiriQuran',serif; font-palette:--hafsTashkeel;}
-  html[data-bg="dark"] body.qtashkeel .tafsir-body .t-aya{font-palette:--hafsTashkeelDark;}
   .tafsir-body .t-txt{font-size:16px; line-height:2.05; color:var(--text); text-align:justify; white-space:pre-wrap;}
   .tafsir-body .t-intro{background:var(--fill-2); border-radius:14px; padding:12px 14px; margin-bottom:14px;
     font-size:14.5px; line-height:1.95; color:var(--text-2); white-space:pre-wrap; text-align:justify;}
@@ -1617,8 +1606,6 @@
   .search-result .sr-txt{font-family:'AmiriQuran',serif; font-size:19px; line-height:2;}
   /* نتائج البحث تتبع نفس خط المصحف الحالي */
   body.riw-warsh .search-result .sr-txt{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif; font-size:21px; line-height:2.3;}
-  body.qtashkeel .search-result .sr-txt{font-family:'NotoNaskhTashkeel','AmiriQuran',serif; font-palette:--hafsTashkeel;}
-  html[data-bg="dark"] body.qtashkeel .search-result .sr-txt{font-palette:--hafsTashkeelDark;}
   .search-result .sr-txt mark{background:var(--c-repeat-bg); color:var(--c-repeat); border-radius:4px; padding:0 2px;}
   .sura-list button{display:block; width:100%; text-align:right; border:0; background:transparent; color:var(--text);
     font:inherit; font-size:16px; font-weight:600; padding:13px 20px; border-bottom:1px solid var(--sep);}
@@ -1779,46 +1766,6 @@
     --c-repeat:#A8741A; --c-repeat-bg:rgba(168,116,26,.12); --qnum:#A8741A; }
   :root[data-bg="dark"]{ --c-repeat:#E3B25A; --c-repeat-bg:rgba(227,178,90,.14); --qnum:#E3B25A; }
   body.qc-blue, body.qc-blue2, body.qc-navy, body.qc-g1, body.qc-g2, body.qc-g3, body.qc-g4, body.qc-g5, body.qc-brown{ --qnum:var(--c-repeat); }
-  @font-palette-values --ht-n{ font-family:'NotoNaskhTashkeel'; override-colors:0 #3A352E; }
-  @font-palette-values --ht-blue{ font-family:'NotoNaskhTashkeel'; override-colors:0 #2166D6; }
-  @font-palette-values --ht-blue2{ font-family:'NotoNaskhTashkeel'; override-colors:0 #16509E; }
-  @font-palette-values --ht-navy{ font-family:'NotoNaskhTashkeel'; override-colors:0 #0B2C66; }
-  @font-palette-values --ht-g1{ font-family:'NotoNaskhTashkeel'; override-colors:0 #1E8566; }
-  @font-palette-values --ht-g2{ font-family:'NotoNaskhTashkeel'; override-colors:0 #0F6B52; }
-  @font-palette-values --ht-g3{ font-family:'NotoNaskhTashkeel'; override-colors:0 #0A5441; }
-  @font-palette-values --ht-g4{ font-family:'NotoNaskhTashkeel'; override-colors:0 #063D30; }
-  @font-palette-values --ht-g5{ font-family:'NotoNaskhTashkeel'; override-colors:0 #042A21; }
-  @font-palette-values --ht-brown{ font-family:'NotoNaskhTashkeel'; override-colors:0 #4A2B15; }
-  @font-palette-values --htd-n{ font-family:'NotoNaskhTashkeel'; override-colors:0 #E6E1D6; }
-  @font-palette-values --htd-blue{ font-family:'NotoNaskhTashkeel'; override-colors:0 #78B0FF; }
-  @font-palette-values --htd-blue2{ font-family:'NotoNaskhTashkeel'; override-colors:0 #5E97F2; }
-  @font-palette-values --htd-navy{ font-family:'NotoNaskhTashkeel'; override-colors:0 #8DB6FF; }
-  @font-palette-values --htd-g1{ font-family:'NotoNaskhTashkeel'; override-colors:0 #8AE8C6; }
-  @font-palette-values --htd-g2{ font-family:'NotoNaskhTashkeel'; override-colors:0 #6FDDB4; }
-  @font-palette-values --htd-g3{ font-family:'NotoNaskhTashkeel'; override-colors:0 #4CC79B; }
-  @font-palette-values --htd-g4{ font-family:'NotoNaskhTashkeel'; override-colors:0 #52CFA2; }
-  @font-palette-values --htd-g5{ font-family:'NotoNaskhTashkeel'; override-colors:0 #35B087; }
-  @font-palette-values --htd-brown{ font-family:'NotoNaskhTashkeel'; override-colors:0 #D3A06F; }
-  body.qtashkeel:not([class*="qc-"]) .wird-text, body.qtashkeel:not([class*="qc-"]) .wird-basmala, body.qtashkeel:not([class*="qc-"]) .card.quran .txt, body.qtashkeel:not([class*="qc-"]) .tafsir-body .t-aya, body.qtashkeel:not([class*="qc-"]) .search-result .sr-txt{ font-palette:--ht-n; }
-  body.qtashkeel.qc-blue .wird-text, body.qtashkeel.qc-blue .wird-basmala, body.qtashkeel.qc-blue .card.quran .txt, body.qtashkeel.qc-blue .tafsir-body .t-aya, body.qtashkeel.qc-blue .search-result .sr-txt{ font-palette:--ht-blue; }
-  body.qtashkeel.qc-blue2 .wird-text, body.qtashkeel.qc-blue2 .wird-basmala, body.qtashkeel.qc-blue2 .card.quran .txt, body.qtashkeel.qc-blue2 .tafsir-body .t-aya, body.qtashkeel.qc-blue2 .search-result .sr-txt{ font-palette:--ht-blue2; }
-  body.qtashkeel.qc-navy .wird-text, body.qtashkeel.qc-navy .wird-basmala, body.qtashkeel.qc-navy .card.quran .txt, body.qtashkeel.qc-navy .tafsir-body .t-aya, body.qtashkeel.qc-navy .search-result .sr-txt{ font-palette:--ht-navy; }
-  body.qtashkeel.qc-g1 .wird-text, body.qtashkeel.qc-g1 .wird-basmala, body.qtashkeel.qc-g1 .card.quran .txt, body.qtashkeel.qc-g1 .tafsir-body .t-aya, body.qtashkeel.qc-g1 .search-result .sr-txt{ font-palette:--ht-g1; }
-  body.qtashkeel.qc-g2 .wird-text, body.qtashkeel.qc-g2 .wird-basmala, body.qtashkeel.qc-g2 .card.quran .txt, body.qtashkeel.qc-g2 .tafsir-body .t-aya, body.qtashkeel.qc-g2 .search-result .sr-txt{ font-palette:--ht-g2; }
-  body.qtashkeel.qc-g3 .wird-text, body.qtashkeel.qc-g3 .wird-basmala, body.qtashkeel.qc-g3 .card.quran .txt, body.qtashkeel.qc-g3 .tafsir-body .t-aya, body.qtashkeel.qc-g3 .search-result .sr-txt{ font-palette:--ht-g3; }
-  body.qtashkeel.qc-g4 .wird-text, body.qtashkeel.qc-g4 .wird-basmala, body.qtashkeel.qc-g4 .card.quran .txt, body.qtashkeel.qc-g4 .tafsir-body .t-aya, body.qtashkeel.qc-g4 .search-result .sr-txt{ font-palette:--ht-g4; }
-  body.qtashkeel.qc-g5 .wird-text, body.qtashkeel.qc-g5 .wird-basmala, body.qtashkeel.qc-g5 .card.quran .txt, body.qtashkeel.qc-g5 .tafsir-body .t-aya, body.qtashkeel.qc-g5 .search-result .sr-txt{ font-palette:--ht-g5; }
-  body.qtashkeel.qc-brown .wird-text, body.qtashkeel.qc-brown .wird-basmala, body.qtashkeel.qc-brown .card.quran .txt, body.qtashkeel.qc-brown .tafsir-body .t-aya, body.qtashkeel.qc-brown .search-result .sr-txt{ font-palette:--ht-brown; }
-  html[data-bg="dark"] body.qtashkeel:not([class*="qc-"]) .wird-text, html[data-bg="dark"] body.qtashkeel:not([class*="qc-"]) .wird-basmala, html[data-bg="dark"] body.qtashkeel:not([class*="qc-"]) .card.quran .txt, html[data-bg="dark"] body.qtashkeel:not([class*="qc-"]) .tafsir-body .t-aya, html[data-bg="dark"] body.qtashkeel:not([class*="qc-"]) .search-result .sr-txt{ font-palette:--htd-n; }
-  html[data-bg="dark"] body.qtashkeel.qc-blue .wird-text, html[data-bg="dark"] body.qtashkeel.qc-blue .wird-basmala, html[data-bg="dark"] body.qtashkeel.qc-blue .card.quran .txt, html[data-bg="dark"] body.qtashkeel.qc-blue .tafsir-body .t-aya, html[data-bg="dark"] body.qtashkeel.qc-blue .search-result .sr-txt{ font-palette:--htd-blue; }
-  html[data-bg="dark"] body.qtashkeel.qc-blue2 .wird-text, html[data-bg="dark"] body.qtashkeel.qc-blue2 .wird-basmala, html[data-bg="dark"] body.qtashkeel.qc-blue2 .card.quran .txt, html[data-bg="dark"] body.qtashkeel.qc-blue2 .tafsir-body .t-aya, html[data-bg="dark"] body.qtashkeel.qc-blue2 .search-result .sr-txt{ font-palette:--htd-blue2; }
-  html[data-bg="dark"] body.qtashkeel.qc-navy .wird-text, html[data-bg="dark"] body.qtashkeel.qc-navy .wird-basmala, html[data-bg="dark"] body.qtashkeel.qc-navy .card.quran .txt, html[data-bg="dark"] body.qtashkeel.qc-navy .tafsir-body .t-aya, html[data-bg="dark"] body.qtashkeel.qc-navy .search-result .sr-txt{ font-palette:--htd-navy; }
-  html[data-bg="dark"] body.qtashkeel.qc-g1 .wird-text, html[data-bg="dark"] body.qtashkeel.qc-g1 .wird-basmala, html[data-bg="dark"] body.qtashkeel.qc-g1 .card.quran .txt, html[data-bg="dark"] body.qtashkeel.qc-g1 .tafsir-body .t-aya, html[data-bg="dark"] body.qtashkeel.qc-g1 .search-result .sr-txt{ font-palette:--htd-g1; }
-  html[data-bg="dark"] body.qtashkeel.qc-g2 .wird-text, html[data-bg="dark"] body.qtashkeel.qc-g2 .wird-basmala, html[data-bg="dark"] body.qtashkeel.qc-g2 .card.quran .txt, html[data-bg="dark"] body.qtashkeel.qc-g2 .tafsir-body .t-aya, html[data-bg="dark"] body.qtashkeel.qc-g2 .search-result .sr-txt{ font-palette:--htd-g2; }
-  html[data-bg="dark"] body.qtashkeel.qc-g3 .wird-text, html[data-bg="dark"] body.qtashkeel.qc-g3 .wird-basmala, html[data-bg="dark"] body.qtashkeel.qc-g3 .card.quran .txt, html[data-bg="dark"] body.qtashkeel.qc-g3 .tafsir-body .t-aya, html[data-bg="dark"] body.qtashkeel.qc-g3 .search-result .sr-txt{ font-palette:--htd-g3; }
-  html[data-bg="dark"] body.qtashkeel.qc-g4 .wird-text, html[data-bg="dark"] body.qtashkeel.qc-g4 .wird-basmala, html[data-bg="dark"] body.qtashkeel.qc-g4 .card.quran .txt, html[data-bg="dark"] body.qtashkeel.qc-g4 .tafsir-body .t-aya, html[data-bg="dark"] body.qtashkeel.qc-g4 .search-result .sr-txt{ font-palette:--htd-g4; }
-  html[data-bg="dark"] body.qtashkeel.qc-g5 .wird-text, html[data-bg="dark"] body.qtashkeel.qc-g5 .wird-basmala, html[data-bg="dark"] body.qtashkeel.qc-g5 .card.quran .txt, html[data-bg="dark"] body.qtashkeel.qc-g5 .tafsir-body .t-aya, html[data-bg="dark"] body.qtashkeel.qc-g5 .search-result .sr-txt{ font-palette:--htd-g5; }
-  html[data-bg="dark"] body.qtashkeel.qc-brown .wird-text, html[data-bg="dark"] body.qtashkeel.qc-brown .wird-basmala, html[data-bg="dark"] body.qtashkeel.qc-brown .card.quran .txt, html[data-bg="dark"] body.qtashkeel.qc-brown .tafsir-body .t-aya, html[data-bg="dark"] body.qtashkeel.qc-brown .search-result .sr-txt{ font-palette:--htd-brown; }
   /* أرقامُ الأذكار والفقه بالذهبيّ نفسِه الذي في أرقام الآيات */
   .badge .rem, .fq-fn .k{ background:var(--c-repeat); color:#fff; }
   .card.done .rem{ background:var(--text-3); }
@@ -1898,42 +1845,21 @@
   .hz-aya.show{display:block;}
   .hz-aya .wird-text{text-align:center; margin:0;}
   .hz-aya.w .wird-text{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif; font-size:calc(25px * var(--scale) * var(--qscale,1)); line-height:2.7; -webkit-text-stroke:0;}
-  .hz-aya.h .wird-text{font-family:'AmiriQuran',serif; font-size:calc(23px * var(--scale) * var(--qscale,1)); line-height:2.935; -webkit-text-stroke:var(--qink) currentColor;}
-  .hz-aya.h .wird-text{font-family:'NotoNaskhTashkeel','AmiriQuran',serif; font-palette:--hafsTashkeel;}
-  html[data-bg="dark"] .hz-aya.h .wird-text{font-palette:--hafsTashkeelDark;}
-  body.qc-g4 .hz-aya.h .wird-text{font-palette:--ht-g4;} body.qc-navy .hz-aya.h .wird-text{font-palette:--ht-navy;}
-  body.qc-g5 .hz-aya.h .wird-text{font-palette:--ht-g5;}
-  body.qc-brown .hz-aya.h .wird-text{font-palette:--ht-brown;}
-  html[data-bg="dark"] body.qc-g4 .hz-aya.h .wird-text{font-palette:--htd-g4;} html[data-bg="dark"] body.qc-navy .hz-aya.h .wird-text{font-palette:--htd-navy;}
-  html[data-bg="dark"] body.qc-g5 .hz-aya.h .wird-text{font-palette:--htd-g5;}
-  html[data-bg="dark"] body.qc-brown .hz-aya.h .wird-text{font-palette:--htd-brown;}
-  /* تلوينُ التجويد (حفص) في بطاقة التحفيظ وحدَها — صفحةُ القرآن لا تُلوَّن (أمرُ فريد). خطُّ حفص ملوَّنٌ (COLR) فيُلوَّن بلوحة خطٍّ لكلّ حكم */
-  @font-palette-values --tj-qalqalah{ font-family:'NotoNaskhTashkeel'; override-colors:0 #DD0008; } @font-palette-values --tjd-qalqalah{ font-family:'NotoNaskhTashkeel'; override-colors:0 #FF6064; }
-  .hz-aya .tj-qalqalah{color:#DD0008; font-palette:--tj-qalqalah;} html[data-bg="dark"] .hz-aya .tj-qalqalah{color:#FF6064; font-palette:--tjd-qalqalah;}
-  @font-palette-values --tj-iqlab{ font-family:'NotoNaskhTashkeel'; override-colors:0 #1E9BD8; } @font-palette-values --tjd-iqlab{ font-family:'NotoNaskhTashkeel'; override-colors:0 #62D3FF; }
-  .hz-aya .tj-iqlab{color:#1E9BD8; font-palette:--tj-iqlab;} html[data-bg="dark"] .hz-aya .tj-iqlab{color:#62D3FF; font-palette:--tjd-iqlab;}
-  @font-palette-values --tj-idgham_gh{ font-family:'NotoNaskhTashkeel'; override-colors:0 #169777; } @font-palette-values --tjd-idgham_gh{ font-family:'NotoNaskhTashkeel'; override-colors:0 #43D3AA; }
-  .hz-aya .tj-idgham_gh{color:#169777; font-palette:--tj-idgham_gh;} html[data-bg="dark"] .hz-aya .tj-idgham_gh{color:#43D3AA; font-palette:--tjd-idgham_gh;}
-  @font-palette-values --tj-idgham_no{ font-family:'NotoNaskhTashkeel'; override-colors:0 #169200; } @font-palette-values --tjd-idgham_no{ font-family:'NotoNaskhTashkeel'; override-colors:0 #56D839; }
-  .hz-aya .tj-idgham_no{color:#169200; font-palette:--tj-idgham_no;} html[data-bg="dark"] .hz-aya .tj-idgham_no{color:#56D839; font-palette:--tjd-idgham_no;}
-  @font-palette-values --tj-idgham_sh{ font-family:'NotoNaskhTashkeel'; override-colors:0 #58B800; } @font-palette-values --tjd-idgham_sh{ font-family:'NotoNaskhTashkeel'; override-colors:0 #86E536; }
-  .hz-aya .tj-idgham_sh{color:#58B800; font-palette:--tj-idgham_sh;} html[data-bg="dark"] .hz-aya .tj-idgham_sh{color:#86E536; font-palette:--tjd-idgham_sh;}
-  @font-palette-values --tj-idgham_mt{ font-family:'NotoNaskhTashkeel'; override-colors:0 #8A8A8A; } @font-palette-values --tjd-idgham_mt{ font-family:'NotoNaskhTashkeel'; override-colors:0 #A5A5A5; }
-  .hz-aya .tj-idgham_mt{color:#8A8A8A; font-palette:--tj-idgham_mt;} html[data-bg="dark"] .hz-aya .tj-idgham_mt{color:#A5A5A5; font-palette:--tjd-idgham_mt;}
-  @font-palette-values --tj-ikhfa_sh{ font-family:'NotoNaskhTashkeel'; override-colors:0 #D500B7; } @font-palette-values --tjd-ikhfa_sh{ font-family:'NotoNaskhTashkeel'; override-colors:0 #FF78E8; }
-  .hz-aya .tj-ikhfa_sh{color:#D500B7; font-palette:--tj-ikhfa_sh;} html[data-bg="dark"] .hz-aya .tj-ikhfa_sh{color:#FF78E8; font-palette:--tjd-ikhfa_sh;}
-  @font-palette-values --tj-ikhfa{ font-family:'NotoNaskhTashkeel'; override-colors:0 #9400A8; } @font-palette-values --tjd-ikhfa{ font-family:'NotoNaskhTashkeel'; override-colors:0 #D77BEA; }
-  .hz-aya .tj-ikhfa{color:#9400A8; font-palette:--tj-ikhfa;} html[data-bg="dark"] .hz-aya .tj-ikhfa{color:#D77BEA; font-palette:--tjd-ikhfa;}
-  @font-palette-values --tj-ghunnah{ font-family:'NotoNaskhTashkeel'; override-colors:0 #FF7E1E; } @font-palette-values --tjd-ghunnah{ font-family:'NotoNaskhTashkeel'; override-colors:0 #FFA05A; }
-  .hz-aya .tj-ghunnah{color:#FF7E1E; font-palette:--tj-ghunnah;} html[data-bg="dark"] .hz-aya .tj-ghunnah{color:#FFA05A; font-palette:--tjd-ghunnah;}
-  @font-palette-values --tj-madd_lazim{ font-family:'NotoNaskhTashkeel'; override-colors:0 #000EBC; } @font-palette-values --tjd-madd_lazim{ font-family:'NotoNaskhTashkeel'; override-colors:0 #6672FF; }
-  .hz-aya .tj-madd_lazim{color:#000EBC; font-palette:--tj-madd_lazim;} html[data-bg="dark"] .hz-aya .tj-madd_lazim{color:#6672FF; font-palette:--tjd-madd_lazim;}
-  @font-palette-values --tj-madd_wajib{ font-family:'NotoNaskhTashkeel'; override-colors:0 #2144C1; } @font-palette-values --tjd-madd_wajib{ font-family:'NotoNaskhTashkeel'; override-colors:0 #7092FF; }
-  .hz-aya .tj-madd_wajib{color:#2144C1; font-palette:--tj-madd_wajib;} html[data-bg="dark"] .hz-aya .tj-madd_wajib{color:#7092FF; font-palette:--tjd-madd_wajib;}
-  @font-palette-values --tj-madd_jaiz{ font-family:'NotoNaskhTashkeel'; override-colors:0 #4050FF; } @font-palette-values --tjd-madd_jaiz{ font-family:'NotoNaskhTashkeel'; override-colors:0 #8E98FF; }
-  .hz-aya .tj-madd_jaiz{color:#4050FF; font-palette:--tj-madd_jaiz;} html[data-bg="dark"] .hz-aya .tj-madd_jaiz{color:#8E98FF; font-palette:--tjd-madd_jaiz;}
-  @font-palette-values --tj-madd_tabii{ font-family:'NotoNaskhTashkeel'; override-colors:0 #537FFF; } @font-palette-values --tjd-madd_tabii{ font-family:'NotoNaskhTashkeel'; override-colors:0 #86A6FF; }
-  .hz-aya .tj-madd_tabii{color:#537FFF; font-palette:--tj-madd_tabii;} html[data-bg="dark"] .hz-aya .tj-madd_tabii{color:#86A6FF; font-palette:--tjd-madd_tabii;}
+  .hz-aya.h .wird-text{font-family:'KFGQPCHafs','AmiriQuran',serif; font-size:calc(23px * var(--scale) * var(--qscale,1)); line-height:2.935; -webkit-text-stroke:var(--qink) currentColor;}
+  /* تلوينُ التجويد (حفص) في بطاقة التحفيظ وحدَها — صفحةُ القرآن لا تُلوَّن (أمرُ فريد). باللون وحدَه (color) على خطّ المجمع */
+  .hz-aya .tj-qalqalah{color:#DD0008;} html[data-bg="dark"] .hz-aya .tj-qalqalah{color:#FF6064;}
+  .hz-aya .tj-iqlab{color:#1E9BD8;} html[data-bg="dark"] .hz-aya .tj-iqlab{color:#62D3FF;}
+  .hz-aya .tj-idgham_gh{color:#169777;} html[data-bg="dark"] .hz-aya .tj-idgham_gh{color:#43D3AA;}
+  .hz-aya .tj-idgham_no{color:#169200;} html[data-bg="dark"] .hz-aya .tj-idgham_no{color:#56D839;}
+  .hz-aya .tj-idgham_sh{color:#58B800;} html[data-bg="dark"] .hz-aya .tj-idgham_sh{color:#86E536;}
+  .hz-aya .tj-idgham_mt{color:#8A8A8A;} html[data-bg="dark"] .hz-aya .tj-idgham_mt{color:#A5A5A5;}
+  .hz-aya .tj-ikhfa_sh{color:#D500B7;} html[data-bg="dark"] .hz-aya .tj-ikhfa_sh{color:#FF78E8;}
+  .hz-aya .tj-ikhfa{color:#9400A8;} html[data-bg="dark"] .hz-aya .tj-ikhfa{color:#D77BEA;}
+  .hz-aya .tj-ghunnah{color:#FF7E1E;} html[data-bg="dark"] .hz-aya .tj-ghunnah{color:#FFA05A;}
+  .hz-aya .tj-madd_lazim{color:#000EBC;} html[data-bg="dark"] .hz-aya .tj-madd_lazim{color:#6672FF;}
+  .hz-aya .tj-madd_wajib{color:#2144C1;} html[data-bg="dark"] .hz-aya .tj-madd_wajib{color:#7092FF;}
+  .hz-aya .tj-madd_jaiz{color:#4050FF;} html[data-bg="dark"] .hz-aya .tj-madd_jaiz{color:#8E98FF;}
+  .hz-aya .tj-madd_tabii{color:#537FFF;} html[data-bg="dark"] .hz-aya .tj-madd_tabii{color:#86A6FF;}
   .hz-tjl{display:flex; flex-wrap:wrap; gap:4px 10px; justify-content:center; margin-top:4px; font-family:'PlexAr',sans-serif; font-size:11.5px; color:var(--text-2); line-height:1.6;}
   .hz-tjl i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-inline-end:4px; vertical-align:0;}
   .hz-aya .n{font-family:'PlexAr',sans-serif; font-size:12.5px; color:var(--text-3); display:block; line-height:1.6;}
@@ -2874,7 +2800,6 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
   body.wf-naskh{--warsh-ff:'KFGQPCWarsh','KFGQPCWarsh21';}
   body:not(.riw-hafs).riw-warsh :is(.wird-text,.wird-basmala,.card.quran .txt,.tafsir-body .t-aya,.search-result .sr-txt,.qp-qtext,.q-preview),
   body:not(.zz) .hz-aya.w .wird-text{-webkit-text-stroke:var(--qink) currentColor;}
-  body.riw-warsh #hfont-row{display:none;}
-  /* مصحفُ المدينة برواية حفص (خطُّ المجمع 3.0 ونصُّه wird_hafs_kf.js) */
-  body.mm-hafs :is(.wird-text,.wird-basmala,.card.quran .txt,.tafsir-body .t-aya,.tafsir-body .t-sim .sv .tx,.search-result .sr-txt,.qp-qtext,.q-preview,.adh-since .as-aya){font-family:'KFGQPCHafs','AmiriQuran',serif;}
-  .hz-aya.h.kf .wird-text{font-family:'KFGQPCHafs','AmiriQuran',serif;}
+  /* مصحفُ المدينة برواية حفص (خطُّ المجمع 3.0 ونصُّه wird_hafs.js)، وهو وحدَه */
+  body:not(.riw-warsh) :is(.wird-text,.wird-basmala,.card.quran .txt,.tafsir-body .t-aya,.tafsir-body .t-sim .sv .tx,.search-result .sr-txt,.qp-qtext,.q-preview,.adh-since .as-aya){font-family:'KFGQPCHafs','AmiriQuran',serif;}
+  .qz-aya.ms, .fq-aya-v.ms{font-family:'KFGQPCHafs','AmiriQuran',serif;}

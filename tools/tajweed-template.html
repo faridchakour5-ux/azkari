@@ -12,6 +12,7 @@
 @font-face{font-family:'PlexAr'; src:url('fonts/ui-600.woff2') format('woff2'); font-weight:600; font-display:swap;}
 @font-face{font-family:'PlexAr'; src:url('fonts/ui-700.woff2') format('woff2'); font-weight:700; font-display:swap;}
 @font-face{font-family:'AmiriQuran'; src:url('fonts/amiri-quran.woff2') format('woff2'); font-display:swap;}
+@font-face{font-family:'KFGQPCHafs'; src:url('fonts/kfgqpc-hafs-8d27bdd0.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
 :root{
   --bg:#EFE6D4; --card:#F6EDDB; --text:#3A352E; --text-2:rgba(58,53,46,.62); --text-3:rgba(58,53,46,.34);
   --sep:rgba(58,53,46,.16); --line:rgba(58,53,46,.09); --fill:rgba(120,105,80,.12);
@@ -58,7 +59,7 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .door.open .chev{transform:rotate(90deg);}
 .door .body{display:none; padding:0 14px 16px; border-top:1px solid var(--line);} .door.open .body{display:block;}
 .sec{margin:14px 0 4px; font-size:13.5px; font-weight:800; color:var(--gold); letter-spacing:.2px;}
-.q{font-family:'AmiriQuran','Amiri',serif; font-size:clamp(25px,6.8vw,29px); line-height:2.4; color:var(--qtext); text-align:center; direction:rtl; margin:0; word-spacing:2px; -webkit-text-stroke:.014em currentColor;}
+.q{font-family:'KFGQPCHafs','AmiriQuran',serif; font-size:clamp(25px,6.8vw,29px); line-height:2.4; color:var(--qtext); text-align:center; direction:rtl; margin:0; word-spacing:2px; -webkit-text-stroke:.014em currentColor;}
 .ref{display:block; text-align:center; font-size:12.5px; color:var(--text-3); font-weight:600; direction:rtl;}
 .ex{padding:6px 12px 10px; border-radius:16px; background:var(--fill); border:1px solid var(--line);}
 .h{margin:8px 0; padding:10px 12px; border-radius:16px; background:var(--fill); border:1px solid var(--line); border-inline-start:4px solid var(--accent);}
@@ -113,6 +114,7 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:600; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'AmiriQuran'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:normal; font-display:swap; unicode-range:U+0030-0039;}
+.card .exr p.q:not(.w){font-size:clamp(25px,6.8vw,29px); color:var(--qtext); margin:0;}
 .q.w{font-family:'KFGQPCWarsh21','AmiriQuran',serif; font-size:clamp(23px,6.2vw,27px); line-height:2.7; -webkit-text-stroke:0;}
 .q.w.kf{font-family:'KFGQPCWarsh','AmiriQuran',serif; font-size:clamp(25px,6.8vw,29px); line-height:2.4; -webkit-text-stroke:.014em currentColor;}
 </style>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-مصحفُ المدينة (مجمع الملك فهد، الإصدار 3.0) بنصّه كما نشره المجمعُ في موقعه ← wird_warsh_kf.js أو wird_hafs_kf.js
+مصحفُ المدينة (مجمع الملك فهد، الإصدار 3.0) بنصّه كما نشره المجمعُ في موقعه ← wird_warsh_kf.js، وحفص ← wird_hafs.js نفسُه
 
     python3 tools/build-mushaf-kf.py <warsh-3.0.zip أو hafs-3.0.zip>   # من https://qurancomplex.gov.sa/files/fonts/
 
@@ -78,6 +78,10 @@ for t in app['z']:
             if not v:
                 assert all(c in new for c in u), ('كلمةٌ بلا مقابل', u); continue
         if v != u: x[u] = v
+if RIW == 'hafs':                                       # حفص: النصُّ يُكتب في wird_hafs.js نفسِه (خطُّ المجمع يرسمه وحدَه)
+    p = 'wird_hafs.js'; it = iter(out); s = open(p, encoding='utf8').read()
+    s, n = re.subn(r'\{"t":"[^"]*"', lambda m: '{"t":"' + next(it) + '"', s); assert n == N
+    open(p, 'w', encoding='utf8').write(s); print('✓ wird_hafs.js', n, 'آية · كلماتُ أذكارٍ بترميزٍ آخر:', x); sys.exit()
 js = 'window.WIRD_' + RIW.upper() + '_KF=' + json.dumps({'v': '3.0', 'b': bas, 'bx': bx, 'a': out, 'x': x}, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open('wird_' + RIW + '_kf.js', 'w', encoding='utf8').write(js)
 print('✓', len(out), 'آية ·', len(x), 'كلمةً في الأذكار ·', len(js.encode()) // 1024, 'KB'); 

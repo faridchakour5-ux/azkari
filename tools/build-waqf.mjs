@@ -79,7 +79,7 @@ const T = {
       ql: { name: 'الوقف أولى', badge: 'يجوز الوصل والوقف أولى', cls: 'pref', mean: 'يجوز الوصل عندها، لكنّ الوقف أولى منه.' },
       mu: { name: 'المعانقة', badge: 'يُوقَف عند إحداهما لا كلتيهما', cls: 'ok', mean: 'علامتان متقابلتان في الجملة نفسها (وتسمّى أيضًا المراقبة): إن وقفتَ عند إحداهما فصِلْ عند الأخرى؛ ولك أن تصل فيهما جميعًا، ولا تقف عليهما معًا.' },
       sk: { name: 'السكتة', badge: 'سكتٌ لا وقف', cls: 'sakt', mean: 'قطعُ الصوت زمنًا يسيرًا دون تنفّس، ثم استئنافُ القراءة مباشرة. تُرى في المواضع الأربعة المشهورة لحفص.',
-        note: 'وتُرى (س) كذلك في «مَالِيَهْ ۜ هَلَكَ» (الحاقة 28–29)، وهو موضعٌ اختلف المقرئون في وجه القراءة فيه. ووُضعت (س) صغيرةً فوق الصاد داخل كلماتٍ (البقرة 245، الأعراف 69، الطور 37)، وهذه ليست سكتة. وفي ذلك كلّه اسأل معلّمَ القراءة.' },
+        note: 'وتُرى (س) كذلك في «مَالِيَهْ ۜ هَلَكَ» (الحاقة 28–29)، وهو موضعٌ اختلف المقرئون في وجه القراءة فيه. ووُضعت (س) صغيرةً فوق الصاد في كلمتين (البقرة 245، الأعراف 69) وتحتها في كلمةٍ (الطور 37)، وهذه ليست سكتة. وفي ذلك كلّه اسأل معلّمَ القراءة.' },
     },
     warshLead: 'لمصحف ورش المغربي نظامٌ آخر في الوقف. يعتمد المغاربةُ «وقفَ الهبطي»، نسبةً إلى الإمام محمد بن أبي جمعة الهبطي (ت 930هـ)، وقد طُبعت به مصاحفُ ورش وقالون.',
     oneSignT: 'علامةٌ واحدة', oneSign: ['في نصّ ورش داخل التطبيق علامةُ وقفٍ واحدةٌ هي', `(${countWarsh} موضعًا)، تُوضَع عند مواضع الوقف التي يعتمدها المغاربة (وقف الهبطي). فهي لا تفرّق بين لازمٍ وجائز، ولا بين تامٍّ وكافٍ وحسن، وليس معها علامةُ منعٍ. وهذا ما ذكره أهلُ الاختصاص عن المصاحف المغربية، وقد تختلف الطبعاتُ في بعض المواضع.`],
@@ -142,7 +142,7 @@ const T = {
       ql: { name: 'Arrêt préférable', badge: 'Liaison permise, arrêt préférable', cls: 'pref', mean: 'On peut enchaîner ici, mais s’arrêter est préférable.' },
       mu: { name: 'Mu‘ânaqa (signes jumelés)', badge: 'S’arrêter à l’un des deux, pas aux deux', cls: 'ok', mean: 'Deux signes qui se répondent dans la même phrase (aussi appelés murâqaba) : si l’on s’arrête à l’un, on enchaîne à l’autre ; on peut aussi enchaîner aux deux, mais pas s’arrêter aux deux.' },
       sk: { name: 'Saktah (silence bref)', badge: 'Silence, pas un arrêt', cls: 'sakt', mean: 'Interruption très brève de la voix, sans reprendre son souffle, puis reprise immédiate. On la voit aux quatre endroits connus de Hafs.',
-        note: 'Le signe (س) apparaît aussi sur « mâliyah ۜ halak » (Al-Hâqqa 28–29) dans le mushaf de Médine, endroit où les maîtres de récitation diffèrent sur la façon de lire. Un petit (س) est aussi posé sur le ṣâd à l’intérieur de mots (Al-Baqara 245, Al-A‘râf 69, Aṭ-Ṭûr 37) : ce n’est pas une saktah. Pour tout cela, demandez à votre maître.' },
+        note: 'Le signe (س) apparaît aussi sur « mâliyah ۜ halak » (Al-Hâqqa 28–29) dans le mushaf de Médine, endroit où les maîtres de récitation diffèrent sur la façon de lire. Un petit (س) est aussi posé au-dessus du ṣâd dans deux mots (Al-Baqara 245, Al-A‘râf 69) et au-dessous dans un mot (Aṭ-Ṭûr 37) : ce n’est pas une saktah. Pour tout cela, demandez à votre maître.' },
     },
     warshLead: 'Le mushaf marocain de Warsh a un autre système d’arrêts. Les Marocains suivent le « waqf d’al-Habṭî », du nom de l’imam Muḥammad ibn Abî Jum‘a al-Habṭî (m. 930 H) ; des mushafs de Warsh et de Qâlûn ont été imprimés avec ce système.',
     oneSignT: 'Un seul signe', oneSign: ['Dans le texte Warsh de l’application, il n’y a qu’un seul signe d’arrêt :', `(${countWarsh} endroits), placé aux arrêts que suivent les Marocains (waqf d’al-Habṭî). Il ne distingue ni obligatoire/permis, ni complet/suffisant/bon, et aucun signe n’interdit l’arrêt. C’est ce que rapportent les spécialistes à propos des mushafs marocains ; les éditions peuvent différer en certains endroits.`],
@@ -205,7 +205,7 @@ const T = {
       ql: { name: 'Stopping is preferable', badge: 'Joining allowed, stopping preferable', cls: 'pref', mean: 'You may join here, but stopping is preferable.' },
       mu: { name: 'Mu‘ānaqa (paired marks)', badge: 'Stop at one of the two, not both', cls: 'ok', mean: 'Two marks that answer each other within the same sentence (also called murāqaba): if you stop at one, join at the other; you may also join at both, but not stop at both.' },
       sk: { name: 'Saktah (brief silence)', badge: 'A pause, not a stop', cls: 'sakt', mean: 'A very short cut in the voice without taking a breath, then you resume at once. It appears at the four well-known places of Hafs.',
-        note: 'The mark (س) also appears on “māliyah ۜ halak” (Al-Hāqqa 28–29) in the Madinah mushaf, a place where reciters differ on how it is read. A small (س) is also placed on the ṣād inside some words (Al-Baqara 245, Al-A‘rāf 69, Aṭ-Ṭūr 37): that is not a saktah. For all this, ask your teacher.' },
+        note: 'The mark (س) also appears on “māliyah ۜ halak” (Al-Hāqqa 28–29) in the Madinah mushaf, a place where reciters differ on how it is read. A small (س) is also placed above the ṣād in two words (Al-Baqara 245, Al-A‘rāf 69) and below it in one (Aṭ-Ṭūr 37): that is not a saktah. For all this, ask your teacher.' },
     },
     warshLead: 'The Moroccan Warsh mushaf has a different system of stops. Moroccans follow the “waqf of al-Habṭī”, named after Imam Muḥammad ibn Abī Jum‘a al-Habṭī (d. 930 AH); some Warsh and Qālūn mushafs were printed with it.',
     oneSignT: 'A single mark', oneSign: ['In the Warsh text in the app there is only one stop mark:', `(${countWarsh} places), placed at the stops that Moroccans follow (the waqf of al-Habṭī). It does not distinguish obligatory from permissible, or complete from sufficient from good, and no mark forbids a stop. This is what specialists report about Moroccan mushafs; editions may differ in some places.`],
@@ -256,6 +256,7 @@ const CSS = String.raw`
 @font-face{font-family:'PlexAr'; src:url('fonts/ui-600.woff2') format('woff2'); font-weight:600; font-display:swap;}
 @font-face{font-family:'PlexAr'; src:url('fonts/ui-700.woff2') format('woff2'); font-weight:700; font-display:swap;}
 @font-face{font-family:'AmiriQuran'; src:url('fonts/amiri-quran.woff2') format('woff2'); font-display:swap;}
+@font-face{font-family:'KFGQPCHafs'; src:url('fonts/kfgqpc-hafs-8d27bdd0.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
 @font-face{font-family:'KFGQPCWarsh21'; src:url('fonts/kfgqpc-warsh21-02abffe5.ttf') format('truetype'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
 @font-face{font-family:'KFGQPCWarsh'; src:url('fonts/kfgqpc-warsh-ca45fb74.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
 /* الأرقام اللاتينيّة 0-9 في كلّ التطبيق بخطّ Reem Kufi (اختيار فريد 19 أكتوبر 2026؛ SIL OFL): تُعلَن بعد الخطوط الأصليّة فتغلب في نطاق الأرقام وحدَه ولا تمسّ حرفًا آخر */
@@ -306,7 +307,8 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .card h3{margin:14px 0 6px; font-size:15px; font-weight:700; color:var(--gold);}
 .card p{margin:0 0 8px; font-size:15.5px; color:var(--ink);}
 .lead{font-size:15.5px; color:var(--text-2); margin:6px 4px 4px; line-height:1.9;}
-.q{font-family:'AmiriQuran','Amiri',serif; font-size:clamp(27px,7.2vw,31px); line-height:2.45; color:var(--qtext); text-align:center; direction:rtl; margin:0; word-spacing:2px; -webkit-text-stroke:.014em currentColor;}
+.q{font-family:'KFGQPCHafs','AmiriQuran',serif; font-size:clamp(27px,7.2vw,31px); line-height:2.45; color:var(--qtext); text-align:center; direction:rtl; margin:0; word-spacing:2px; -webkit-text-stroke:.014em currentColor;}
+.card .ex>p.q:not(.w){font-size:clamp(27px,7.2vw,31px); color:var(--qtext); margin:0;}
 .q.w{font-family:'KFGQPCWarsh21','AmiriQuran',serif; font-size:clamp(25px,6.6vw,29px); line-height:2.5; -webkit-text-stroke:0;}
 .q.w.kf{font-family:'KFGQPCWarsh','AmiriQuran',serif; font-size:clamp(27px,7.2vw,31px); -webkit-text-stroke:.014em currentColor;}
 .q .sg{color:var(--gold); font-weight:700;}

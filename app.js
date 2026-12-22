@@ -31,7 +31,7 @@ try{ localStorage.removeItem('az_zakat'); }catch(e){}
 /* الخطُّ المغربيُّ لورشٍ وحدَها: هو خطُّها الأصيل. وحفصٌ بخطّ مصحف الملك
    فهد وحدَه — إذ لا يرسم المغربيُّ رموزَ حفص كما هي: الفاءُ نقطتُها تحتها،
    والقافُ نقطةٌ واحدة، وسكونُ حفص (رأسُ الخاء) لا مِحرفَ له فيه أصلًا. */
-const SETTINGS_DEFAULTS = { riwaya:'warsh', hafsFont:'ht', bg:'soft', font:'1.1', notif:true, salat:true, adhan:true, duaFont:'plex', wirdAmount:'lines4', quranScale:1.2, reciter:'ghamdi', quranColor:'g5', autoReadLevel:1.6, bgPicked:false };
+const SETTINGS_DEFAULTS = { riwaya:'warsh', bg:'soft', font:'1.1', notif:true, salat:true, adhan:true, duaFont:'plex', wirdAmount:'lines4', quranScale:1.2, reciter:'ghamdi', quranColor:'g5', autoReadLevel:1.6, bgPicked:false };
 /* هل للتطبيق إعداداتٌ محفوظةٌ من قبل؟ يُسأل قبل الدمج، ويُبنى عليه في
    ترقية ‎__d12‎: من كان يستعمل التطبيقَ لا يُغيَّر عليه لونُه. */
 const __hadSettings = store.get('az_settings', null) !== null;
@@ -155,7 +155,7 @@ document.addEventListener('click', e=>{
   if(b.classList.contains('tz-minus')) bumpTextScale(-T_STEP);
 });
 let __lastWarsh=null;
-/* لكلِّ روايةٍ خطُّها لا يُبدَّل: ورشٌ بمصحف المدينة (المجمع)، وحفصٌ بالنسخ أو بمصحف المدينة. */
+/* لكلِّ روايةٍ خطُّها لا يُبدَّل: مصحفُ المدينة (المجمع) لكلتيهما. */
 function applyHafsFont(){
   // تغيّرت الرواية ⇒ تغيّر الخطُّ ⇒ يلزم إعادة بناء المصحف
   try{
@@ -242,11 +242,13 @@ async function prefetchPages(){
     }
   }catch(e){}
 }
-/* مصحفُ المدينة (مجمع الملك فهد 3.0) بورش وحفص: ورشٌ به وحدَه دائمًا (أمرٌ من فريد، 22 ديسمبر 2026)،
-   ولحفص خيارٌ settings.hafsFont ('ht' الافتراضيّ أو 'madina'). لا خطَّ مغربيًّا في التطبيق بتاتًا (أمرُه): الاحتياطُ لمتصفّحٍ قديم (KF_OK) أو تعذُّر التحميل نصُّ wird_warsh.js بخطّ المجمع 2.1. يعمل بخطّ المجمع ونصِّه معًا (wird_<الرواية>_kf.js: وثيقةُ المجمع نفسُها
-   بترميزها الذي لا يرسمه خطٌّ آخر)، فلا يُفعَّل قبل تحميل النصّ. والفهرسُ واحد: الآيةُ i هنا هي WIRD_*.a[i]، فالعلاماتُ والتفسيرُ والبحثُ كما هي. */
-function kfData(riw){ return riw==='warsh' ? window.WIRD_WARSH_KF : window.WIRD_HAFS_KF; }
-function kfWant(riw){ return riw==='warsh' || settings.hafsFont==='madina'; }
+/* مصحفُ المدينة (مجمع الملك فهد، الإصدار 3.0 من موقعه) وحدَه للروايتين (أمرا فريد، 22 ديسمبر 2026)، بنصّ المجمع وخطّه:
+   - حفص: wird_hafs.js هو نصُّ وثيقة المجمع نفسُه، وخطُّه KFGQPCHafs يرسمه مباشرةً في كلّ الهواتف.
+   - ورش: نصُّ المجمع بترميزٍ جديد (Unicode 14) لا يرسمه إلّا خطُّه، فهو في wird_warsh_kf.js، ولا يُفعَّل قبل تحميله؛ والاحتياطُ لمتصفّحٍ
+     قديم (KF_OK) أو تعذُّر التحميل نصُّ wird_warsh.js بخطّ المجمع 2.1. لا خطَّ مغربيًّا ولا نسخًا آخرَ للقرآن.
+   والفهرسُ واحد: الآيةُ i هنا هي WIRD_WARSH.a[i]، فالعلاماتُ والتفسيرُ والبحثُ كما هي. */
+function kfData(riw){ return riw==='warsh' ? window.WIRD_WARSH_KF : null; }
+function kfWant(riw){ return riw==='warsh'; }
 function kfOn(riw){ riw=(riw||settings.riwaya)==='warsh'?'warsh':'hafs'; return kfWant(riw) && !!kfData(riw); }
 function warshNaskh(){ return kfOn('warsh'); }
 /* حروفُ ترميز ورش في المجمع من Unicode 14: متصفّحٌ أقدمُ منه يفكّ وصلَ الكلمات، فلا يُفعَّل فيه (وحفص لا يحتاجها) */
@@ -267,11 +269,11 @@ function qAz(o){
 }
 function basmalaTxt(sn){
   if(kfOn()){ const K=kfData(settings.riwaya); return K.bx[sn]||K.b; }
+  if(settings.riwaya!=='warsh' && (sn===95||sn===97)) return BASMALA.hafs.replace('\u0628\u0650','\u0628\u0651\u0650');   // شدّةُ الباء قبل التين والقدر كما في وثيقة المجمع
   return BASMALA[settings.riwaya]||BASMALA.hafs;
 }
 function applyQFont(){
-  const b=document.body.classList, h=settings.riwaya!=='warsh';
-  b.toggle('wf-naskh', kfOn('warsh')); b.toggle('mm-hafs', h && kfOn('hafs')); b.toggle('qtashkeel', h && !kfOn('hafs'));
+  document.body.classList.toggle('wf-naskh', kfOn('warsh'));
 }
 let __qfKey='';
 const qfKey=()=> settings.riwaya+(kfOn()?'+kf':'');
@@ -279,10 +281,8 @@ const qfKey=()=> settings.riwaya+(kfOn()?'+kf':'');
 async function setQFont(user){
   const riw=settings.riwaya==='warsh'?'warsh':'hafs';
   if(kfWant(riw) && !(await loadKf(riw)) && settings.riwaya===riw && user){
-    if(riw!=='warsh'){ settings.hafsFont='ht'; saveSettings(); }
     showToast(riw==='warsh' && !KF_OK ? 'مصحف المدينة برواية ورش يحتاج تحديث «Android System WebView» في هاتفك' : 'تعذّر تحميل مصحف المدينة — تحقّق من الاتصال ثم أعد المحاولة', 4200);
   }
-  syncSeg('#hfont-seg','hafsFont');
   applyQFont(); const k=qfKey(); if(__qfKey===k) return; const first=!__qfKey; __qfKey=k;
   try{ paintQPreview(); }catch(e){} if(first && !kfOn()) return;
   try{ prefetchQuran(); }catch(e){}
@@ -1103,7 +1103,6 @@ function bindSeg(sel, key, after){
 function syncSeg(sel,key){ $$(sel+' button').forEach(b=> b.classList.toggle('on',(b.dataset.r||b.dataset.th||b.dataset.f)===settings[key])); }
 
 bindSeg('#riwaya-seg','riwaya', applyRiwaya);
-bindSeg('#hfont-seg','hafsFont', ()=>setQFont(true));
 bindSeg('#qcolor-seg','quranColor', applyQuranColor);
 function renderSwatches(){
   /* في الإعدادات وفي صفحة الأذان تحت زرّ القبلة (طلبُ فريد، 6 ديسمبر 2026) */
@@ -2729,11 +2728,9 @@ $('#sharh-overlay') && $('#sharh-overlay').addEventListener('click', e=>{ if(e.t
 let __shotCss=null, __shotKey='';
 function quranFontFile(){
   const b=document.body;
-  if(b.classList.contains('qtashkeel')) return { f:'NotoNaskhTashkeel', u:'fonts/naskh-tashkeel-e03ffc71.woff2' };
-  if(settings.riwaya!=='warsh' && kfOn('hafs')) return { f:'KFGQPCHafs', u:'fonts/kfgqpc-hafs-8d27bdd0.woff' };
+  if(settings.riwaya!=='warsh') return { f:'KFGQPCHafs', u:'fonts/kfgqpc-hafs-8d27bdd0.woff' };
   if(settings.riwaya==='warsh' && warshNaskh()) return { f:'KFGQPCWarsh', u:'fonts/kfgqpc-warsh-ca45fb74.woff' };
   if(settings.riwaya==='warsh') return { f:'KFGQPCWarsh21', u:'fonts/kfgqpc-warsh21-02abffe5.ttf' };
-  return { f:'AmiriQuran', u:'fonts/amiri-quran.woff2' };
 }
 async function fontDataUrl(u){
   const r=await fetch(u); if(!r.ok) throw new Error('font');
@@ -2788,18 +2785,16 @@ function buildShotNode(innerHTML, title, sub){
   return el;
 }
 /* الآيةُ في بطاقة المشاركة بخطّ الرواية التي يقرأ بها المستخدم ولونِه كما في ورقة التفسير (طلبُ فريد، 22 أكتوبر 2026):
-   قواعدُ `.tafsir-body .t-aya` لا تنطبق داخل `.share-shot`، فكانت الآيةُ تخرج بخطٍّ عاديٍّ أسود. ورش ← المغربيّ، وحفص ← AmiriQuran أو NotoNaskhTashkeel كما في القرآن. */
+   قواعدُ `.tafsir-body .t-aya` لا تنطبق داخل `.share-shot`، فكانت الآيةُ تخرج بخطٍّ عاديٍّ أسود. بخطّ المجمع للروايتين كما في القرآن. */
 function shotStyleAya(el){
-  const b=document.body, warsh=settings.riwaya==='warsh', tash=b.classList.contains('qtashkeel');
+  const b=document.body, warsh=settings.riwaya==='warsh';
   const qc=(String(b.className).match(/\bqc-(\w+)\b/)||[])[1]||'';
   const dark=document.documentElement.getAttribute('data-bg')==='dark';
   const color = qc ? 'var(--qc-'+qc+')' : 'var(--accent)';
   el.querySelectorAll('.t-aya').forEach(a=>{
     let st='color:'+color+';font-size:'+(warsh?'25px':'22px')+';line-height:2.1;';
     if(warsh) st+="font-family:"+warshFF()+";"+"-webkit-text-stroke:var(--qink) currentColor;";
-    else if(kfOn('hafs')) st+="font-family:'KFGQPCHafs','AmiriQuran',serif;-webkit-text-stroke:var(--qink) currentColor;";
-    else if(tash) st+="font-family:'NotoNaskhTashkeel','AmiriQuran',serif;font-palette:--"+(qc?(dark?'htd-':'ht-')+qc:(dark?'hafsTashkeelDark':'hafsTashkeel'))+";-webkit-text-stroke:var(--qink) currentColor;";
-    else st+="font-family:'AmiriQuran',serif;-webkit-text-stroke:var(--qink) currentColor;";
+    else st+="font-family:'KFGQPCHafs','AmiriQuran',serif;-webkit-text-stroke:var(--qink) currentColor;";
     a.style.cssText+=st;
   });
 }
@@ -3767,7 +3762,9 @@ const QZ_ICONS={
 };
 function qzIc(id){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(QZ_ICONS[id]||QZ_ICONS.all)+'</svg>'; }
 /* نصُّ السؤال: يُهرَّب، وما بين ﴿ ﴾ يُعرض بخطّ المصحف كما هو (بلا تلوين) */
-function qzFmt(t){ return escapeHtml(String(t||'')).replace(/﴿[^﴾]*﴾/g, m=>'<span class="qz-aya">'+m+'</span>'); }
+/* آيةٌ مقتطعةٌ من المصحف (رسمُه العثمانيّ: ۡ ٱ) تُعرَض بخطّ المجمع؛ والمكتوبةُ إملائيًّا في الشروح لا يرسم ترميزَها فتبقى بـAmiriQuran */
+function qMs(t){ return /[\u06E1\u0671]/.test(t||'') ? ' ms' : ''; }
+function qzFmt(t){ return escapeHtml(String(t||'')).replace(/﴿[^﴾]*﴾/g, m=>'<span class="qz-aya'+qMs(m)+'">'+m+'</span>'); }
 /* إحصاءٌ على الجهاز وحدَه: عددُ الجولات والإجاباتُ الصحيحة */
 function qzStats(){ const s=store.get('az_qzstats', null); return (s && typeof s==='object') ? s : {r:0, ok:0, n:0}; }
 const QZ_LETTERS=['أ','ب','ج','د','هـ','و'];
@@ -4121,10 +4118,9 @@ async function openTools(page){
     shield:I('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'),
     photo:I('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>')
   };
-  IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.wirdhm=IC.wird; IC.rlog=IC.wird; IC.hq=I('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'); IC.day=I('<rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M8.5 13l2.3 2.3 4.7-4.8"/>'); IC.adhan=IC.bell; IC.muez=I('<path d="M12 3v2M7 21h10M8 21V11a4 4 0 0 1 8 0v10M5 21h14"/><circle cx="12" cy="8" r="1"/>'); IC.use=I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>');
+  IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.rlog=IC.wird; IC.hq=I('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'); IC.day=I('<rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M8.5 13l2.3 2.3 4.7-4.8"/>'); IC.adhan=IC.bell; IC.muez=I('<path d="M12 3v2M7 21h10M8 21V11a4 4 0 0 1 8 0v10M5 21h14"/><circle cx="12" cy="8" r="1"/>'); IC.use=I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>');
   /* المصحفُ من القائمة: الروايةُ وخطُّها معًا (kf: مصحفُ المدينة بنصّ المجمع وخطّه) */
-  const drMushaf=(r,kf)=>{
-    if(r!=='warsh') settings.hafsFont=kf?'madina':'ht';
+  const drMushaf=r=>{
     saveSettings(); drRiwaya(r); setQFont(true);
   };
   const drRiwaya=r=>{ if(settings.riwaya===r) return; const b=document.querySelector('#riwaya-seg button[data-r="'+r+'"]'); if(b) b.click(); try{ syncRiwayaPills(); }catch(e){} };
@@ -4138,8 +4134,8 @@ async function openTools(page){
     adhan:goTab('s-adhan'),
     wird:goTab('s-wird'),
     /* اختصاران تحت «القرآن»: يفتحان المصحفَ بالرواية المختارة (بالضغط على زرّ الرواية نفسِه فيجري كلُّ ما يجري عند تبديلها) */
-    wirdw:goTab('s-wird',null,()=>drMushaf('warsh',true)),
-    wirdh:goTab('s-wird',null,()=>drMushaf('hafs',false)), wirdhm:goTab('s-wird',null,()=>drMushaf('hafs',true)),
+    wirdw:goTab('s-wird',null,()=>drMushaf('warsh')),
+    wirdh:goTab('s-wird',null,()=>drMushaf('hafs')),
     listen:goTab('s-listen'), azkar:goTab('s-azkar',()=>{ azAutoCat(catMeta(currentTab).hidden); }),
     wasaya:goTab('s-azkar',()=>showAzkarPage('wasaya')),
     fiqh:goTab('s-tasbih',()=>applyTasbihMode('fiqh')), tasbih:goTab('s-tasbih',()=>applyTasbihMode('tasbih')), quiz:goTab('s-tasbih',()=>applyTasbihMode('quiz')),
@@ -4150,7 +4146,7 @@ async function openTools(page){
     settings:goTab('s-settings'), info:()=>later(async()=>{ if(await loadTools()) SalTools.onboard(true); })
   };
   const GROUPS=[
-    [null,[['adhan','الأذان ومواقيت الصلاة'],['muez','المؤذّنون'],['wird','القرآن برواية حفص ورواية ورش'],['wirdw','مصحف المدينة — ورش'],['wirdh','رواية حفص'],['wirdhm','مصحف المدينة — حفص'],['listen','الاستماع'],['azkar','الأذكار'],['fiqh','الفقه'],['tasbih','المسبحة'],['use','وقتي'],['settings','الإعدادات']]],
+    [null,[['adhan','الأذان ومواقيت الصلاة'],['muez','المؤذّنون'],['wird','القرآن برواية حفص ورواية ورش'],['wirdw','مصحف المدينة — ورش'],['wirdh','مصحف المدينة — حفص'],['listen','الاستماع'],['azkar','الأذكار'],['fiqh','الفقه'],['tasbih','المسبحة'],['use','وقتي'],['settings','الإعدادات']]],
     ['أدوات المسلم',[['day','يومي'],['qibla','القبلة'],['rlog','سجلّ القراءة'],['cal','التقويم الهجريّ'],['pt','صلواتي'],['fast','الصيام'],['rev','مراجعة الحفظ'],['hq','اختبر حفظك'],['sleep','مؤقّت النوم'],['bell','تذكيراتي']]],
     ['التعلّم والاستماع',[['hifz','التحفيظ'],['seera','السيرة النبوية'],['stories','قصص الأنبياء'],['hadith','الأحاديث الصحيحة'],['duat','الدعاة'],['wasaya','وصايا النبي ﷺ'],['waqf','الوقف والابتداء','waqf.html'],['khayr','أبواب الخير','khayr.html'],['qudsi','الأحاديث القدسية الصحيحة','qudsi.html'],['tajweed','تعلّم التجويد','tajweed.html'],['quiz','اختبار الثقافة الإسلامية']]],
     ['المزيد',[['info','الجولة التعريفيّة'],['shield','سياسة الخصوصية','privacy.html'],['photo','صور القرّاء (النَّسب والتراخيص)','credits.html']]]
@@ -4173,8 +4169,8 @@ async function openTools(page){
     const cur=curKey(), due=dueCount(), lang=(settings.lang==='fr'||settings.lang==='en')?settings.lang:'ar';
     const row=(it)=>{
       const [id,label,href]=it;
-      const isSub=/^wird(w|hm?)$/.test(id);
-      const on=(isSub ? (cur==='wird' && (id==='wirdw' ? settings.riwaya==='warsh' : settings.riwaya==='hafs' && kfOn()===(id==='wirdhm'))) : (id===cur && id!=='wird')) ? ' on' : ''; const bdg=(id==='rev'&&due)?'<span class="dr-bdg">'+due+'</span>':'';
+      const isSub=/^wird[wh]$/.test(id);
+      const on=(isSub ? (cur==='wird' && settings.riwaya===(id==='wirdw'?'warsh':'hafs')) : (id===cur && id!=='wird')) ? ' on' : ''; const bdg=(id==='rev'&&due)?'<span class="dr-bdg">'+due+'</span>':'';
       const inner=IC[id]+'<span class="t">'+label+'</span>'+bdg;
       /* «hr'+'ef» مقسومةٌ عمدًا: كانت روبوتاتُ البحث تقرأ القالبَ في app.js رابطًا فتطلب المسارَ الحرفيّ «/'+href+'» (404) */
       return href ? '<a class="dr-i" hr'+'ef="'+href+'">'+inner+'</a>' : '<button type="button" class="dr-i'+(isSub?' sub':'')+on+'" data-a="'+id+'">'+inner+'</button>';
@@ -4305,7 +4301,7 @@ function fqBlock(b){
     case 'aya':
       return '<div class="fq-aya">'+
         (b.t ? '<div class="fq-aya-t">'+escapeHtml(b.t)+'</div>' : '')+
-        '<div class="fq-aya-v">﴿ '+escapeHtml(b.v)+' ﴾</div>'+
+        '<div class="fq-aya-v'+qMs(b.v)+'">﴿ '+escapeHtml(b.v)+' ﴾</div>'+
         '<div class="fq-aya-s">'+escapeHtml(b.s||'')+'</div>'+
         (b.d ? '<div class="wa-d">'+escapeHtml(b.d)+'</div>' : '')+
       '</div>';
@@ -4758,7 +4754,6 @@ function hzAyaPaint(){
   let x=qAya(ai,row.t,h.c.riw==='warsh'?'warsh':'hafs'); if(h.c.riw==='warsh' && !warshNaskh() && settings.riwaya!=='warsh'){ try{ for(const [re,rep] of QWFIX) x=x.replace(re,rep); }catch(e){} }
   box.classList.toggle('w', h.c.riw==='warsh'); box.classList.toggle('h', h.c.riw!=='warsh');
   const tj=(h.c.riw!=='warsh' && hzCfg().tj==='on') ? hzTjHtml(row.t, ai) : null;
-  box.classList.toggle('kf', h.c.riw!=='warsh' && kfOn('hafs') && !tj);
   box.innerHTML='<span class="n">'+escapeHtml(D.sur[h.si].n)+'</span><div class="wird-text"><span class="aya-t">'+(tj?tj.html:x)+'</span><span class="wird-num circ">'+AR(it.no)+'</span></div>'+(tj&&tj.legend?'<div class="hz-tjl">'+tj.legend+'</div>':'');
   box.classList.add('show'); box.scrollTop=0;
 }
@@ -5498,7 +5493,9 @@ function buildQuranFuzzyRegex(q){
   const DIA='[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u08D3-\\u08FF\\u0640]*';
   const cls={ 'أ':'[أإآاٱ]','إ':'[أإآاٱ]','آ':'[أإآاٱ]','ا':'[أإآاٱ]','ٱ':'[أإآاٱ]','ى':'[ىي]','ي':'[ىي]','ة':'[ةه]','ه':'[ةه]' };
   let pat='';
-  for(const ch of q.trim()){
+  /* «مالي»: متّصلةٌ في رسمٍ ومنفصلةٌ «ما لي» في آخر (النمل 20، يس 22) فتُقبَل بالوجهين */
+  for(const ch of q.trim().replace(/(^|\s)ما\s?لي(?=\s|$)/g,'$1ما\u0001لي')){
+    if(ch==='\u0001'){ pat+='\\s*'; continue; }
     if(/\s/.test(ch)){ pat+='\\s+'; continue; }
     const esc=ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
     pat += (cls[ch]||esc)+DIA;
@@ -7586,8 +7583,7 @@ function cssVar(n, fb){
 }
 function quranFontFamily(){
   const b=document.body;
-  if(b.classList.contains('qtashkeel')) return "'NotoNaskhTashkeel','AmiriQuran',serif";
-  if(settings.riwaya!=='warsh' && kfOn('hafs')) return "'KFGQPCHafs','AmiriQuran',serif";
+  if(settings.riwaya!=='warsh') return "'KFGQPCHafs','AmiriQuran',serif";
   if(settings.riwaya==='warsh') return warshFF();
   return "'AmiriQuran',serif";
 }
@@ -7644,8 +7640,8 @@ function qpDrawLine(c, ln, sp, cx, y, D, qsz, cRep, numInk){
   c.textAlign=al;
 }
 async function qpEnsureFonts(){
-  const list=['700 30px PlexAr','600 17px PlexAr','400 16px PlexAr','40px AmiriQuran','40px NotoNaskhTashkeel','700 14px ReemKufiNum'];
-  if(kfOn()) list.push('40px '+(settings.riwaya==='warsh'?'KFGQPCWarsh':'KFGQPCHafs')); else if(settings.riwaya==='warsh') list.push('40px KFGQPCWarsh21');
+  const list=['700 30px PlexAr','600 17px PlexAr','400 16px PlexAr','40px AmiriQuran','700 14px ReemKufiNum'];
+  list.push('40px '+(settings.riwaya!=='warsh'?'KFGQPCHafs':kfOn()?'KFGQPCWarsh':'KFGQPCWarsh21'));
   try{ await Promise.all(list.map(f=> document.fonts.load(f).catch(()=>{}))); await document.fonts.ready; }catch(e){}
 }
 
@@ -8537,7 +8533,7 @@ setInterval(adhClock, 1000);
 /* «دخل وقتُ الصلاة»: عدٌّ تنازليٌّ لنصف الساعة الأولى بعد الأذان، ثم يختفي (طلبُ فريد، 7 ديسمبر 2026).
    «إنّ الصلاة كانت على المؤمنين كتابًا موقوتًا» — النساء 103، مقتطعةٌ حرفيًّا من نصّ المصحف في التطبيق. */
 const ADH_SINCE_MIN=45;
-const AYA_MAWQUT={"hafs": "إِنَّ ٱلصَّلَوٰةَ كَانَتۡ عَلَى ٱلۡمُؤۡمِنِينَ كِتَٰبٗا مَّوۡقُوتٗا", "warsh": "إِنَّ اَ۬لصَّلَوٰةَ كَانَتْ عَلَى اَ۬لْمُومِنِينَ كِتَٰباٗ مَّوْقُوتاٗ"};
+const AYA_MAWQUT={"hafs": "إِنَّ ٱلصَّلَوٰةَ كَانَتۡ عَلَى ٱلۡمُؤۡمِنِينَ كِتَٰبࣰا مَّوۡقُوتࣰا", "warsh": "إِنَّ اَ۬لصَّلَوٰةَ كَانَتْ عَلَى اَ۬لْمُومِنِينَ كِتَٰباٗ مَّوْقُوتاٗ"};
 const SINCE_NAMES={fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
 function adhSince(){
   const box=$('#adh-since'); if(!box) return;
@@ -8934,7 +8930,7 @@ function rateOpen(){
 window.rateMaybe=rateMaybe;
 
 applyBg(); applyFont(); applyRiwaya(); applyDuaFont(); setQFont();
-syncSeg('#riwaya-seg','riwaya'); syncSeg('#hfont-seg','hafsFont'); syncSeg('#qcolor-seg','quranColor'); renderSwatches();
+syncSeg('#riwaya-seg','riwaya'); syncSeg('#qcolor-seg','quranColor'); renderSwatches();
 applyHafsFont(); applyQuranColor();
 (function(){
   const mt=$('#mut-toggle');
