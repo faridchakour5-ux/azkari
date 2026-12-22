@@ -3,12 +3,12 @@
 ✦ Adhan and prayer times
 • Prayer times based on your location, calculated on your device: in Morocco from the Ministry of Awqaf table for your nearest city, elsewhere by your country’s method.
 • On Android: the adhan (athan / azan) in the muezzin’s voice when each prayer time begins, even with the app closed, the phone asleep and no Internet.
-• Choose your adhan voice from fourteen muezzins (most are downloaded once).
+• Choose your adhan voice from sixteen muezzins (most are downloaded once).
 • Qibla direction next to the upcoming prayer.
 • Gentle reminders: morning and evening adhkar, salawat on the Prophet ﷺ every two hours, and a notice ten minutes before prayer — only from fifty minutes after Fajr until 10 pm.
 
 ✦ The complete Quran
-• Hafs or Warsh narration (Maghrebi script), with the Tafsir al-Muyassar and your reading position resumed in one tap.
+• Hafs or Warsh narration, with the Tafsir al-Muyassar and your reading position resumed in one tap.
 • A daily wird, khatma tracking and a reading log: how many verses you read, and when.
 
 ✦ Adhkar
