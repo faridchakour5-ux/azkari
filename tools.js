@@ -725,7 +725,7 @@ PAGES.muez = { title:'المؤذّنون', render(body){
     if(!aud){ aud=new Audio(); aud.addEventListener('ended',stop); aud.addEventListener('error',()=>{ stop(); M.toast('تعذّر التشغيل — تأكّد من اتّصالك بالإنترنت',3200); }); }
     aud.src=b.dataset.src; btn=b; b.classList.add('playing'); aud.play().catch(stop); };
   const PLAY='<svg class="pl" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="ps" viewBox="0 0 24 24"><rect x="7" y="6" width="3.5" height="12" rx="1"/><rect x="13.5" y="6" width="3.5" height="12" rx="1"/></svg>';
-  const av=n=>'<span class="mz-av">'+escapeHtml(n.replace(/^ال/,'').charAt(0))+'</span>';
+  const av=o=>M.art(o.v);
   const nameOf=(L,v)=>{ const x=L.find(o=>o.v===v); return x?x.name:'هاشم السقاف'; };
   function paint(){
     const nat=M.native(), L=M.catalog();
@@ -739,7 +739,7 @@ PAGES.muez = { title:'المؤذّنون', render(body){
       let act='';
       if(nat && !o.base){ act = o.got ? '<button class="mz-del del" data-del="'+o.id+'" aria-label="حذف"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>' : '<button class="mz-dl" data-dl="'+o.id+'">تحميل</button>'; }
       const sub = o.base ? o.sub : (o.got ? 'مُحمَّلٌ على هاتفك' : o.sub);
-      return '<div class="mz-r">'+av(o.name)+'<span class="mz-nm"><b>'+escapeHtml(o.name)+'</b><small>'+escapeHtml(sub)+'</small></span>'+
+      return '<div class="mz-r">'+av(o)+'<span class="mz-nm"><b>'+escapeHtml(o.name)+'</b><small>'+escapeHtml(sub)+'</small></span>'+
         (o.src?'<button class="mz-play" data-src="'+o.src+'" aria-label="استمع">'+PLAY+'</button>':'')+act+'</div>';
     }).join('')+'</div>'+(nat?'<div class="tl-note">المؤذّنون الثلاثة الأوائل في التطبيق دائمًا. والباقون يُحمَّلون مرّةً واحدة ثم يعملون بلا إنترنت، ويظهرون بعدها في اختيار كلّ صلاة.</div>':'')+'</div>';
     body.innerHTML=h;
@@ -759,7 +759,7 @@ PAGES.muez = { title:'المؤذّنون', render(body){
       }); }
     sheet.dataset.k=k;
     sheet.innerHTML='<div class="mzp-sh"><div class="hd">'+(k==='all'?'مؤذّنٌ واحدٌ لكلّ الصلوات':'مؤذّنُ صلاة '+nm)+'<small>المس الاسمَ لتختاره، و▶ لتستمع</small></div><div class="bd mzp-list">'+
-      L.map(o=>'<div class="mz-r mzp-opt'+(o.v===cur?' on':'')+'" data-v="'+o.v+'" data-n="'+escapeHtml(o.name)+'"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'+av(o.name)+'<span class="mz-nm"><b>'+escapeHtml(o.name)+'</b><small>'+escapeHtml(k==='fajr'&&o.v==='saqqaf'?'بأذان الفجر الخاصّ':(o.base?o.sub:'مُحمَّلٌ على هاتفك'))+'</small></span>'+
+      L.map(o=>'<div class="mz-r mzp-opt'+(o.v===cur?' on':'')+'" data-v="'+o.v+'" data-n="'+escapeHtml(o.name)+'"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'+av(o)+'<span class="mz-nm"><b>'+escapeHtml(o.name)+'</b><small>'+escapeHtml(k==='fajr'&&o.v==='saqqaf'?'بأذان الفجر الخاصّ':(o.base?o.sub:'مُحمَّلٌ على هاتفك'))+'</small></span>'+
         (o.src?'<button class="mz-play" data-src="'+(k==='fajr'&&o.v==='saqqaf'?'audio/adhan-saqqafajr.m4a':o.src)+'" aria-label="استمع">'+PLAY+'</button>':'')+'</div>').join('')+
       '<div class="tip">لمؤذّنين آخرين: حمِّلهم من قائمة «المؤذّنون» في هذه الصفحة، فيظهرون هنا.</div></div></div>';
     requestAnimationFrame(()=>sheet.classList.add('show'));
@@ -925,7 +925,7 @@ PAGES.rem = { title:'تذكيراتي', render(body){
     sw('fast','تذكير الصيام','مساءَ اليوم السابق: الاثنين والخميس، والأيّام البيض، وتاسوعاء وعاشوراء، وعرفة (الساعة 20:30)')+
     sw('rev','تذكير مراجعة الحفظ','كلَّ مساءٍ الساعة 20:00 إن كان لديك مقاطعُ في المراجعة')+
     sw('mulk','سورة الملك قبل النوم','كلَّ ليلةٍ الساعة 21:30. كان النبيّ ﷺ لا ينام حتى يقرأ «الم تنزيل» و«تبارك الذي بيده الملك» (رواه الترمذي)')+'</div>'+
-    '<div class="tl-card"><h3>الجمعة</h3><div class="tl-note" style="margin:0">تذكيراتُ الجمعة (سورة الكهف، والصلاة على النبيّ ﷺ بلا عدد) موجودةٌ في الإعدادات ضمن «التذكيرات».</div></div>'+
+    '<div class="tl-card"><h3>الجمعة</h3><div class="tl-note" style="margin:0">تذكيراتُ الجمعة (سورة الكهف، والصلاة على النبيّ ﷺ بلا عدد) موجودةٌ في الإعدادات ضمن «التنبيهات».</div></div>'+
     (native?'':'<div class="tl-note">هذه التذكيراتُ تعمل في تطبيق أندرويد؛ ففي الموقع لا يمكن للمتصفّح جدولةُ إشعاراتٍ محلّيّةٍ مضمونة.</div>');
   body.querySelectorAll('.tl-sw').forEach(b=>b.onclick=async()=>{
     const k=b.dataset.k; const R2=remGet(); R2[k]=!R2[k]; sset('az_tl_rem',R2); b.classList.toggle('on',R2[k]); vib(8);

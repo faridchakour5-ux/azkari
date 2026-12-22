@@ -37,7 +37,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>صلاتي</title>
-<link rel="stylesheet" href="app.css?v=f6bfb8e4">
+<link rel="stylesheet" href="app.css?v=2b8d6a51">
 </head>
 <body>
 <div class="sb-scrim" aria-hidden="true"></div>
@@ -84,7 +84,6 @@
       <span class="rr-tx"><b>اقرأ الأذكار ذكرًا ذكرًا</b><small>ذكرٌ كبيرٌ يَعُدّ معك وينتقل وحدَه</small></span>
       <span class="rr-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
     </button>
-    <div class="azs-auto"><span>افتحه كلّما لمستُ ذكرًا</span><label class="sw"><input type="checkbox" id="azs-toggle" aria-label="العرض المتتالي عند لمس أيّ ذكر"><span class="track"></span><span class="knob"></span></label></div>
   </div>
   <div class="az-scope" id="az-scope" style="display:none">
     <button data-scope="sahih" class="on"><span class="scope-l1">القرآن</span><br><span class="scope-l2">والبخاري ومسلم</span></button>
@@ -96,6 +95,7 @@
   <div class="pg-time" id="pg-time" style="display:none"></div>
   </div>
   <div class="list" id="az-list"></div>
+  <div class="azs-auto" id="azs-auto" style="display:none"><span>افتحه كلّما لمستُ ذكرًا</span><label class="sw"><input type="checkbox" id="azs-toggle" aria-label="العرض المتتالي عند لمس أيّ ذكر"><span class="track"></span><span class="knob"></span></label></div>
 </section>
 
 <!-- ===== الأذان: الصفحة الأولى (أمرٌ من فريد، 6 ديسمبر 2026) ===== -->
@@ -184,13 +184,17 @@
     <div class="wird-amount" id="wird-amount"></div>
   </div>
   <div id="mushaf-controls">
-    <div class="selectwrap mushaf-pick">
-      <select id="sura-select" aria-label="اختر السورة"></select>
+    <div class="mc-row">
+      <div class="selectwrap mushaf-pick">
+        <select id="sura-select" aria-label="اختر السورة"></select>
+      </div>
+      <button class="mc-btn" id="quran-search-btn" type="button" aria-label="البحث في القرآن — سورة أو كلمة"><svg class="gh-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>بحث</span></button>
+      <button class="mc-btn tj-bar" id="tj-bar" type="button" aria-label="المصحف الملوّن · معاني الألوان"><span class="tj-dots" aria-hidden="true"><i class="tj-bg tj-wajib"></i><i class="tj-bg tj-two"></i><i class="tj-bg tj-ghunnah"></i><i class="tj-bg tj-qalqalah"></i></span></button>
     </div>
-    <button class="mushaf-resume rr-cta" id="mushaf-resume" style="display:none">↩︎ تابِع القراءة من حيث وصلت</button>
-    <button class="mushaf-resume rr-cta rr-lite" id="hifz-resume" style="display:none"></button>
-    <button class="mushaf-resume b-blue" id="quran-search-btn"><svg class="gh-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>البحث في القرآن — سورة أو كلمة</button>
-    <button class="tj-bar" id="tj-bar" type="button"><span class="tj-dots" aria-hidden="true"><i class="tj-bg tj-wajib"></i><i class="tj-bg tj-two"></i><i class="tj-bg tj-ghunnah"></i><i class="tj-bg tj-qalqalah"></i></span><span>المصحف الملوّن · معاني الألوان</span></button>
+    <div class="mc-res">
+      <button class="mushaf-resume rr-cta" id="mushaf-resume" style="display:none">↩︎ تابِع القراءة من حيث وصلت</button>
+      <button class="mushaf-resume rr-cta rr-lite" id="hifz-resume" style="display:none"></button>
+    </div>
   </div>
   <div id="wird-body"></div>
   <button class="wird-done" id="wird-done-btn" style="display:none">تمّ — الوِرد التالي</button>
@@ -567,12 +571,12 @@
 <!-- ===== الإعدادات ===== -->
 <section id="s-settings" class="screen">
   <div class="head"><h1>الإعدادات</h1></div>
-  <div class="ls-top set-top" id="set-hero"></div>
-  <!-- لا شريطَ في أعلى هذه الصفحة: شريطُها في موضعه تحت «المظهر»، وشريطان
-       في شاشةٍ واحدةٍ تكرارٌ لا فائدةَ فيه. -->
-
-  <div class="gtitle">رواية القرآن</div>
-  <div class="group">
+  <!-- أقسامٌ تُفتح باللمس (طلبُ فريد، 22 ديسمبر 2026): العناصرُ بمعرّفاتها كما كانت، والسطرُ الصغير يقول الاختيارَ الحاليّ (setHero في app.js) -->
+  <div class="set-list" id="set-list">
+  <section class="set-sec" data-sec="quran">
+    <button class="set-h" type="button" aria-expanded="false" aria-controls="set-quran"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20v-3"/><path d="M8.5 8h7M8.5 11.500h5"/></svg></span><span class="set-t"><b>القرآن</b><small id="ss-quran"></small></span><span class="set-ch" aria-hidden="true"></span></button>
+    <div class="set-b" id="set-quran">
+<div class="group">
     <div class="row"><span class="k">الرواية</span>
       <div class="miniseg" id="riwaya-seg">
         <button data-r="warsh" class="on">ورش</button>
@@ -588,59 +592,12 @@
         <button data-r="normal" title="أسود"><i style="background:var(--text)"></i></button>
       </div>
     </div>
-    <div class="row"><span class="k">آيات متشابهة اللفظ (في ورقة التفسير)</span>
-      <label class="sw"><input type="checkbox" id="mut-toggle"><span class="track"></span><span class="knob"></span></label>
-    </div>
-  </div>
-  <div class="gnote">يظهر الخيارُ في ورقة التفسير عند لمس الآية، ولا يمسّ صفحةَ المصحف ولا لونَ نصّه. المتشابهاتُ تشابهٌ آليٌّ من نصّ المصحف العربيّ وليست قائمةَ علماء المتشابه اللفظيّ. والقرآنُ بالعربيّة وحدَها.</div>
-
-  <div class="gtitle">لغة الواجهة</div>
-  <div class="group">
-    <div class="row"><span class="k">لغة القوائم والإعدادات</span>
-      <div class="miniseg" id="lang-seg">
-        <button data-r="ar">العربية</button>
-        <button data-r="fr">Français</button>
-        <button data-r="en">English</button>
-      </div>
-    </div>
-  </div>
-  <div class="gnote">الواجهة المترجمة تشمل القوائمَ والإعدادات والأدوات والرسائل. أمّا القرآنُ والأذكارُ والفقهُ والسيرةُ والأحاديثُ وأسئلةُ الاختبار فتبقى بالعربيّة.</div>
-
-  <div class="gtitle">لون الخلفية</div>
-  <div class="group">
-    <div class="row" style="display:block; padding:14px 16px;">
-      <div class="swatches" id="bg-swatches"></div>
-    </div>
-  </div>
-
-  <div class="gtitle">المظهر</div>
-  <div class="group">
-    <!-- التكبيرُ هنا وحدَه: كانت أشرطتُه في كلّ صفحة فتُزاحم ما يُقرأ -->
-    <div class="row"><span class="k">حجم كتابة الأذكار والفقه</span>
-      <div class="tzoom"><button class="tz-minus" aria-label="تصغير الكتابة">A−</button>
-        <span class="tz-val">100%</span>
-        <button class="tz-plus" aria-label="تكبير الكتابة">A+</button></div>
-    </div>
     <div class="row"><span class="k">حجم خطّ القرآن</span>
       <div class="tzoom"><button id="q-minus" aria-label="تصغير خطّ القرآن">A−</button>
         <span class="tz-val-q" id="q-zoom-val">100%</span>
         <button id="q-plus" aria-label="تكبير خطّ القرآن">A+</button></div>
     </div>
     <div class="q-preview" id="q-preview"></div>
-  </div>
-
-  <div class="gtitle">نمط الكتابة</div>
-  <div class="group">
-    <div class="selectrow ptrow">
-      <span class="k">إبقاء الشاشة مضيئة</span>
-      <div class="selectwrap">
-        <select id="awake-select">
-          <option value="play">أثناء التلاوة والتحفيظ والتمرير (افتراضي)</option>
-          <option value="always">ما دام التطبيق مفتوحًا</option>
-          <option value="off">لا</option>
-        </select>
-      </div>
-    </div>
     <div class="selectrow ptrow">
       <span class="k">علامة الموضع في المصحف</span>
       <div class="selectwrap">
@@ -650,6 +607,26 @@
           <option value="both">الاثنتان — أختار عند الضغط</option>
         </select>
       </div>
+    </div>
+    <div class="row"><span class="k">آيات متشابهة اللفظ (في ورقة التفسير)</span>
+      <label class="sw"><input type="checkbox" id="mut-toggle"><span class="track"></span><span class="knob"></span></label>
+    </div>
+  </div>
+  <div class="gnote">يظهر الخيارُ في ورقة التفسير عند لمس الآية، ولا يمسّ صفحةَ المصحف ولا لونَ نصّه. المتشابهاتُ تشابهٌ آليٌّ من نصّ المصحف العربيّ وليست قائمةَ علماء المتشابه اللفظيّ. والقرآنُ بالعربيّة وحدَها.</div>
+    </div>
+  </section>
+  <section class="set-sec" data-sec="look">
+    <button class="set-h" type="button" aria-expanded="false" aria-controls="set-look"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.200 0 1.800-.9 1.800-1.700 0-1.300-1-1.500-1-2.600 0-.9.7-1.500 1.700-1.500H17a4 4 0 0 0 4-4C21 6.500 17 3 12 3z"/><circle cx="7.800" cy="11" r=".9"/><circle cx="10.500" cy="7.300" r=".9"/><circle cx="15" cy="7.500" r=".9"/></svg></span><span class="set-t"><b>المظهر والخطّ</b><small id="ss-look"></small></span><span class="set-ch" aria-hidden="true"></span></button>
+    <div class="set-b" id="set-look">
+<div class="group">
+    <div class="row" style="display:block; padding:14px 16px;">
+      <div class="set-l">لون الخلفية</div>
+      <div class="swatches" id="bg-swatches"></div>
+    </div>
+    <div class="row"><span class="k">حجم كتابة الأذكار والفقه</span>
+      <div class="tzoom"><button class="tz-minus" aria-label="تصغير الكتابة">A−</button>
+        <span class="tz-val">100%</span>
+        <button class="tz-plus" aria-label="تكبير الكتابة">A+</button></div>
     </div>
     <div class="selectrow">
       <span class="k">الخط</span>
@@ -668,19 +645,39 @@
     <div class="row" style="display:block; padding:0;">
       <div id="font-preview">الْحَمْدُ لِلَّهِ وَحْدَهُ، وَالصَّلَاةُ وَالسَّلَامُ عَلَىٰ مَنْ لَا نَبِيَّ بَعْدَهُ</div>
     </div>
+    <div class="selectrow ptrow">
+      <span class="k">إبقاء الشاشة مضيئة</span>
+      <div class="selectwrap">
+        <select id="awake-select">
+          <option value="play">أثناء التلاوة والتحفيظ والتمرير (افتراضي)</option>
+          <option value="always">ما دام التطبيق مفتوحًا</option>
+          <option value="off">لا</option>
+        </select>
+      </div>
+    </div>
   </div>
   <div class="gnote">يُطبَّق النمط على نصّ الأذكار. آيات القرآن تبقى بخطّها المعتمد لكل رواية.</div>
-
-  <div class="gtitle">التطبيق</div>
-  <div class="group">
-    <div class="btn-row" id="install-btn"><svg class="gh-ic" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>أضِف إلى الشاشة الرئيسية</div>
+    </div>
+  </section>
+  <section class="set-sec" data-sec="lang">
+    <button class="set-h" type="button" aria-expanded="false" aria-controls="set-lang"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.600 2.600 3.800 5.600 3.800 9s-1.200 6.400-3.800 9c-2.600-2.600-3.800-5.600-3.800-9S9.400 5.600 12 3z"/></svg></span><span class="set-t"><b>لغة الواجهة</b><small id="ss-lang"></small></span><span class="set-ch" aria-hidden="true"></span></button>
+    <div class="set-b" id="set-lang">
+<div class="group">
+    <div class="row"><span class="k">لغة القوائم والإعدادات</span>
+      <div class="miniseg" id="lang-seg">
+        <button data-r="ar">العربية</button>
+        <button data-r="fr">Français</button>
+        <button data-r="en">English</button>
+      </div>
+    </div>
   </div>
-  <div class="gnote" id="install-note">ثبِّت التطبيق ليعمل كتطبيق مستقلّ بدون متصفّح — والأذكارُ والمصحفُ يعملان دون إنترنت.</div>
-
-
-
-  <div class="gtitle">التنبيهات</div>
-  <div class="group">
+  <div class="gnote">الواجهة المترجمة تشمل القوائمَ والإعدادات والأدوات والرسائل. أمّا القرآنُ والأذكارُ والفقهُ والسيرةُ والأحاديثُ وأسئلةُ الاختبار فتبقى بالعربيّة.</div>
+    </div>
+  </section>
+  <section class="set-sec" data-sec="notif">
+    <button class="set-h" type="button" aria-expanded="false" aria-controls="set-notif"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M13.700 20a2 2 0 0 1-3.400 0"/></svg></span><span class="set-t"><b>التنبيهات</b><small id="ss-notif"></small></span><span class="set-ch" aria-hidden="true"></span></button>
+    <div class="set-b" id="set-notif">
+<div class="group">
     <div class="row"><span class="k">تذكير بالأذكار</span>
       <label class="sw"><input type="checkbox" id="notif-toggle"><span class="track"></span><span class="knob"></span></label>
     </div>
@@ -714,23 +711,24 @@
     <div class="btn-row b-blue web-only" id="push-test" style="display:none">تجربة الإشعار من الخادم الآن</div>
     <div class="btn-row b-blue" id="notif-test">تجربة الإشعار الآن</div>
   </div>
-
-  <div class="gtitle">التلاوات المُنزَّلة والتخزين</div>
-  <div class="group">
+    </div>
+  </section>
+  <section class="set-sec" data-sec="store">
+    <button class="set-h" type="button" aria-expanded="false" aria-controls="set-store"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M7.500 10l4.500 4.500L16.500 10"/><path d="M4 17v2.500A1.500 1.500 0 0 0 5.500 21h13a1.500 1.500 0 0 0 1.500-1.500V17"/></svg></span><span class="set-t"><b>التلاوات المُنزَّلة والتخزين</b><small id="ss-store">ما نزّلتَه على هاتفك ومساحتُه</small></span><span class="set-ch" aria-hidden="true"></span></button>
+    <div class="set-b" id="set-store">
+<div class="group">
     <div class="row"><span class="k">على جهازك</span><span class="v" id="st-dl-count">—</span></div>
     <div class="row"><span class="k">المساحة التي تشغلها</span><span class="v" id="st-dl-size">—</span></div>
     <div class="row"><span class="k">المتاح في الجهاز (تقريبًا)</span><span class="v" id="st-dl-free">—</span></div>
     <div class="btn-row b-amber" id="qdl-clear" style="display:none">احذف كلّ التلاوات المُنزَّلة</div>
   </div>
   <div class="gnote">التلاوات التي نزّلتَها من صفحة «الاستماع» تُسمَع دون إنترنت. يمكنك حذفها من هنا لتوفير المساحة.</div>
-
-  <div class="gtitle">وقتك في التطبيق</div>
-  <div id="use-kpi" class="use-kpi"></div>
-  <div class="group"><div class="btn-row" id="use-more">عرض التفاصيل</div></div>
-  <div class="gnote">يُحسب الوقتُ حين تكون شاشةُ التطبيق أمامك أو حين تعمل تلاوةٌ أو تحفيظ. كلُّه محفوظٌ على هاتفك فقط، ولا يُرسَل إلى أحد.</div>
-
-  <div class="gtitle">النسخ الاحتياطي</div>
-  <div class="group">
+    </div>
+  </section>
+  <section class="set-sec" data-sec="backup">
+    <button class="set-h" type="button" aria-expanded="false" aria-controls="set-backup"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.300 6.300"/><path d="M20 5v6h-6"/></svg></span><span class="set-t"><b>النسخ الاحتياطي</b><small id="ss-backup">احفظ تقدّمك أو انقله إلى هاتفٍ جديد</small></span><span class="set-ch" aria-hidden="true"></span></button>
+    <div class="set-b" id="set-backup">
+<div class="group">
     <div class="row" style="display:block; padding:14px 16px;">
       <div id="backup-status" style="color:var(--text-2); font-size:14px; line-height:1.9;"></div>
     </div>
@@ -739,9 +737,20 @@
     <input type="file" id="backup-file" accept="application/json,.json,*/*" style="display:none">
   </div>
   <div class="gnote">يحفظ الملفُ تقدّمك وإعداداتك وعلاماتك. استعمله لنقل بياناتك إلى هاتفٍ جديد أو إلى النسخة المثبَّتة من المتجر. التلاواتُ المنزَّلة لا تدخل فيه.</div>
-
-  <div class="gtitle">عن التطبيق</div>
-  <div class="group">
+    </div>
+  </section>
+  <section class="set-sec" data-sec="use">
+    <button class="set-h" type="button" aria-expanded="false" aria-controls="set-use"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.300 2"/></svg></span><span class="set-t"><b>وقتك في التطبيق</b><small id="ss-use">اليوم وهذا الشهر</small></span><span class="set-ch" aria-hidden="true"></span></button>
+    <div class="set-b" id="set-use">
+<div id="use-kpi" class="use-kpi"></div>
+  <div class="group"><div class="btn-row" id="use-more">عرض التفاصيل</div></div>
+  <div class="gnote">يُحسب الوقتُ حين تكون شاشةُ التطبيق أمامك أو حين تعمل تلاوةٌ أو تحفيظ. كلُّه محفوظٌ على هاتفك فقط، ولا يُرسَل إلى أحد.</div>
+    </div>
+  </section>
+  <section class="set-sec" data-sec="about">
+    <button class="set-h" type="button" aria-expanded="false" aria-controls="set-about"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.800v.1"/></svg></span><span class="set-t"><b>عن التطبيق</b><small id="ss-about"></small></span><span class="set-ch" aria-hidden="true"></span></button>
+    <div class="set-b" id="set-about">
+<div class="group">
     <div class="row"><span class="k">التطبيق</span><span class="v">صلاتي</span></div>
     <div class="row"><span class="k">الإصدار</span><span class="v" id="app-ver">—</span></div>
     <div class="row"><span class="k">الأذكار</span><span class="v">حصن المسلم والصحيحان</span></div>
@@ -752,6 +761,15 @@
     <div class="row" id="err-log" style="cursor:pointer"><span class="k">سجلّ الأخطاء (للتشخيص)</span><span class="v" style="color:var(--accent)">عرض ‹</span></div>
   </div>
   <div class="gnote">الأذكار من كتاب «حصن المسلم». اللهم تقبّل واغفر لنا.</div>
+  <div class="set-inst">
+  <div class="group">
+    <div class="btn-row" id="install-btn"><svg class="gh-ic" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>أضِف إلى الشاشة الرئيسية</div>
+  </div>
+  <div class="gnote" id="install-note">ثبِّت التطبيق ليعمل كتطبيق مستقلّ بدون متصفّح — والأذكارُ والمصحفُ يعملان دون إنترنت.</div>
+  </div>
+    </div>
+  </section>
+  </div>
   <div style="height:30px"></div>
 </section>
 
@@ -802,6 +820,6 @@
 <script src="ma-habous.js"></script>
 <script src="ma-border.js"></script>
 <script src="qibla.js"></script>
-<script src="app.js?v=735faca5"></script>
+<script src="app.js?v=7d73f521"></script>
 </body>
 </html>

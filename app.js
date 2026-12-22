@@ -404,7 +404,7 @@ function buildCats(){
 function azGridSync(open){
   const seg=$('#time-seg'), m=$('#ag-more'); if(!seg||!m) return;
   window.__agOpen=!!open;
-  const bs=$$('#time-seg button[data-t]'), N=7, at=bs.findIndex(b=>b.dataset.t===currentTab);
+  const bs=$$('#time-seg button[data-t]'), N=(innerWidth<=360||innerHeight<=700)?3:7, at=bs.findIndex(b=>b.dataset.t===currentTab);
   bs.forEach((b,i)=>b.classList.toggle('ag-h', !open && !(at>=N ? (i<N-1||i===at) : i<N)));
   seg.classList.toggle('ag-open', !!open);
   m.querySelector('.ag-nm').textContent= open ? 'أقسامٌ أقلّ' : 'كلّ الأقسام';
@@ -496,7 +496,7 @@ function renderArticle(id){
   $('#az-scope').style.display='none';
   $('.progressbar').style.display='none';
   $('.progresslabel').style.display='none';
-  { const r=$('#azs-row'); if(r) r.style.display='none'; }
+  { const r=$('#azs-row'); if(r) r.style.display='none'; const u=$('#azs-auto'); if(u) u.style.display='none'; }
   const pgt=$('#pg-time'); if(pgt) pgt.style.display='none';
   if(!window[a.g]){
     wrap.innerHTML='<div class="search-hint">جارٍ التحميل…</div>';
@@ -604,7 +604,7 @@ function renderAzkar(){
   { const sec=$('#s-azkar'); if(sec) sec.classList.remove('az-solo'); }
   { const w=$('#az-list'); if(w) w.classList.remove('wa-page'); }
   $('.progressbar').style.display=''; $('.progresslabel').style.display='';
-  { const r=$('#azs-row'); if(r){ r.style.display=''; azsTip(); const tg=$('#azs-toggle'); if(tg) tg.checked=!!settings.azSlide; } }
+  { const r=$('#azs-row'); if(r){ r.style.display=''; { const u=$('#azs-auto'); if(u) u.style.display=''; } azsTip(); const tg=$('#azs-toggle'); if(tg) tg.checked=!!settings.azSlide; } }
   const list = azkarList(currentTab);
   const prog = progressState();
   const wrap = $('#az-list'); wrap.innerHTML='';
@@ -891,7 +891,7 @@ function azsGuideMaybe(){
   maybeGuide('azslide', 2, ()=> guidePop([
     {t:'العرضُ المتتالي للأذكار', x:'اقرأ أذكارَك في نافذةٍ كبيرةٍ هادئة: ذكرٌ واحدٌ على الشاشة بخطٍّ كبير، ثم الذي يليه.', art:'<div class="mk-azs"><div class="h"></div><div class="l" style="width:70%;margin-top:22px"></div><div class="l" style="width:84%"></div><div class="l" style="width:56%"></div><div class="c"></div></div>'},
     {t:'المسْ للعدّ', x:'كلُّ لمسةٍ تَعُدّ مرّة، فإذا تمّ عددُ الذكر انتقلتَ إلى الذي يليه وحدَك، حتى تُتمّ أذكارك.', art:MK_TAP},
-    {t:'الاختيارُ لك', x:'فعِّل «افتحه كلّما لمستُ ذكرًا» تحت البطاقة الخضراء فيُفتح بلمس أيّ ذكر، أو أطفئه لتبقى القائمةُ كما هي. والبطاقةُ الخضراءُ تفتحه متى شئت.', art:'<div class="azs-row" style="margin:0;width:86%;pointer-events:none"><span class="azs-go" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;color:#FBF3DF;background:linear-gradient(160deg,#0E6B52,#063D30)">▶</span><span class="azs-t" style="font-size:13px">العرض المتتالي</span><label class="sw"><input type="checkbox" checked disabled><span class="track"></span><span class="knob"></span></label></div>'}
+    {t:'الاختيارُ لك', x:'فعِّل «افتحه كلّما لمستُ ذكرًا» في آخر القائمة فيُفتح بلمس أيّ ذكر، أو أطفئه لتبقى القائمةُ كما هي. والبطاقةُ الخضراءُ تفتحه متى شئت.', art:'<div class="azs-row" style="margin:0;width:86%;pointer-events:none"><span class="azs-go" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;color:#FBF3DF;background:linear-gradient(160deg,#0E6B52,#063D30)">▶</span><span class="azs-t" style="font-size:13px">العرض المتتالي</span><label class="sw"><input type="checkbox" checked disabled><span class="track"></span><span class="knob"></span></label></div>'}
   ], {doneLabel:'جرّبه الآن', onDone:()=> azsOpen()}));
   setTimeout(()=>{ try{ placeTap(); }catch(e){} }, 60);
 }
@@ -5225,34 +5225,38 @@ function toggleReadMark(num, ai){
   vibrate([10,30,10]);
 }
 /* زرّ «تابِع القراءة»: يُفضّل العلامةَ اليدويّة (سورة وآية) على موضع التمرير المحفوظ */
-function resTxt(k){ const L=uiLang(); return ({hz:{ar:'تابِع الحفظ',fr:'Continuer la mémorisation',en:'Continue memorising'}, rd:{ar:'تابِع القراءة',fr:'Continuer la lecture',en:'Continue reading'}, last:{ar:'من حيث وصلتَ آخرَ مرّة',fr:'Là où vous vous êtes arrêté',en:'From where you last stopped'}}[k])[L==='fr'||L==='en'?L:'ar']; }
+function resTxt(k){ const L=uiLang(); return ({hz2:{ar:'تابِع الحفظ',fr:'Mémorisation',en:'Memorising'}, rd2:{ar:'تابِع القراءة',fr:'Lecture',en:'Reading'}, hz:{ar:'تابِع الحفظ',fr:'Continuer la mémorisation',en:'Continue memorising'}, rd:{ar:'تابِع القراءة',fr:'Continuer la lecture',en:'Continue reading'}, last:{ar:'من حيث وصلتَ آخرَ مرّة',fr:'Là où vous vous êtes arrêté',en:'From where you last stopped'}}[k])[L==='fr'||L==='en'?L:'ar']; }
 function ayaRefTxt(si,no){ const L=uiLang(), n=WIRD.sur[si].n; return L==='fr' ? 'سورة '+n+' · verset '+no : L==='en' ? 'سورة '+n+' · verse '+no : 'سورة '+n+' · الآية '+AR(no); }
 function updateResumeBtn(){
   if(WIRD && WIRD.sur && !syncMarksRiwaya()) return;
   try{ renderMarkFloat(); }catch(e){}
   const hb=$('#hifz-resume'), hk=settings.hifzMark;
+  /* الاثنتان معًا متجاورتان في سطرٍ واحد: نصٌّ أقصر في الفرنسيّة والإنجليزيّة */
+  const two=!!(hk && hk.ai!=null && WIRD && WIRD.sur && WIRD.a && hk.ai<WIRD.a.length && ((settings.mushafMark && settings.mushafMark.ai!=null) || (settings.mushafPos && settings.mushafPos.y>240)));
+  const ref=(si,no)=> two && uiLang()!=='ar' ? 'سورة '+WIRD.sur[si].n+' · '+no : ayaRefTxt(si,no), T2=k=>resTxt(two?k+'2':k);
   if(hb){
     if(hk && hk.ai!=null && WIRD && WIRD.sur && WIRD.a && hk.ai<WIRD.a.length){
       const si=suraOf(hk.ai), no=hk.ai-WIRD.sur[si].i+1;
-      hb.innerHTML=ctaIn('brain',resTxt('hz'),ayaRefTxt(si,no),true);
+      hb.innerHTML=ctaIn('brain',T2('hz'),ref(si,no),true);
       hb.style.display=''; hb.onclick=()=>{ jumpToMark(hk.ai); };
     } else { hb.style.display='none'; hb.onclick=null; }
   }
   const btn=$('#mushaf-resume'); if(!btn) return;
+  setTimeout(()=>{ const w=document.querySelector('#s-wird .mc-res'); if(w) w.classList.toggle('two', btn.style.display!=='none' && !!hb && hb.style.display!=='none'); },0);
   const mk=settings.mushafMark, sp=settings.mushafPos;
   if(mk && mk.ai!=null){
     let sub='';
     if(WIRD && WIRD.sur){
       const si=suraOf(mk.ai), no=mk.ai-WIRD.sur[si].i+1;
-      sub=ayaRefTxt(si,no);
+      sub=ref(si,no);
     }
-    btn.innerHTML=ctaIn('mark',resTxt('rd'),sub,true);
+    btn.innerHTML=ctaIn('mark',T2('rd'),sub,true);
     btn.style.display='';
     btn.onclick=()=>{ jumpToMark(mk.ai); };
     return;
   }
   if(sp && sp.y>240){
-    btn.innerHTML=ctaIn('mark',resTxt('rd'),resTxt('last'),true);
+    btn.innerHTML=ctaIn('mark',T2('rd'),resTxt('last'),true);
     btn.style.display=''; btn.onclick=()=>{ window.scrollTo({top:sp.y, behavior:'smooth'}); };
   } else { btn.style.display='none'; btn.onclick=null; }
 }
@@ -7428,6 +7432,7 @@ function applyWirdMode(){
   $('#wird-daily').style.display = daily?'':'none';
   $('#mushaf-controls').style.display = daily?'none':'';
   $('#wird-done-btn').style.display = daily?'':'none';
+  $('#s-wird').classList.toggle('mz-full', !daily);
   $('#wird-h1').textContent = daily?'وِرد اليوم':'المصحف الكريم';
   if(daily){
     renderWird(); if($('#mushaf-jump')) $('#mushaf-jump').classList.remove('show');
@@ -8356,6 +8361,30 @@ function adhanVoice(){
   if(v.startsWith('dl_')) return (st.voices||[]).includes(v.slice(3)) ? v : 'saqqaf';
   return BUILTIN_VOICES.includes(v) ? v : 'saqqaf';
 }
+/* لكلّ مؤذّنٍ رسمةٌ ولونٌ خاصّان (طلبُ فريد، 22 ديسمبر 2026) بدل حرف اسمه الذي كان يتكرّر: مئذنةٌ عاجيّةٌ بهلالٍ ذهبيّ.
+   الشكلُ زخرفةٌ لتمييز الصفوف لا صورةُ مسجدٍ بعينه: [الشكل، اللون الفاتح، الغامق، السماء]. ومن أُضيف بعدُ بلا سطرٍ هنا يأخذ الشكلَ الافتراضيّ. */
+const MZ_LOOK={ saqqaf:['twin','#12805F','#063D30','moon'], amrani:['square','#C4633A','#7A2F17','sun'], wadee:['ring','#A9812F','#5E430F','star'], alt:['square','#3E8E7E','#134A41','star'],
+  makkah:['cube','#3B4A63','#141C2C','star'], zahrani:['pencil','#2F7DB5','#123F66','moon'], abdulbasit:['tier','#8C6A3A','#46310F','moon'], refaat:['tier','#7E5AA6','#3B2258','star'],
+  suhaib:['dome','#2E8C9A','#0E4650','sun'], naina:['tier','#4F8A3D','#21461A','sun'], alafasi:['ring','#3F6FC0','#1A3570','moon'], almalki:['pencil','#B5474F','#651E27','star'],
+  qatami:['ring','#1F8F8A','#0B4B4A','sun'], arkani:['dome','#5B66B8','#262C63','moon'], hamathani:['pencil','#7C8A2E','#3D4611','sun'], deghreri:['ring','#A24C86','#561F46','star'], menshawy:['dome','#B07A24','#5F3D09','moon'] };
+function mzArt(v){
+  const id=String(v||'').replace(/^dl_/,''), [k,c1,c2,sky]=MZ_LOOK[id]||['pencil','#12805F','#063D30','moon'], I='#FBF3DF', G='#E8C77A', g='mzg-'+(id||'x').replace(/[^a-z0-9]/g,'')+'-'+(mzArt.n=(mzArt.n||0)+1);
+  const cres=(x,y)=>'<path d="M'+(x+1.5)+' '+(y-2.1)+'a2.300 2.300 0 1 0 0 4.200 1.800 1.800 0 1 1 0-4.200z" fill="'+G+'"/>';
+  const win=(x,y)=>'<path d="M'+(x-1)+' '+(y+3)+'v-1.700a1 1 0 0 1 2 0v1.700z" fill="'+c2+'"/>';
+  const T={
+    pencil:'<path d="M13 34V17h5v17zM12.200 17h6.600v-1.600h-6.600zM15.500 8l2.100 7.400h-4.200z" fill="'+I+'"/><path d="M20 34v-6a7 7 0 0 1 14 0v6z" fill="'+I+'" opacity=".92"/>'+cres(15.5,6)+win(15.5,20)+win(27,28.5),
+    square:'<path d="M14.500 34V15h9v19zM13.700 15h10.600v-1.700H13.700zM17 13.300V9.500h4v3.800z" fill="'+I+'"/><circle cx="19" cy="8.300" r="1.100" fill="'+G+'"/><circle cx="19" cy="6" r=".8" fill="'+G+'"/><path d="M16.500 18h5v5h-5z" fill="none" stroke="'+c2+'" stroke-width=".9"/><path d="M19 18v5M16.500 20.500h5" stroke="'+c2+'" stroke-width=".7"/>'+win(19,26)+'<path d="M25.500 34v-5h8v5z" fill="'+I+'" opacity=".85"/><path d="M25.500 29v-1.300h1.300V29zM28.900 29v-1.300h1.300V29zM32.200 29v-1.300h1.300V29z" fill="'+I+'"/>',
+    tier:'<path d="M14 34v-9h9v9zM13 25h11v-1.600H13zM15.200 23.400v-6.200h6.600v6.200zM14.300 17.200h8.400v-1.500h-8.400zM16.600 15.700v-3.200h3.800v3.200z" fill="'+I+'"/><path d="M18.500 7.600c2 1.500 2.300 3.500 1.900 4.900h-3.800c-.4-1.400-.1-3.400 1.900-4.900z" fill="'+G+'"/>'+win(18.5,18.8)+win(18.5,28)+'<path d="M25 34v-4a4 4 0 0 1 8 0v4z" fill="'+I+'" opacity=".85"/>',
+    ring:'<path d="M15.500 34l.8-17h5.400l.8 17z" fill="'+I+'"/><path d="M14.300 17h9.400v-1.700h-9.400zM16.700 15.300v-2.800h4.600v2.800z" fill="'+I+'"/><path d="M16 12.500a3 3 0 0 1 6 0z" fill="'+G+'"/><path d="M16.200 21h5.600M16 25h6M15.800 29h6.400" stroke="'+c1+'" stroke-width="1.300"/>'+cres(19,7.7),
+    dome:'<path d="M10 34v-7h24v7z" fill="'+I+'"/><path d="M14 27v-3h16v3z" fill="'+I+'" opacity=".9"/><path d="M14.500 24c0-6 4-8.600 7.500-10.500 3.500 1.900 7.500 4.500 7.500 10.500z" fill="'+G+'"/>'+cres(22,11)+win(15,29)+win(22,29)+win(29,29),
+    twin:'<path d="M10.500 34V16h3.600v18zM29.900 34V16h3.600v18zM9.700 16h5.200v-1.300H9.700zM29.100 16h5.200v-1.300h-5.200zM12.300 8.500l1.500 6.200h-3zM31.700 8.500l1.500 6.200h-3z" fill="'+I+'"/><path d="M16 34v-6h12v6z" fill="'+I+'" opacity=".9"/><path d="M16.500 28a5.500 5.500 0 0 1 11 0z" fill="'+G+'"/>'+cres(22,20)+win(22,29.5),
+    cube:'<path d="M8.500 34V14h3.200v20zM32.300 34V14h3.200v20zM10.100 7.500l1.500 6.500h-3zM33.900 7.500l1.500 6.500h-3z" fill="'+I+'" opacity=".9"/><path d="M14.500 20h15v14h-15z" fill="#0B0D12"/><path d="M14.500 23h15v2.300h-15z" fill="'+G+'"/><path d="M23.800 28.500h3V34h-3z" fill="'+G+'" opacity=".85"/>'
+  };
+  const SK={ moon:'<path d="M35.500 8.500a4 4 0 1 0 1.200 6 3.300 3.300 0 0 1-1.200-6z" fill="'+G+'" opacity=".95"/>', star:'<path d="M33 8l.9 2.100 2.100.9-2.100.9L33 14l-.9-2.100L30 11l2.100-.9zM27.500 6l.5 1.200 1.200.5-1.200.5-.5 1.200-.5-1.200-1.200-.5 1.200-.5z" fill="'+G+'"/>', sun:'<circle cx="33" cy="11.500" r="3" fill="'+G+'"/><path d="M33 6.300v1.300M33 15.400v1.300M27.800 11.500h1.300M36.900 11.500h1.300" stroke="'+G+'" stroke-width="1" stroke-linecap="round"/>' };
+  const flat=k==='dome'||k==='twin'||k==='cube';
+  return '<span class="mz-av mz-pic" aria-hidden="true"><svg viewBox="0 0 44 44"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs><circle cx="22" cy="22" r="22" fill="url(#'+g+')"/>'+
+    (flat?SK[sky].replace(/^<(\w+)/,'<$1 transform="translate(0 -2.500) scale(.92)" '):SK[sky])+T[k]+'<path d="M2.700 32.500a22 22 0 0 0 38.600 0C35 30.900 9 30.900 2.700 32.500z" fill="'+c2+'"/></svg></span>';
+}
 function paintVoiceRow(){
   const row=$('#adhan-voice-row'), sel=$('#adhan-voice'), box=$('#adhan-dl'), list=$('#adhan-dl-list'); if(!row||!sel) return;
   const st=__adhanState||{}, ok=!!(ADHAN_ALT_NAME && st.altAvailable), have=st.voices||[];
@@ -8390,7 +8419,7 @@ function paintVoiceRow(){
         else act='<button class="mz-dl" data-id="'+d.id+'">تحميل</button>';
         if(got && !d.base) act+='<button class="mz-del del" data-id="'+d.id+'" aria-label="حذف">'+'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>';
       }
-      r.innerHTML='<span class="mz-av">'+escapeHtml(d.name.replace(/^ال/,'').charAt(0))+'</span>'+
+      r.innerHTML=mzArt(d.id)+
         '<span class="mz-nm"><b>'+escapeHtml(d.name)+'</b><small>'+escapeHtml(sub)+'</small></span>'+
         '<button class="mz-play" data-src="'+d.src+'" aria-label="استمع"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="ps" viewBox="0 0 24 24"><rect x="7" y="6" width="3.5" height="12" rx="1"/><rect x="13.5" y="6" width="3.5" height="12" rx="1"/></svg></button>'+act;
       list.appendChild(r);
@@ -8449,6 +8478,7 @@ function paintVoiceRow(){
 /* صفحةُ «المؤذّنون» في القائمة الجانبيّة (أمرٌ من فريد، 18 ديسمبر 2026): واجهةٌ يقرؤها tools.js (PAGES.muez)
    القيمُ المحفوظة كما في صفحة الأذان: saqqaf / amrani / wadee / alt / dl_<id> */
 window.SalMuez = {
+  art: v=>mzArt(v),
   prayers: PRAYER_KEYS,
   native: ()=>!!adhanPlugin(),
   catalog(){
@@ -9488,19 +9518,26 @@ document.addEventListener('input', e=>{ const el=e.target; if(!el||el.type==='pa
 })();
 
 /* ===== ترويسةُ الإعدادات بطراز المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026): ملخّصُ ما اختاره المستخدم ===== */
+/* الإعداداتُ أقسامٌ تُفتح باللمس (طلبُ فريد، 22 ديسمبر 2026): قسمٌ واحدٌ مفتوحٌ في الوقت نفسِه، وتحت كلّ عنوانٍ اختيارُه الحاليّ */
 function setHero(){
-  const el=document.getElementById('set-hero'); if(!el) return;
   try{
-    const lang={ar:'العربية',fr:'Français',en:'English'}[settings.lang]||'العربية';
+    const put=(id,parts)=>{ const e=document.getElementById('ss-'+id); if(!e) return;
+      const h=parts.map(p=>'<span'+(p[1]?' data-noi18n':'')+'>'+escapeHtml(p[0])+'</span>').join(' · '); if(e.__h!==h+uiLang()){ e.__h=h+uiLang(); e.innerHTML=h; } };
     const bgId=settings.bgPicked===false?systemBg():settings.bg, bg=(BG_LIST.find(b=>b.id===bgId)||{}).name||'—';
-    const qs=Math.round((parseFloat(settings.quranScale)||1)*100);
-    el.innerHTML='<div class="qz-hero ls-hero"><div class="qz-hero-t">إعداداتك</div>'+
-      '<div class="qz-hero-d">كلُّ ما تختاره هنا محفوظٌ على هاتفك وحدَه.</div>'+
-      '<div class="qz-kpis set-kpis"><div><b>'+(settings.riwaya==='hafs'?'حفص':'ورش')+'</b><span>الرواية</span></div>'+
-      '<div><b data-noi18n>'+lang+'</b><span>اللغة</span></div>'+
-      '<div><b>'+escapeHtml(bg)+'</b><span>الخلفيّة</span></div>'+
-      '<div><b>'+AR(qs)+'٪</b><span>خطّ القرآن</span></div></div></div>';
+    const pc=v=>AR(Math.round((parseFloat(v)||1)*100))+'٪';
+    const ft=$('#font-select'), fn=ft&&ft.selectedIndex>=0 ? ft.options[ft.selectedIndex].text.replace(/ \(.*$/,'') : '';
+    put('quran',[[settings.riwaya==='hafs'?'حفص':'ورش'],['الخطّ '+pc(settings.quranScale),1]].map((x,k)=>k?[pc(settings.quranScale),1]:x));
+    put('look',[[bg],[pc(settings.font),1]]);
+    put('lang',[[{ar:'العربية',fr:'Français',en:'English'}[settings.lang]||'العربية',1]]);
+    put('notif',[[(settings.notif||settings.salat)?'مفعَّلة':'متوقّفة']]);
+    const v=$('#app-ver'); put('about',[['الشروط والخصوصيّة والجولة'],[v&&/\d/.test(v.textContent)?v.textContent:'',1]].filter(x=>x[0]));
   }catch(e){}
 }
+function setOpen(id, scroll){
+  $$('#set-list .set-sec').forEach(s=>{ const on=s.dataset.sec===id; s.classList.toggle('open',on); s.querySelector('.set-h').setAttribute('aria-expanded',on?'true':'false'); });
+  if(id && scroll){ const s=document.querySelector('#set-list .set-sec[data-sec="'+id+'"]'); if(s){ const y=s.getBoundingClientRect().top; if(y<8 || y>window.innerHeight*.45) window.scrollTo({top:Math.max(0,y+window.scrollY-12), behavior:'smooth'}); } }
+}
+$('#set-list') && $('#set-list').addEventListener('click', e=>{ const h=e.target.closest('.set-h'); if(!h) return; vibrate(5); const s=h.parentNode; setOpen(s.classList.contains('open')?null:s.dataset.sec, true); });
+{ const t=document.querySelector('.tab[data-s="s-settings"]'); if(t) t.addEventListener('click', ()=>setOpen(null)); }
 setHero();
 ['click','change'].forEach(ev=> document.addEventListener(ev, e=>{ if(e.target && e.target.closest && e.target.closest('#s-settings, .tab[data-s="s-settings"], #drawer')) setTimeout(setHero, 60); }, true));
