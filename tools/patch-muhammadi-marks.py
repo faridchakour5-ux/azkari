@@ -92,7 +92,7 @@ R = [x for t, out in ((K, G(0xfc62)), (KN, G(0x60a)), (KN2, G(0x609))) for x in 
 R += [([SHD, DN2], None, [SHD, G(0xfe72)]), ([DN2, SHD], None, [SHD, G(0xfe72)])] + [([b, KN2], None, [b, G(0x6eb)]) for b in (REH, ZAY)]
 R = [([N8, D], None, [D, 'noonwast']), ([N7, K], None, [K, C(0xfbe7)]),                 # يقدّم HarfBuzz الحرفَ الصغير على الحركة
      ([AH, F, YEH, IML], [MEEM], [AH, F, YH]), ([AH, F, IML, YEH], [MEEM], [AH, F, YH]), ([AH, F, YH, K], [MEEM, SHD], [AH, F, YH]),   # «أئمّة»
-     ([G(0x633), D, KASH, HZ, D], None, [G(0x633), D, G(0x65c), MAD, HZ, D]),            # «ليسـۥٓـُٔوا»
+     ([G(0x633), D, KASH, HZ, D], None, [G(0x633), D, KASH, G(0x65c), MAD, KASH, HZ, D]),            # «ليسـۥٓـُٔوا»
      ] + R
 # ─── الفحصُ الأدقّ (صورةُ كلّ كلمة، لا أسماءُ المحارف): قواعدُ بكتابة التطبيق ثم كتابة الموقع ───────────────
 OFF = {k: False for k in ('ccmp', 'init', 'medi', 'fina', 'isol', 'liga', 'rlig', 'dlig', 'calt', 'clig', 'mset', 'stch')}
@@ -122,17 +122,13 @@ Q.sort(key=lambda r: -len(r[0]))
 # «وَمَلَإِيْهِۦ»: ألفٌ زائدةٌ ثم ياءٌ بهمزتها
 Q.insert(0, (nom(HO, 'لَإِيْ'), None, [LAM, SUK, FIN[A], F, 'yehhamzabiday', K]))
 def S(a, b, ahead=None, back=()): Q.append((nom(HO, a), ahead, nom(HS, b), back))
-KS = """
-سْـَٔ سَْٔ|يِّـَٔ ئَِّ|يٓـٔ يٓٔ|فْـِٕ فِْٕ|يْـَٔ ئَْ|كِـِٕ كِِٕ|يٓـُٔ يُٓٔ|يَٰٓـَٔ يََٰٓٔ|سْـُٔ سُْٔ|يَـُٔ ئَُ|طِـِٕ طِِٕ|يٓـَٰٔ يَٰٓٔ|بِّـُٔ بُِّٔ|طَـُٔ طَُٔ|جْـَٔ جَْٔ|شْـَٔ شَْٔ|بِـُٔ بُِٔ|سِـِٕ سِِٕ|طَـٔ طَٔ|نَـَٔ نََٔ|فِـُٔ فُِٔ
-طِـُٔ طُِٔ|سَـَٔ سََٔ|طْـٔ طْٔ|نَـ۪ٔ نَۭٔ|سَٰٓـُٔ سَُٰٓٔ|تُـْٔ تُْٔ|كِـُٔ كُِٔ|لِـُٔ لُِٔ|يٓـَٔ يَٓٔ|نْـَٔ نَْٔ|جَـٔ جَٔ|كَـٔ كَٔ|سَـُٔ سَُٔ|مْـَٔ مَْٔ|طْـَٔ طَْٔ|شِـُٔ شُِٔ|بِـَٔ بَِٔ|فَـَٔ فََٔ|مَـَٔ مََٔ
-"""                                               # الهمزةُ على الحرف نفسِه بلا كشيدة
-for x in sorted(KS.replace('\n', '|').split('|'), key=len, reverse=True):
-    if x.strip(): S(*x.split())
 # «النبيـِٕۧن»، «ربَّٰنِيّۧن»: ياءٌ أخيرة ثم ياءٌ صغيرةٌ في السطر ثم نون
 def SF(a, b, d):                                  # مثل S، ومع أشكالٍ صريحةٍ لبعض الحروف
     o = nom(HS, b); Q.append((nom(HO, a), None, [d.get(g, g) for g in o]))
-YN = {YEH: 'yehnihay', NOON: 'noonmefsol'}
-SF('يٓـِٕۧن', 'يٕٓﯧن', YN); SF('يِّۧن', 'يِّﯧن', YN); SF('يِّـۧن', 'يِّﯧن', YN)
+YN = {NOON: 'noonmefsol'}
+SF('يٓـِٕۧن', 'يٓـٕـﯧن', YN); SF('يِّۧن', 'يِّـﯧن', YN); Q.append((nom(HO, 'يِّـۧن'), None, nom(HS, 'يِّ') + [C(0xfbe7), 'noonnihay']))
+Q.append((nom(HO, 'ـِۧ'), None, [C(0xfbe7), K]))                                              # «يُحْـِۧيَ»
+Q.append(([YEH], [K, YEH, F], [C(0xfbe7)], (F, G(0x62d)))); [Q.append(([YEH], [x, y, YEH, F], [C(0xfbe7)], (K, LAM, F, WAW))) for x, y in ((K, SHD), (SHD, K))]   # «حَيِيَ»، «وَلِيِّيَ»
 S('رٍۖ', 'رٖؐ'); S('رِّۖ', 'رّۣؐ'); S('مِّٓۖ', 'م؋ّٓؐ'); S('مِّٓ', 'مِؓ')
 for h in sorted(HZS): Q.append(([h, F, DAG], [[G(0x646), G(0x62a)]], [h, F, C(0x61b)]))      # «سَوْءَٰتِهما»، «قُرْءَٰنا»
 S('ءَٰٓ', '؏')                                      # «بُرَءَٰٓؤُا»
@@ -140,13 +136,11 @@ S('ءَٰٓ', '؏')                                      # «بُرَءَٰٓؤ�
 YHN = {YH: 'yehhamzanihay'}
 SF('طِےِٕ', 'طِئِ', YHN); SF('يِّےِٕ', 'يِّئِ', YHN); S('نِۦَ', 'نۣﹺ'); S('لِاَ', '¡', [HEH]); S('لِّـ', 'لِّ')
 Q.insert(0, ([YEH, K], None, None, (SUK, G(0x62d), F, G(0x648))))                         # «بِالْوَحْيِ» كما هي
-RY = {YEH: 'yehmefsol', NOON: 'noonmefsol'}
-SF('رِيِّۧن', 'رۣيِّﯧن', RY); SF('رِيِّـۧن', 'رۣيِّﯧن', RY); SF('لِيِّۦ', 'لِىِّ”', {G(0x6d2): 'alefmaksuranihay'})
+SF('لِيِّۦ', 'لِىِّ”', {G(0x6d2): 'alefmaksuranihay'})
 Q.insert(0, ([A, F, ISH], [LAM, F, MEEM, SUK], None))                                     # «اَ۬لَمْ تَرَ» (14:30): تسهيلٌ لا وصل
 Q.append(([YEH, LAM, F, DAG], [G(0x641), K, HEH], [C(0xfbe6), 'alamachokbiday', F], (K, A)))   # «اِيلَٰفِهِمْ»
 DT = nom(HS, 'اٌ')[1]; Q.append((nom(HO, 'أٞ'), None, [FIN[A], 'hamzamefsol', DT], (F, MEEM, F, G(0x638))))     # «ظَمَأٞ»
 for bk in ((K, SHD, G(0x62f)), (SHD, K, G(0x62f))): Q.append(([G(0x6d2)], None, [C(0x681)], bk))     # «بِرَآدِّے»، «يَهَدِّے»
-Q.append(([THAL, K, G(0x6d2), MAD], None, ['thalmefsol', K, 'alefmaksuramefsol', MAD], (LAM,)))      # «الذِےٓ»
 YB2 = nom(HO, 'ۓ')[0]
 for h in ('ْ', 'ُ'):                                # «وَهَيِّۓْ»، «السَّيِّۓُ»
     a = nom(HO, 'يِّۓ' + h); Q.append((a, None, a[:-len(nom(HO, 'ۓ' + h))] + ['alefmaksuranihay'] + nom(HO, h)))
@@ -154,7 +148,7 @@ SF('رِےٕٖ', 'رۣئٍ', {YH: 'yehhamzamafsol'}); SF('رِےِٕۢ', 'رۣئ
 S('هِـ', 'هِ'); S('لَٰـ', 'چَ')
 for a, b in (('ئَ', 'يؕ'), ('ئْ', 'يؔ'), ('ئُ', 'يؖ')): S(a, b)    # الهمزةُ فوق الياء إلّا المكسورة
 S('ئ', 'يؗ', [A])
-Q.insert(0, (nom(HO, 'ئْ'), [A], [YH, SUK], (F, SHEEN)))      # «شَيْئا»: الهمزةُ تحت الياء
+Q.insert(0, (nom(HO, 'ئْ'), [A], nom(HS, 'يْـٔ'), (F, SHEEN)))      # «شَيْـٔا»: الهمزةُ على كشيدتها
 YB = G(0x6d2)
 for m in (AH, A): Q.append(([YH, K], None, [YH], (F, m)))      # «أَئِنَّا»: التسهيلُ بالنقطة بلا كسرة
 for t in ([YEH, IML], [IML, YEH]): Q.append((t, [MEEM], [YH], (F, AH)))
@@ -165,6 +159,14 @@ DUAL = [G(ord(c)) for c in 'بتثجحخسشصضطظعغفقكلمنهيئ']; HA
 for bk in ((F, SHEEN, DUAL), (F, SHEEN, HAR, DUAL)): Q.append(([YB, SUK], [sorted(HZS)], None, bk))      # «بِشَےْء» كما هي
 Q.append(([YB, SUK], [sorted(HZS)], nom(HS, 'يْ'), (F, SHEEN)))      # «شَےْء»
 for w, c in (([W5, MAD], 0xfe7d), ([W5], 0xfe7c)): [Q.append((w, None, [C(c)], (D, x))) for x in [WAW] + sorted(HZS)]                       # «داوُۥد»
+# الألفُ الصغيرة على كشيدةٍ تحملها، بجانب الفتحة لا فوقها (5000 موضع، بلا استثناءٍ في الموقع): «الْكِتَـٰب»، «مُوسۭـٰ…»
+DK = [G(ord(c)) for c in 'بتثجحخسشصضطظعغفقكمنهيئ'] + [KASH]; DM = [F, SHD, IML, G(0x6ea), HZ]
+for n in (1, 2, 3): Q.append(([DAG], None, [KASH, DAG], [DM] * n + [DK]))
+for x in {G(0x6ea), IML}:
+    for bk in ((DK,), (DM, DK)): Q.append(([DAG, x], None, [x, KASH, DAG], bk))                                  # «الْكٰ۪فِرِين»
+Q.append(([THAL], [K, G(0x6d2), MAD], [KASH, FIN[THAL]], (LAM,)))                                     # «الـذِےٓ»
+Q.append(([ISH], None, [KASH, ISH], (G(0x633),)))                                             # «سـ۬ىٓءَ»
+S('يَٓٔ', 'يٓـَٔ')                                      # «خَطِيٓـَٔتِے»، «الْبَرِيٓـَٔة»، «سِيٓـَٔتْ»
 R = Q + [r for r in R if not (r[0][:2] == [AH, F] and len(r[0]) == 4 and (r[1] or [0])[0] == MEEM)]
 # شكلا «لامٌ بعدها همزة»
 for fr in tt['GSUB'].table.FeatureList.FeatureRecord:
@@ -190,6 +192,15 @@ def chain(inp, ahead, idx, back=()):
     st.SubstCount = len(st.SubstLookupRecord); return st
 def lookup(sts, typ):
     lk = ot.Lookup(); lk.LookupType = typ; lk.LookupFlag = 0; lk.SubTable = sts; lk.SubTableCount = len(sts); return lk
+# كشيدةٌ يضعها الموقعُ دائمًا بين حرفين بعينهما: «حَبِطَـت»، «يَخْـلٰق»، «ثَـلٰث»، «بَاطِـن»، «السَّآئِـل»
+ms = ot.MultipleSubst(); ms.mapping = {G(ord(c)): [KASH, G(ord(c))] for c in 'تلن'}; ki = add(lookup([ms], 2), False)
+AM2 = [A, AM]; J = [G(ord(c)) for c in 'بتثجحخسشصضطظعغفقكلمنهيئ']; KP = []
+for h in ([HAR], [HAR, HAR]):
+    KP += [chain([G(0x62a)], None, ki, h + [G(0x637), HAR, J]), chain([G(0x62a)], None, ki, h + [G(0x637), J])]
+    KP += [chain([LAM], [x, DAG], ki, h + [G(0x62e), HAR, J]) for x in (F,)] + [chain([LAM], x + [DAG], ki, h + [G(0x62e), HAR, J]) for x in ([SHD, F], [F, SHD])]
+    KP += [chain([LAM], [F, DAG], ki, h + [G(0x62b)])]
+    KP += [chain([NOON], None, ki, h + [G(0x637), AM2]), chain([LAM], None, ki, h + [YH, AM2]), chain([LAM], None, ki, h + [YH, MAD, A])]
+add(lookup(KP, 6), True)
 mult = {}; sts = []; cache = {}
 for n, (inp, ahead, out, *back) in enumerate(R):
     back = back[0] if back else ()
@@ -227,7 +238,9 @@ def segrule(seg, j, on):                          # كلمةٌ بعينها: م�
     return (LI if j == 0 else LM1, ah, on, bk)
 VR = [segrule(a, b, False) for a, b in VOFF] + [segrule(a, b, True) for a, b in VON]
 for runs, ls in ((VI, LI), (VM, LMD)):
-    for r in runs: VR.append((ls, [fm(c, 'medi', 'fina') for c in r], True, []))
+    for r in runs:
+        ah = [fm(c, 'medi', 'fina') for c in r]; VR.append((ls, ah, True, []))
+        for k in range(1, len(r)): VR.append((ls, ah[:k] + [[KASH]] + ah[k:], True, []))       # ومعها كشيدةُ الألف الصغيرة
 s = ot.SingleSubst(); s.mapping = VMAP; vi = add(lookup([s], 1), False)
 def vchain(ls, ah, on, bk):
     st = chain([], ah, None, bk); st.InputCoverage = [cov(ls)]; st.InputGlyphCount = 1
