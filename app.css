@@ -357,8 +357,8 @@
   .dr-head::before{content:''; position:absolute; inset-inline-end:0; top:-40px; width:330px; height:330px; background:url(icons/drawer-zellige.webp) no-repeat center/contain; pointer-events:none;}
   html[lang="ar"] .dr-head::before{transform:scaleX(-1);}
   .dr-head::after{content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent);}
-  .dr-logo{position:relative; z-index:1; width:58px; height:58px; border-radius:18px; background:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(0,0,0,.28);}
-  .dr-logo img{width:46px; height:46px; border-radius:12px; display:block;}
+  .dr-logo{position:relative; z-index:1; width:58px; height:58px; border-radius:18px; background:#0A5441; border:1.5px solid #D9B15C; overflow:hidden; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(0,0,0,.28);}
+  .dr-logo img{width:100%; height:100%; display:block;}
   html:not([lang="ar"]) .dr-name .lt-nm{display:none;}
   .dr-name .lt-nm{direction:ltr; unicode-bidi:isolate; font-size:.82em; font-weight:700; color:#F0D48E; letter-spacing:.3px;}
   .dr-name{font-size:24px; font-weight:800; margin:12px 0 2px; letter-spacing:.2px; color:#fff;}
