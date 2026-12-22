@@ -3,7 +3,7 @@
   @font-face{font-family:'PlexAr'; src:url('fonts/ui-600.woff2') format('woff2'); font-weight:600; font-display:swap;}
   @font-face{font-family:'PlexAr'; src:url('fonts/ui-700.woff2') format('woff2'); font-weight:700; font-display:swap;}
   @font-face{font-family:'AmiriQuran'; src:url('fonts/amiri-quran.woff2') format('woff2'); font-display:swap;}
-  @font-face{font-family:'Maghribi'; src:url('fonts/maghribi-9574773b.woff2') format('woff2'); font-display:swap;}
+  @font-face{font-family:'Maghribi'; src:url('fonts/maghribi-a5af875c.woff2') format('woff2'); font-display:swap;}
   @font-face{font-family:'KFGQPCHafs'; src:url('fonts/kfgqpc-hafs-8d27bdd0.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
   /* خطُّ مجمع الملك فهد لرواية ورش (الإصدار 3.0 من موقع المجمع، ومعه نصُّه wird_warsh_kf.js): خيارٌ في الإعدادات (settings.warshFont='naskh'). رخصتُه تمنع تعديلَه فلا يُمَسّ الملفّ. */
   @font-face{font-family:'KFGQPCWarsh'; src:url('fonts/kfgqpc-warsh-ca45fb74.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}   /* القوسان ﴿﴾ من الخطّ المغربيّ: هذا الخطّ يرسم القوسَ زخرفةً فيها رقم 286 */

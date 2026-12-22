@@ -10,7 +10,8 @@
 تصل هذه الأداةُ بينهما (cmap وGSUB في ccmp) ولا ترسم محرفًا جديدًا، ولا يتغيّر من النصّ حرف.
 استُخرجت القواعدُ بمقابلة 6214 آيةً كلمةً كلمةً بما ينشره almoshaf-almohammadi.ma. ثم يُشغَّل islah-tadakhul-warsh.py.
 """
-import copy, sys
+import copy, io, sys
+import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.otlLib import builder as B
@@ -93,6 +94,83 @@ R = [([N8, D], None, [D, 'noonwast']), ([N7, K], None, [K, C(0xfbe7)]),         
      ([AH, F, YEH, IML], [MEEM], [AH, F, YH]), ([AH, F, IML, YEH], [MEEM], [AH, F, YH]), ([AH, F, YH, K], [MEEM, SHD], [AH, F, YH]),   # «أئمّة»
      ([G(0x633), D, KASH, HZ, D], None, [G(0x633), D, G(0x65c), MAD, HZ, D]),            # «ليسـۥٓـُٔوا»
      ] + R
+# ─── الفحصُ الأدقّ (صورةُ كلّ كلمة، لا أسماءُ المحارف): قواعدُ بكتابة التطبيق ثم كتابة الموقع ───────────────
+OFF = {k: False for k in ('ccmp', 'init', 'medi', 'fina', 'isol', 'liga', 'rlig', 'dlig', 'calt', 'clig', 'mset', 'stch')}
+def hbf(t):
+    fl = t.flavor; t.flavor = None; b = io.BytesIO(); t.save(b); t.flavor = fl; return hb.Font(hb.Face(b.getvalue()))
+HS = hbf(TTFont(sys.argv[1])); tt.setGlyphOrder(list(glyf.glyphOrder)); HO = hbf(tt); ON = list(glyf.glyphOrder)
+def nom(f, t):                                    # المحارفُ بعد ترتيب HarfBuzz للحركات وقبل أيّ قاعدة
+    q = hb.Buffer(); q.add_str(t); q.direction = 'rtl'; q.script = 'Arab'; q.cluster_level = hb.BufferClusterLevel.CHARACTERS
+    hb.shape(f, q, OFF); return [ON[i.codepoint] for i in q.glyph_infos][::-1]
+FIN = {}
+for lk in [tt['GSUB'].table.LookupList.Lookup[i] for fr in tt['GSUB'].table.FeatureList.FeatureRecord if fr.FeatureTag == 'fina' for i in fr.Feature.LookupListIndex]:
+    for st in lk.SubTable: FIN.update(getattr(st, 'ExtSubTable', st).mapping)
+HAMZA = nom(HO, 'ء')[0]; HZS = {HAMZA, G(0x621), 'hamzamefsol'}; new('lam.hz', LAM, 1)           # لامٌ تليها همزةُ «لُءَ»: شكلُها المفرد أو الأخير
+def lamalef(a, b):
+    o = nom(HS, b); i = o.index(LAM)
+    if HZS & set(o[i:]): o[i] = 'lam.hz'
+    return (nom(HO, a), None, ['hamzamefsol' if (g in HZS) else FIN[g] if (j > i and g in (A, AM, AH, G(0x625))) else g for j, g in enumerate(o)])
+# لامُ ألف: علاماتُ الألف على الذراع اليمنى وعلاماتُ اللام على اليسرى (4300 موضع، مطّردةٌ في الموقع كلِّه)
+LA = """
+لَا لاَ|لَّا لاَّ|لَآ لآَ|لاٗ لًا|لَّآ لٓاَّ|لاٗۖ لًؐا|لُا لاُ|لَأٓ ءَلاَ|لِأَ لَأِ|لاًۖ لٗؐا|لاً لٗا|لَأُ لُءَ|لّاٗ لًاّ|لَإِ لِإَ|لِأُ لُءِ|لِّأَ لَأِّ|لِأٓ ءَلِا|لاَۢ لٚا
+لَّآۖ لٓؐاَّ|لِّأُ لُءِّ|لَّاۖ لؐاَّ|لّاً لٗاّ|لَّأَ لَأَّ|لَاۖ لؐاَ|لاَۢۖ لٚؐا|لِّإِ لِإِّ|لۖاً لٗؐا|لَّأٓ ءَلاَّ|لَّأُ لُءَّ|لّاَۢ لٚاّ|لَأٞ لٌءَ|لۖاٗ لًؐا|لّ۪ا لۭاّ|لَأْ لْأَ|لُّا لاُّ|لَآۖ لٓؐاَ|لّاٗۖ لًؐاّ
+"""
+Q = []
+for x in LA.replace('\n', '|').split('|'):
+    if x.strip(): Q.append(lamalef(*x.split()))
+Q.sort(key=lambda r: -len(r[0]))
+# «وَمَلَإِيْهِۦ»: ألفٌ زائدةٌ ثم ياءٌ بهمزتها
+Q.insert(0, (nom(HO, 'لَإِيْ'), None, [LAM, SUK, FIN[A], F, 'yehhamzabiday', K]))
+def S(a, b, ahead=None, back=()): Q.append((nom(HO, a), ahead, nom(HS, b), back))
+KS = """
+سْـَٔ سَْٔ|يِّـَٔ ئَِّ|يٓـٔ يٓٔ|فْـِٕ فِْٕ|يْـَٔ ئَْ|كِـِٕ كِِٕ|يٓـُٔ يُٓٔ|يَٰٓـَٔ يََٰٓٔ|سْـُٔ سُْٔ|يَـُٔ ئَُ|طِـِٕ طِِٕ|يٓـَٰٔ يَٰٓٔ|بِّـُٔ بُِّٔ|طَـُٔ طَُٔ|جْـَٔ جَْٔ|شْـَٔ شَْٔ|بِـُٔ بُِٔ|سِـِٕ سِِٕ|طَـٔ طَٔ|نَـَٔ نََٔ|فِـُٔ فُِٔ
+طِـُٔ طُِٔ|سَـَٔ سََٔ|طْـٔ طْٔ|نَـ۪ٔ نَۭٔ|سَٰٓـُٔ سَُٰٓٔ|تُـْٔ تُْٔ|كِـُٔ كُِٔ|لِـُٔ لُِٔ|يٓـَٔ يَٓٔ|نْـَٔ نَْٔ|جَـٔ جَٔ|كَـٔ كَٔ|سَـُٔ سَُٔ|مْـَٔ مَْٔ|طْـَٔ طَْٔ|شِـُٔ شُِٔ|بِـَٔ بَِٔ|فَـَٔ فََٔ|مَـَٔ مََٔ
+"""                                               # الهمزةُ على الحرف نفسِه بلا كشيدة
+for x in sorted(KS.replace('\n', '|').split('|'), key=len, reverse=True):
+    if x.strip(): S(*x.split())
+# «النبيـِٕۧن»، «ربَّٰنِيّۧن»: ياءٌ أخيرة ثم ياءٌ صغيرةٌ في السطر ثم نون
+def SF(a, b, d):                                  # مثل S، ومع أشكالٍ صريحةٍ لبعض الحروف
+    o = nom(HS, b); Q.append((nom(HO, a), None, [d.get(g, g) for g in o]))
+YN = {YEH: 'yehnihay', NOON: 'noonmefsol'}
+SF('يٓـِٕۧن', 'يٕٓﯧن', YN); SF('يِّۧن', 'يِّﯧن', YN); SF('يِّـۧن', 'يِّﯧن', YN)
+S('رٍۖ', 'رٖؐ'); S('رِّۖ', 'رّۣؐ'); S('مِّٓۖ', 'م؋ّٓؐ'); S('مِّٓ', 'مِؓ')
+for h in sorted(HZS): Q.append(([h, F, DAG], [[G(0x646), G(0x62a)]], [h, F, C(0x61b)]))      # «سَوْءَٰتِهما»، «قُرْءَٰنا»
+S('ءَٰٓ', '؏')                                      # «بُرَءَٰٓؤُا»
+# كلماتٌ مفردة
+YHN = {YH: 'yehhamzanihay'}
+SF('طِےِٕ', 'طِئِ', YHN); SF('يِّےِٕ', 'يِّئِ', YHN); S('نِۦَ', 'نۣﹺ'); S('لِاَ', '¡', [HEH]); S('لِّـ', 'لِّ')
+Q.insert(0, ([YEH, K], None, None, (SUK, G(0x62d), F, G(0x648))))                         # «بِالْوَحْيِ» كما هي
+RY = {YEH: 'yehmefsol', NOON: 'noonmefsol'}
+SF('رِيِّۧن', 'رۣيِّﯧن', RY); SF('رِيِّـۧن', 'رۣيِّﯧن', RY); SF('لِيِّۦ', 'لِىِّ”', {G(0x6d2): 'alefmaksuranihay'})
+Q.insert(0, ([A, F, ISH], [LAM, F, MEEM, SUK], None))                                     # «اَ۬لَمْ تَرَ» (14:30): تسهيلٌ لا وصل
+Q.append(([YEH, LAM, F, DAG], [G(0x641), K, HEH], [C(0xfbe6), 'alamachokbiday', F], (K, A)))   # «اِيلَٰفِهِمْ»
+DT = nom(HS, 'اٌ')[1]; Q.append((nom(HO, 'أٞ'), None, [FIN[A], 'hamzamefsol', DT], (F, MEEM, F, G(0x638))))     # «ظَمَأٞ»
+for bk in ((K, SHD, G(0x62f)), (SHD, K, G(0x62f))): Q.append(([G(0x6d2)], None, [C(0x681)], bk))     # «بِرَآدِّے»، «يَهَدِّے»
+Q.append(([THAL, K, G(0x6d2), MAD], None, ['thalmefsol', K, 'alefmaksuramefsol', MAD], (LAM,)))      # «الذِےٓ»
+YB2 = nom(HO, 'ۓ')[0]
+for h in ('ْ', 'ُ'):                                # «وَهَيِّۓْ»، «السَّيِّۓُ»
+    a = nom(HO, 'يِّۓ' + h); Q.append((a, None, a[:-len(nom(HO, 'ۓ' + h))] + ['alefmaksuranihay'] + nom(HO, h)))
+SF('رِےٕٖ', 'رۣئٍ', {YH: 'yehhamzamafsol'}); SF('رِےِٕۢ', 'رۣئٙ', {YH: 'yehhamzamafsol'}); S('رٰ۪', 'رۭ؛')
+S('هِـ', 'هِ'); S('لَٰـ', 'چَ')
+for a, b in (('ئَ', 'يؕ'), ('ئْ', 'يؔ'), ('ئُ', 'يؖ')): S(a, b)    # الهمزةُ فوق الياء إلّا المكسورة
+S('ئ', 'يؗ', [A])
+Q.insert(0, (nom(HO, 'ئْ'), [A], [YH, SUK], (F, SHEEN)))      # «شَيْئا»: الهمزةُ تحت الياء
+YB = G(0x6d2)
+for m in (AH, A): Q.append(([YH, K], None, [YH], (F, m)))      # «أَئِنَّا»: التسهيلُ بالنقطة بلا كسرة
+for t in ([YEH, IML], [IML, YEH]): Q.append((t, [MEEM], [YH], (F, AH)))
+S('ل۪ےْ', 'ﹾ')
+LET = [g for c, g in cm.items() if 0x621 <= c <= 0x64a and c != 0x640]
+Q.append(([YEH, K], [LET], None, (SUK, G(0x62d)))); Q.append(([YEH, K], None, [YB, K], (SUK, G(0x62d))))        # «يُحْيِ» بياءٍ راجعة
+DUAL = [G(ord(c)) for c in 'بتثجحخسشصضطظعغفقكلمنهيئ']; HAR = [F, K, D, SUK, SHD]
+for bk in ((F, SHEEN, DUAL), (F, SHEEN, HAR, DUAL)): Q.append(([YB, SUK], [sorted(HZS)], None, bk))      # «بِشَےْء» كما هي
+Q.append(([YB, SUK], [sorted(HZS)], nom(HS, 'يْ'), (F, SHEEN)))      # «شَےْء»
+for w, c in (([W5, MAD], 0xfe7d), ([W5], 0xfe7c)): [Q.append((w, None, [C(c)], (D, x))) for x in [WAW] + sorted(HZS)]                       # «داوُۥد»
+R = Q + [r for r in R if not (r[0][:2] == [AH, F] and len(r[0]) == 4 and (r[1] or [0])[0] == MEEM)]
+# شكلا «لامٌ بعدها همزة»
+for fr in tt['GSUB'].table.FeatureList.FeatureRecord:
+    if fr.FeatureTag in ('init', 'medi'):
+        for i in set(fr.Feature.LookupListIndex):
+            for st in tt['GSUB'].table.LookupList.Lookup[i].SubTable: getattr(st, 'ExtSubTable', st).mapping['lam.hz'] = 'lammefsol' if fr.FeatureTag == 'init' else 'lamnihay'
 S1 = {N7: C(0xfbe7), N8: 'noonwast'}            # «النبيـۧن» ياءٌ في السطر، و«فنـۨجي» نونٌ فيه
 
 L = []                                        # (lookup, هل يُستدعى من الميزة)
@@ -100,12 +178,12 @@ def lig(m):
     lk = B.buildLookup([B.buildLigatureSubstSubtable(m)]); return lk
 def add(lk, top): L.append((lk, top)); return len(L) - 1
 def cov(gs):
-    c = ot.Coverage(); c.glyphs = list(gs); return c
+    c = ot.Coverage(); c.glyphs = sorted(set(gs), key=tt.getGlyphID); return c
 def chain(inp, ahead, idx, back=()):
     st = ot.ChainContextSubst(); st.Format = 3
     st.BacktrackCoverage = [cov([g] if isinstance(g, str) else g) for g in back]; st.BacktrackGlyphCount = len(back)
     st.InputCoverage = [cov([g]) for g in inp]; st.InputGlyphCount = len(inp)
-    st.LookAheadCoverage = [cov([g]) for g in (ahead or [])]; st.LookAheadGlyphCount = len(ahead or [])
+    st.LookAheadCoverage = [cov([g] if isinstance(g, str) else g) for g in (ahead or [])]; st.LookAheadGlyphCount = len(ahead or [])
     st.SubstLookupRecord = []
     if idx is not None:
         r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = idx; st.SubstLookupRecord = [r]
@@ -113,16 +191,51 @@ def chain(inp, ahead, idx, back=()):
 def lookup(sts, typ):
     lk = ot.Lookup(); lk.LookupType = typ; lk.LookupFlag = 0; lk.SubTable = sts; lk.SubTableCount = len(sts); return lk
 mult = {}; sts = []; cache = {}
-for n, (inp, ahead, out) in enumerate(R):
-    if out is None: sts.append(chain(inp, ahead, None)); continue
+for n, (inp, ahead, out, *back) in enumerate(R):
+    back = back[0] if back else ()
+    if out is None: sts.append(chain(inp, ahead, None, back)); continue
     if len(out) == 1: to = out[0]
     else: to = 'mhm.%d' % n; new(to, None, 1); mult[to] = out
     key = (tuple(inp), to if len(out) == 1 else tuple(out))
     if key not in cache: cache[key] = add(lig({tuple(inp): to}), False)
-    sts.append(chain(inp, ahead, cache[key]))
+    sts.append(chain(inp, ahead, cache[key], back))
 add(lookup(sts, 6), True)
 ms = ot.MultipleSubst(); ms.mapping = mult; add(lookup([ms], 2), True)
 s = ot.SingleSubst(); s.mapping = S1; add(lookup([s], 1), True)
+# اللامُ القصيرة قبل الجيم وأختيها («الْبَحْر»، «صَٰلِحاً»، «إِصْلَٰحاً»): يستعملها الموقعُ حيث يعلو ما بعدها
+VI = """بح تج تح تخ تسح تعج سئح سبح سح سخ شح صح صخ صفح صلح صيح ضح فتح فج فح فخ لج لح لخ لسح لمج لمح لمخ مج مح مخ مسبح مستخ مسج مسح مشح مصلح مفلح منج منخ مهج نتخ نج نح نخ نصح نطيح ننج يتخ يج يح يخ يستخ يسج يصبح يصفح يفج يمح""".split()
+VM = 'تح ج ح خ سح فح مج مح مخ نح يح يضح'.split()
+VON = [('لسجو', 0), ('لسجل', 0), ('لمسخنهم', 0)]
+VOFF = [('مصلحو', 2), ('لتجد', 0), ('صلح', 1), ('تفلحو', 2), ('لمصلح', 3), ('لنجعلك', 0), ('ليجعل', 0), ('ليخش', 0), ('سلحتهم', 1), ('سلحتكم', 1), ('للخا', 0), ('للخا', 1),
+        ('يصلحا', 2), ('لصلح', 2), ('يفلح', 2), ('يلج', 1), ('يصلح', 2), ('نسلخ', 2), ('ليجة', 0), ('ملجأ', 1), ('فلح', 1), ('لمجو', 0), ('ملح', 1), ('طلح', 1)]
+FORMS = {}
+for fr in tt['GSUB'].table.FeatureList.FeatureRecord:
+    if fr.FeatureTag in ('init', 'medi', 'fina', 'isol'):
+        for i in set(fr.Feature.LookupListIndex):
+            for st in tt['GSUB'].table.LookupList.Lookup[i].SubTable:
+                for a, b in getattr(st, 'ExtSubTable', st).mapping.items(): FORMS.setdefault(fr.FeatureTag, {})[a] = b
+def fm(ch, *tags):                                # أشكالُ الحرف في موضعه (ومعه ما ينوب عنه)
+    al = {'ل': [LAM, LD], 'ئ': [YH, YEH], 'ي': [YEH, YH]}.get(ch, [G(ord(ch))])
+    return [FORMS[t][a] for a in al for t in tags if a in FORMS.get(t, {})]
+VMAP = {FORMS['init'][LAM]: FORMS['init'][G(0x6a4)], FORMS['medi'][LAM]: FORMS['medi'][G(0x6a4)], FORMS['medi'][LD]: 'sifwast'}
+LI, LMD, LM1 = [FORMS['init'][LAM]], [FORMS['medi'][LAM], FORMS['medi'][LD]], [FORMS['medi'][LAM]]
+NJ = 'اأإآدذرزوىة'
+def segrule(seg, j, on):                          # كلمةٌ بعينها: ما قبل اللام في الوصل وما بعدها
+    n = len(seg)
+    bk = [fm(seg[k], 'init' if k == 0 else 'medi') for k in range(j - 1, -1, -1)]
+    ah = [fm(seg[k], 'fina') if k == n - 1 else fm(seg[k], 'medi') for k in range(j + 1, n)]
+    return (LI if j == 0 else LM1, ah, on, bk)
+VR = [segrule(a, b, False) for a, b in VOFF] + [segrule(a, b, True) for a, b in VON]
+for runs, ls in ((VI, LI), (VM, LMD)):
+    for r in runs: VR.append((ls, [fm(c, 'medi', 'fina') for c in r], True, []))
+s = ot.SingleSubst(); s.mapping = VMAP; vi = add(lookup([s], 1), False)
+def vchain(ls, ah, on, bk):
+    st = chain([], ah, None, bk); st.InputCoverage = [cov(ls)]; st.InputGlyphCount = 1
+    if on:
+        r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = vi; st.SubstLookupRecord = [r]; st.SubstCount = 1
+    return st
+vk = lookup([vchain(*r) for r in VR], 6); vk.LookupFlag = 8; add(vk, 'liga')
+
 # أُ: الهمزةُ على وسط الألف كما في المطبوع، إلّا بعد اللام (لام ألف)
 s = ot.SingleSubst(); s.mapping = {AH: C(0x671)}; i = add(lookup([s], 1), False)
 marks = [F, K, D, SUK, SHD, 'shaddawafatha'] if 'shaddawafatha' in order else [F, K, D, SUK, SHD]
@@ -138,9 +251,10 @@ def shift(o, by):
             if hasattr(x, '__dict__') and not isinstance(x, ot.SubstLookupRecord): shift(x, by)
 for lk in LL: shift(lk, n)
 gs.LookupList.Lookup = [l for l, _ in L] + LL; gs.LookupList.LookupCount = len(gs.LookupList.Lookup)
-tops = [k for k, (_, t) in enumerate(L) if t]
+tops = [k for k, (_, t) in enumerate(L) if t is True]; early = [k for k, (_, t) in enumerate(L) if t == 'liga']
 for fr in gs.FeatureList.FeatureRecord:
     fr.Feature.LookupListIndex = [x + n for x in fr.Feature.LookupListIndex]
     if fr.FeatureTag == 'ccmp': fr.Feature.LookupListIndex = tops + fr.Feature.LookupListIndex
+    if fr.FeatureTag == 'liga': fr.Feature.LookupListIndex = early + fr.Feature.LookupListIndex
     fr.Feature.LookupCount = len(fr.Feature.LookupListIndex)
 tt.setGlyphOrder(list(glyf.glyphOrder)); tt.flavor = 'woff2'; tt.save(sys.argv[2]); print('✓', sys.argv[2], len(R), 'قاعدة')

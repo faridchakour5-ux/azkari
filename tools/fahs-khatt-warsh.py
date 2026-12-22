@@ -82,7 +82,7 @@ for t in texts:
         gn = order[inf.codepoint]; got[gn] += 1
         if inf.codepoint == 0: notdef[' '.join(f'U+{ord(c):04X}' for c in seg)] += 1
         if gn == 'alefmhdofwamed':
-            alefsrc['U+0670 U+0653' if 'ٰٓ' in seg else ' '.join(f'U+{ord(c):04X}' for c in seg)] += 1
+            alefsrc['U+0670 U+0653' if ('\u0670' in seg and '\u0653' in seg) else ' '.join(f'U+{ord(c):04X}' for c in seg)] += 1
 bad_nd = {k: v for k, v in notdef.items() if k != 'U+000A'}
 (ok if not bad_nd else fail)(f'لا .notdef في التشكيل (فواصلُ الأسطر {notdef.get("U+000A", 0)} لا تُرسَم أصلًا)'
                              + (f' — {bad_nd}' if bad_nd else ''))
