@@ -1,5 +1,5 @@
 /* صلاتي — service worker v256 */
-const CACHE = 'azkari-v476';
+const CACHE = 'azkari-v477';
 /* في تطبيق أندرويد (Capacitor: https://localhost) ملفّاتُ التطبيق على الجهاز أصلًا، فلا نخزّن منها نسخةً ثانيةً
    ولا نمرّر طلباتِها بالعامل (طلبُ فريد «جدّ سريع»، 13 ديسمبر 2026): كان فتحُ القرآن يكتب نسخةَ المصحف
    (نحو 1.5 ميغابايت) في المخزن كلَّ مرّة. التلاواتُ المُنزَّلة (مخزنُ azkari-qdl) تبقى كما هي. */
@@ -10,13 +10,14 @@ const NATIVE = self.location.protocol === 'https:' && self.location.hostname ===
    يُنزَّلان بهدوءٍ بعد الإقلاع (prefetchQuran في index.html) فيبقى القرآنُ دون إنترنت. */
 const ASSETS = [
   './index.html',
-  './app.css?v=213abf59',
-  './app.js?v=262770c5',
+  './app.css?v=dcf1320f',
+  './app.js?v=e7ea5ab1',
   './tools.js',
   './data.js', './azkar_more.js',
   './adhan.min.js',
   './ma-habous.js',
   './ma-border.js',
+  './qibla.js',
   './cities.js',
   './wird_warsh_h1.js',
   './wird_hafs_h1.js',

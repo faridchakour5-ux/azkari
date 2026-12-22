@@ -113,11 +113,11 @@ html[data-bg="dark"] .tl-ov::after{background-color:#D9B15C; opacity:.09; mix-bl
 .tl-in{width:100%; border:1px solid var(--line); background:var(--bg); color:var(--text); font:inherit; font-size:16px; padding:10px 12px; border-radius:12px; direction:ltr; text-align:start;}
 .tl-lbl{font-size:13px; font-weight:700; color:var(--text-2); margin:11px 2px 5px;}
 /* القبلة */
-.ql-wrap{display:flex; flex-direction:column; align-items:center; gap:10px; padding:6px 0;}
-.ql-dial{width:min(78vw,300px); height:min(78vw,300px);}
-.ql-state{font-size:15px; font-weight:800; text-align:center; min-height:26px; color:var(--text);}
-.ql-state.ok{color:var(--accent);}
-.ql-deg{font-size:13px; color:var(--text-2); text-align:center; line-height:1.9;}
+.ql-card{padding:18px 12px 16px; position:relative; z-index:6;} .ql-live .qd-wrap{width:min(82vw,330px);} .ql-live .qd-st b{font-size:21px;}
+.ql-sun{display:flex; gap:12px; align-items:flex-start;} .ql-sun b{display:block; font-size:15px; font-weight:800; color:var(--rd-ink,var(--text)); line-height:1.6;} .ql-sun small{display:block; font-size:12.5px; line-height:1.85; color:var(--text-2);}
+.ql-si{flex:none; width:42px; height:42px; border-radius:50%; background:rgba(242,167,27,.16); color:#C97F0A; display:flex; align-items:center; justify-content:center;} .ql-si svg{width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round;}
+.ql-tips{margin:4px 0 0; padding-inline-start:20px; font-size:13.5px; line-height:2; color:var(--text-2);} .ql-tips li::marker{color:#C9973F;}
+.tl-empty{text-align:center; padding:22px 18px 18px;} .tl-empty svg{width:132px; height:104px; display:block; margin:0 auto 10px;} .tl-empty b{display:block; font-size:17px; font-weight:800; color:var(--rd-ink,var(--text)); margin-bottom:4px;} .tl-empty p{margin:0; font-size:14px; line-height:1.95; color:var(--text-2);}
 /* التقويم */
 .cal-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
 .cal-nav button{border:1px solid var(--line); background:var(--card); color:var(--text); width:40px; height:40px; border-radius:50%; font:inherit; font-size:18px;}
@@ -331,41 +331,15 @@ T.readKahf = function(){
 };
 
 /* ============ القبلة ============ */
+/* الحسابُ والقرصُ والمستشعرُ في qibla.js (المصدرُ الواحد لهذه الصفحة ولبطاقة صفحة الأذان) */
 const KAABA={lat:21.4225, lng:39.8262};
-function qiblaBearing(lat,lng){
-  const d=Math.PI/180, f1=lat*d, f2=KAABA.lat*d, dl=(KAABA.lng-lng)*d;
-  const y=Math.sin(dl)*Math.cos(f2), x=Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl);
-  return (Math.atan2(y,x)*180/Math.PI+360)%360;
-}
+const qiblaBearing=(lat,lng)=>QB.bearing(lat,lng);
 T.qiblaBearing = qiblaBearing;
 function dirName(a){ return ['الشمال','الشمال الشرقيّ','الشرق','الجنوب الشرقيّ','الجنوب','الجنوب الغربيّ','الغرب','الشمال الغربيّ'][Math.round(a/45)%8]; }
-function compassHeading(alpha,beta,gamma){
-  /* اتجاهُ الجهاز بالنسبة إلى الشمال: الهاتفُ مسطَّحٌ ← نتبع أعلاه، وقائمٌ بيدك ← نتبع ظهرَه (معادلةُ W3C).
-     نختار المتّجهَ الأطولَ مسقطًا على الأفق، فلا ينهار الحسابُ في أيٍّ من الوضعين. */
-  const d=Math.PI/180, a=alpha*d, b=beta*d, g=gamma*d;
-  const cA=Math.cos(a), sA=Math.sin(a), sB=Math.sin(b), cB=Math.cos(b), sG=Math.sin(g), cG=Math.cos(g);
-  const tE=-sA*cB, tN=cA*cB;                    // أعلى الجهاز
-  const rE=-cA*sG - sA*sB*cG, rN=-sA*sG + cA*sB*cG;   // ظهرُ الجهاز
-  const useTop = Math.hypot(tE,tN) >= Math.hypot(rE,rN);
-  let h=useTop ? Math.atan2(tE,tN) : Math.atan2(rE,rN);
-  if(h<0) h+=2*Math.PI; return h*180/Math.PI;
-}
-T.compassHeading = compassHeading;
-function dialSvg(){
-  let ticks=''; for(let i=0;i<72;i++){ const big=i%9===0; ticks+='<line x1="150" y1="'+(big?42:48)+'" x2="150" y2="58" transform="rotate('+(i*5)+' 150 150)" stroke="var(--text-3)" stroke-width="'+(big?2.4:1)+'"/>'; }
-  const lab=(x,y,t,c)=>'<g class="ql-l" data-x="'+x+'" data-y="'+y+'"><text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="800" fill="'+c+'">'+t+'</text></g>';
-  return '<svg class="ql-dial" viewBox="0 0 300 300">'+
-   '<circle cx="150" cy="150" r="108" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>'+
-   '<g id="ql-rot">'+ticks+
-     lab(150,26,'شمال','var(--c-repeat)')+lab(274,150,'شرق','var(--text-2)')+lab(150,274,'جنوب','var(--text-2)')+lab(26,150,'غرب','var(--text-2)')+
-     '<g id="ql-k"><path d="M150 82 L157 150 L143 150 Z" fill="var(--accent)"/><rect x="140" y="62" width="20" height="20" rx="3" fill="#1a1a1a"/><rect x="140" y="68" width="20" height="3.2" fill="#C9A24A"/></g>'+
-   '</g>'+
-   '<path d="M143 2 L157 2 L150 14 Z" fill="var(--c-repeat)"/>'+
-   '<circle cx="150" cy="150" r="5" fill="var(--text-2)"/></svg>';
-}
 /* ترويسةٌ خضراءُ بأرقامٍ ذهبيّة بطراز المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026): العنوان، سطرٌ تحته، ومربّعاتٌ [القيمة، التسمية] */
 function heroHtml(t, d, kp){
-  return '<div class="qz-hero ls-hero tl-hero"><div class="qz-hero-t">'+esc(t)+'</div>'+(d?'<div class="qz-hero-d">'+esc(d)+'</div>':'')+
+  const dup=T.isOpen() && PAGES[page] && PAGES[page].title===t;   // الاسمُ مكتوبٌ في الشريط الأخضر فوقها فلا يُكرَّر
+  return '<div class="qz-hero ls-hero tl-hero">'+(dup?'':'<div class="qz-hero-t">'+esc(t)+'</div>')+(d?'<div class="qz-hero-d">'+esc(d)+'</div>':'')+
     '<div class="qz-kpis'+(kp.length===3?' qz-kpis3':'')+'">'+kp.map(k=>'<div><b>'+esc(String(k[0]))+'</b><span>'+esc(k[1])+'</span></div>').join('')+'</div></div>';
 }
 T.heroHtml=heroHtml;
@@ -385,43 +359,16 @@ PAGES.qibla = { title:'اتجاه القبلة', render(body){
     return;
   }
   const qb=qiblaBearing(g.lat,g.lng), km=Math.round(geoKm(g,KAABA));
-  body.innerHTML=heroHtml('اتجاه القبلة','من موقعك نحو الكعبة المشرّفة — يُحسب على هاتفك وحدَه',[[AR(Math.round(qb))+'°','من الشمال'],[dirName(qb),'الاتجاه'],[AR(km.toLocaleString('en-US')),'كم إلى مكّة']])+'<div class="tl-card"><div class="ql-wrap">'+dialSvg()+'<div class="ql-state" id="ql-st">…</div>'+
-    '<div class="ql-deg">القبلة <b>'+AR(Math.round(qb))+'°</b> من الشمال نحو '+dirName(qb)+'<br>تبعد الكعبةُ عنك نحو '+AR(km.toLocaleString('en-US'))+' كم</div></div>'+
-    '<button class="tl-btn" id="q-ena" style="display:none">تفعيل البوصلة</button>'+
-    '<div class="tl-note">البوصلةُ تعتمد على مستشعر هاتفك: ضَعه أفقيًّا، وابتعد عن المعادن والمغانط، وحرّكه على شكل ‎8‎ لمعايرته. إن لم يكن في جهازك مستشعرٌ فاعتمد زاويةَ القبلة المكتوبة أعلاه مع بوصلةٍ أو اتجاه الشمس.</div></div>';
-  const labs=[...body.querySelectorAll('.ql-l')];
-  const rot=body.querySelector('#ql-rot'), kk=body.querySelector('#ql-k'), st=body.querySelector('#ql-st'), ena=body.querySelector('#q-ena');
-  kk.setAttribute('transform','rotate('+qb.toFixed(1)+' 150 150)');
-  let cur=null, got=false, wasOk=false;
-  const paint=h=>{
-    rot.setAttribute('transform','rotate('+(-h).toFixed(1)+' 150 150)');
-    labs.forEach(l=>l.setAttribute('transform','rotate('+h.toFixed(1)+' '+l.dataset.x+' '+l.dataset.y+')'));   // الأسماءُ تبقى أفقيّةً مقروءة
-    const diff=Math.abs(((qb-h+540)%360)-180);   // الفرقُ بين اتجاهك والقبلة (0..180)
-    const ok=Math.min(diff,360-diff)<4;
-    st.classList.toggle('ok',ok);
-    st.textContent = ok ? 'أنت متّجهٌ نحو القبلة ✓' : 'أدِر الهاتفَ حتى تقع الكعبةُ في أعلى البوصلة';
-    if(ok && !wasOk) vib(25); wasOk=ok;
-  };
-  const onOri=ev=>{
-    let h=null;
-    if(typeof ev.webkitCompassHeading==='number') h=ev.webkitCompassHeading;           // iOS
-    else if(ev.alpha!=null && (ev.absolute===true || ev.type==='deviceorientationabsolute')){ h=compassHeading(ev.alpha, ev.beta||0, ev.gamma||0); }
-    if(h==null) return;
-    got=true;
-    if(cur==null) cur=h; else { let d=((h-cur+540)%360)-180; cur=(cur+d*0.25+360)%360; }   // تنعيمٌ دائريّ
-    paint(cur);
-  };
-  const start=()=>{
-    window.addEventListener('deviceorientationabsolute', onOri, true);
-    window.addEventListener('deviceorientation', onOri, true);
-    setTimeout(()=>{ if(!got){ st.textContent='لا يتوفّر مستشعرُ البوصلة في هذا الجهاز — استعمل الزاوية المكتوبة'; st.classList.remove('ok'); } }, 2500);
-  };
-  st.textContent='…';
-  if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){   // iOS 13+
-    ena.style.display=''; st.textContent='اضغط «تفعيل البوصلة» للسماح بالمستشعر';
-    ena.addEventListener('click',async()=>{ try{ const r=await DeviceOrientationEvent.requestPermission(); if(r==='granted'){ ena.style.display='none'; start(); } else toast('لم يُسمح بالمستشعر',3000); }catch(e){ toast('تعذّر تفعيل المستشعر',3000); } });
-  } else start();
-  return ()=>{ window.removeEventListener('deviceorientationabsolute', onOri, true); window.removeEventListener('deviceorientation', onOri, true); };
+  body.innerHTML=heroHtml('اتجاه القبلة','من موقعك نحو الكعبة المشرّفة — يُحسب على هاتفك وحدَه',[[AR(Math.round(qb))+'°','من الشمال'],[dirName(qb),'الاتجاه'],[AR(km.toLocaleString('en-US')),'كم إلى مكّة']])+
+    '<div class="tl-card ql-card"><div class="ql-live"></div></div>'+
+    '<div class="tl-card ql-sun" style="display:none"><span class="ql-si"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></span><div><b data-noi18n></b><small>علامةُ الشمس الصغيرةُ في البوصلة يجب أن تقابل الشمسَ في السماء؛ فإن خالفتها فالمستشعرُ يحتاج إلى معايرة. لا تنظر إلى الشمس مباشرةً: يكفي اتجاهُ الظلّ، فهو عكسُها.</small></div></div>'+
+    '<div class="tl-card"><h3>لتكون القراءةُ دقيقة</h3><ul class="ql-tips"><li>ضَع الهاتفَ مستويًا كأنّه على طاولة.</li><li>ابتعد عن المعادن والمغانط والسيّارة، وانزع الغطاءَ إن كان فيه مغناطيس.</li><li>إن قالت البوصلةُ «غيرُ دقيقة» فحرّك الهاتفَ على شكل 8 بضعَ مرّات.</li></ul></div>';
+  const L=QB.live(body.querySelector('.ql-live'), g), sb=body.querySelector('.ql-sun');
+  const sunP=()=>{ const t=QB.sunText(g); sb.style.display=t?'':'none'; sb.querySelector('b').textContent=t; };
+  sunP(); const it=setInterval(sunP,60000);
+  body.querySelector('.ql-live').addEventListener('click',()=>L.tap());
+  L.run();
+  return ()=>{ clearInterval(it); L.halt(); };
 }};
 
 /* ============ مؤقّت النوم للاستماع ============ */
@@ -714,8 +661,27 @@ function usageKpiHtml(c){
    '<div class="us-kpis"><div><b>'+usUnit(usMin(w)).join('')+'</b><span>آخر 7 أيّام</span></div><div><b>'+usUnit(totM).join('')+'</b><span>هذا الشهر</span></div><div><b>'+usUnit(avg).join('')+'</b><span>معدّل اليوم</span></div><div><b><span class="n">'+AR(streak)+'</span></b><span>'+(streak===1?'يومٌ متتالٍ':'أيّامٌ متتالية')+'</span></div></div></div>';
 }
 T.usageKpi = function(el){ el.innerHTML=usageKpiHtml(usageCalc()); };
+/* رسمةٌ وجملةٌ بدل الصفحة الفارغة قبل أوّل استعمال */
+function emptyArt(k,t,d){
+  const G='#C9973F', E='#0A5441', P='#FBF6E8';
+  const star=(x,y,r)=>'<path d="M'+x+' '+(y-r)+' L'+(x+r*.28)+' '+(y-r*.28)+' L'+(x+r)+' '+y+' L'+(x+r*.28)+' '+(y+r*.28)+' L'+x+' '+(y+r)+' L'+(x-r*.28)+' '+(y+r*.28)+' L'+(x-r)+' '+y+' L'+(x-r*.28)+' '+(y-r*.28)+'Z" fill="'+G+'"/>';
+  const lines=(x,s)=>[0,1,2,3].map(i=>'<path d="M'+x+' '+(38+i*8)+' q'+(s*14)+' -5 '+(s*28)+' -2" stroke="'+E+'" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round" fill="none"/>').join('');
+  const art = k==='book' ?
+    '<ellipse cx="66" cy="97" rx="46" ry="4" fill="#000" opacity=".07"/><path d="M30 94 L98 66 M102 94 L34 66" stroke="#8A5F18" stroke-width="6" stroke-linecap="round"/>'+
+    '<path d="M66 32 C52 20 32 20 16 26 V72 C32 66 52 67 66 78 C80 67 100 66 116 72 V26 C100 20 80 20 66 32Z" fill="'+E+'"/><path d="M66 34 C53 24 35 23 21 28 V66 C36 62 54 63 66 73 C78 63 96 62 111 66 V28 C97 23 79 24 66 34Z" fill="'+P+'"/>'+
+    '<path d="M66 34V73" stroke="'+G+'" stroke-width="2"/>'+lines(74,1)+lines(28,1)+star(66,10,7)+star(24,12,4)+star(108,12,4)
+   :'<ellipse cx="66" cy="98" rx="36" ry="4" fill="#000" opacity=".07"/><circle cx="66" cy="52" r="40" fill="'+E+'"/><circle cx="66" cy="52" r="34" fill="'+P+'"/><circle cx="66" cy="52" r="34" fill="none" stroke="'+G+'" stroke-width="2"/>'+
+    [0,30,60,90,120,150,180,210,240,270,300,330].map(a=>'<path d="M66 '+(a%90?24:22)+'V28" stroke="'+(a%90?'#9DB7AC':G)+'" stroke-width="'+(a%90?2:3)+'" stroke-linecap="round" transform="rotate('+a+' 66 52)"/>').join('')+
+    '<path d="M66 52V34M66 52L79 60" stroke="'+E+'" stroke-width="4" stroke-linecap="round"/><circle cx="66" cy="52" r="4" fill="'+G+'"/>'+star(17,18,6)+star(116,24,5)+star(112,86,4);
+  return '<div class="tl-card tl-empty"><svg viewBox="0 0 132 104" aria-hidden="true">'+art+'</svg><b>'+t+'</b><p>'+d+'</p></div>';
+}
 PAGES.use = { title:'وقتي', render(body){
   const c=usageCalc(), { bars, mx, pct, totM }=c, lisM=0;
+  if(!totM && !bars.some(b=>b.m)){
+    body.innerHTML=usageKpiHtml(c)+emptyArt('clock','يبدأ العدُّ من الآن','اقرأ أو استمع أو سبِّح، وسترى هنا وقتَك مع القرآن والذكر يومًا بعد يوم.')+
+     '<div class="tl-note">يُحسب الوقتُ حين تكون شاشةُ التطبيق أمامك أو حين تعمل تلاوةٌ أو تحفيظ. كلُّه محفوظٌ على هاتفك فقط، ولا يُرسَل إلى أحد.</div>';
+    return;
+  }
   body.innerHTML=usageKpiHtml(c)+
    '<div class="tl-card"><h3>آخر 7 أيّام</h3><div class="us-bars">'+bars.map(b=>'<div class="us-bar'+(b.t?' today':'')+'"><b>'+(b.m?AR(b.m):'')+'</b><i style="height:'+Math.max(4,Math.round(b.m*100/mx))+'%"></i><span>'+['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'][b.d.getDay()]+'</span></div>').join('')+'</div></div>'+
    '<div class="tl-card"><h3>هذا الشهر</h3><div class="us-split"><i style="width:'+pct+'%"></i></div><div class="us-leg"><span><span>استماعٌ</span> <b>'+AR(pct)+'%</b></span><span><span>نسبةُ الاستماع من وقت هذا الشهر</span></span></div></div>'+
@@ -823,7 +789,8 @@ PAGES.rlog = { title:'سجلّ القراءة', render(body){
   const bindGo=()=>{ const g=body.querySelector('#rl-go'); if(g) g.onclick=()=>{ vib(6); T.goQuran(); }; };
   if(!log.length){
     body.innerHTML=heroHtml('سجلّ القراءة','كم آيةً قرأتَ، ومتى، وكم استغرق ذلك',[['0','آياتُ اليوم'],['0','آخر 7 أيّام'],['0','المجموع']])+
-      '<div class="tl-card"><h3>لا قراءةَ مسجَّلةً بعد</h3><div class="tl-note">في صفحة القرآن اضغط على رقم الآية التي وصلتَ إليها، ثم على رقم آيةٍ أبعدَ بعد أن تقرأ: يظهر لك كم آيةً قرأتَ وكم استغرق ذلك، ويُسجَّل هنا باليوم والساعة. كلُّه محفوظٌ على هاتفك فقط.</div></div>'+goBtn;
+      emptyArt('book','أوّلُ قراءةٍ تنتظرك','آيةٌ واحدةٌ اليومَ بدايةٌ طيّبة، وتظهر هنا قراءتُك يومًا بعد يوم.')+
+      '<div class="tl-card"><h3>كيف تُسجَّل القراءة؟</h3><div class="tl-note">في صفحة القرآن اضغط على رقم الآية التي وصلتَ إليها، ثم على رقم آيةٍ أبعدَ بعد أن تقرأ: يظهر لك كم آيةً قرأتَ وكم استغرق ذلك، ويُسجَّل هنا باليوم والساعة. كلُّه محفوظٌ على هاتفك فقط.</div></div>'+goBtn;
     bindGo(); return;
   }
   const now=new Date(), todayK=lk(now), yK=lk(addDays(now,-1));
@@ -877,7 +844,7 @@ PAGES.fast = { title:'الصيام', render(body){
     return '<div class="fs-i"><div class="d"><b>'+AR(x.g.getDate())+'</b>'+GMON[x.g.getMonth()]+'</div><div class="x"><b>'+esc(x.e.t)+'</b><small>'+d+' · '+hLabel(x.h)+'</small></div></div>';
   }).join('');
   const f0=list[0], n30=list.filter(x=>x.i<30).length;
-  body.innerHTML=heroHtml('الصيام','صيامُ التطوّع القادم، ووقتُ الفجر الذي يبدأ به الصيام',[[f0?(f0.i===0?'اليوم':f0.i===1?'غدًا':AR(f0.i)):'—',f0&&f0.i>1?'يومًا للقادم':'الصيامُ القادم'],[AR(n30),'في 30 يومًا'],[HMON[hijri(now).m-1]||'—','الشهر الهجريّ']])+'<div class="tl-card"><h3>الصيامُ القادم</h3>'+rows+'<div class="tl-note">الاثنين والخميس (الترمذي والنسائي)، والأيّامُ البيض، وعاشوراء مع تاسوعاء، وعرفةُ لغير الحاجّ، وستٌّ من شوّال. التواريخُ بحساب أمّ القرى؛ عدِّل يومَ الشهر من «التقويم» إن خالف إعلانَ الوزارة.</div></div>'+
+  body.innerHTML=heroHtml('الصيام','صيامُ التطوّع القادم، ووقتُ الفجر الذي يبدأ به الصيام',[[f0?(f0.i===0?'اليوم':f0.i===1?'غدًا':AR(f0.i)):'—',f0&&f0.i>1?'يومًا للقادم':'الصيامُ القادم'],[AR(n30),'في 30 يومًا'],[HMON[hijri(now).m-1]||'—','الشهر الهجريّ']])+'<div class="tl-card"><h3>الصيامُ القادم</h3>'+rows+'<div class="tl-note">الاثنين والخميس (الترمذي والنسائي)، والأيّامُ البيض، وعاشوراء مع تاسوعاء، وعرفةُ لغير الحاجّ، وستٌّ من شوّال. التواريخُ بحساب أمّ القرى؛ عدِّل يومَ الشهر من «التقويم» إن اختلف يومُك عنه.</div></div>'+
    '<div class="tl-card"><h3>أيّامٌ لا يُصام فيها</h3><div class="tl-note" style="margin:0">يومُ عيد الفطر، ويومُ عيد الأضحى (البخاري 1990)، وأيّامُ التشريق الثلاثة بعده (مسلم 1141). ويُكره إفرادُ يوم الجمعة بالصيام (البخاري 1985).</div></div>'+
    '<div class="tl-card" id="im-card"></div>';
   const im=body.querySelector('#im-card'); const g=sget('az_geo',null);
@@ -924,7 +891,7 @@ PAGES.rev = { title:'مراجعة الحفظ', render(body){
     body.innerHTML=heroHtml('مراجعة الحفظ','ما حفظتَه يعود إليك في وقته قبل أن تنساه',[[AR(due.length),'تُراجَع اليوم'],[AR(all.length),'مقاطعُ محفوظة'],[due.length?'اليوم':nx==null?'—':nx===1?'غدًا':AR(nx),nx>1&&!due.length?'يومًا للموعد القادم':'الموعدُ القادم']])+
       '<div class="tl-card"><h3>اليوم'+(due.length?' — '+AR(due.length)+' للمراجعة':'')+'</h3>'+
       (due.length?due.map(x=>item(x,true)).join(''):'<div class="tl-note" style="margin:0">لا شيءَ مستحقًّا اليوم. أضِف ما حفظتَه ليذكّرك التطبيقُ بمراجعته في الوقت المناسب.</div>')+'</div>'+
-      '<div class="tl-card"><h3>أضِف مقطعًا حفظتَه</h3><button class="rv-pick" id="rv-sura"><span>'+(ready?'سورة '+esc(window.WIRD_HAFS.sur[si].n):'…')+'</span><span>▾</span></button>'+
+      '<div class="tl-card"><h3>أضِف مقطعًا حفظتَه</h3><button class="rv-pick" id="rv-sura"><span>'+(ready?'سورة '+esc(window.WIRD_HAFS.sur[si].n):'…')+'</span><span class="chv"></span></button>'+
       '<div class="rv-rng"><label>من آية<input id="rv-a" inputmode="numeric" value="'+AR(a)+'"></label><label>إلى آية<input id="rv-b" inputmode="numeric" value="'+AR(b)+'"></label></div>'+
       '<button class="tl-btn" id="rv-add">أضِف إلى المراجعة</button>'+
       '<div class="tl-note">يعمل بالتكرار المتباعد: ما سهُل عليك تتباعد مراجعتُه (غدًا ← 3 أيّام ← أسبوع ← أسبوعان ← شهر…)، وما صعُب يعود قريبًا. وهو محفوظٌ على هاتفك فقط. ويمكنك أيضًا إضافة المقطع من شاشة «التحفيظ».</div></div>'+

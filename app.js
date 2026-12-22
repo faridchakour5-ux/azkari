@@ -1017,7 +1017,7 @@ function tsbGroupName(g){ const x=TSB_GROUPS.find(a=>a[0]===g); return x ? x[1] 
 /* حبّاتُ المسبحة: 33 حبّةً حول الحلقة تُضاء بالتقدّم */
 (function(){
   const g=$('#tsb-beads'); if(!g) return; let h='';
-  for(let i=0;i<33;i++){ const a=(i/33)*Math.PI*2; h+='<circle class="tsb-bd" cx="'+(60+52*Math.cos(a)).toFixed(2)+'" cy="'+(60+52*Math.sin(a)).toFixed(2)+'" r="2.1"></circle>'; }
+  for(let i=0;i<33;i++){ const a=(i/33)*Math.PI*2; h+='<circle class="tsb-bd" cx="'+(60+52*Math.cos(a)).toFixed(2)+'" cy="'+(60+52*Math.sin(a)).toFixed(2)+'" r="4.45"></circle>'; }
   g.innerHTML=h;
 })();
 function renderChips(){
@@ -1062,7 +1062,7 @@ function tsbTap(){
   const id=tsbS.cur; tsbS.c[id]=tsbCount(id)+1; tsbToday(); tsbS.today=(tsbS.today|0)+1; tsbS.total=(tsbS.total|0)+1;
   const goal=tsbGoal(), n=tsbS.c[id];
   if(goal && n%goal===0){ vibrate([30,70,30]); tsbPulse('done'); showToast('تمّ العددُ '+AR(goal)+' — تقبّل الله منك', 2200); }
-  else { vibrate(8); tsbPulse('tick'); }
+  else { vibrate(14); tsbPulse('tick'); }
   saveTasbih(); paintTasbih(false);
 }
 $('#tapzone').addEventListener('click', tsbTap);
@@ -4334,6 +4334,15 @@ function fqSrcBlock(id, cat){
   '</div>';
 }
 let __fqCat='hadith';
+/* أيقونةٌ لكلّ قسم (كانت أيقونةَ أوّلِ بابٍ فيه، فتكرّرت القطرةُ وظهرت لبعض الأقسام أيقونةٌ لا تناسبها) */
+const FQ_CIC={
+  tahara:'<path d="M12 3s6 6.5 6 10.5a6 6 0 0 1-12 0C6 9.5 12 3 12 3z"/><path d="M9.3 14.2a2.8 2.8 0 0 0 2.3 2.6"/>',
+  salat:'<path d="M4 20.5h16"/><path d="M6 20.5v-8.2C6 8.6 9.4 7.3 12 4.2c2.6 3.1 6 4.4 6 8.1v8.2"/><path d="M12 4.2V2.5"/><path d="M9.8 20.5v-4.3a2.2 2.2 0 0 1 4.4 0v4.3"/>',
+  sawmzakat:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><path d="M17.5 4.2v3.6M15.7 6h3.6"/>',
+  nisa:'<path d="M12 20c0-6 0-9 0-10"/><path d="M12 10c-3.2 0-5-2-5-5.5 1.7 0 2.7.6 3.4 1.5C10.7 4.7 11.3 3.7 12 3c.7.7 1.3 1.7 1.6 3 .7-.9 1.7-1.5 3.4-1.5 0 3.5-1.8 5.5-5 5.5z"/><path d="M12 17c-1-2.5-3-3.5-5.5-3.5C6.8 16 9 17.5 12 17zM12 15c1-2 2.8-3 5-3-.2 2.2-2 3.5-5 3z"/>',
+  hajj:'<path d="M5 7.5 12 5l7 2.5v11L12 21l-7-2.5z"/><path d="M5 11l7 2.5 7-2.5"/><path d="M12 13.5V21"/>',
+  misc:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>'
+};
 function fqCatsList(){ return (window.FIQH_CATS||[]).filter(c=>c.id!=='all' && window.FIQH.some(x=>x.cat===c.id)); }
 function fqCard(x, i){
   return '<div class="fq-card" data-bab="'+i+'">'+
@@ -4391,7 +4400,8 @@ function renderFiqh(){
   if(!list.some(o=>o.i===__fqCur)) __fqCur=list[0].i;   // الباب الحالي خارج القسم
   const cur=F[__fqCur];
   const sunna=(__fqCat==='sira'||__fqCat==='hadith');
-  if(box.style.display!=='none') qzSub(sunna ? 'سيرة النبيّ ﷺ وأحاديثه الصحيحة' : 'كيف أتوضّأ · أصلّي · أغتسل · أصوم');   // لا يكتب فوق عنوان المسبحة أو الاختبار إن انتهى التحميلُ وهما ظاهران
+  if(box.style.display!=='none'){ const h1=$('#tasbih-title'); if(h1) h1.textContent=__fqCat==='sira'?'السيرة النبوية':__fqCat==='hadith'?'الأحاديث الصحيحة':'الفقه العملي'; }
+  if(box.style.display!=='none') qzSub(__fqCat==='sira' ? 'سيرة النبيّ ﷺ من مولده إلى وفاته' : __fqCat==='hadith' ? 'أحاديثُ النبيّ ﷺ الصحيحة' : 'كيف أتوضّأ · أصلّي · أغتسل · أصوم');   // لا يكتب فوق عنوان المسبحة أو الاختبار إن انتهى التحميلُ وهما ظاهران
   /* طرازُ المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026): ترويسةٌ خضراءُ بأرقامٍ ذهبيّة، وشبكةُ الأقسام، وفهرسُ الأبواب، والسابقُ/التالي — والنصوصُ نفسُها لم تتغيّر */
   const pos=list.findIndex(o=>o.i===__fqCur);
   const prev=list[pos-1];
@@ -4399,8 +4409,8 @@ function renderFiqh(){
   box.innerHTML =
     '<div class="fq-top">'+
       '<div class="qz-hero fq-hero">'+
-        '<div class="qz-hero-t">'+escapeHtml(catObj.name)+'</div>'+
-        '<div class="qz-hero-d">'+(sunna ? 'سيرة النبيّ ﷺ وأحاديثه الصحيحة' : 'كيف أتوضّأ · أصلّي · أغتسل · أصوم')+'</div>'+
+        (sunna ? '<div class="qz-hero-t">'+escapeHtml(cur.t)+'</div>'   /* اسمُ القسم مكتوبٌ في الشريط الأخضر */
+          : '<div class="qz-hero-t">'+escapeHtml(catObj.name)+'</div><div class="qz-hero-d">'+escapeHtml(cur.t)+'</div>')+
         '<div class="qz-kpis">'+
           '<div><b>'+AR(list.length)+'</b><span>أبواب القسم</span></div>'+
           '<div><b>'+AR(pos+1)+'/'+AR(list.length)+'</b><span>البابُ الحاليّ</span></div>'+
@@ -4416,7 +4426,7 @@ function renderFiqh(){
       '<div class="qz-grid fq-cats">'+CATS.map(c=>{
         const fx=F.find(x=>x.cat===c.id), n=F.filter(x=>x.cat===c.id).length;
         return '<button type="button" data-cat="'+c.id+'" class="'+(c.id===__fqCat?'on':'')+'"'+(c.id===__fqCat?' aria-current="true"':'')+'>'+
-          '<span class="qz-gi">'+(fx?fx.ic:'')+'</span><span class="qz-gt"><span class="qz-gn">'+escapeHtml(c.name)+'</span>'+
+          '<span class="qz-gi">'+(FQ_CIC[c.id]?'<svg viewBox="0 0 24 24">'+FQ_CIC[c.id]+'</svg>':fx?fx.ic:'')+'</span><span class="qz-gt"><span class="qz-gn">'+escapeHtml(c.name)+'</span>'+
           '<span class="qz-gc">'+(n===1?'بابٌ واحد':n===2?'بابان':AR(n)+' '+(n<=10?'أبواب':'بابًا'))+'</span></span></button>';
       }).join('')+'</div>'+
       '<div class="qz-sec">أبوابُ «'+escapeHtml(catObj.name)+'»</div>'+
@@ -4645,7 +4655,7 @@ function renderHifzForm(body, picker, afterStart){
     '<div class="hz-row"><div class="hz-lbl">الرواية</div>'+chips('riw',[['hafs','حفص'],['warsh','ورش']],c.riw==='warsh'?'warsh':'hafs')+
       (c.riw!=='warsh'?'<div class="hz-lbl" style="margin-top:10px">تلوين التجويد في نصّ الآية</div>'+chips('tj',[['off','بلا تلوين'],['on','ملوَّن']],c.tj==='on'?'on':'off')+'<div class="hz-hint">ألوانُ «المصحف الملوّن» نفسُها. الأحكامُ من مشروع Quran Tajweed (quran.ws، رخصة CC BY 4.0، حقوق Quranpedia)، ولا يغني عن معلّم.</div>':'<div class="hz-hint">تلوينُ التجويد لحفص فقط حاليًّا، حتى نجد مصدرًا موثوقًا لورش.</div>')+
       (c.riw==='warsh'?'<div class="hz-hint">تلاوةٌ كاملةٌ بورش تُقتطَع آيةً آية بتوقيت mp3quran، وترقيمُها ترقيمُ مصحف ورش في التطبيق.</div>':'')+'</div>'+
-    (picker?'<div class="hz-row"><div class="hz-lbl">السورة</div><button class="hz-sura" id="hz-sura" type="button"><span>'+HZD().sur[t.si].n+'</span><span>▾</span></button></div>':'')+
+    (picker?'<div class="hz-row"><div class="hz-lbl">السورة</div><button class="hz-sura" id="hz-sura" type="button"><span>'+HZD().sur[t.si].n+'</span><span class="chv"></span></button></div>':'')+
     '<div class="hz-row"><div class="hz-lbl">المقطع</div><div class="hz-range">'+
       '<div class="hz-step"><button data-st="from-10" class="ten" aria-label="الآية الأولى: ناقص 10">−10</button><button data-st="from-" aria-label="الآية الأولى: ناقص 1">−</button><span>من <input class="hz-num" data-k="from" aria-label="من الآية" type="text" lang="en" dir="ltr" inputmode="numeric" pattern="[0-9]*" value="'+AR(t.from)+'"></span><button data-st="from+" aria-label="الآية الأولى: زائد 1">+</button><button data-st="from+10" class="ten" aria-label="الآية الأولى: زائد 10">+10</button></div>'+
       '<div class="hz-step"><button data-st="to-10" class="ten" aria-label="الآية الأخيرة: ناقص 10">−10</button><button data-st="to-" aria-label="الآية الأخيرة: ناقص 1">−</button><span>إلى <input class="hz-num" data-k="to" aria-label="إلى الآية" type="text" lang="en" dir="ltr" inputmode="numeric" pattern="[0-9]*" value="'+AR(t.to)+'"></span><button data-st="to+" aria-label="الآية الأخيرة: زائد 1">+</button><button data-st="to+10" class="ten" aria-label="الآية الأخيرة: زائد 10">+10</button></div>'+
@@ -8523,53 +8533,32 @@ $('#err-log') && $('#err-log').addEventListener('click', ()=>{
   const x=document.createElement('div'); x.className='btn-row'; x.style.flex='1'; x.textContent='إغلاق'; x.onclick=()=>d.remove();
   if(t) row.append(cp,clr); row.append(x); bx.append(pre,row); d.append(bx); d.onclick=e=>{ if(e.target===d) d.remove(); }; document.body.append(d);
 });
-/* بوصلة القبلة المصغَّرة في شريط المواقيت (صفحةُ «اتجاه القبلة» الكاملة في الأدوات لم تُمَسّ) */
-function qiblaBrg(lat,lng){ const d=Math.PI/180, f1=lat*d, f2=21.4225*d, dl=(39.8262-lng)*d;
-  return (Math.atan2(Math.sin(dl)*Math.cos(f2), Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl))*180/Math.PI+360)%360; }
-function miniQiblaHtml(g){
-  const qb=qiblaBrg(g.lat,g.lng);
-  return '<button class="qb-mini" id="qb-mini" aria-label="بوصلة القبلة"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>'+
-    '<g id="qbm-rot"><path d="M20 2 L22.4 8 L17.6 8 Z" fill="var(--c-repeat)"/><g id="qbm-k" transform="rotate('+qb.toFixed(1)+' 20 20)"><path d="M20 8 L22.6 20 L17.4 20 Z" fill="var(--accent)"/><rect x="16.5" y="3.5" width="7" height="7" rx="1.4" fill="#1a1a1a"/><rect x="16.5" y="5.6" width="7" height="1.2" fill="#C9A24A"/></g></g>'+
-    '<circle cx="20" cy="20" r="2" fill="var(--text-2)"/></svg><span>القبلة</span><b>'+AR(Math.round(qb))+'°</b></button>';
-}
-let __qbmOff=null;
-function bindMiniQibla(g){
-  if(__qbmOff){ __qbmOff(); __qbmOff=null; }
-  const btn=$('#qb-mini'); if(!btn) return;
-  const qb=qiblaBrg(g.lat,g.lng), rot=$('#qbm-rot'), kk=$('#qbm-k');
-  let on=false, cur=null, wasOk=false, tm=null, onOri=null;
-  const stop=()=>{ if(onOri){ window.removeEventListener('deviceorientationabsolute',onOri,true); window.removeEventListener('deviceorientation',onOri,true); }
-    onOri=null; on=false; clearTimeout(tm); btn.classList.remove('ok'); rot.setAttribute('transform',''); cur=null; };
-  __qbmOff=stop;
-  btn.addEventListener('click', async()=>{
-    vibrate(6);
-    if(on){ stop(); return; }
-    if(!(await loadTools())||!window.SalTools) return;
-    if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
-      try{ if((await DeviceOrientationEvent.requestPermission())!=='granted'){ showToast('لم يُسمح بالمستشعر',3000); return; } }catch(e){ showToast('تعذّر تفعيل المستشعر',3000); return; }
-    }
-    let got=false; on=true;
-    onOri=ev=>{
-      if(!$('#s-azkar').classList.contains('active')){ stop(); return; }
-      let h=null;
-      if(typeof ev.webkitCompassHeading==='number') h=ev.webkitCompassHeading;
-      else if(ev.alpha!=null && (ev.absolute===true || ev.type==='deviceorientationabsolute')) h=SalTools.compassHeading(ev.alpha, ev.beta||0, ev.gamma||0);
-      if(h==null) return; got=true;
-      if(cur==null) cur=h; else { const d=((h-cur+540)%360)-180; cur=(cur+d*0.25+360)%360; }
-      rot.setAttribute('transform','rotate('+(-cur).toFixed(1)+' 20 20)');
-      const diff=Math.abs(((qb-cur+540)%360)-180), ok=Math.min(diff,360-diff)<4;
-      btn.classList.toggle('ok',ok); if(ok&&!wasOk) vibrate(25); wasOk=ok;
-    };
-    window.addEventListener('deviceorientationabsolute',onOri,true);
-    window.addEventListener('deviceorientation',onOri,true);
-    showToast('أدِر الهاتفَ حتى تقع الكعبةُ في أعلى البوصلة',3500);
-    setTimeout(()=>{ if(on && !got){ stop(); showToast('لا يتوفّر مستشعرُ البوصلة في هذا الجهاز — افتح «القبلة» في أدوات المسلم',4500); } },2500);
-    tm=setTimeout(stop,90000);   // توفيرًا للبطاريّة
-  });
+/* ===== بوصلةُ القبلة الكبيرة في صفحة الأذان (طلبُ فريد، 22 ديسمبر 2026) — المحرّكُ في qibla.js =====
+   تعمل وحدَها ما دامت ظاهرةً على الشاشة، وتتوقّف إن غابت (توفيرًا للبطاريّة)؛ وفي الآيفون بلمسةٍ لأنّ نظامَه يطلب الإذن. */
+let __qbCard=null;
+function qiblaBrg(lat,lng){ return window.QB ? QB.bearing(lat,lng) : 0; }
+function paintQiblaCard(g){
+  const box=$('#adh-qb'), old=$('#adh-qibla'); if(!box) return;
+  const okk=!!(g && window.QB); box.style.display=okk?'':'none'; if(old) old.style.display=okk?'none':'';
+  if(!okk){ if(__qbCard){ __qbCard.off(); __qbCard=null; } return; }
+  const key=g.lat.toFixed(2)+','+g.lng.toFixed(2)+','+uiLang();
+  if(__qbCard && __qbCard.key===key) return;
+  if(__qbCard) __qbCard.off();
+  const deg=Math.round(QB.bearing(g.lat,g.lng));
+  box.innerHTML='<div class="aq-h"><b>اتجاه القبلة</b><span class="aq-d" data-noi18n>'+deg+'°</span></div><div class="aq-live" role="button" tabindex="0"></div>'+
+    '<button type="button" class="aq-full"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg><span>افتح البوصلة كاملةً</span></button>';
+  const lv=box.querySelector('.aq-live'), L=QB.live(lv,g,{hint:false, mute:()=>!!document.querySelector('.tl-ov.show')});
+  const full=()=>{ window.__drNav=false; openTools('qibla'); };
+  lv.addEventListener('click', async()=>{ vibrate(6); if(await L.tap()) full(); });
+  box.querySelector('.aq-full').addEventListener('click', full);
+  let io=null;
+  if('IntersectionObserver' in window){ io=new IntersectionObserver(es=>{ es[es.length-1].isIntersecting?L.run():L.halt(); },{threshold:.35}); io.observe(lv); } else L.run();
+  __qbCard={ key, off(){ if(io) io.disconnect(); L.halt(); } };
 }
 function renderPrayers(){
   const g=geoStore(); const bar=$('#prayer-bar'); const btn=$('#loc-btn');
   const cbtn=$('#city-btn'); if(cbtn) cbtn.style.display = g ? 'none' : 'block';
+  try{ paintQiblaCard(g); }catch(e){}
   if(!g){ bar.style.display='none'; btn.style.display='block'; return; }
   const pt=computePrayers(g.lat,g.lng); if(!pt){ bar.style.display='none'; return; }
   btn.style.display='none'; bar.style.display='flex'; prayerToday=pt;
@@ -8586,8 +8575,8 @@ function renderPrayers(){
     '<span class="next-clock" data-noi18n></span>'+
     '<div class="np-row"><button class="geo-refresh" id="geo-refresh" title="تحديث موقعي" aria-label="تحديث موقعي">'+
     '<svg class="gh-ic" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></button>'+
-    miniQiblaHtml(g)+'</div></div><div class="times">'+times+'</div>';
-  bindMiniQibla(g);
+    '<button type="button" class="np-qb" id="np-qb"><svg class="gh-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z"/></svg><span>القبلة</span><b data-noi18n>'+AR(Math.round(qiblaBrg(g.lat,g.lng)))+'°</b></button></div></div><div class="times">'+times+'</div>';
+  { const q=$('#np-qb'); if(q) q.addEventListener('click',()=>{ vibrate(6); window.__drNav=false; openTools('qibla'); }); }
   const gr=$('#geo-refresh');
   if(gr) gr.addEventListener('click', e=>{
     e.stopPropagation(); vibrate(8);
@@ -8745,7 +8734,7 @@ function adhLive(on){
 (function(){ const b=document.getElementById('adh-stop'); if(b) b.addEventListener('click', async()=>{
   vibrate(10); try{ const P=adhanPlugin(); if(P && P.stop) await P.stop(); }catch(e){} adhLive(false); showToast('أُوقف الأذان', 2000); }); })();
 setTimeout(()=>{ try{ adhPaintDate(); }catch(e){} }, 0);
-try{ new MutationObserver(()=>{ try{ adhPaintDate(); }catch(e){} }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']}); }catch(e){}
+try{ new MutationObserver(()=>{ try{ adhPaintDate(); }catch(e){} try{ paintQiblaCard(geoStore()); }catch(e){} }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']}); }catch(e){}
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ tickPrayerBar(); try{ if($('#s-azkar').classList.contains('active') && !catMeta(currentTab).hidden) azAutoCat(); }catch(e){} } });
 function autoTimeByPrayer(pt){
   // المواقيتُ حُسبت: صحِّح قسمَ الأذكار إلى أذكار الوقت ما لم يختر المستخدمُ قسمًا بنفسه (azAutoCat)

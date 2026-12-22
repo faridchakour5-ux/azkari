@@ -37,7 +37,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>صلاتي</title>
-<link rel="stylesheet" href="app.css?v=213abf59">
+<link rel="stylesheet" href="app.css?v=dcf1320f">
 </head>
 <body>
 <div class="sb-scrim" aria-hidden="true"></div>
@@ -108,6 +108,7 @@
   </div>
   <div id="pt-note" class="pt-note" style="display:none"></div>
   <button type="button" class="rr-cta adh-qibla" id="adh-qibla"><span class="rr-ic rr-cmp" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path class="rr-ndl" d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z"/></svg></span><span class="rr-tx"><b>اتجاه القبلة</b><small>بوصلةٌ تدلّك على الكعبة المشرّفة</small></span><span class="rr-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span></button>
+  <section class="adh-qb" id="adh-qb" style="display:none"></section>
   <div class="adh-bg"><div class="adh-bg-h">لون الخلفية</div><div class="swatches" id="bg-swatches-adh"></div></div>
   <div class="gtitle">المؤذّنون</div>
   <div class="muez" id="adh-muez">
@@ -525,12 +526,15 @@
     <div class="tsb-recent" id="chips" aria-label="آخر ما سبّحتَ به"></div>
     <div class="counter" id="counter">
       <svg viewBox="0 0 120 120" aria-hidden="true">
-        <defs><linearGradient id="tsb-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9C979"/><stop offset="1" stop-color="#B8892E"/></linearGradient></defs>
+        <defs><linearGradient id="tsb-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9C979"/><stop offset="1" stop-color="#B8892E"/></linearGradient>
+          <radialGradient id="tsb-bo" cx=".68" cy=".32" r=".72"><stop offset="0" stop-color="#FFF3CC"/><stop offset=".38" stop-color="#E6BC63"/><stop offset="1" stop-color="#94641A"/></radialGradient>
+          <radialGradient id="tsb-bf" cx=".68" cy=".32" r=".72"><stop offset="0" stop-color="#9AD6C0"/><stop offset=".36" stop-color="#147A60"/><stop offset="1" stop-color="#05382B"/></radialGradient></defs>
         <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
         <circle class="ring-fg" id="ring" cx="60" cy="60" r="52"
           stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
         <g id="tsb-beads"></g>
       </svg>
+      <svg class="tsb-tas" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 0V10" stroke="#C9973F" stroke-width="1.4"/><circle cx="20" cy="13" r="5.4" fill="url(#tsb-bo2)"/><path d="M16.5 18.5h7l1.2 5h-9.4z" fill="#0A5441"/><path d="M15.6 23.5 12 48M17.6 23.5 16 50M20 23.5V51M22.4 23.5 24 50M24.4 23.5 28 48" stroke="#0E6B52" stroke-width="1.7" stroke-linecap="round"/><path d="M15.3 23.5h9.4" stroke="#E6BC63" stroke-width="1.6" stroke-linecap="round"/><defs><radialGradient id="tsb-bo2" cx=".34" cy=".3" r=".75"><stop offset="0" stop-color="#FFF3CC"/><stop offset=".38" stop-color="#E6BC63"/><stop offset="1" stop-color="#94641A"/></radialGradient></defs></svg>
       <div class="mid">
         <div class="num" id="t-num">0</div>
         <div class="of" id="t-of">من 33</div>
@@ -792,6 +796,7 @@
 <script src="adhan.min.js"></script>
 <script src="ma-habous.js"></script>
 <script src="ma-border.js"></script>
-<script src="app.js?v=262770c5"></script>
+<script src="qibla.js"></script>
+<script src="app.js?v=e7ea5ab1"></script>
 </body>
 </html>
