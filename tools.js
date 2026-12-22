@@ -387,7 +387,7 @@ PAGES.qibla = { title:'اتجاه القبلة', render(body){
   const qb=qiblaBearing(g.lat,g.lng), km=Math.round(geoKm(g,KAABA));
   body.innerHTML=heroHtml('اتجاه القبلة','من موقعك نحو الكعبة المشرّفة — يُحسب على هاتفك وحدَه',[[AR(Math.round(qb))+'°','من الشمال'],[dirName(qb),'الاتجاه'],[AR(km.toLocaleString('en-US')),'كم إلى مكّة']])+'<div class="tl-card"><div class="ql-wrap">'+dialSvg()+'<div class="ql-state" id="ql-st">…</div>'+
     '<div class="ql-deg">القبلة <b>'+AR(Math.round(qb))+'°</b> من الشمال نحو '+dirName(qb)+'<br>تبعد الكعبةُ عنك نحو '+AR(km.toLocaleString('en-US'))+' كم</div></div>'+
-    '<button class="tl-btn alt" id="q-ena" style="display:none">تفعيل البوصلة</button>'+
+    '<button class="tl-btn" id="q-ena" style="display:none">تفعيل البوصلة</button>'+
     '<div class="tl-note">البوصلةُ تعتمد على مستشعر هاتفك: ضَعه أفقيًّا، وابتعد عن المعادن والمغانط، وحرّكه على شكل ‎8‎ لمعايرته. إن لم يكن في جهازك مستشعرٌ فاعتمد زاويةَ القبلة المكتوبة أعلاه مع بوصلةٍ أو اتجاه الشمس.</div></div>';
   const labs=[...body.querySelectorAll('.ql-l')];
   const rot=body.querySelector('#ql-rot'), kk=body.querySelector('#ql-k'), st=body.querySelector('#ql-st'), ena=body.querySelector('#q-ena');
@@ -497,7 +497,10 @@ PAGES.cal = { title:'التقويم الهجريّ', render(body){
       cells+='<button class="'+cls.join(' ')+'" data-k="'+key+'"><b>'+AR(x.h.d)+'</b><small>'+AR(x.g.getDate())+'/'+AR(x.g.getMonth()+1)+'</small>'+(evs.some(e=>e.k!=='white')?'<span class="dot"></span>':'')+'</button>';
     });
     const last=M.days[M.days.length-1].g;
-    body.innerHTML='<div class="tl-card"><div class="cal-nav"><button id="cal-n" aria-label="الشهر التالي">›</button><div class="t">'+HMON[M.m-1]+' '+AR(M.y)+' هـ<small>'+GMON[first.getMonth()]+(first.getMonth()!==last.getMonth()?' – '+GMON[last.getMonth()]:'')+' '+AR(last.getFullYear())+'</small></div><button id="cal-p" aria-label="الشهر السابق">‹</button></div>'+
+    const NW=new Date(); NW.setHours(12,0,0,0); const hN=hijriParts(NW); let rm=null, wh=null;
+    for(let i=0;i<400&&(rm==null||wh==null);i++){ const h=hijriParts(addDays(NW,i)); if(rm==null&&i>0&&h.month===9&&h.day===1) rm=i; if(wh==null&&h.month!==9&&!(h.month===12&&h.day===13)&&h.day>=13&&h.day<=15) wh=i; }
+    body.innerHTML=heroHtml('التقويم الهجريّ','بتقويم أمّ القرى، مع المناسبات وأيّام الصيام',[[AR(hN.day),HMON[hN.month-1]||'اليوم'],[hN.month===9?'رمضان':AR(rm),hN.month===9?'نحن في':'يومًا إلى رمضان'],[wh===0?'اليوم':wh===1?'غدًا':AR(wh),wh>1?'يومًا للأيّام البيض':'الأيّامُ البيض']])+
+      '<div class="tl-card"><div class="cal-nav"><button id="cal-n" aria-label="الشهر التالي">›</button><div class="t">'+HMON[M.m-1]+' '+AR(M.y)+' هـ<small>'+GMON[first.getMonth()]+(first.getMonth()!==last.getMonth()?' – '+GMON[last.getMonth()]:'')+' '+AR(last.getFullYear())+'</small></div><button id="cal-p" aria-label="الشهر السابق">‹</button></div>'+
       '<div class="cal-grid">'+names.map((n,i)=>'<div class="cal-h'+(i===4?' fri':'')+'">'+n+'</div>').join('')+cells+'</div></div>'+
       '<div class="tl-card" id="cal-det"></div>'+
       '<div class="tl-card"><h3>تعديل اليوم الهجريّ</h3><div class="tl-note" style="margin-top:0">الحسابُ هنا بتقويم أمّ القرى. فإن اختلف يومُك عنه فعدِّله:</div>'+
@@ -917,7 +920,9 @@ PAGES.rev = { title:'مراجعة الحفظ', render(body){
             :'<div class="tl-note" style="margin:5px 0 0">موعدُ المراجعة: '+gLabel(new Date(x.due+'T12:00:00'),true)+' <button class="rm" style="border:0;background:transparent;color:var(--c-repeat);font:inherit;font-size:12px">حذف</button></div>')+'</div>';
     const si = draftSi!=null ? draftSi : 0;
     const n = ready ? hzCount(si) : 1; if(b>n) b=n; if(a>b) a=b;
-    body.innerHTML='<div class="tl-card"><h3>اليوم'+(due.length?' — '+AR(due.length)+' للمراجعة':'')+'</h3>'+
+    const nx=later.length?Math.round((new Date(later[0].due+'T12:00:00')-new Date(today+'T12:00:00'))/864e5):null;
+    body.innerHTML=heroHtml('مراجعة الحفظ','ما حفظتَه يعود إليك في وقته قبل أن تنساه',[[AR(due.length),'تُراجَع اليوم'],[AR(all.length),'مقاطعُ محفوظة'],[due.length?'اليوم':nx==null?'—':nx===1?'غدًا':AR(nx),nx>1&&!due.length?'يومًا للموعد القادم':'الموعدُ القادم']])+
+      '<div class="tl-card"><h3>اليوم'+(due.length?' — '+AR(due.length)+' للمراجعة':'')+'</h3>'+
       (due.length?due.map(x=>item(x,true)).join(''):'<div class="tl-note" style="margin:0">لا شيءَ مستحقًّا اليوم. أضِف ما حفظتَه ليذكّرك التطبيقُ بمراجعته في الوقت المناسب.</div>')+'</div>'+
       '<div class="tl-card"><h3>أضِف مقطعًا حفظتَه</h3><button class="rv-pick" id="rv-sura"><span>'+(ready?'سورة '+esc(window.WIRD_HAFS.sur[si].n):'…')+'</span><span>▾</span></button>'+
       '<div class="rv-rng"><label>من آية<input id="rv-a" inputmode="numeric" value="'+AR(a)+'"></label><label>إلى آية<input id="rv-b" inputmode="numeric" value="'+AR(b)+'"></label></div>'+

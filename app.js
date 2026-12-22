@@ -578,7 +578,7 @@ function renderAzkar(){
   { const sec=$('#s-azkar'); if(sec) sec.classList.remove('az-solo'); }
   { const w=$('#az-list'); if(w) w.classList.remove('wa-page'); }
   $('.progressbar').style.display=''; $('.progresslabel').style.display='';
-  { const r=$('#azs-row'); if(r){ r.style.display=''; const tg=$('#azs-toggle'); if(tg) tg.checked=!!settings.azSlide; } }
+  { const r=$('#azs-row'); if(r){ r.style.display=''; azsTip(); const tg=$('#azs-toggle'); if(tg) tg.checked=!!settings.azSlide; } }
   const list = azkarList(currentTab);
   const prog = progressState();
   const wrap = $('#az-list'); wrap.innerHTML='';
@@ -850,6 +850,12 @@ function azsTap(){
       azsGo(k<0?z.list.length:k, 'next'); }, 650);
   }
 }
+/* سهمٌ ذهبيٌّ يشير إلى «اقرأ الأذكار ذكرًا ذكرًا» حتى يستعملَها مرّتين (و8 أيّامٍ على الأكثر، az_azstip) */
+function azsTip(used){ const t=$('#azs-tip'); if(!t) return; const g=store.get('az_azstip',{})||{};
+  if(used){ g.u=(g.u||0)+1; store.set('az_azstip',g); t.classList.remove('show'); return; }
+  const k=todayKey(); if((g.u||0)>=2 || ((g.n||0)>=8 && g.d!==k)){ t.classList.remove('show'); return; }
+  if(g.d!==k){ g.d=k; g.n=(g.n||0)+1; store.set('az_azstip',g); }
+  t.classList.add('show'); }
 /* الشرحُ عند دخول صفحة الأذكار: مرّتين فقط، بنافذة التطبيق */
 function azsGuideMaybe(){
   if(!$('#s-azkar').classList.contains('active') || ARTICLES[currentTab] || __azs || window.__azsGuided) return;
@@ -858,13 +864,13 @@ function azsGuideMaybe(){
   maybeGuide('azslide', 2, ()=> guidePop([
     {t:'العرضُ المتتالي للأذكار', x:'اقرأ أذكارَك في نافذةٍ كبيرةٍ هادئة: ذكرٌ واحدٌ على الشاشة بخطٍّ كبير، ثم الذي يليه.', art:'<div class="mk-azs"><div class="h"></div><div class="l" style="width:70%;margin-top:22px"></div><div class="l" style="width:84%"></div><div class="l" style="width:56%"></div><div class="c"></div></div>'},
     {t:'المسْ للعدّ', x:'كلُّ لمسةٍ تَعُدّ مرّة، فإذا تمّ عددُ الذكر انتقلتَ إلى الذي يليه وحدَك، حتى تُتمّ أذكارك.', art:MK_TAP},
-    {t:'الاختيارُ لك', x:'فعِّل مفتاحَ «العرض المتتالي» أعلى الأذكار فيُفتح بلمس أيّ ذكر، أو أطفئه لتبقى القائمةُ كما هي. وزرُّ العرض بجانبه يفتحه متى شئت.', art:'<div class="azs-row" style="margin:0;width:86%;pointer-events:none"><span class="azs-go" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;color:#FBF3DF;background:linear-gradient(160deg,#0E6B52,#063D30)">▶</span><span class="azs-t" style="font-size:13px">العرض المتتالي</span><label class="sw"><input type="checkbox" checked disabled><span class="track"></span><span class="knob"></span></label></div>'}
+    {t:'الاختيارُ لك', x:'فعِّل «افتحه كلّما لمستُ ذكرًا» تحت البطاقة الخضراء فيُفتح بلمس أيّ ذكر، أو أطفئه لتبقى القائمةُ كما هي. والبطاقةُ الخضراءُ تفتحه متى شئت.', art:'<div class="azs-row" style="margin:0;width:86%;pointer-events:none"><span class="azs-go" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;color:#FBF3DF;background:linear-gradient(160deg,#0E6B52,#063D30)">▶</span><span class="azs-t" style="font-size:13px">العرض المتتالي</span><label class="sw"><input type="checkbox" checked disabled><span class="track"></span><span class="knob"></span></label></div>'}
   ], {doneLabel:'جرّبه الآن', onDone:()=> azsOpen()}));
   setTimeout(()=>{ try{ placeTap(); }catch(e){} }, 60);
 }
 (function(){
   const go=document.getElementById('azs-go'), tg=document.getElementById('azs-toggle');
-  if(go) go.addEventListener('click', ()=>{ vibrate(6); azsOpen(); });
+  if(go) go.addEventListener('click', ()=>{ vibrate(6); azsTip(true); azsOpen(); });
   if(tg) tg.addEventListener('change', ()=>{
     settings.azSlide=tg.checked; saveSettings(); vibrate(6);
     showToast(tg.checked ? 'العرضُ المتتالي مفعَّل: المسْ أيَّ ذكرٍ ✓' : 'عادت الأذكارُ قائمةً كما كانت', 2600);
@@ -1926,9 +1932,11 @@ async function quranHint(){
     if(!$('#s-wird').classList.contains('active') || !mushafReady()) return;
     store.set('az_qhint', n+1);
     const L=uiLang();
-    const html = L==='fr' ? '📖 Touchez un verset pour voir son <b>tafsir</b>.<br>🔖 Touchez son <b>numéro</b> pour enregistrer où vous êtes arrivé.'
-               : L==='en' ? '📖 Tap a verse to see its <b>tafsir</b>.<br>🔖 Tap its <b>number</b> to save where you stopped.'
-               : '📖 اضغط على الآية لترى <b>تفسيرها</b>.<br>🔖 واضغط على <b>رقمها</b> لتحفظ أين وصلت في القراءة.';
+    const TX = L==='fr' ? ['Touchez un <b>verset</b> pour voir son tafsir','Touchez son <b>numéro</b> pour enregistrer votre place']
+             : L==='en' ? ['Tap a <b>verse</b> to see its tafsir','Tap its <b>number</b> to save your place']
+             : ['المسْ <b>الآية</b> لترى تفسيرَها','المسْ <b>رقمَها</b> لتحفظ أين وصلت'];
+    const QI=['<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M8 8h7M8 12h5"/>','<path d="M6 3h12v18l-6-4-6 4z"/>'];
+    const html=TX.map((x,k)=>'<div class="qh-r"><i><svg viewBox="0 0 24 24">'+QI[k]+'</svg></i><span>'+x+'</span></div>').join('');
     let h=document.getElementById('q-hint');
     if(!h){ h=document.createElement('div'); h.id='q-hint'; h.className='q-hint'; h.setAttribute('data-noi18n',''); h.setAttribute('role','status'); document.body.appendChild(h); h.addEventListener('click',()=>h.classList.remove('show')); }
     h.innerHTML=html; h.dir = L==='ar' ? 'rtl' : 'ltr';
@@ -4330,6 +4338,51 @@ function fqSrcBlock(id, cat){
 }
 let __fqCat='hadith';
 function fqCatsList(){ return (window.FIQH_CATS||[]).filter(c=>c.id!=='all' && window.FIQH.some(x=>x.cat===c.id)); }
+function fqCard(x, i){
+  return '<div class="fq-card" data-bab="'+i+'">'+
+      '<div class="fq-h">'+x.ic+' <b>'+escapeHtml(x.t)+'</b></div>'+
+      '<div class="fq-sub">'+escapeHtml(x.sub||'')+'</div>'+
+      x.blocks.map(fqBlock).join('')+
+      fqSrcBlock(x.id, x.cat)+
+      '<div class="fq-share"><button class="share-btn" type="button" data-fqsh="'+i+'">'+SHARE_IC+'شارِك هذا الباب</button></div>'+
+    '</div>';
+}
+/* القراءةُ المتّصلة (طلبُ فريد، 23 ديسمبر 2026: «الصفحةُ تنتهي بسرعة»): كلّما قارب القارئُ آخرَ الباب ظهر البابُ التالي تحته،
+   حتى يتمَّ القسم، ثم بطاقةُ القسم التالي. النصوصُ كما هي؛ العرضُ وحدَه يتّصل. */
+let __fqIO=null;
+function fqFlow(box, list, pos, CATS, F){
+  if(__fqIO){ __fqIO.disconnect(); __fqIO=null; }
+  const more=box.querySelector('#fq-more'); if(!more) return;
+  let p=pos;
+  const end=()=>{
+    const ci=CATS.findIndex(c=>c.id===__fqCat), nc=CATS[(ci+1)%CATS.length], n=F.filter(x=>x.cat===nc.id).length;
+    more.insertAdjacentHTML('beforeend','<div class="fq-end"><div class="fq-done">أتممتَ أبوابَ هذا القسم</div>'+
+      '<button type="button" class="rr-cta" id="fq-nextcat">'+ctaIn((F.find(x=>x.cat===nc.id)||{ic:''}).ic.replace(/^<svg[^>]*>|<\/svg>$/g,''), nc.name, 'القسمُ التالي')+'</button></div>');
+    more.querySelector('#fq-nextcat').addEventListener('click', ()=>{ vibrate(6); __fqCat=nc.id; __fqCur=F.findIndex(x=>x.cat===nc.id); renderFiqh(); fqGoCard(box); });
+  };
+  const add=()=>{
+    if(p+1>=list.length){ if(__fqIO){ __fqIO.disconnect(); __fqIO=null; } end(); return; }
+    p++; const o=list[p];
+    const t=document.createElement('div');
+    t.innerHTML='<div class="fq-sep"><i></i><span><small>البابُ التالي</small><b>'+AR(p+1)+' / '+AR(list.length)+'</b></span><i></i></div>'+fqCard(o.x, o.i);
+    more.append(...t.children);
+    waPdfBtns(more.querySelector('.fq-card[data-bab="'+o.i+'"]'), o.x.t, 'salaty-fiqh');
+    watch();
+  };
+  const watch=()=>{ const c=box.querySelectorAll('.fq-card'), last=c[c.length-1];
+    if(!('IntersectionObserver' in window)){ while(p+1<list.length){ p++; more.insertAdjacentHTML('beforeend', fqCard(list[p].x, list[p].i)); } end(); return; }
+    if(__fqIO) __fqIO.disconnect();
+    __fqIO=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)) add(); }, {rootMargin:'0px 0px 500px 0px'});
+    __fqIO.observe(last.querySelector('.fq-share')||last); };
+  watch();
+  if(!box.__shBound){ box.__shBound=1; box.addEventListener('click', e=>{
+    const b=e.target.closest('[data-fqsh]'); if(!b) return;
+    const i=+b.dataset.fqsh, x=window.FIQH[i]; if(!x) return; vibrate(6);
+    openShareSheet(()=> cardShotHTML('#fiqh-body .fq-card[data-bab="'+i+'"]'), x.t, x.sub||'', 'salaty-fiqh',
+      {url:shareUrl({go:'fiqh', c:x.cat, b:i}), text:'«'+x.t+'»'+(x.sub?' — '+x.sub:'')});
+  }); }
+}
+function fqGoCard(box){ const c=box.querySelector('.fq-card'); if(c){ const y=c.getBoundingClientRect().top+window.scrollY-70; window.scrollTo({top:Math.max(0,y), behavior:'smooth'}); } }
 function renderFiqh(){
   const box=$('#fiqh-body'); if(!box) return;
   if(!window.FIQH){ box.innerHTML='<div class="search-hint">تعذّر تحميل صفحة الفقه — أعِد المحاولة.</div>'; return; }
@@ -4344,7 +4397,7 @@ function renderFiqh(){
   if(box.style.display!=='none') qzSub(sunna ? 'سيرة النبيّ ﷺ وأحاديثه الصحيحة' : 'كيف أتوضّأ · أصلّي · أغتسل · أصوم');   // لا يكتب فوق عنوان المسبحة أو الاختبار إن انتهى التحميلُ وهما ظاهران
   /* طرازُ المسبحة والاختبار (طلبُ فريد، 18 ديسمبر 2026): ترويسةٌ خضراءُ بأرقامٍ ذهبيّة، وشبكةُ الأقسام، وفهرسُ الأبواب، والسابقُ/التالي — والنصوصُ نفسُها لم تتغيّر */
   const pos=list.findIndex(o=>o.i===__fqCur);
-  const prev=list[pos-1], next=list[pos+1];
+  const prev=list[pos-1];
   const navBtn=(o,dir)=> o ? '<button type="button" class="fq-nb '+dir+'" data-fq="'+o.i+'"><small>'+(dir==='prev'?'البابُ السابق':'البابُ التالي')+'</small><b>'+escapeHtml(o.x.t)+'</b></button>' : '<span></span>';
   box.innerHTML =
     '<div class="fq-top">'+
@@ -4373,15 +4426,11 @@ function renderFiqh(){
       '<div class="wa-idx fq-idx">'+list.map((o,k)=>'<button type="button" data-fq="'+o.i+'" class="'+(o.i===__fqCur?'on':'')+'"'+(o.i===__fqCur?' aria-current="true"':'')+'>'+
         '<span class="wa-in">'+AR(k+1)+'</span><span class="wa-it">'+escapeHtml(o.x.t)+'</span></button>').join('')+'</div>'+
     '</div>'+
-    '<div class="fq-card">'+
-      '<div class="fq-h">'+cur.ic+' <b>'+escapeHtml(cur.t)+'</b></div>'+
-      '<div class="fq-sub">'+escapeHtml(cur.sub||'')+'</div>'+
-      cur.blocks.map(fqBlock).join('')+
-      fqSrcBlock(cur.id, cur.cat)+
-      '<div class="fq-share"><button class="share-btn" id="fq-share-btn">'+SHARE_IC+'شارِك هذا الباب</button></div>'+
-    '</div>'+
-    ((prev||next) ? '<div class="fq-nav">'+navBtn(prev,'prev')+navBtn(next,'next')+'</div>' : '');
+    fqCard(cur, __fqCur)+
+    (prev ? '<div class="fq-nav fq-prev">'+navBtn(prev,'prev')+'</div>' : '')+
+    '<div id="fq-more"></div>';
   waPdfBtns(box.querySelector('.fq-card'), cur.t, 'salaty-fiqh');
+  fqFlow(box, list, pos, CATS, F);
   const goCard=()=>{ const c=box.querySelector('.fq-card'); if(c){ const y=c.getBoundingClientRect().top+window.scrollY-70; window.scrollTo({top:Math.max(0,y), behavior:'smooth'}); } };
   box.querySelectorAll('.fq-cats button').forEach(bt=> bt.addEventListener('click', ()=>{
     const id=bt.dataset.cat; if(id===__fqCat) return;
@@ -4392,12 +4441,6 @@ function renderFiqh(){
     if(i!==__fqCur){ __fqCur=i; renderFiqh(); }
     goCard();
   }));
-  const sb=$('#fq-share-btn');
-  if(sb) sb.addEventListener('click', ()=>{
-    vibrate(6);
-    openShareSheet(()=> cardShotHTML('#fiqh-body .fq-card'), cur.t, cur.sub||'', 'salaty-fiqh',
-      {url:shareUrl({go:'fiqh', c:__fqCat, b:__fqCur}), text:'«'+cur.t+'»'+(cur.sub?' — '+cur.sub:'')});
-  });
 }
 async function openFiqh(){
   const box=$('#fiqh-body'); if(!box) return;
@@ -5143,6 +5186,8 @@ function toggleReadMark(num, ai){
   vibrate([10,30,10]);
 }
 /* زرّ «تابِع القراءة»: يُفضّل العلامةَ اليدويّة (سورة وآية) على موضع التمرير المحفوظ */
+function resTxt(k){ const L=uiLang(); return ({hz:{ar:'تابِع الحفظ',fr:'Continuer la mémorisation',en:'Continue memorising'}, rd:{ar:'تابِع القراءة',fr:'Continuer la lecture',en:'Continue reading'}, last:{ar:'من حيث وصلتَ آخرَ مرّة',fr:'Là où vous vous êtes arrêté',en:'From where you last stopped'}}[k])[L==='fr'||L==='en'?L:'ar']; }
+function ayaRefTxt(si,no){ const L=uiLang(), n=WIRD.sur[si].n; return L==='fr' ? 'سورة '+n+' · verset '+no : L==='en' ? 'سورة '+n+' · verse '+no : 'سورة '+n+' · الآية '+AR(no); }
 function updateResumeBtn(){
   if(WIRD && WIRD.sur && !syncMarksRiwaya()) return;
   try{ renderMarkFloat(); }catch(e){}
@@ -5150,25 +5195,25 @@ function updateResumeBtn(){
   if(hb){
     if(hk && hk.ai!=null && WIRD && WIRD.sur && WIRD.a && hk.ai<WIRD.a.length){
       const si=suraOf(hk.ai), no=hk.ai-WIRD.sur[si].i+1;
-      hb.textContent='↩︎ تابِع الحفظ — سورة '+WIRD.sur[si].n+' · الآية '+AR(no);
+      hb.innerHTML=ctaIn('brain',resTxt('hz'),ayaRefTxt(si,no),true);
       hb.style.display=''; hb.onclick=()=>{ jumpToMark(hk.ai); };
     } else { hb.style.display='none'; hb.onclick=null; }
   }
   const btn=$('#mushaf-resume'); if(!btn) return;
   const mk=settings.mushafMark, sp=settings.mushafPos;
   if(mk && mk.ai!=null){
-    let label='↩︎ تابِع القراءة من علامتك';
+    let sub='';
     if(WIRD && WIRD.sur){
       const si=suraOf(mk.ai), no=mk.ai-WIRD.sur[si].i+1;
-      label='↩︎ تابِع القراءة — سورة '+WIRD.sur[si].n+' · الآية '+AR(no);
+      sub=ayaRefTxt(si,no);
     }
-    btn.textContent=label;
+    btn.innerHTML=ctaIn('mark',resTxt('rd'),sub,true);
     btn.style.display='';
     btn.onclick=()=>{ jumpToMark(mk.ai); };
     return;
   }
   if(sp && sp.y>240){
-    btn.textContent='↩︎ تابِع القراءة من حيث وصلت';
+    btn.innerHTML=ctaIn('mark',resTxt('rd'),resTxt('last'),true);
     btn.style.display=''; btn.onclick=()=>{ window.scrollTo({top:sp.y, behavior:'smooth'}); };
   } else { btn.style.display='none'; btn.onclick=null; }
 }
@@ -6344,6 +6389,13 @@ function renderMarkFloat(){
 }
 /* بطاقةُ «اقرأ مع القارئ» (كانت زرًّا صغيرًا «اقرأ نفس السورة» لم يفهمه أكثرُ الناس؛ طلبُ فريد، 23 ديسمبر 2026): وميضٌ عند كلّ تلاوة،
    ومعه سهمٌ ذهبيٌّ يشير إليها حتى يستعملَها المستخدمُ مرّتين (و8 ظهوراتٍ على الأكثر، az_rrtip) */
+/* بطاقةُ الفعل الرئيسيّ (طرازُ «اقرأ مع القارئ» الذي أعجب فريدًا، 23 ديسمبر 2026): أيقونةٌ على ورقٍ عاجيّ، عنوانٌ وشرحٌ يقول ماذا يحدث، وسهمٌ ذهبيّ */
+const CTA_IC={
+  mark:'<path d="M6 3h12v18l-6-4-6 4z"/>', brain:'<path d="M12 5a3.5 3.5 0 0 0-6.6 1.4A3.6 3.6 0 0 0 4 13a3.6 3.6 0 0 0 4 5.4A3 3 0 0 0 12 19z"/><path d="M12 5a3.5 3.5 0 0 1 6.6 1.4A3.6 3.6 0 0 1 20 13a3.6 3.6 0 0 1-4 5.4A3 3 0 0 1 12 19z"/>'
+};
+function ctaIn(ic, t, sub, raw){ return '<span class="rr-ic" aria-hidden="true"><svg viewBox="0 0 24 24">'+(CTA_IC[ic]||ic)+'</svg></span>'+
+  '<span class="rr-tx"><b'+(raw?' data-noi18n':'')+'>'+escapeHtml(t)+'</b>'+(sub?'<small'+(raw?' data-noi18n':'')+'>'+escapeHtml(sub)+'</small>':'')+'</span>'+
+  '<span class="rr-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>'; }
 /* المشغّلُ يثبت أعلى الصفحة عند النزول في القائمة؛ وصفُّ القرّاء ينزلق فوقه فلا تضيق القائمةُ في الهواتف القصيرة */
 function rcStick(){ const b=$('#reciter-box'), c=$('#reciter-chips'); if(b && c && $('#rr-wrap').style.display!=='none' && c.offsetHeight) b.style.top=(-c.offsetHeight-6)+'px'; }
 window.addEventListener('resize', ()=>{ try{ rcStick(); }catch(e){} });
