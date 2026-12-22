@@ -84,12 +84,12 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .tabs::-webkit-scrollbar{display:none;}
 .tabs button{flex:1 0 auto; border:1px solid var(--line); background:var(--card); color:var(--text-2); font:inherit; font-size:14.5px; font-weight:700; padding:9px 18px; border-radius:20px; cursor:pointer; min-height:44px;}
 .tabs button[aria-selected=true]{background:var(--accent); border-color:var(--accent); color:var(--on-accent,#fff);}
-.kh{position:relative; overflow:hidden; border-radius:20px; padding:14px 14px 12px; margin:12px 0 4px; color:#fff; background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30); box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.06), inset 0 -2px 0 #D9B15C;}
+.kh{position:relative; overflow:hidden; border-radius:20px; padding:14px 14px 12px; margin:12px 0 4px; color:var(--ink); background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow), inset 0 2px 0 #D9B15C;}
 .kh-t{font-size:16px; font-weight:800; margin-bottom:10px;}
 .kh-k{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;}
-.kh-k > div{background:rgba(255,255,255,.1); border-radius:14px; padding:8px 4px 7px; text-align:center; min-width:0;}
-.kh-k b{display:block; font-size:17px; font-weight:800; line-height:1.3; color:#E8C77A; unicode-bidi:plaintext; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.kh-k span{display:block; font-size:11px; line-height:1.4; color:rgba(255,255,255,.82); font-weight:600;}
+.kh-k > div{background:var(--fill); border-radius:14px; padding:8px 4px 7px; text-align:center; min-width:0;}
+.kh-k b{display:block; font-size:17px; font-weight:800; line-height:1.3; color:var(--gold); unicode-bidi:plaintext; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.kh-k span{display:block; font-size:12.5px; line-height:1.4; color:var(--text-2); font-weight:600;}
 .card{background:var(--card); border-radius:20px; padding:18px 16px 16px; margin:12px 0; box-shadow:var(--shadow); border:1px solid var(--line);}
 .card h2{margin:0 0 8px; font-size:18.5px; font-weight:800; color:var(--accent); line-height:1.5;}
 .card h3{margin:14px 0 6px; font-size:15px; font-weight:700; color:var(--gold);}

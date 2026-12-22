@@ -37,7 +37,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>صلاتي</title>
-<link rel="stylesheet" href="app.css?v=0f35f48f">
+<link rel="stylesheet" href="app.css?v=f6bfb8e4">
 </head>
 <body>
 <div class="sb-scrim" aria-hidden="true"></div>
@@ -59,15 +59,17 @@
     <h1 id="az-title">أذكار الصباح</h1>
     <div class="az-source" id="az-source"></div>
   </div>
+  <div class="az-quick">
   <div class="qp-open" id="qp-open" role="button" tabindex="0">
     <svg class="gh-ic" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
-    <span class="qo-t">تذكيرك<small>ذكر · صلاة على الحبيب ﷺ · ربع صفحة</small></span>
+    <span class="qo-t">تذكيرك</span>
     <span class="rr-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
   </div>
   <div class="qp-open" id="tools-open" role="button" tabindex="0">
     <svg class="gh-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z"/></svg>
-    <span class="qo-t">أدوات المسلم<small id="tools-sub">القبلة · التقويم الهجري · صلواتي · الصيام</small></span>
+    <span class="qo-t">أدوات المسلم</span>
     <span class="rr-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+  </div>
   </div>
   <div class="inst-row" id="inst-row" role="button" tabindex="0">
     <svg class="gh-ic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
@@ -79,7 +81,7 @@
     <div class="rr-tip" id="azs-tip" aria-hidden="true"><span>اضغط هنا: التطبيقُ يَعُدّ معك</span><svg viewBox="0 0 24 24"><path d="M12 4v14M5.5 12.5 12 19l6.5-6.5"/></svg></div>
     <button class="rr-cta" id="azs-go" type="button">
       <span class="rr-ic rr-cnt" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" opacity=".28"/><path class="rr-ring" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18"/><path d="M9 12.4l2.2 2.2 4-4.6"/></svg></span>
-      <span class="rr-tx"><b>اقرأ الأذكار ذكرًا ذكرًا</b><small>العرض المتتالي: ذكرٌ كبيرٌ على الشاشة، يَعُدّ معك وينتقل وحدَه</small></span>
+      <span class="rr-tx"><b>اقرأ الأذكار ذكرًا ذكرًا</b><small>ذكرٌ كبيرٌ يَعُدّ معك وينتقل وحدَه</small></span>
       <span class="rr-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
     </button>
     <div class="azs-auto"><span>افتحه كلّما لمستُ ذكرًا</span><label class="sw"><input type="checkbox" id="azs-toggle" aria-label="العرض المتتالي عند لمس أيّ ذكر"><span class="track"></span><span class="knob"></span></label></div>
@@ -89,8 +91,10 @@
     <button data-scope="all">جميع الأذكار</button>
   </div>
   <div class="progressbar"><i id="pg-fill"></i></div>
+  <div class="pg-line">
   <div class="progresslabel"><span id="pg-text">0 من 0</span><span id="pg-reset-day"></span></div>
   <div class="pg-time" id="pg-time" style="display:none"></div>
+  </div>
   <div class="list" id="az-list"></div>
 </section>
 
@@ -798,6 +802,6 @@
 <script src="ma-habous.js"></script>
 <script src="ma-border.js"></script>
 <script src="qibla.js"></script>
-<script src="app.js?v=ec1c2959"></script>
+<script src="app.js?v=735faca5"></script>
 </body>
 </html>

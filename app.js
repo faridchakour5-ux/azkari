@@ -395,6 +395,20 @@ function buildCats(){
     });
     seg.appendChild(b);
   });
+  const m=document.createElement('button'); m.type='button'; m.className='ag-more'; m.id='ag-more';
+  m.innerHTML='<span class="ag-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></span><span class="ag-nm"></span>';
+  m.addEventListener('click', ()=>{ vibrate(5); azGridSync(!window.__agOpen); });
+  seg.appendChild(m); azGridSync(false);
+}
+/* شبكةُ الأقسام صفّان (سبعةٌ منها الجاري + «كلّ الأقسام») ليظهر أوّلُ ذكرٍ في الشاشة الأولى؛ وتنفتح كلُّها بلمسة وتعود بعد الاختيار */
+function azGridSync(open){
+  const seg=$('#time-seg'), m=$('#ag-more'); if(!seg||!m) return;
+  window.__agOpen=!!open;
+  const bs=$$('#time-seg button[data-t]'), N=7, at=bs.findIndex(b=>b.dataset.t===currentTab);
+  bs.forEach((b,i)=>b.classList.toggle('ag-h', !open && !(at>=N ? (i<N-1||i===at) : i<N)));
+  seg.classList.toggle('ag-open', !!open);
+  m.querySelector('.ag-nm').textContent= open ? 'أقسامٌ أقلّ' : 'كلّ الأقسام';
+  m.setAttribute('aria-expanded', open?'true':'false');
 }
 
 /* يفتح صفحةً من صفحات الأذكار مباشرةً (ومنها المخفيّة من الأزرار، كالوصايا) */
@@ -585,7 +599,7 @@ let __azDirty=false;
     .observe(sec, {attributes:true, attributeFilter:['class']}); }catch(e){} })();
 function renderAzkar(){
   { const sec=$('#s-azkar'); if(sec && !sec.classList.contains('active') && window.MutationObserver){ __azDirty=true; return; } }
-  __azDirty=false;
+  __azDirty=false; azGridSync(false);
   if(ARTICLES[currentTab]) return renderArticle(currentTab);
   { const sec=$('#s-azkar'); if(sec) sec.classList.remove('az-solo'); }
   { const w=$('#az-list'); if(w) w.classList.remove('wa-page'); }
@@ -600,7 +614,8 @@ function renderAzkar(){
   const scope = settings.azkarScope||'sahih';
   $('#az-scope').style.display = isME ? '' : 'none';
   $$('#az-scope button').forEach(b=> b.classList.toggle('on', b.dataset.scope===scope));
-  $('#az-source').textContent = !isME ? '' : (scope==='all' ? 'جميع الأذكار — حصن المسلم' : 'القرآن وصحيح البخاري ومسلم');
+  let fri=false; try{ fri=lclShift(new Date()).getDay()===5; }catch(e){}
+  $('#az-source').textContent = !isME ? (fri?'اليوم الجمعة — سورة الكهف والصلاة على النبيّ ﷺ وساعة الإجابة':'') : (scope==='all' ? 'جميع الأذكار — حصن المسلم' : 'القرآن وصحيح البخاري ومسلم');
 
   let doneCount=0;
   list.forEach((d,idx)=>{
@@ -4238,7 +4253,6 @@ try{ if(!__hadSettings && !store.get('az_onb', false)) setTimeout(async()=>{ if(
   const sl=document.getElementById('reciter-sleep');
   if(sl) sl.addEventListener('click', async()=>{ if(await loadTools()){ vibrate(6); SalTools.sleep(); } });
   /* يوم الجمعة: نُلمِّح في بطاقة الأدوات */
-  try{ if(lclShift(new Date()).getDay()===5){ const t=document.getElementById('tools-sub'); if(t) t.textContent='اليوم الجمعة — سورة الكهف والصلاة على النبيّ ﷺ وساعة الإجابة'; } }catch(e){}
 })();
 function loadScriptOnce(src){
   return new Promise(res=>{
@@ -8586,9 +8600,11 @@ function renderPrayers(){
   const npi=nextPrayerInfo(); window.__np=npi; window.__npDay=new Date().toDateString();
   if(npi){ nextName=npi.name; nextKey=npi.key; nextTime=fmtTime(npi.at); nextLeft=fmtLeft(npi.at-new Date()); }
   const cur = (()=>{ try{ return pt.currentPrayer(); }catch(e){ return null; } })();
+  /* بعد العشاء: القادمةُ فجرُ الغد، فيُعرض وقتُه هو في الصفّ المُبرَز (لا وقتُ فجرِ اليوم الذي مضى) */
+  const tmrw=!!(npi && npi.at.toDateString()!==new Date().toDateString());
   let times='';
-  PRAYERS.forEach(([k,nm])=>{ const tv=pt[k]; if(!tv) return; const isCur=cur===k; const isNext=(k===nextKey); times+='<div class="t'+(isCur?' cur':'')+(isNext?' next-p':'')+'" data-k="'+k+'"><span class="nm">'+nm+'</span><span class="vl">'+fmtTime(tv)+'</span></div>'; });
-  bar.innerHTML='<div class="next"><b>'+nextName+'</b><span><span class="next-lbl">الصلاة القادمة</span> <span class="next-time">'+nextTime+'</span></span>'+
+  PRAYERS.forEach(([k,nm])=>{ const isCur=cur===k; const isNext=(k===nextKey); const tv=(isNext&&tmrw)?npi.at:pt[k]; if(!tv) return; if(isNext&&tmrw) nm+='</span><span class="tmw">غدًا'; times+='<div class="t'+(isCur?' cur':'')+(isNext?' next-p':'')+'" data-k="'+k+'"><span class="nm">'+nm+'</span><span class="vl">'+fmtTime(tv)+'</span></div>'; });
+  bar.innerHTML='<div class="next"><b>'+nextName+'</b><span><span class="next-lbl">الصلاة القادمة</span> '+(tmrw?'<span class="next-lbl next-tm">غدًا</span> ':'')+'<span class="next-time">'+nextTime+'</span></span>'+
     (nextLeft?'<span class="next-left" data-noi18n>'+nextLeft+'</span>':'')+
     '<span class="next-clock" data-noi18n></span>'+
     '<div class="np-row"><button class="geo-refresh" id="geo-refresh" title="تحديث موقعي" aria-label="تحديث موقعي">'+
