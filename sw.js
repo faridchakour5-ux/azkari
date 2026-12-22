@@ -29,7 +29,7 @@ const ASSETS = [
   './fonts/amiri-quran.woff2',
   './fonts/reemkufi-num-0c339200.woff2',
   './fonts/reemkufi-num-02a01064.woff2',
-  './fonts/ruqaa.woff2',
+  './fonts/scheherazade-9302b38e.woff2',
   './icons/icon-192.png',
   './icons/drawer-zellige.webp',
   './icons/adhan-zellige-mask.webp'
