@@ -164,7 +164,10 @@ DK = [G(ord(c)) for c in 'بتثجحخسشصضطظعغفقكمنهيئ'] + [KASH
 for n in (1, 2, 3): Q.append(([DAG], None, [KASH, DAG], [DM] * n + [DK]))
 for x in {G(0x6ea), IML}:
     for bk in ((DK,), (DM, DK)): Q.append(([DAG, x], None, [x, KASH, DAG], bk))                                  # «الْكٰ۪فِرِين»
-Q.append(([THAL], [K, G(0x6d2), MAD], [KASH, FIN[THAL]], (LAM,)))                                     # «الـذِےٓ»
+TY = C(0xfbb2)                                       # «ذِے»: شكلٌ واحدٌ كسرتُه فيه
+Q.append(([THAL, K, G(0x6d2)], [MAD], [KASH, FIN[THAL], K, 'alefmaksuramefsol'], (LAM,))); Q.append(([THAL, K, G(0x6d2)], [MAD], None)); Q.append(([THAL, K, G(0x6d2)], None, None, (HAR, [g for g in [G(ord(c)) for c in 'بتثجحخسشصضطظعغفقكمنهيئ']])))
+for bk, o in (((LAM, HAR, LAM), [KASH, FIN[THAL], K, 'alefmaksuramefsol']), ((K, LAM), None), ((K, SHD, LAM), None), ((SHD, K, LAM), None)): Q.append(([THAL, K, G(0x6d2)], None, o, bk))                    # «لِلذِے»، «وَلِذِے»: موصولة
+Q.append(([THAL, K, G(0x6d2)], None, [TY])); S('يَدَےْ', '¢')
 Q.append(([ISH], None, [KASH, ISH], (G(0x633),)))                                             # «سـ۬ىٓءَ»
 S('يَٓٔ', 'يٓـَٔ')                                      # «خَطِيٓـَٔتِے»، «الْبَرِيٓـَٔة»، «سِيٓـَٔتْ»
 R = Q + [r for r in R if not (r[0][:2] == [AH, F] and len(r[0]) == 4 and (r[1] or [0])[0] == MEEM)]
@@ -201,6 +204,11 @@ for h in ([HAR], [HAR, HAR]):
     KP += [chain([LAM], [F, DAG], ki, h + [G(0x62b)])]
     KP += [chain([NOON], None, ki, h + [G(0x637), AM2]), chain([LAM], None, ki, h + [YH, AM2]), chain([LAM], None, ki, h + [YH, MAD, A])]
 add(lookup(KP, 6), True)
+# «نُۨجِے» أوّلَ الكلمة: نونٌ كاملةٌ في السطر (بديلان مفردان ليبقى موضعُ الكسرة)
+a1 = ot.SingleSubst(); a1.mapping = {N8: D}; a2 = ot.SingleSubst(); a2.mapping = {D: 'noonwast'}
+i1 = add(lookup([a1], 1), False); i2 = add(lookup([a2], 1), False); st = chain([N8, D], [G(0x62c)], i1, (NOON,))
+r = ot.SubstLookupRecord(); r.SequenceIndex = 1; r.LookupListIndex = i2; st.SubstLookupRecord.append(r); st.SubstCount = 2
+add(lookup([st], 6), True)
 mult = {}; sts = []; cache = {}
 for n, (inp, ahead, out, *back) in enumerate(R):
     back = back[0] if back else ()
@@ -236,7 +244,10 @@ def segrule(seg, j, on):                          # كلمةٌ بعينها: م�
     bk = [fm(seg[k], 'init' if k == 0 else 'medi') for k in range(j - 1, -1, -1)]
     ah = [fm(seg[k], 'fina') if k == n - 1 else fm(seg[k], 'medi') for k in range(j + 1, n)]
     return (LI if j == 0 else LM1, ah, on, bk)
-VR = [segrule(a, b, False) for a, b in VOFF] + [segrule(a, b, True) for a, b in VON]
+import json, os
+XF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'muhammadi-lam.json')      # كلماتٌ بعينها (أغلبيّةُ الموقع لكلّ كلمة)
+XW = sorted(json.load(open(XF)), key=lambda x: -len(x[0])) if os.path.exists(XF) else []
+VR = [([g[j]], [[x] for x in g[j + 1:]], on, [[x] for x in g[:j][::-1]]) for g, j, on in XW] + [segrule(a, b, False) for a, b in VOFF] + [segrule(a, b, True) for a, b in VON]
 for runs, ls in ((VI, LI), (VM, LMD)):
     for r in runs:
         ah = [fm(c, 'medi', 'fina') for c in r]; VR.append((ls, ah, True, []))
