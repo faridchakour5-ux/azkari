@@ -27,7 +27,7 @@ def png(size, *a, **k):
     return Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg(*a,**k).encode(),output_width=size,output_height=size))).convert('RGBA')
 def masked(im, radius):
     s=im.width; m=Image.new('L',(s*4,s*4),0); ImageDraw.Draw(m).rounded_rectangle((0,0,s*4-1,s*4-1),radius=round(radius*s*4),fill=255)
-    out=Image.new('RGBA',(s,s),(0,0,0,0)); out.paste(im,(0,0),m.resize((s,s),Image.LANCZOS)); return out
+    out=im.copy(); out.putalpha(m.resize((s,s),Image.LANCZOS)); return out   # لونُ الحافة يبقى أبيض (لا خطَّ رماديًّا)
 # ---------- أيقونات الموقع ----------
 for name,size,frac in (('icon-1024.png',1024,.70),('icon-512.png',512,.70),('icon-192.png',192,.76),('icon-180.png',180,.74),('maskable-512.png',512,.60)):
     png(size,frac).convert('RGB').save(os.path.join(ROOT,'icons',name),optimize=True)
