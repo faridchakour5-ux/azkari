@@ -37,7 +37,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>صلاتي</title>
-<link rel="stylesheet" href="app.css?v=a6fef1df">
+<link rel="stylesheet" href="app.css?v=f877cbca">
 </head>
 <body>
 <div class="sb-scrim" aria-hidden="true"></div>
@@ -221,7 +221,14 @@
     <div class="reciter-actions" id="reciter-actions" style="display:none">
       <button id="reciter-repeat" class="reciter-action-btn" aria-label="تكرار السورة"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span id="reciter-repeat-label">بلا تكرار</span></button>
       <button id="reciter-sleep" class="reciter-action-btn" aria-label="مؤقّت النوم"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="reciter-sleep-label">مؤقّت النوم</span></button>
-      <button id="reciter-read" class="reciter-action-btn" aria-label="اقرأ نفس السورة"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M2 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg>اقرأ نفس السورة</button>
+    </div>
+    <div class="rr-wrap" id="rr-wrap" style="display:none">
+      <div class="rr-tip" id="rr-tip" aria-hidden="true"><span>اضغط هنا لترى الآيات مكتوبةً وهي تُتلى</span><svg viewBox="0 0 24 24"><path d="M12 4v14M5.5 12.5 12 19l6.5-6.5"/></svg></div>
+      <button id="reciter-read" class="rr-cta" type="button">
+        <span class="rr-art" aria-hidden="true"><i></i><i></i><i></i><em></em></span>
+        <span class="rr-tx"><b>اقرأ مع القارئ</b><small>تفتح السورةُ مكتوبةً، وينزل المصحفُ مع صوته</small></span>
+        <span class="rr-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+      </button>
     </div>
     <audio id="reciter-audio" preload="none"></audio>
   </div>
@@ -779,6 +786,6 @@
 <script src="adhan.min.js"></script>
 <script src="ma-habous.js"></script>
 <script src="ma-border.js"></script>
-<script src="app.js?v=f7ff6f27"></script>
+<script src="app.js?v=c1b92b92"></script>
 </body>
 </html>

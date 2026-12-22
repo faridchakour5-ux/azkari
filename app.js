@@ -6153,10 +6153,10 @@ async function playReciterSurah(info, si){
   $('#reciter-sura').textContent='سورة '+WIRD.sur[si].n;
   markListenActive();
   updateMediaSession(info.name, WIRD.sur[si].n);
-  const actions=$('#reciter-actions'); if(actions) actions.style.display='flex';
+  const actions=$('#reciter-actions'); if(actions) actions.style.display='flex'; const rw=$('#rr-wrap'); if(rw) rw.style.display=''; rcStick();
   setWantPlay(true);
   audio.play().then(()=>{ setPlayBtn(true);
-    setTimeout(()=>{ try{ if($('#s-listen').classList.contains('active')) spotReadBtn(); }catch(e){} }, 1200);   // وميضُ «اقرأ نفس السورة» بدل نافذة الشرح (طلبُ فريد)
+    setTimeout(()=>{ try{ if($('#s-listen').classList.contains('active')) spotReadBtn(); }catch(e){} }, 1200);   // وميضُ «اقرأ مع القارئ» وسهمُها (طلبُ فريد)
   }).catch(()=>{
     /* رفضُ التشغيل له سببان لا يستويان: منعُ المتصفّح حتى يلمسَ المستخدمُ
        الشاشة — فيُطلب منه الضغط، وهو ينفع؛ أو عطبٌ في المصدر نفسِه — فلا
@@ -6204,7 +6204,7 @@ $('#reciter-repeat') && $('#reciter-repeat').addEventListener('click', ()=>{
 /* ---- قراءة نفس السورة المُتلاة أثناء الاستماع ---- */
 async function readAlongCurrentSurah(){
   if(__audioSura==null) return;
-  vibrate(6);
+  vibrate(6); rrTip(false); { const g=store.get('az_rrtip',{})||{}; g.u=(g.u||0)+1; store.set('az_rrtip',g); }
   const idx=__audioSura;
   if(!WIRD || WIRD.__riwaya!==settings.riwaya){
     try{ if(!wirdGlobal()) await loadScript(wirdFile()); WIRD=wirdGlobal(); if(WIRD) WIRD.__riwaya=settings.riwaya; }catch(e){ return; }
@@ -6342,9 +6342,15 @@ function renderMarkFloat(){
   $('#mark-float-n').textContent = AR(no);
   b.onclick=()=>{ vibrate(6); jumpToMark(mk.ai); };
 }
-/* وميضُ زرّ «اقرأ نفس السورة» الحقيقيّ في صفحة الاستماع — يكفي وحدَه، بلا نافذة (طلبُ فريد، 1 ديسمبر 2026) */
+/* بطاقةُ «اقرأ مع القارئ» (كانت زرًّا صغيرًا «اقرأ نفس السورة» لم يفهمه أكثرُ الناس؛ طلبُ فريد، 23 ديسمبر 2026): وميضٌ عند كلّ تلاوة،
+   ومعه سهمٌ ذهبيٌّ يشير إليها حتى يستعملَها المستخدمُ مرّتين (و8 ظهوراتٍ على الأكثر، az_rrtip) */
+/* المشغّلُ يثبت أعلى الصفحة عند النزول في القائمة؛ وصفُّ القرّاء ينزلق فوقه فلا تضيق القائمةُ في الهواتف القصيرة */
+function rcStick(){ const b=$('#reciter-box'), c=$('#reciter-chips'); if(b && c && $('#rr-wrap').style.display!=='none' && c.offsetHeight) b.style.top=(-c.offsetHeight-6)+'px'; }
+window.addEventListener('resize', ()=>{ try{ rcStick(); }catch(e){} });
+function rrTip(on){ const t=$('#rr-tip'); if(!t) return; clearTimeout(t.__h); t.classList.toggle('show', !!on); if(on) t.__h=setTimeout(()=>t.classList.remove('show'), 14000); }
 function spotReadBtn(){
   const b=$('#reciter-read'); if(!b || b.offsetParent===null) return;
+  { const g=store.get('az_rrtip',{})||{}; if((g.u||0)<2 && (g.n||0)<8){ g.n=(g.n||0)+1; store.set('az_rrtip',g); rrTip(true); } }
   b.classList.remove('sg-spot'); requestAnimationFrame(()=>{ b.classList.add('sg-spot'); clearTimeout(b.__spT); b.__spT=setTimeout(()=>b.classList.remove('sg-spot'), 6000); });
 }
 function showFollowGuide(){
