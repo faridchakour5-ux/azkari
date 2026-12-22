@@ -5,7 +5,7 @@
   @font-face{font-family:'AmiriQuran'; src:url('fonts/amiri-quran.woff2') format('woff2'); font-display:swap;}
   @font-face{font-family:'Maghribi'; src:url('fonts/maghribi-5f63253c.woff2') format('woff2'); font-display:swap;}
   @font-face{font-family:'KFGQPCHafs'; src:url('fonts/kfgqpc-hafs-8d27bdd0.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
-  /* خطُّ مجمع الملك فهد لرواية ورش (الإصدار 3.0 من موقع المجمع، ومعه نصُّه wird_warsh_kf.js): خيارٌ في الإعدادات (settings.warshFont='naskh'). رخصتُه تمنع تعديلَه فلا يُمَسّ الملفّ. */
+  /* خطُّ مجمع الملك فهد لرواية ورش (الإصدار 3.0 من موقع المجمع، ومعه نصُّه wird_warsh_kf.js): وهو مصحفُ ورش في التطبيق (22 ديسمبر 2026). رخصتُه تمنع تعديلَه فلا يُمَسّ الملفّ. */
   @font-face{font-family:'KFGQPCWarsh'; src:url('fonts/kfgqpc-warsh-ca45fb74.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}   /* القوسان ﴿﴾ من الخطّ المغربيّ: هذا الخطّ يرسم القوسَ زخرفةً فيها رقم 286 */
   /* أرقام الآيات فقط (0-9) بخطّ Reem Kufi (SIL OFL) — اختاره فريد، 19 أكتوبر 2026 */
   @font-face{font-family:'ReemKufiNum'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0030-0039;}
@@ -2869,12 +2869,12 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
   html[data-bg="dark"] #s-listen .listen-sura.playing .ls-ic{background:#D9B15C; color:#063D30;}
   html[data-bg="dark"] #s-listen .listen-sura.playing .ls-name{color:#fff;}
 
-  /* خطّ ورش «نسخ» (طلبُ فريد، 21 ديسمبر 2026): المتغيّرُ يبدّل خطَّ نصّ القرآن بورش وحدَه؛ العباراتُ والعناوينُ تبقى بالمغربيّ.
+  /* خطّ ورش: مصحف المدينة (الصنفُ wf-naskh حين يُحمَّل نصُّه): المتغيّرُ يبدّل خطَّ نصّ القرآن بورش وحدَه؛ العباراتُ والعناوينُ تبقى بالمغربيّ.
      وهو رفيعٌ كخطّ حفص فيأخذ الحدَّ الرفيعَ نفسَه. */
   body.wf-naskh{--warsh-ff:'KFGQPCWarsh','Maghribi';}
   body.wf-naskh.riw-warsh :is(.wird-text,.wird-basmala,.card.quran .txt,.tafsir-body .t-aya,.search-result .sr-txt,.qp-qtext,.q-preview),
   body.wf-naskh .hz-aya.w .wird-text{-webkit-text-stroke:var(--qink) currentColor;}
-  body:not(.riw-warsh) #wfont-row, body.riw-warsh #hfont-row{display:none;}
+  body.riw-warsh #hfont-row{display:none;}
   /* مصحفُ المدينة برواية حفص (خطُّ المجمع 3.0 ونصُّه wird_hafs_kf.js) */
   body.mm-hafs :is(.wird-text,.wird-basmala,.card.quran .txt,.tafsir-body .t-aya,.tafsir-body .t-sim .sv .tx,.search-result .sr-txt,.qp-qtext,.q-preview,.adh-since .as-aya){font-family:'KFGQPCHafs','AmiriQuran',serif;}
   .hz-aya.h.kf .wird-text{font-family:'KFGQPCHafs','AmiriQuran',serif;}

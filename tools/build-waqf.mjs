@@ -13,6 +13,8 @@ import vm from 'node:vm';
 
 const load = f => { const w = {}; vm.runInNewContext(fs.readFileSync(f, 'utf8'), { window: w }); return w.WIRD_HAFS || w.WIRD_WARSH || w.WIRD; };
 const HAFS = load('wird_hafs.js'), WARSH = load('wird_warsh.js');
+/* نصُّ ورش في مصحف المدينة (المجمع): كلماتُه بعدد كلمات نصّ التطبيق وترتيبها، وعلامةُ وقفه U+08CC */
+const WKF = (() => { const w = {}; vm.runInNewContext(fs.readFileSync('wird_warsh_kf.js', 'utf8'), { window: w }); return w.WIRD_WARSH_KF.a; })();
 const verse = (W, s, v) => String(W.a[W.sur[s - 1].i + v - 1].t).replace(/ {2,}/g, ' ').trim();
 const suraName = (W, s) => W.sur[s - 1].n;
 
@@ -23,7 +25,10 @@ function seg(W, s, v, sign, { nth = 0, before = 3, after = 3, whole = false } = 
   toks.forEach((t, i) => { if (t.includes(sign)) { seen++; if (seen === nth && at < 0) at = i; } });
   if (at < 0) throw new Error(`لا علامة ${sign} في ${s}:${v}`);
   const a = whole ? 0 : Math.max(0, at - before + 1), b = whole ? toks.length : Math.min(toks.length, at + after + 1);
-  return { t: toks.slice(a, b).join(' '), pre: a > 0, post: b < toks.length, ref: `${s}:${v}`, sura: suraName(W, s) };
+  let kf = {};
+  if (W === WARSH) { const k = WKF[W.sur[s - 1].i + v - 1].trim().replace(/^۞\s+/, '۞\u00a0').split(/ +/);
+    if (k.length !== toks.length || !k[at].includes('\u08cc')) throw new Error(`مصحف المدينة ${s}:${v}`); kf = { k: k.slice(a, b).join(' ') }; }
+  return { t: toks.slice(a, b).join(' '), ...kf, pre: a > 0, post: b < toks.length, ref: `${s}:${v}`, sura: suraName(W, s) };
 }
 
 const S = { m: 'ۘ', la: 'ۙ', j: 'ۚ', sl: 'ۖ', ql: 'ۗ', mu: 'ۛ', sk: 'ۜ' };
@@ -45,7 +50,7 @@ const EX = {
   /* أنواع الوقف */
   tam: H(2, 5, S.sl, { whole: true }),
 };
-const countWarsh = [...WARSH.a.map(a => a.t).join('')].filter(c => c === 'ۖ').length;
+const countWarsh = [...WKF.join('')].filter(c => c === '\u08cc').length;
 const nHafs = HAFS.a.length, nWarsh = WARSH.a.length;
 console.log('أمثلة:', Object.values(EX).flat().length, '· علامات ورش:', countWarsh, '· آيات:', nHafs, nWarsh);
 
@@ -252,6 +257,7 @@ const CSS = String.raw`
 @font-face{font-family:'PlexAr'; src:url('fonts/ui-700.woff2') format('woff2'); font-weight:700; font-display:swap;}
 @font-face{font-family:'AmiriQuran'; src:url('fonts/amiri-quran.woff2') format('woff2'); font-display:swap;}
 @font-face{font-family:'Maghribi'; src:url('fonts/maghribi-5f63253c.woff2') format('woff2'); font-display:swap;}
+@font-face{font-family:'KFGQPCWarsh'; src:url('fonts/kfgqpc-warsh-ca45fb74.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
 /* الأرقام اللاتينيّة 0-9 في كلّ التطبيق بخطّ Reem Kufi (اختيار فريد 19 أكتوبر 2026؛ SIL OFL): تُعلَن بعد الخطوط الأصليّة فتغلب في نطاق الأرقام وحدَه ولا تمسّ حرفًا آخر */
 @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:400; font-display:swap; unicode-range:U+0030-0039;}
 @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:600; font-display:swap; unicode-range:U+0030-0039;}
@@ -302,6 +308,7 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .lead{font-size:15.5px; color:var(--text-2); margin:6px 4px 4px; line-height:1.9;}
 .q{font-family:'AmiriQuran','Amiri',serif; font-size:clamp(27px,7.2vw,31px); line-height:2.45; color:var(--qtext); text-align:center; direction:rtl; margin:0; word-spacing:2px; -webkit-text-stroke:.014em currentColor;}
 .q.w{font-family:'Maghribi','AmiriQuran',serif; font-size:clamp(25px,6.6vw,29px); line-height:2.5; -webkit-text-stroke:0;}
+.q.w.kf{font-family:'KFGQPCWarsh','AmiriQuran',serif; font-size:clamp(27px,7.2vw,31px); -webkit-text-stroke:.014em currentColor;}
 .q .sg{color:var(--gold); font-weight:700;}
 .dots{color:var(--text-3); font-family:'PlexAr'; font-size:17px; padding:0 4px;}
 .ex{margin:10px 0; padding:8px 12px 10px; border-radius:16px; background:var(--fill); border:1px solid var(--line);}
@@ -326,8 +333,8 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .cmp{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0 4px;}
 .cmp .col{background:var(--fill); border-radius:14px; padding:8px 8px 6px; border:1px solid var(--line); min-width:0;}
 .cmp .col b{display:block; text-align:center; font-size:12.5px; color:var(--gold); letter-spacing:.2px;}
-.cmp .q{font-size:22px; line-height:2.4;} .cmp .q.w{font-size:24px;}
-@media (min-width:640px){ .cmp .q{font-size:26px;} .cmp .q.w{font-size:25px;} }
+.cmp .q{font-size:22px; line-height:2.4;} .cmp .q.w{font-size:24px;} .cmp .q.w.kf{font-size:22px;}
+@media (min-width:640px){ .cmp .q{font-size:26px;} .cmp .q.w{font-size:25px;} .cmp .q.w.kf{font-size:26px;} }
 .row{display:grid; grid-template-columns:1fr; gap:6px; padding:11px 0; border-top:1px solid var(--line);}
 .row:first-of-type{border-top:0;}
 .row .k{font-weight:700; font-size:13.5px; color:var(--gold);}
@@ -361,9 +368,11 @@ const BODY_JS = String.raw`
   var $ = function(s,r){ return (r||document).querySelector(s); };
   var esc = function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   var SIGNS = {m:'ۘ', la:'ۙ', j:'ۚ', sl:'ۖ', ql:'ۗ', mu:'ۛ', sk:'ۜ'};
+  /* ورش بنصّ مصحف المدينة وخطّه؛ ومتصفّحٌ أقدمُ من Unicode 14 يفكّ وصلَ كلماته فيُعرَض نصُّ التطبيق بالمغربيّ */
+  var KF_OK=(function(){ try{ return new RegExp('^\\p{L}\\p{M}$','u').test('\u0870\u08CC'); }catch(e){ return false; } })();
   function qhtml(x, w){ /* مقطعٌ حرفيّ من المصحف مع تمييز العلامة بالذهبيّ (العلامةُ لا الحروف) */
-    var t = esc(x.t).replace(/[ۖ-ۜ]/g, function(c){ return '<span class="sg">'+c+'</span>'; });
-    return '<p class="q'+(w?' w':'')+'">'+(x.pre?'<span class="dots">…</span>':'')+t+(x.post?'<span class="dots">…</span>':'')+'</p>';
+    var kf = w && KF_OK && x.k, t = esc(kf ? x.k : x.t).replace(/[ۖ-ۜ\u08cc]/g, function(c){ return '<span class="sg">'+c+'</span>'; });
+    return '<p class="q'+(kf?' w kf':w?' w':'')+'">'+(x.pre?'<span class="dots">…</span>':'')+t+(x.post?'<span class="dots">…</span>':'')+'</p>';
   }
   function refLine(x, L, w){ return '<span class="ref">'+(w?'':'')+L.sura+' '+esc(x.sura)+' · '+x.ref+'</span>'; }
   function exBlock(list, L, whys){ return list.map(function(x,i){ return '<div class="ex">'+qhtml(x)+refLine(x,L)+(whys&&whys[i]?'<p class="wh"><b>'+L.why+'</b> '+esc(whys[i])+'</p>':'')+'</div>'; }).join(''); }

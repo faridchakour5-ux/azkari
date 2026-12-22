@@ -12,6 +12,10 @@ import vm from 'node:vm';
 
 const load = f => { const w = {}; vm.runInNewContext(fs.readFileSync(f, 'utf8'), { window: w }); return w.WIRD_HAFS || w.WIRD_WARSH || w.WIRD; };
 const HAFS = load('wird_hafs.js'), WARSH = load('wird_warsh.js');
+/* نصُّ ورش في مصحف المدينة (المجمع): كلماتُه بعدد كلمات نصّ التطبيق وترتيبها، فيُؤخَذ المقطعُ نفسُه حرفيًّا */
+const WKF = (() => { const w = {}; vm.runInNewContext(fs.readFileSync('wird_warsh_kf.js', 'utf8'), { window: w }); return w.WIRD_WARSH_KF.a; })();
+const kfSeg = (s, v, from, to) => { const i = WARSH.sur[s - 1].i + v - 1, k = WKF[i].trim().replace(/^۞\s+/, '۞\u00a0').split(/ +/);
+  if (k.length !== verse(WARSH, s, v).split(' ').length) throw new Error('كلمات ' + s + ':' + v); return k.slice(from, to).join(' '); };
 /* تلاوةُ ورش (عمر القزابري) من mp3quran بتوقيت الآيات المعلَن؛ هي نفسُ بياناتِ التحفيظ في التطبيق (hifz_warsh.js) */
 const HW = (() => { const w = {}; vm.runInNewContext(fs.readFileSync('hifz_warsh.js', 'utf8'), { window: w }); return w.HZ_WT.qazabri; })();
 function warshClip(s, v) {
@@ -33,7 +37,7 @@ function find(W, s, a, kw, win) {
     for (let i = 0; i + toks.length <= n.length; i++) {
       if (toks.every((k, j) => n[i + j] === k)) {
         const from = Math.max(0, i - win), to = Math.min(t.length, i + toks.length + win);
-        return { t: t.slice(from, to).join(' '), pre: from > 0, post: to < t.length, s, a: v, ref: `سورة ${sname(W, s)}، الآية ${v}` };
+        return { t: t.slice(from, to).join(' '), ...(W === WARSH ? { k: kfSeg(s, v, from, to) } : {}), pre: from > 0, post: to < t.length, s, a: v, ref: `سورة ${sname(W, s)}، الآية ${v}` };
       }
     }
   }
@@ -138,21 +142,21 @@ const DATA = {
     ar: { dir: 'rtl', back: 'العودة', title: 'تعلّم التجويد', sub: 'دروسٌ قصيرةٌ مستقلّة: اقرأ القاعدة، ثم استمع، ثم ردِّد', tabs: ['حفص', 'ورش'],
           teacher: 'هذه الصفحة تمهيديّةٌ تساعدك على التدريب بين دروسك، ولا تغني عن معلّمٍ متقنٍ يسمع قراءتك ويصحّحها. ونصُّ القرآن في الأمثلة منقولٌ حرفيًّا من مصحف التطبيق دون أيّ تلوينٍ أو تعديل.',
           examples: 'أمثلة', listen: 'استمع', repeat: 'ردِّد وقارِن', noAudio: 'الاستماع والترديد في هذا التبويب بصوت القارئ عمر القزابري (رواية ورش).', warshT: 'في رواية ورش', refs: 'المراجع',
-          foot: 'الأمثلة من مصحف المدينة (حفص) والمصحف المحمّدي (ورش) كما في التطبيق. والتعريفات والحروف المتداولة في كتب التجويد؛ وما يخصّ ورشًا يراجعه معلّمٌ متقن.', qrT: 'حمِّل التطبيق من Google Play' },
+          foot: 'الأمثلة من مصحف المدينة (حفص وورش) كما في التطبيق. والتعريفات والحروف المتداولة في كتب التجويد؛ وما يخصّ ورشًا يراجعه معلّمٌ متقن.', qrT: 'حمِّل التطبيق من Google Play' },
     fr: { dir: 'ltr', back: 'Retour', title: 'Apprendre le tajwid', sub: 'De courtes leçons indépendantes : lisez la règle, écoutez, puis répétez', tabs: ['Hafs', 'Warsh'],
           teacher: 'Cette page est une introduction qui vous aide à vous entraîner entre vos cours ; elle ne remplace pas un enseignant qualifié qui vous écoute et vous corrige. Le texte coranique des exemples est repris tel quel du mushaf de l’application, sans aucune coloration ni modification.',
           examples: 'Exemples', listen: 'Écouter', repeat: 'Répéter et comparer', noAudio: 'L’écoute et la répétition dans cet onglet se font avec la voix du récitant Omar Al-Qazabri (Warsh).', warshT: 'Dans la lecture de Warsh', refs: 'Références',
-          foot: 'Les exemples viennent du mushaf de Médine (Hafs) et du mushaf Muhammadi (Warsh) tels qu’ils sont dans l’application. Les définitions et les lettres sont celles des livres de tajwid ; ce qui concerne Warsh est à faire relire par un enseignant qualifié.', qrT: 'Téléchargez l’application sur Google Play' },
+          foot: 'Les exemples viennent du mushaf de Médine (Hafs et Warsh) tels qu’ils sont dans l’application. Les définitions et les lettres sont celles des livres de tajwid ; ce qui concerne Warsh est à faire relire par un enseignant qualifié.', qrT: 'Téléchargez l’application sur Google Play' },
     en: { dir: 'ltr', back: 'Back', title: 'Learn Tajweed', sub: 'Short independent lessons: read the rule, listen, then repeat', tabs: ['Hafs', 'Warsh'],
           teacher: 'This page is an introduction to help you practise between your lessons; it does not replace a qualified teacher who listens to you and corrects you. The Quran text in the examples is copied verbatim from the app’s mushaf, with no colouring or change.',
           examples: 'Examples', listen: 'Listen', repeat: 'Repeat & compare', noAudio: 'Listening and repeating in this tab use the voice of the reciter Omar Al-Qazabri (Warsh).', warshT: 'In Warsh’s recitation', refs: 'References',
-          foot: 'Examples are from the Madinah mushaf (Hafs) and the Muhammadi mushaf (Warsh) as in the app. The definitions and letters are those found in tajweed textbooks; what concerns Warsh should be reviewed by a qualified teacher.', qrT: 'Get the app on Google Play' },
+          foot: 'Examples are from the Madinah mushaf (Hafs and Warsh) as in the app. The definitions and letters are those found in tajweed textbooks; what concerns Warsh should be reviewed by a qualified teacher.', qrT: 'Get the app on Google Play' },
   },
   lesson,
   refs: [
     L('متن «تحفة الأطفال والغلمان» — سليمان الجمزوري (أسماءُ الأحكام وحروفُها).', 'Matn « Tuhfat al-Atfâl wal-Ghilmân » — Sulaymân al-Jamzûrî (noms et lettres des règles).', 'Matn “Tuhfat al-Atfal wal-Ghilman” — Sulayman al-Jamzuri (names and letters of the rules).'),
     L('«المقدّمة فيما على قارئ القرآن أن يعلمه» (الجزريّة) — ابن الجزري.', '« La Muqaddima » (al-Jazariyya) — Ibn al-Jazarî.', '“al-Muqaddima” (al-Jazariyya) — Ibn al-Jazari.'),
-    L('نصُّ الأمثلة: مصحف المدينة (حفص)، والمصحف المحمّدي (ورش) كما في التطبيق.', 'Texte des exemples : mushaf de Médine (Hafs) et mushaf Muhammadi (Warsh), comme dans l’application.', 'Example text: Madinah mushaf (Hafs) and Muhammadi mushaf (Warsh), as in the app.'),
+    L('نصُّ الأمثلة: مصحف المدينة (حفص وورش) كما في التطبيق.', 'Texte des exemples : mushaf de Médine (Hafs et Warsh), comme dans l’application.', 'Example text: Madinah mushaf (Hafs and Warsh), as in the app.'),
   ],
 };
 DATA.hafs = {}; DATA.warsh = {};

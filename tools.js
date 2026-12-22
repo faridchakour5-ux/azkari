@@ -614,6 +614,7 @@ PAGES.day = { title:'يومي', render(body){
 async function hqData(riw){
   const g=riw==='warsh'?'WIRD_WARSH':'WIRD_HAFS';
   if(!window[g]){ try{ await loadScript(riw==='warsh'?'wird_warsh.js':'wird_hafs.js'); }catch(e){} }
+  try{ await loadKf(riw); applyQFont(); }catch(e){}      /* نصُّ مصحف المدينة وخطُّه لهذه الرواية */
   return window[g]||null;
 }
 function hqText(D, riw, ai){

@@ -107,12 +107,14 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .soon{font-size:13px; color:var(--text-3); text-align:center; margin:6px 0 0;}
 
 @font-face{font-family:'Maghribi'; src:url('fonts/maghribi-5f63253c.woff2') format('woff2'); font-display:swap;}
+@font-face{font-family:'KFGQPCWarsh'; src:url('fonts/kfgqpc-warsh-ca45fb74.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
   /* الأرقام اللاتينيّة 0-9 في كلّ التطبيق بخطّ Reem Kufi (اختيار فريد 19 أكتوبر 2026؛ SIL OFL): تُعلَن بعد الخطوط الأصليّة فتغلب في نطاق الأرقام وحدَه ولا تمسّ حرفًا آخر */
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:400; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:600; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'AmiriQuran'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:normal; font-display:swap; unicode-range:U+0030-0039;}
 .q.w{font-family:'Maghribi','AmiriQuran',serif; font-size:clamp(23px,6.2vw,27px); line-height:2.7; -webkit-text-stroke:0;}
+.q.w.kf{font-family:'KFGQPCWarsh','AmiriQuran',serif; font-size:clamp(25px,6.8vw,29px); line-height:2.4; -webkit-text-stroke:.014em currentColor;}
 </style>
 </head>
 <body>
@@ -153,8 +155,11 @@ function play(btn, url){
   audio.onerror = function(){ btn.classList.remove('on'); playing = null; };
   audio.play().catch(function(){ btn.classList.remove('on'); playing = null; });
 }
+/* ورش بنصّ مصحف المدينة وخطّه؛ ومتصفّحٌ أقدمُ من Unicode 14 يفكّ وصلَ كلماته فيُعرَض نصُّ التطبيق بالمغربيّ */
+var KF_OK=(function(){ try{ return new RegExp('^\\p{L}\\p{M}$','u').test('\u0870\u08CC'); }catch(e){ return false; } })();
 function exHtml(e, L, hafs){
-  var q = '<p class="q' + (hafs ? '' : ' w') + '">' + (e.pre ? '<span class="ell">… </span>' : '') + esc(e.t) + (e.post ? '<span class="ell"> …</span>' : '') + '</p>';
+  var kf = !hafs && KF_OK && e.k;
+  var q = '<p class="q' + (hafs ? '' : kf ? ' w kf' : ' w') + '">' + (e.pre ? '<span class="ell">… </span>' : '') + esc(kf ? e.k : e.t) + (e.post ? '<span class="ell"> …</span>' : '') + '</p>';
   var why = '<span class="why">' + esc(e.why[lang]) + '</span>';
   var ref = '<span class="ref">' + esc(e.ref) + '</span>';
   var acts = '';
