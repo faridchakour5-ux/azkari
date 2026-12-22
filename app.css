@@ -1847,19 +1847,6 @@
   .hz-aya.w .wird-text{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif; font-size:calc(25px * var(--scale) * var(--qscale,1)); line-height:2.7; -webkit-text-stroke:0;}
   .hz-aya.h .wird-text{font-family:'KFGQPCHafs','AmiriQuran',serif; font-size:calc(23px * var(--scale) * var(--qscale,1)); line-height:2.935; -webkit-text-stroke:var(--qink) currentColor;}
   /* تلوينُ التجويد (حفص) في بطاقة التحفيظ وحدَها — صفحةُ القرآن لا تُلوَّن (أمرُ فريد). باللون وحدَه (color) على خطّ المجمع */
-  .hz-aya .tj-qalqalah{color:#DD0008;} html[data-bg="dark"] .hz-aya .tj-qalqalah{color:#FF6064;}
-  .hz-aya .tj-iqlab{color:#1E9BD8;} html[data-bg="dark"] .hz-aya .tj-iqlab{color:#62D3FF;}
-  .hz-aya .tj-idgham_gh{color:#169777;} html[data-bg="dark"] .hz-aya .tj-idgham_gh{color:#43D3AA;}
-  .hz-aya .tj-idgham_no{color:#169200;} html[data-bg="dark"] .hz-aya .tj-idgham_no{color:#56D839;}
-  .hz-aya .tj-idgham_sh{color:#58B800;} html[data-bg="dark"] .hz-aya .tj-idgham_sh{color:#86E536;}
-  .hz-aya .tj-idgham_mt{color:#8A8A8A;} html[data-bg="dark"] .hz-aya .tj-idgham_mt{color:#A5A5A5;}
-  .hz-aya .tj-ikhfa_sh{color:#D500B7;} html[data-bg="dark"] .hz-aya .tj-ikhfa_sh{color:#FF78E8;}
-  .hz-aya .tj-ikhfa{color:#9400A8;} html[data-bg="dark"] .hz-aya .tj-ikhfa{color:#D77BEA;}
-  .hz-aya .tj-ghunnah{color:#FF7E1E;} html[data-bg="dark"] .hz-aya .tj-ghunnah{color:#FFA05A;}
-  .hz-aya .tj-madd_lazim{color:#000EBC;} html[data-bg="dark"] .hz-aya .tj-madd_lazim{color:#6672FF;}
-  .hz-aya .tj-madd_wajib{color:#2144C1;} html[data-bg="dark"] .hz-aya .tj-madd_wajib{color:#7092FF;}
-  .hz-aya .tj-madd_jaiz{color:#4050FF;} html[data-bg="dark"] .hz-aya .tj-madd_jaiz{color:#8E98FF;}
-  .hz-aya .tj-madd_tabii{color:#537FFF;} html[data-bg="dark"] .hz-aya .tj-madd_tabii{color:#86A6FF;}
   .hz-tjl{display:flex; flex-wrap:wrap; gap:4px 10px; justify-content:center; margin-top:4px; font-family:'PlexAr',sans-serif; font-size:11.5px; color:var(--text-2); line-height:1.6;}
   .hz-tjl i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-inline-end:4px; vertical-align:0;}
   .hz-aya .n{font-family:'PlexAr',sans-serif; font-size:12.5px; color:var(--text-3); display:block; line-height:1.6;}
@@ -2803,3 +2790,22 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
   /* مصحفُ المدينة برواية حفص (خطُّ المجمع 3.0 ونصُّه wird_hafs.js)، وهو وحدَه */
   body:not(.riw-warsh) :is(.wird-text,.wird-basmala,.card.quran .txt,.tafsir-body .t-aya,.tafsir-body .t-sim .sv .tx,.search-result .sr-txt,.qp-qtext,.q-preview,.adh-since .as-aya){font-family:'KFGQPCHafs','AmiriQuran',serif;}
   .qz-aya.ms, .fq-aya-v.ms{font-family:'KFGQPCHafs','AmiriQuran',serif;}
+
+  /* ════ المصحفُ الملوّن — حفص (طلبُ فريد، 23 ديسمبر 2026): الألوانُ في HZ_TJ_META بـapp.js ════ */
+  .tj-lazim{color:#9A1040;} html[data-bg="dark"] .tj-lazim{color:#EE6E9B;}
+  .tj-wajib{color:#F01533;} html[data-bg="dark"] .tj-wajib{color:#FF6275;}
+  .tj-jaiz{color:#EC6A08;} html[data-bg="dark"] .tj-jaiz{color:#FF9B4F;}
+  .tj-two{color:#C08A00;} html[data-bg="dark"] .tj-two{color:#E8B830;}
+  .tj-ghunnah{color:#2F9A55;} html[data-bg="dark"] .tj-ghunnah{color:#6FD092;}
+  .tj-qalqalah{color:#0E9CE0;} html[data-bg="dark"] .tj-qalqalah{color:#4CC3FF;}
+  .tj-raa{color:#264F86;} html[data-bg="dark"] .tj-raa{color:#86AEF0;}
+  .tj-grey{color:#9A9899;} html[data-bg="dark"] .tj-grey{color:#8C8A8B;}
+  .tj-bg{background:currentColor;}
+  body.tj-on #wird-body .wird-text{color:#1B1B19;} html[data-bg="dark"] body.tj-on #wird-body .wird-text{color:#EDE8DC;}
+  .tj-bar{display:none;} body.tj-on .tj-bar{display:flex; align-items:center; justify-content:center; gap:10px; width:calc(100% - 32px); min-height:44px; margin:10px 16px 0; padding:9px 14px;
+    border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--rd-ink,var(--accent)); font:inherit; font-size:14px; font-weight:700; cursor:pointer;}
+  .tj-dots{display:inline-flex; gap:4px;} .tj-dots i{width:10px; height:10px; border-radius:50%;}
+  .tj-legend{display:grid; gap:9px; margin:2px 0 14px; text-align:start; max-height:46vh; overflow-y:auto;}
+  .tj-legend div{display:flex; align-items:flex-start; gap:10px; font-size:14px; line-height:1.65; color:var(--text);}
+  .tj-legend i{flex:none; width:15px; height:15px; border-radius:50%; margin-top:4px;}
+  .tj-dlg .ud-ic{display:none;} .tj-dlg .at-txt{font-size:12.5px; color:var(--text-2);}
