@@ -11,6 +11,18 @@
             en:{btn:'PDF', wait:'Preparing the PDF…', fail:'Could not create the PDF', saved:'PDF saved', page:(a,b)=>'Page '+a+' of '+b} };
   const T=()=>L[lang()]||L.ar;
 
+  /* الخطوطُ المضمَّنةُ في صورة SVG تُحمَّل بعد decode() أحيانًا، فتخرج أوّلُ صورةٍ بلا نصّ: ننتظر حتى تثبت الرسمةُ (ثلاثُ لقطاتٍ مصغَّرةٍ متطابقة) */
+  async function svgSettled(img,W,H){
+    const k=Math.min(.6,900/Math.max(W,H)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(W*k)); c.height=Math.max(1,Math.round(H*k));
+    const x=c.getContext('2d',{willReadFrequently:true}), t0=Date.now(); let last=null, same=0;
+    while(Date.now()-t0<3000){
+      x.clearRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+      let h=0; try{ const d=x.getImageData(0,0,c.width,c.height).data; for(let i=0;i<d.length;i+=4) h=(h*31+d[i]*3+d[i+1]*5+d[i+3])|0; }catch(e){ return; }
+      same = h===last ? same+1 : 0; last=h;
+      if(same>=2 && Date.now()-t0>=260) return;
+      await new Promise(r=>setTimeout(r,70));
+    }
+  }
   function toast(m, ms){
     let t=$('#pp-toast'); if(!t){ t=document.createElement('div'); t.id='pp-toast';
       t.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99;background:rgba(20,20,20,.88);color:#fff;padding:10px 16px;border-radius:14px;font:600 14px PlexAr,sans-serif;max-width:86vw;text-align:center;transition:opacity .25s;opacity:0;pointer-events:none';
@@ -32,12 +44,12 @@
         try{ css+=r.cssText+'\n'; }catch(e){}
       }
     }
-    const seen={};
+    const seen={}; let fcss='';
     for(const f of faces){
       const m=/url\(["']?([^"')]+)["']?\)/.exec(f.style.getPropertyValue('src')||f.cssText); if(!m) continue;
-      try{ if(!seen[m[1]]) seen[m[1]]=await dataUrl(m[1]); css=f.cssText.replace(m[0],'url('+seen[m[1]]+')')+'\n'+css; }catch(e){}
+      try{ if(!seen[m[1]]) seen[m[1]]=await dataUrl(m[1]); fcss+=f.cssText.replace(m[0],'url('+seen[m[1]]+')')+'\n'; }catch(e){}
     }
-    return (cssCache=css);
+    return (cssCache=fcss+css);   // ترتيبُ @font-face كما في الصفحة: الأخيرُ يغلب (الأرقام واللاتينيّة)
   }
 
   /* مواضعُ القطع: «نظيفٌ» بين الصناديق، و«ليّنٌ» أسفلَ أيّ كتلة؛ ولا قطعَ بعد عنوان */
@@ -67,7 +79,7 @@
     wrap.setAttribute('dir', document.documentElement.dir||'rtl');
     wrap.className='pp-shot';
     const bg=getComputedStyle(document.body).backgroundColor||'#EFE6D4';
-    wrap.style.cssText='position:fixed;top:0;left:-30000px;width:'+W+'px;padding:18px 14px 10px;box-sizing:border-box;background:'+bg+';color:'+getComputedStyle(document.body).color+';';
+    wrap.style.cssText='position:fixed;top:0;left:-30000px;width:'+W+'px;padding:18px 14px 10px;box-sizing:border-box;background:'+bg+';color:'+getComputedStyle(document.body).color+';font-family:'+getComputedStyle(document.body).fontFamily.replace(/"/g,"'")+';line-height:1.85;-webkit-font-smoothing:antialiased;';   // داخل SVG لا body: يُنسخ خطُّه وارتفاعُ سطره
     /* متغيّراتُ الألوان معرَّفةٌ على <html> (وتتغيّر بالثيم)؛ تُنسخ إلى الجذر فتبقى داخل الصورة */
     { const rs=getComputedStyle(document.documentElement); let v=''; for(let i=0;i<rs.length;i++){ const k=rs[i]; if(k.startsWith('--')) v+=k+':'+rs.getPropertyValue(k)+';'; } wrap.style.cssText+=v; }
     const main=root||$('main'); if(!main) throw new Error('no main');
@@ -94,7 +106,7 @@
     wrap.remove();
     const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><defs><style type="text/css"><![CDATA['+css+']]></style></defs>'+
       '<foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'+xml+'</foreignObject></svg>';
-    const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); await img.decode();
+    const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); await img.decode(); await svgSettled(img,W,H);
     let S=2.6; while(S>1 && W*S*H*S>15e6) S-=0.3;
     const cv=document.createElement('canvas'); cv.width=Math.round(W*S); cv.height=Math.round(H*S);
     const g=cv.getContext('2d'); g.scale(S,S); g.fillStyle=bg; g.fillRect(0,0,W,H); g.drawImage(img,0,0,W,H);

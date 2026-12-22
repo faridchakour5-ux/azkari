@@ -23,7 +23,7 @@ function warshClip(s, v) {
   HW.t.split('|')[s - 1].split(',').forEach((p, i) => { const q = p.split(':'), a = prev + (+q[0]), b = a + (+q[1]); if (i === v - 1) out = [a / 100, b / 100]; prev = b; });
   return out ? HW.folder + String(s).padStart(3, '0') + '.mp3#t=' + out[0].toFixed(2) + ',' + out[1].toFixed(2) : null;
 }
-const strip = s => s.replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ࣓-ࣿ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ء/g, '');
+const strip = s => s.replace(/[ےۓ]/g, 'ي').replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ࣓-ࣿ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ء/g, '');
 const verse = (W, s, v) => String(W.a[W.sur[s - 1].i + v - 1].t).replace(/ {2,}/g, ' ').trim();
 const nver = (W, s) => (s < W.sur.length ? W.sur[s].i : W.a.length) - W.sur[s - 1].i;
 const sname = (W, s) => W.sur[s - 1].n.replace(/[َِ]/g, '');

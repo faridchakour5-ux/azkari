@@ -255,6 +255,9 @@ const CSS = String.raw`
 @font-face{font-family:'PlexAr'; src:url('fonts/ui-400.woff2') format('woff2'); font-weight:400; font-display:swap;}
 @font-face{font-family:'PlexAr'; src:url('fonts/ui-600.woff2') format('woff2'); font-weight:600; font-display:swap;}
 @font-face{font-family:'PlexAr'; src:url('fonts/ui-700.woff2') format('woff2'); font-weight:700; font-display:swap;}
+@font-face{font-family:'PlexAr'; src:url('fonts/ui-latin-400.woff2') format('woff2'); font-weight:400; font-display:swap; unicode-range:U+0020-002F,U+003A-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2122,U+2191,U+2193,U+2212;}
+@font-face{font-family:'PlexAr'; src:url('fonts/ui-latin-600.woff2') format('woff2'); font-weight:600; font-display:swap; unicode-range:U+0020-002F,U+003A-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2122,U+2191,U+2193,U+2212;}
+@font-face{font-family:'PlexAr'; src:url('fonts/ui-latin-700.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0020-002F,U+003A-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2122,U+2191,U+2193,U+2212;}
 @font-face{font-family:'AmiriQuran'; src:url('fonts/amiri-quran.woff2') format('woff2'); font-display:swap;}
 @font-face{font-family:'KFGQPCHafs'; src:url('fonts/kfgqpc-hafs-8d27bdd0.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
 @font-face{font-family:'KFGQPCWarsh21'; src:url('fonts/kfgqpc-warsh21-02abffe5.ttf') format('truetype'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
@@ -265,16 +268,16 @@ const CSS = String.raw`
 @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0030-0039;}
 @font-face{font-family:'AmiriQuran'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:normal; font-display:swap; unicode-range:U+0030-0039;}
 :root{
-  --bg:#EFE6D4; --card:#F6EDDB; --text:#3A352E; --text-2:rgba(58,53,46,.62); --text-3:rgba(58,53,46,.34);
+  --bg:#EFE6D4; --card:#F6EDDB; --text:#3A352E; --text-2:rgba(58,53,46,.62); --text-3:rgba(58,53,46,.6);
   --sep:rgba(58,53,46,.16); --line:rgba(58,53,46,.09); --fill:rgba(120,105,80,.12);
   --accent:#0B5742; --accent-2:#08463A; --accent-bg:rgba(11,87,66,.10); --gold:#A8741A; --gold-bg:rgba(168,116,26,.12);
   --red:#9B3B2F; --red-bg:rgba(155,59,47,.10); --ink:#063D30; --qtext:#0A5441;
   --shadow:0 1px 2px rgba(58,53,46,.05), 0 4px 14px rgba(58,53,46,.06);
 }
-:root[data-bg="white"]{ --bg:#F2F2F7; --card:#FAFAF8; --text:#2B2B2B; --text-2:rgba(43,43,43,.6); --text-3:rgba(43,43,43,.32); --sep:rgba(43,43,43,.16); --line:rgba(43,43,43,.08); --fill:rgba(120,120,128,.1); }
+:root[data-bg="white"]{ --bg:#F2F2F7; --card:#FAFAF8; --text:#2B2B2B; --text-2:rgba(43,43,43,.6); --text-3:rgba(43,43,43,.56); --sep:rgba(43,43,43,.16); --line:rgba(43,43,43,.08); --fill:rgba(120,120,128,.1); }
 :root[data-bg="white"][data-bgs="soft"]{ --bg:#F6F3EB; --card:#FBF9F3; --fill:rgba(150,128,84,.12); }
-:root[data-bg="dark"]{ --bg:#121212; --card:#1E1E1E; --text:#E6E1D6; --text-2:rgba(230,225,214,.62); --text-3:rgba(230,225,214,.32); --sep:rgba(230,225,214,.14); --line:rgba(255,255,255,.07); --fill:rgba(200,200,200,.08);
-  --accent:#34C77B; --accent-2:#2BAA68; --accent-bg:rgba(52,199,123,.16); --gold:#E3B25A; --gold-bg:rgba(227,178,90,.14); --red:#E58A7E; --red-bg:rgba(229,138,126,.13); --ink:#CDEFE0; --qtext:#4CC79B;
+:root[data-bg="dark"]{ --bg:#121212; --card:#1E1E1E; --text:#E6E1D6; --text-2:rgba(230,225,214,.62); --text-3:rgba(230,225,214,.5); --sep:rgba(230,225,214,.14); --line:rgba(255,255,255,.07); --fill:rgba(200,200,200,.08);
+  --accent:#34C77B; --on-accent:#05261C; --accent-2:#2BAA68; --accent-bg:rgba(52,199,123,.16); --gold:#E3B25A; --gold-bg:rgba(227,178,90,.14); --red:#E58A7E; --red-bg:rgba(229,138,126,.13); --ink:#CDEFE0; --qtext:#4CC79B;
   --shadow:0 1px 3px rgba(0,0,0,.45), 0 5px 16px rgba(0,0,0,.35); }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html{scroll-behavior:smooth;}
@@ -285,7 +288,7 @@ a{color:var(--accent);}
 .hero::before{content:''; position:absolute; inset-inline-end:0; top:-30px; width:300px; height:300px; background:url(icons/drawer-zellige.webp) no-repeat center/contain; pointer-events:none;}
 [dir=rtl] .hero::before{transform:scaleX(-1);}
 .hero::after{content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent);}
-.hero-top{position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px;}
+.hero-top{position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; flex-wrap:wrap;}
 .playlogo{vertical-align:-2px; margin-inline-start:5px; flex:0 0 auto;}
 .back{display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; white-space:nowrap; color:#fff; text-decoration:none; font-weight:600; font-size:13.5px; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,.12);}
 .back svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
@@ -298,7 +301,7 @@ a{color:var(--accent);}
 .tabs{position:sticky; top:0; z-index:5; display:flex; gap:8px; padding:10px 12px; background:var(--bg); border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none;}
 .tabs::-webkit-scrollbar{display:none;}
 .tabs button{flex:1 0 auto; border:1px solid var(--line); background:var(--card); color:var(--text-2); font:inherit; font-size:14.5px; font-weight:700; padding:9px 18px; border-radius:20px; cursor:pointer; min-height:44px;}
-.tabs button[aria-selected=true]{background:var(--accent); border-color:var(--accent); color:#fff;}
+.tabs button[aria-selected=true]{background:var(--accent); border-color:var(--accent); color:var(--on-accent,#fff);}
 :focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
 main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-left)) 0;}
 .pane[hidden]{display:none;}
@@ -323,7 +326,7 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .glyph i{font-style:normal; font-family:'AmiriQuran','Amiri',serif; font-size:40px; line-height:1.15; color:var(--gold);}
 .nm{margin:0; font-size:17.5px; font-weight:800; color:var(--ink); line-height:1.4;}
 .badge{display:inline-block; margin:6px 0 6px; padding:3px 12px; border-radius:999px; font-size:13px; font-weight:700; border:1px solid transparent;}
-.b-must{background:var(--accent); color:#fff;}
+.b-must{background:var(--accent); color:var(--on-accent,#fff);}
 .b-ok{background:var(--gold-bg); color:var(--gold); border-color:color-mix(in srgb,var(--gold) 35%,transparent);}
 .b-pref{background:var(--accent-bg); color:var(--accent); border-color:color-mix(in srgb,var(--accent) 35%,transparent);}
 .b-no{background:var(--red-bg); color:var(--red); border-color:color-mix(in srgb,var(--red) 35%,transparent);}

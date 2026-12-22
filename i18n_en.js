@@ -235,7 +235,7 @@ add([[`الأحاديث القدسية الصحيحة`,`Authentic Hadith Qudsi`]
 [`المظهر`,`Appearance`],
 [`نمط الكتابة`,`Writing style`],
 [`الخط`,`Font`],
-[`حديث (افتراضي)`,`Modern (default)`],
+[`شهرزاد (افتراضي)`,`Scheherazade (default)`],[`حديث`,`Modern`],
 [`نسخ`,`Naskh`],
 [`كوفي`,`Kufi`],
 [`القاهرة`,`Cairo`],
@@ -963,5 +963,8 @@ PATS.push([/^الإجابة الصحيحة: (.+)$/, m=>'Correct answer: '+m[1]],
 add([[`شروط الاستعمال`,`Terms of use`],[`حصن المسلم والصحيحان`,`Hisn al-Muslim, Bukhari and Muslim`],[`في الصلاة`,`In prayer`],[`أذكار الصلاة`,`Adhkar of the prayer`],[`أدعية جامعة`,`Duas`],[`أدعية جامعة من السنّة`,`Comprehensive duas from the Sunnah`],[`الطعام والبيت`,`Food & home`],[`أذكار الطعام والبيت`,`Adhkar for food and home`],[`المرض`,`Illness`],[`أذكار المرض والألم`,`Adhkar for illness and pain`],[`الجنازة`,`Funeral`],[`أدعية الجنازة وزيارة القبور`,`Duas for funerals and visiting graves`],[`باستعمالك التطبيقَ فأنت توافق على`,`By using the app you accept the`]]);
 for(const k in GM) D.set(key(k), GM[k]);
 for(const k in HM) D.set(key(k), HM[k]);
+add([[`من البداية`,`From the beginning`],[`يومٌ متتالٍ`,`day in a row`],[`الأذكار من كتاب «حصن المسلم». اللهم تقبّل واغفر لنا.`,`Adhkar from the book “Hisn al-Muslim” (Fortress of the Muslim). May Allah accept and forgive us.`],[`تلاوةٌ كاملةٌ بورش تُقتطَع آيةً آية بتوقيت mp3quran، وترقيمُها ترقيمُ مصحف ورش في التطبيق.`,`Complete ورش recitation split verse by verse (mp3quran timing), using the numbering of the app’s ورش mushaf.`],[`محمد رفعت`,`Mohamed Rifaat`],[`صهيب هاني`,`Suhaib Hani`],[`أحمد نعينع`,`Ahmed Nuaina`],[`الشمال`,`North`],[`الشمال الشرقيّ`,`North-east`],[`الشرق`,`East`],[`الجنوب الشرقيّ`,`South-east`],[`الجنوب`,`South`],[`الجنوب الغربيّ`,`South-west`],[`الغرب`,`West`],[`الشمال الغربيّ`,`North-west`]]);
+{ const PRN={"الفجر": "Fajr", "الظهر": "Dhuhr", "العصر": "Asr", "المغرب": "Maghrib", "العشاء": "Isha"}, CTY={"القاهرة": "Cairo", "فلسطين": "Palestine"}; PATS.push([/^(?:(.+?) · )?([\d.]+) ميغابايت$/, m=>(m[1]?(CTY[m[1]]||D.get(m[1])||m[1])+' · ':'')+m[2]+' MB'],[/^يرفع به أذان (.+)$/, m=>PRN[m[1]]?'Calls the prayer of '+PRN[m[1]]:null]); }
+PATS.push([/^اليوم (\d+) · المجموع (\d+)$/, m=>'Today '+m[1]+' · Total '+m[2]]);
 window.I18N=C.make({ lang:'en', lookup:find, abbr:v=>mapLook(ABBR,v), title:'Salatee — Adhkar & Quran' });
 })();

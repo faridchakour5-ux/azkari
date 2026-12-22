@@ -31,7 +31,7 @@ try{ localStorage.removeItem('az_zakat'); }catch(e){}
 /* الخطُّ المغربيُّ لورشٍ وحدَها: هو خطُّها الأصيل. وحفصٌ بخطّ مصحف الملك
    فهد وحدَه — إذ لا يرسم المغربيُّ رموزَ حفص كما هي: الفاءُ نقطتُها تحتها،
    والقافُ نقطةٌ واحدة، وسكونُ حفص (رأسُ الخاء) لا مِحرفَ له فيه أصلًا. */
-const SETTINGS_DEFAULTS = { riwaya:'warsh', bg:'soft', font:'1.1', notif:true, salat:true, adhan:true, duaFont:'plex', wirdAmount:'lines4', quranScale:1.2, reciter:'ghamdi', quranColor:'g5', autoReadLevel:1.6, bgPicked:false };
+const SETTINGS_DEFAULTS = { riwaya:'warsh', bg:'soft', font:'1.1', notif:true, salat:true, adhan:true, duaFont:'scheh', wirdAmount:'lines4', quranScale:1.2, reciter:'ghamdi', quranColor:'g5', autoReadLevel:1.6, bgPicked:false };
 /* هل للتطبيق إعداداتٌ محفوظةٌ من قبل؟ يُسأل قبل الدمج، ويُبنى عليه في
    ترقية ‎__d12‎: من كان يستعمل التطبيقَ لا يُغيَّر عليه لونُه. */
 const __hadSettings = store.get('az_settings', null) !== null;
@@ -84,6 +84,8 @@ if(!settings.__d18){ settings.__d18=1; const q=settings.quranColor; if(q==='blue
 if(!settings.__d19){ settings.__d19=1; if(parseFloat(settings.quranScale)===1.4) settings.quranScale=1.2; if(String(settings.font)==='1.2') settings.font='1.1'; store.set('az_settings', settings); }
 /* __d20 (أمرٌ من فريد، 21 أكتوبر 2026): الافتراضيّ الجديد لخطّ القرآن زمرّديٌّ أغمقُ (g5). يُنقَل من بقي على الافتراضيّ السابق (g4)، ويُترَك من اختار navy أو الأسود. */
 if(!settings.__d20){ settings.__d20=1; if(!settings.quranColor||settings.quranColor==='g4') settings.quranColor='g5'; store.set('az_settings', settings); }
+/* __d22 (اختيارُ فريد، 22 ديسمبر 2026): خطُّ الأذكار الافتراضيّ «شهرزاد». يُنقَل من بقي على الافتراضيّ السابق (plex)، ويُترَك من اختار خطًّا آخر. */
+if(!settings.__d22){ settings.__d22=1; if(!settings.duaFont||settings.duaFont==='plex') settings.duaFont='scheh'; store.set('az_settings', settings); }
 /* __d21 (أمرٌ من فريد، 15 ديسمبر 2026): المؤذّنون الافتراضيّون لكلّ صلاة، لكلّ من يُحدِّث التطبيقَ مرّةً واحدة (ثم يغيّر من شاء):
    الفجر هاشم السقاف (بأذان الفجر الخاصّ) · الظهر والعصر محمد العمراني · المغرب وديع اليمني · العشاء هاشم السقاف */
 if(!settings.__d21){ settings.__d21=1; settings.adhanVoice='saqqaf';
@@ -206,10 +208,10 @@ function bumpQuranScale(delta){
   q=Math.round((Math.min(Q_MAX,Math.max(Q_MIN,q+delta)))*100)/100;
   settings.quranScale=q; saveSettings(); applyQuranScale(); vibrate(6);
 }
-const DUA_FONTS=['plex','naskh','kufi','cairo','tajawal','ruqaa'];
+const DUA_FONTS=['scheh','plex','naskh','kufi','cairo','tajawal','ruqaa'];
 function applyDuaFont(){
   DUA_FONTS.forEach(f=> document.body.classList.remove('dfont-'+f));
-  if(!DUA_FONTS.includes(settings.duaFont)) settings.duaFont='plex';      // «مغربي» حُذف (22 ديسمبر 2026)
+  if(!DUA_FONTS.includes(settings.duaFont)) settings.duaFont='scheh';      // «مغربي» حُذف (22 ديسمبر 2026)
   document.body.classList.add('dfont-'+settings.duaFont);
 }
 /* مصحفُ روايةِ المستخدم وخطُّه يُنزَّلان بهدوءٍ بعد الإقلاع (المراجعة الشاملة، 12 ديسمبر 2026):
@@ -1139,7 +1141,7 @@ function renderSwatches(){
    محلَّه شريطُ ‎.tzoom‎ في كلّ صفحة، ويعمل بالتفويض فلا ربطَ له هنا. */
 
 const fontSelect = $('#font-select');
-fontSelect.value = settings.duaFont || 'plex';
+fontSelect.value = settings.duaFont || 'scheh';
 fontSelect.addEventListener('change', ()=>{
   settings.duaFont = fontSelect.value; saveSettings(); applyDuaFont(); vibrate(6);
 });
@@ -2534,7 +2536,7 @@ function renderStories(list){
   box.innerHTML=list.map((s,i)=>
     '<button class="story-item'+(s.bad?' bad':'')+'" data-i="'+i+'">'+
       '<span class="st-ic">'+ICON_PLAY+'</span>'+
-      '<span class="st-nm">'+escapeHtml(s.name)+'</span>'+
+      '<span class="st-nm">'+escapeHtml(String(s.name).replace(/شعبب/g,'شعيب'))+'</span>'+
       '<span class="st-du">'+escapeHtml(s.bad?'تعذّر':(s.dur||''))+'</span>'+
     '</button>').join('');
   box.querySelectorAll('.story-item').forEach(b=> b.addEventListener('click', ()=> playStory(parseInt(b.dataset.i))));
@@ -2743,9 +2745,10 @@ async function fontDataUrl(u){
   const b=await r.blob();
   return await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(b); });
 }
+const DUA_FILES={ scheh:['fScheh','fonts/scheherazade-9302b38e.woff2','size-adjust:120%;'], naskh:['fNaskh','fonts/naskh.woff2'], kufi:['fKufi','fonts/kufi.woff2'], cairo:['fCairo','fonts/cairo.woff2'], tajawal:['fTajawal','fonts/tajawal.woff2'], ruqaa:['fRuqaa','fonts/ruqaa.woff2'] };
 async function shotCss(){
-  const qf=quranFontFile();
-  if(__shotCss && __shotKey===qf.f) return __shotCss;
+  const qf=quranFontFile(), df=DUA_FILES[settings.duaFont], key=qf.f+'|'+settings.duaFont;
+  if(__shotCss && __shotKey===key) return __shotCss;
   let css='';
   for(const sh of Array.from(document.styleSheets)){
     let rules=null; try{ rules=sh.cssRules; }catch(e){ continue; }
@@ -2755,17 +2758,20 @@ async function shotCss(){
       try{ css += r.cssText + '\n'; }catch(e){}
     }
   }
+  const LAT='unicode-range:U+0020-002F,U+003A-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2122,U+2191,U+2193,U+2212;';
   const list=[ {f:'PlexAr',w:400,u:'fonts/ui-400.woff2'},
                {f:'PlexAr',w:700,u:'fonts/ui-700.woff2'},
+               {f:'PlexAr',w:400,u:'fonts/ui-latin-400.woff2',x:LAT}, {f:'PlexAr',w:700,u:'fonts/ui-latin-700.woff2',x:LAT},
                {f:qf.f,   w:400,u:qf.u} ];
+  if(df) list.push({f:df[0], w:400, u:df[1], x:df[2]||''});   // خطُّ الأذكار المختار يدخل الصورةَ وPDF
   const faces=[];
   for(const x of list){
-    try{ faces.push("@font-face{font-family:'"+x.f+"';font-weight:"+x.w+";src:url("+(await fontDataUrl(x.u))+") format('"+x.u.split('.').pop()+"');"+(/^KFGQPC/.test(x.f)?'unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;':'')+"}"); }
+    try{ faces.push("@font-face{font-family:'"+x.f+"';font-weight:"+x.w+";src:url("+(await fontDataUrl(x.u))+") format('"+x.u.split('.').pop()+"');"+(/^KFGQPC/.test(x.f)?'unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;':'')+(x.x||'')+"}"); }
     catch(e){}
   }
   // داخل SVG لا يوجد عنصر body، فتُحوَّل قواعده إلى جذر البطاقة نفسها
   css = css.replace(/(^|[\s,>+~])body\b/g, '$1.share-shot');
-  __shotCss=faces.join('\n')+'\n'+css; __shotKey=qf.f;
+  __shotCss=faces.join('\n')+'\n'+css; __shotKey=key;
   return __shotCss;
 }
 /* الألوان والمقاسات تُنسخ إلى العنصر نفسه فلا تعتمد الصورة على :root */
@@ -2811,6 +2817,18 @@ function shotScale(W,H){
   while(S>1 && W*S*H*S>MAX) S-=0.5;
   return Math.max(1,S);
 }
+/* الخطوطُ المضمَّنةُ في صورة SVG تُحمَّل بعد decode() أحيانًا، فتخرج أوّلُ صورةٍ بلا نصّ: ننتظر حتى تثبت الرسمةُ (ثلاثُ لقطاتٍ مصغَّرةٍ متطابقة) */
+async function svgSettled(img,W,H){
+  const k=Math.min(.6,900/Math.max(W,H)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(W*k)); c.height=Math.max(1,Math.round(H*k));
+  const x=c.getContext('2d',{willReadFrequently:true}), t0=Date.now(); let last=null, same=0;
+  while(Date.now()-t0<3000){
+    x.clearRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+    let h=0; try{ const d=x.getImageData(0,0,c.width,c.height).data; for(let i=0;i<d.length;i+=4) h=(h*31+d[i]*3+d[i+1]*5+d[i+3])|0; }catch(e){ return; }
+    same = h===last ? same+1 : 0; last=h;
+    if(same>=2 && Date.now()-t0>=260) return;
+    await new Promise(r=>setTimeout(r,70));
+  }
+}
 async function shotToCanvas(innerHTML, title, sub){
   const css=await shotCss();
   const el=buildShotNode(innerHTML,title,sub);
@@ -2828,7 +2846,7 @@ async function shotToCanvas(innerHTML, title, sub){
     '<foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'+xml+'</foreignObject></svg>';
   const img=new Image();
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-  await img.decode();
+  await img.decode(); await svgSettled(img,W,H);
   const S=shotScale(W,H), cv=document.createElement('canvas');
   cv.width=Math.round(W*S); cv.height=Math.round(H*S);
   const c=cv.getContext('2d'); c.scale(S,S);
@@ -3167,7 +3185,7 @@ function openShareSheet(getHTML, title, sub, fname, link){
    ولا يُعرض إلا ما كان mp3 أو mp4 (وm4a وهي حاوية mp4 للصوت). */
 const DUAT = [
   { id:'kamali',   name:'سعيد الكملي',           q:'سعيد الكملي',
-    ids:['Khottab_Said-Kamli-mp3','SaidAlKamaliKhotab','al-mowataa_Mp3','sa3edelkmly'] },
+    ids:['Khottab_Said-Kamli-mp3','SaidAlKamaliKhotab','al-mowataa_Mp3'] },
   /* حُذف ‎Nabil_Al_Awadi_Mawsoaa_mp3_Up-By-MusleM‎: مادّتُه في ملفّاتٍ مضغوطة،
      ولا يطفو منها إلا ‎tarik.mp3‎ وحدَه مجهولَ النسبة. */
   { id:'awadi',    name:'نبيل العوضي',           q:'نبيل العوضي',
@@ -3505,7 +3523,7 @@ function renderDuat(){
   box.innerHTML=__duatItems.map((s,i)=>
     '<button class="story-item'+(s.bad?' bad':'')+'" data-d="'+i+'">'+
       '<span class="st-ic">'+ICON_PLAY+'</span>'+
-      '<span class="st-nm">'+escapeHtml(s.name)+'</span>'+
+      '<span class="st-nm">'+escapeHtml(String(s.name).replace(/شعبب/g,'شعيب'))+'</span>'+
       (s.kb?'<span class="st-kb'+(s.kb>=160?' hi':'')+'"><bdi>'+AR(s.kb)+' ك.ب/ث</bdi></span>':'')+
       (s.vid?'<span class="st-open" data-open="'+i+'">فيديو</span>':'')+
       '<span class="st-du">'+escapeHtml(s.bad?'تعذّر':(s.dur||''))+'</span>'+

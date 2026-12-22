@@ -10,12 +10,15 @@
   @font-face{font-family:'PlexAr'; src:url('fonts/ui-400.woff2') format('woff2'); font-weight:400; font-display:swap;}
   @font-face{font-family:'PlexAr'; src:url('fonts/ui-600.woff2') format('woff2'); font-weight:600; font-display:swap;}
   @font-face{font-family:'PlexAr'; src:url('fonts/ui-700.woff2') format('woff2'); font-weight:700; font-display:swap;}
+  @font-face{font-family:'PlexAr'; src:url('fonts/ui-latin-400.woff2') format('woff2'); font-weight:400; font-display:swap; unicode-range:U+0020-002F,U+003A-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2122,U+2191,U+2193,U+2212;}
+  @font-face{font-family:'PlexAr'; src:url('fonts/ui-latin-600.woff2') format('woff2'); font-weight:600; font-display:swap; unicode-range:U+0020-002F,U+003A-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2122,U+2191,U+2193,U+2212;}
+  @font-face{font-family:'PlexAr'; src:url('fonts/ui-latin-700.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0020-002F,U+003A-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2122,U+2191,U+2193,U+2212;}
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:400; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0030-0039;}
   :root{ --bg:#EFE6D4; --card:#F6EDDB; --text:#3A352E; --muted:#7a7264; --accent:#0B5742; --sep:rgba(58,53,46,.14); }
   :root[data-bg="white"]{ --bg:#F2F2F7; --card:#FAFAF8; --text:#2B2B2B; --muted:#6e6e73; --sep:rgba(43,43,43,.14); }
 :root[data-bg="white"][data-bgs="soft"]{ --bg:#F6F3EB; --card:#FBF9F3; }
-  :root[data-bg="dark"]{ --bg:#121212; --card:#1E1E1E; --text:#E6E1D6; --muted:rgba(230,225,214,.6); --accent:#34C77B; --sep:rgba(230,225,214,.14); }
+  :root[data-bg="dark"]{ --bg:#121212; --card:#1E1E1E; --text:#E6E1D6; --muted:rgba(230,225,214,.6); --accent:#34C77B; --on-accent:#05261C; --sep:rgba(230,225,214,.14); }
   *{box-sizing:border-box;}
   body{ margin:0; font-family:'PlexAr',system-ui,sans-serif;
         background:var(--bg); color:var(--text); line-height:1.9; -webkit-font-smoothing:antialiased; }
@@ -81,6 +84,7 @@
       <li><strong>الآيات المتشابهة اللفظ:</strong> حُسبت آليًّا من نصّ المصحف نفسه (كلماتٌ متتاليةٌ مشتركةٌ بين آيتين)، وليست قائمةَ علماء المتشابه اللفظيّ.</li>
       <li><strong>شعار «صلاتي»:</strong> حروفُه من خطّ Vibes (© 2019 The Vibes Project Authors)، رخصة SIL OFL 1.1، مع إثخانٍ ونقطٍ من تصميم التطبيق.</li>
       <li><strong>مصحف المدينة (ورش وحفص):</strong> خطّا رواية ورش وحفص (الإصدار 3.0، وخطُّ ورش 2.1 للهواتف القديمة) ومعهما نصُّ المصحفين من وثيقتَي المجمع المنشورتين في موقعه، © مجمع الملك فهد لطباعة المصحف الشريف، مستعملةٌ كما هي بلا تعديلٍ بموجب رخصته المجّانيّة.</li>
+      <li><strong>خطّ الأذكار:</strong> Scheherazade New (© SIL Global)، رخصة SIL OFL 1.1.</li>
       <li><strong>خطّ أرقام الآيات:</strong> Reem Kufi (SIL Open Font License 1.1)، من مشروع Google Fonts.</li>
       <li><strong>نصّ القرآن:</strong> مجمّع الملك فهد لطباعة المصحف الشريف (حفص وورش). والتفسير: التفسير الميسّر — مجمع الملك فهد.</li>
     </ul>
