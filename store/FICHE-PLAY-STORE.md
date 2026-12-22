@@ -128,7 +128,7 @@ Salaty est votre compagnon quotidien pour le dhikr et la lecture du Coran — si
 
 ✦ Adhkar du matin et du soir : invocations authentiques (Coran, Sahih Bukhari et Muslim), avec l'option d'afficher tout Hisn al-Muslim. Compteur par invocation.
 
-✦ Coran complet : lecture en Hafs ou Warsh (écriture maghribie), Basmala en tête de chaque sourate, numéros de page, reprise automatique de la lecture.
+✦ Coran complet : lecture en Hafs ou Warsh (Mushaf de Médine), Basmala en tête de chaque sourate, numéros de page, reprise automatique de la lecture.
 
 ✦ Wird quotidien et Khatma : définissez votre portion journalière et suivez votre progression.
 

@@ -1005,6 +1005,7 @@ onbCss.textContent=`
 .onb .ico svg{width:56px; height:56px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
 .onb h2{margin:0; font-size:25px; font-weight:800; color:var(--c-repeat);}
 .onb p{margin:0; font-size:16px; line-height:2; color:var(--text); max-width:420px;}
+.onb .onb-terms{margin:12px auto 0; text-align:center; font-size:13px; line-height:1.6; color:var(--text-2);} .onb .onb-terms a{color:var(--accent); font-weight:700; padding:8px 2px;}
 .onb .dots{display:flex; justify-content:center; gap:8px; margin:6px 0 16px;}
 .onb .dots i{width:8px; height:8px; border-radius:50%; background:var(--line);} .onb .dots i.on{background:var(--accent); width:22px; border-radius:6px;}
 `;
@@ -1024,7 +1025,7 @@ T.onboard = function(force){
     {ic:'<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>', t:'التحفيظ ومراجعته',
      p:'اختر سورةً ومقطعًا ورواية (ورش أو حفص) فتتكرّر الآيات لتحفظها. وبطريقة «ردِّد وقارِن» يُسجَّل صوتُك على جهازك ثم يُعاد عليك لتقارنه بالقارئ. ومن «مراجعة الحفظ» تراجع ما حفظتَه مراجعةً متباعدة. وهذا لا يغني عن معلّمٍ يسمع قراءتك.'},
     {ic:'<svg viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>', t:'الأذكار والمسبحة',
-     p:'أذكار الصباح والمساء وبعد الصلاة والنوم والاستيقاظ وغيرها، مع «فضل الذكر»، وتُفتح الصفحةُ على أذكار وقتك. و«العرض المتتالي» يعرض الذكرَ كبيرًا ويعدّه بلمسة ثم ينتقل وحدَه. وفي «المسبحة» أذكارٌ صحيحةٌ بمصادرها وفضلها، وعدّادٌ ليومك ومجموعك.'},
+     p:'أذكار الصباح والمساء والصلاة والنوم والمرض وغيرها في 16 قسمًا، مع «فضل الذكر»، وتُفتح الصفحةُ على أذكار وقتك. و«العرض المتتالي» يعرض الذكرَ كبيرًا ويعدّه بلمسة ثم ينتقل وحدَه. وفي «المسبحة» أذكارٌ صحيحةٌ بمصادرها وفضلها، وعدّادٌ ليومك ومجموعك.'},
     {ic:'<svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 8h7"/><path d="M8 12h7"/></svg>', t:'الفقه والثقافة الإسلاميّة',
      p:'الفقه المبسّط: الطهارة والصلاة وفقه النساء والصيام والزكاة والحجّ، مع التنبيه على مواضع الخلاف. وفيه «اختبار الثقافة الإسلاميّة»، و«وصايا النبي ﷺ». وهو عرضٌ تعليميّ لا يغني عن سؤال أهل العلم.'},
     {ic:'<svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg>', t:'التجويد والوقف وأبواب الخير',
@@ -1043,7 +1044,8 @@ T.onboard = function(force){
     el.innerHTML='<div class="onb-hd"><div class="onb-ht"><b>الجولة التعريفيّة</b><span>'+AR(i+1)+' / '+AR(SL.length)+'</span></div><button class="skip" id="onb-skip">'+(i<SL.length-1?'تخطَّ':'')+'</button></div>'+
       '<div class="sl"><div class="ico">'+x.ic+'</div><h2>'+x.t+'</h2><p>'+x.p+'</p></div>'+
       '<div class="dots">'+SL.map((_,k)=>'<i'+(k===i?' class="on"':'')+'></i>').join('')+'</div>'+
-      '<button class="tl-btn" id="onb-next" style="margin-top:0">'+(i<SL.length-1?'التالي':'ابدأ')+'</button>';
+      '<button class="tl-btn" id="onb-next" style="margin-top:0">'+(i<SL.length-1?'التالي':'ابدأ')+'</button>'+
+      (i===0?'<p class="onb-terms"><span>باستعمالك التطبيقَ فأنت توافق على</span> <a href="terms.html">شروط الاستعمال</a></p>':'');
     el.querySelector('#onb-skip').onclick=done;
     el.querySelector('#onb-next').onclick=()=>{ vib(6); if(i<SL.length-1){ i++; draw(); } else done(); };
   };

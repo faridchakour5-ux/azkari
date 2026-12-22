@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script>try{var b=(JSON.parse(localStorage.getItem('az_settings')||'{}')||{}).bg;if(b==='soft'){document.documentElement.setAttribute('data-bg','white');document.documentElement.setAttribute('data-bgs','soft');}else if(b==='dark'||b==='white'||b==='sepia')document.documentElement.setAttribute('data-bg',b);}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>شروط الاستعمال — صلاتي</title>
+<style>
+  :root{ --bg:#EFE6D4; --card:#F6EDDB; --text:#3A352E; --muted:#7a7264; --accent:#0B5742; --sep:rgba(58,53,46,.14); }
+  :root[data-bg="white"]{ --bg:#F2F2F7; --card:#FAFAF8; --text:#2B2B2B; --muted:#6e6e73; --sep:rgba(43,43,43,.14); }
+:root[data-bg="white"][data-bgs="soft"]{ --bg:#F6F3EB; --card:#FBF9F3; }
+  :root[data-bg="dark"]{ --bg:#121212; --card:#1E1E1E; --text:#E6E1D6; --muted:rgba(230,225,214,.6); --accent:#34C77B; --sep:rgba(230,225,214,.14); }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,"Noto Naskh Arabic",sans-serif;
+        background:var(--bg); color:var(--text); line-height:1.9; -webkit-font-smoothing:antialiased; }
+  .wrap{ max-width:760px; margin:0 auto; padding:28px 18px 60px; }
+  header{ text-align:center; margin-bottom:18px; }
+  header h1{ margin:6px 0 4px; font-size:26px; color:var(--accent); }
+  header .date{ color:var(--muted); font-size:14px; }
+  .card{ background:var(--card); border-radius:18px; padding:20px 20px; margin:14px 0; box-shadow:0 1px 6px rgba(0,0,0,.05); }
+  h2{ font-size:18px; margin:18px 0 6px; color:var(--accent); }
+  h2:first-child{ margin-top:0; }
+  p,li{ font-size:15.5px; }
+  ul{ padding-inline-start:22px; margin:6px 0; }
+  a{ color:var(--accent); }
+  .fr{ direction:ltr; text-align:left; border-top:1px solid var(--sep); margin-top:22px; padding-top:14px; }
+  .fr h2{ }
+  footer{ text-align:center; color:var(--muted); font-size:13px; margin-top:24px; }
+  .back{ display:inline-block; margin-top:10px; color:var(--accent); text-decoration:none; font-weight:700; }
+  /* ترويسةٌ خضراءُ بالزليج وزرُّ رجوع كبقيّة صفحات «صلاتي» (أمرُ فريد، 6 ديسمبر 2026) */
+  .hero{ position:relative; overflow:hidden; color:#fff; padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 26px; background:linear-gradient(160deg,#0E6B52 0%,#0A5441 48%,#063D30 100%); }
+  .hero::before{ content:''; position:absolute; inset-inline-end:0; top:-40px; width:260px; height:260px; background:url(icons/drawer-zellige.webp) no-repeat center/contain; transform:scaleX(-1); pointer-events:none; }
+  .hero::after{ content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent); }
+  .hero .hback{ position:relative; display:inline-flex; align-items:center; gap:6px; color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.14); }
+  .hero h1{ position:relative; margin:18px 0 4px; font-size:clamp(24px,6.6vw,32px); line-height:1.35; color:#fff; max-width:760px; }
+  .hero .date{ position:relative; color:rgba(255,255,255,.86); font-size:14px; }
+  .hero .in{ max-width:760px; margin:0 auto; }
+  header.hero{ text-align:start; margin-bottom:0; }
+  .L{ display:none; } html[lang="ar"] .L.ar, html[lang="fr"] .L.fr2, html[lang="en"] .L.en2{ display:block; }
+  .key{ border-inline-start:3px solid #D9B15C; padding:10px 14px; background:rgba(150,128,84,.08); border-radius:12px; }
+  html[lang="fr"] li, html[lang="en"] li{ margin-bottom:4px; }
+</style>
+</head>
+<body>
+<header class="hero"><div class="in"><a class="hback" href="./index.html" onclick="try{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){history.back();return false}}catch(e){}"><span id="t-back">→ العودة</span></a>
+  <h1 id="t-h">شروط الاستعمال — تطبيق «صلاتي»</h1>
+  <div class="date" id="t-d">آخر تحديث: 22 ديسمبر 2026</div>
+</div></header>
+<div class="wrap">
+<div class="card L ar">
+    <p class="key">تطبيق <strong>«صلاتي»</strong> مجّانيٌّ وبلا إعلانات، صُنع ليعينك على القرآن والصلاة والذكر. وباستعمالك له فأنت توافق على هذه الشروط؛ فإن لم توافق عليها فالرجاءُ ألّا تستعمله.</p>
+
+    <h2>1. من نحن</h2>
+    <p>التطبيق من تطوير <strong>Farid Chakour</strong> (فريد شاكور)، وهو عملٌ فرديٌّ مستقلّ: لا يمثّل أيَّ وزارةٍ أو هيئةٍ أو مؤسّسة، ولا تعني الإشارةُ إلى مصدرٍ أنّ صاحبَه يشرف على التطبيق أو يرعاه.</p>
+    <p>للسؤال أو التنبيه على خطأ: <a href="mailto:appsalatee@gmail.com">appsalatee@gmail.com</a></p>
+
+    <h2>2. القرآن الكريم</h2>
+    <p>نصُّ المصحف وخطُّه من مجمع الملك فهد لطباعة المصحف الشريف، ولا نغيّر فيه شيئًا. وقد يظهر على بعض الهواتف القديمة خللٌ في الرسم (موضعُ حركةٍ أو وصلُ حرفٍ أو فراغٌ بين الكلمات) سببُه الجهازُ لا النصّ. فإن رأيتَ شيئًا من ذلك فالمرجعُ هو المصحفُ المطبوع، ونرجو أن تراسلنا لنصلحه.</p>
+    <p>ألوانُ «المصحف الملوّن» ودروسُ التجويد والتحفيظ وسائلُ مساعدة، ولا تغني عن معلّمٍ يسمع قراءتك.</p>
+
+    <h2>3. الأذكار والأحاديث والفقه</h2>
+    <p>ننقل الأذكارَ والأحاديثَ مع مصادرها ونجتهد في التحقّق منها، لكنّ الخطأ واردٌ في كلّ عمل بشريّ. وما في صفحة الفقه عرضٌ تعليميٌّ مبسَّط وليس فتوى؛ فاسألْ أهلَ العلم فيما يخصّ حالتك.</p>
+
+    <h2>4. المواقيت والأذان والقبلة</h2>
+    <p>تُحسب المواقيتُ والقبلةُ والتاريخُ الهجريّ آليًّا، وقد تختلف دقائقَ أو يومًا عن مسجدك أو عن الإعلان الرسميّ في بلدك؛ والعبرةُ بهما، ولا سيّما في الصيام.</p>
+    <p>قد يؤخّر الهاتفُ الأذانَ أو التذكيرَ أو يمنعه (توفيرُ البطاريّة، وضعُ الصمت، إذنٌ ممنوع، مكالمة، إعادةُ تشغيل…)، وقد تنحرف البوصلةُ قربَ المعادن. فلا تعتمد على التطبيق وحدَه في معرفة دخول الوقت.</p>
+
+    <h2>5. التلاوات والمصادر الخارجيّة</h2>
+    <p>تُبَثّ التلاواتُ والدروسُ من مواقعَ خارجيّةٍ لا نملكها ولا نضمن دوامَها ولا جودتَها. وآراءُ المتحدّثين فيها لأصحابها.</p>
+
+    <h2>6. ما نرجوه منك</h2>
+    <p>لك أن تستعمل التطبيقَ لنفسك وأهلك وتعليمك وأن تشارك محتواه. ونرجو ألّا:</p>
+    <ul><li>تبيع التطبيقَ أو محتواه، أو تنشره باسمٍ آخر؛</li><li>تغيّر نصَّ القرآن أو الأحاديث ثم تنسبه إلى التطبيق؛</li><li>تستعمله في ما يخالف القانونَ أو يؤذي غيرك، أو تحاول تعطيلَ خدماته.</li></ul>
+
+    <h2>7. الحقوق</h2>
+    <p>نصُّ المصحف وخطُّه لمجمع الملك فهد، والتلاواتُ والتسجيلاتُ والصورُ لأصحابها، وتصميمُ التطبيق وبرمجتُه للمطوّر. وأسماءُ المصادر في صفحة «صور القرّاء (النَّسب والتراخيص)».</p>
+    <p>إن كنتَ صاحبَ حقٍّ في شيءٍ معروضٍ هنا فراسلنا على <a href="mailto:appsalatee@gmail.com">appsalatee@gmail.com</a> وسننظر في طلبك سريعًا ونزيل ما يلزم إزالتُه.</p>
+
+    <h2>8. حدودُ المسؤوليّة</h2>
+    <p>يُقدَّم التطبيقُ <strong>«كما هو»</strong>، بلا ضمانٍ لخلوّه من الأخطاء أو الانقطاع.</p>
+    <p>وفي حدود ما يسمح به القانون، لا يتحمّل المطوّرُ مسؤوليّةَ أيّ ضررٍ مباشرٍ أو غير مباشرٍ ينشأ عن استعمال التطبيق أو تعذّر استعماله، ومن ذلك: أذانٌ أو تذكيرٌ لم يصل، أو اختلافٌ في المواقيت، أو ضياعُ بياناتٍ محفوظةٍ على هاتفك، أو توقّفُ مصدرٍ خارجيّ. وأنت مسؤولٌ عن طريقة استعمالك له.</p>
+    <p>ولا يُنقص هذا البندُ حقًّا يضمنه لك القانون.</p>
+
+    <h2>9. بياناتك</h2>
+    <p>لا حسابَ ولا إعلاناتٍ ولا تتبّع. والتفصيلُ في <a href="privacy.html">سياسة الخصوصية</a>.</p>
+
+    <h2>10. تعديلُ الشروط وإيقافُ الخدمة</h2>
+    <p>قد نعدّل هذه الشروطَ أو نغيّر ميزةً أو نوقفها، ويظهر تاريخُ آخر تحديثٍ في أعلى الصفحة. واستمرارُك في الاستعمال بعد التعديل قبولٌ له. ويمكنك التوقّفُ متى شئت بحذف التطبيق.</p>
+
+    <h2>11. عند الخلاف</h2>
+    <p>راسلنا أوّلًا، فأكثرُ الأمور تُحَلّ بالكلام الطيّب. وما لم يُحَلّ فتنظر فيه المحكمةُ المختصّة بحسب القانون الواجب التطبيق.</p>
+    <p>والنصُّ العربيّ هو المعتمد إن اختلفت الترجمتان عنه.</p>
+  </div>
+<div class="card L fr2">
+    <p class="key"><strong>« Salatee »</strong> est une application gratuite et sans publicité, faite pour vous aider dans le Coran, la prière et les invocations. En l’utilisant, vous acceptez ces conditions ; si vous ne les acceptez pas, merci de ne pas l’utiliser.</p>
+
+    <h2>1. Qui sommes-nous ?</h2>
+    <p>L’application est développée par <strong>Farid Chakour</strong>. C’est un travail individuel et indépendant : elle ne représente aucun ministère, organisme ni institution. Citer une source ne signifie pas que son auteur supervise ou soutient l’application.</p>
+    <p>Question ou erreur à signaler : <a href="mailto:appsalatee@gmail.com">appsalatee@gmail.com</a></p>
+
+    <h2>2. Le Saint Coran</h2>
+    <p>Le texte et la police du mushaf viennent du Complexe du roi Fahd ; nous n’y changeons rien. Sur certains anciens téléphones, l’affichage peut présenter un défaut (place d’une voyelle, liaison d’une lettre, espace entre les mots) dû à l’appareil et non au texte. Dans ce cas, la référence est le mushaf imprimé ; merci de nous écrire pour que nous corrigions.</p>
+    <p>Les couleurs du mushaf coloré, les leçons de tajwid et la mémorisation sont des aides : elles ne remplacent pas un enseignant qui écoute votre récitation.</p>
+
+    <h2>3. Invocations, hadiths et fiqh</h2>
+    <p>Nous citons les invocations et les hadiths avec leurs sources et les vérifions de notre mieux, mais toute œuvre humaine peut contenir une erreur. La page de fiqh est une présentation pédagogique simplifiée, pas une fatwa : pour votre situation, interrogez les gens de science.</p>
+
+    <h2>4. Horaires, adhan et qibla</h2>
+    <p>Les horaires, la qibla et la date hégirienne sont calculés automatiquement. Ils peuvent différer de quelques minutes ou d’un jour de votre mosquée ou de l’annonce officielle de votre pays, qui font foi, surtout pour le jeûne.</p>
+    <p>Le téléphone peut retarder ou bloquer l’adhan ou un rappel (économie de batterie, mode silencieux, autorisation refusée, appel, redémarrage…), et la boussole peut dévier près du métal. Ne comptez pas uniquement sur l’application pour connaître l’heure de la prière.</p>
+
+    <h2>5. Récitations et sources externes</h2>
+    <p>Les récitations et les cours sont diffusés depuis des sites externes qui ne nous appartiennent pas ; nous ne garantissons ni leur disponibilité ni leur qualité. Les avis des intervenants n’engagent qu’eux.</p>
+
+    <h2>6. Ce que nous vous demandons</h2>
+    <p>Vous pouvez utiliser l’application pour vous, votre famille et votre apprentissage, et partager son contenu. Merci de ne pas :</p>
+    <ul><li>vendre l’application ou son contenu, ni la publier sous un autre nom ;</li><li>modifier le texte du Coran ou des hadiths en l’attribuant à l’application ;</li><li>l’utiliser de façon illégale ou nuisible, ni tenter de perturber ses services.</li></ul>
+
+    <h2>7. Droits</h2>
+    <p>Le texte et la police du mushaf appartiennent au Complexe du roi Fahd ; les récitations, enregistrements et photos à leurs auteurs ; le design et le code de l’application au développeur.</p>
+    <p>Si vous détenez un droit sur un contenu présenté ici, écrivez-nous à <a href="mailto:appsalatee@gmail.com">appsalatee@gmail.com</a> : nous étudierons votre demande rapidement et retirerons ce qui doit l’être.</p>
+
+    <h2>8. Limites de responsabilité</h2>
+    <p>L’application est fournie <strong>« en l’état »</strong>, sans garantie d’absence d’erreurs ou d’interruptions.</p>
+    <p>Dans les limites permises par la loi, le développeur n’est pas responsable des dommages directs ou indirects liés à l’utilisation de l’application ou à l’impossibilité de l’utiliser : adhan ou rappel non reçu, différence d’horaires, perte de données enregistrées sur votre téléphone, arrêt d’une source externe. Vous êtes responsable de l’usage que vous en faites.</p>
+    <p>Cette clause ne réduit aucun droit que la loi vous garantit.</p>
+
+    <h2>9. Vos données</h2>
+    <p>Ni compte, ni publicité, ni suivi. Détails dans la <a href="privacy.html">politique de confidentialité</a>.</p>
+
+    <h2>10. Modification et arrêt</h2>
+    <p>Nous pouvons modifier ces conditions, changer une fonction ou l’arrêter ; la date de mise à jour figure en haut de la page. Continuer à utiliser l’application vaut acceptation. Vous pouvez arrêter à tout moment en supprimant l’application.</p>
+
+    <h2>11. En cas de désaccord</h2>
+    <p>Écrivez-nous d’abord : la plupart des choses se règlent en parlant. À défaut, le tribunal compétent selon la loi applicable tranchera.</p>
+    <p>En cas de différence entre les versions, le texte arabe fait foi.</p>
+  </div>
+<div class="card L en2">
+    <p class="key"><strong>“Salatee”</strong> is free and has no ads. It is made to help you with the Quran, prayer and remembrance. By using it you accept these terms; if you do not accept them, please do not use it.</p>
+
+    <h2>1. Who we are</h2>
+    <p>The app is developed by <strong>Farid Chakour</strong>. It is independent, individual work: it does not represent any ministry, body or institution. Naming a source does not mean its owner supervises or sponsors the app.</p>
+    <p>Questions, or an error to report: <a href="mailto:appsalatee@gmail.com">appsalatee@gmail.com</a></p>
+
+    <h2>2. The Holy Quran</h2>
+    <p>The text and font of the mushaf come from the King Fahd Complex, and we change nothing in them. On some old phones the display may be faulty (the place of a vowel mark, a letter joining, a gap between words) because of the device, not the text. If you see this, the printed mushaf is the reference; please write to us so we can fix it.</p>
+    <p>The coloured mushaf, the tajweed lessons and the memorisation tools are aids. They do not replace a teacher who listens to your recitation.</p>
+
+    <h2>3. Adhkar, hadith and fiqh</h2>
+    <p>We quote adhkar and hadith with their sources and check them as well as we can, but any human work may contain a mistake. The fiqh page is a simplified teaching summary, not a fatwa: ask people of knowledge about your own case.</p>
+
+    <h2>4. Prayer times, adhan and qibla</h2>
+    <p>Prayer times, the qibla and the Hijri date are calculated automatically. They may differ by minutes, or by a day, from your mosque or your country’s official announcement; follow those, especially for fasting.</p>
+    <p>Your phone may delay or block the adhan or a reminder (battery saving, silent mode, a refused permission, a call, a restart…), and the compass may be off near metal. Do not rely on the app alone to know when a prayer time has begun.</p>
+
+    <h2>5. Recitations and outside sources</h2>
+    <p>Recitations and lessons are streamed from outside websites that we do not own. We do not guarantee that they stay available or their quality. Speakers’ opinions are their own.</p>
+
+    <h2>6. What we ask of you</h2>
+    <p>You may use the app for yourself, your family and your learning, and share its content. Please do not:</p>
+    <ul><li>sell the app or its content, or publish it under another name;</li><li>change the text of the Quran or hadith and attribute it to the app;</li><li>use it unlawfully or to harm others, or try to disrupt its services.</li></ul>
+
+    <h2>7. Rights</h2>
+    <p>The mushaf text and font belong to the King Fahd Complex; recitations, recordings and photos to their owners; the app’s design and code to the developer.</p>
+    <p>If you hold rights to something shown here, write to <a href="mailto:appsalatee@gmail.com">appsalatee@gmail.com</a>. We will look at your request quickly and remove what must be removed.</p>
+
+    <h2>8. Limits of liability</h2>
+    <p>The app is provided <strong>“as is”</strong>, with no guarantee that it is free of errors or interruptions.</p>
+    <p>As far as the law allows, the developer is not liable for direct or indirect damage arising from using the app or being unable to use it: an adhan or reminder that did not arrive, a difference in prayer times, loss of data saved on your phone, or an outside source going offline. You are responsible for how you use it.</p>
+    <p>This clause does not reduce any right the law guarantees you.</p>
+
+    <h2>9. Your data</h2>
+    <p>No account, no ads, no tracking. Details are in the <a href="privacy.html">privacy policy</a>.</p>
+
+    <h2>10. Changes and ending</h2>
+    <p>We may change these terms, or change or stop a feature; the date of the last update is at the top of the page. Continuing to use the app means you accept the change. You can stop at any time by deleting the app.</p>
+
+    <h2>11. If we disagree</h2>
+    <p>Write to us first: most things are settled by talking. If not, the competent court under the applicable law decides.</p>
+    <p>If the versions differ, the Arabic text prevails.</p>
+  </div>
+</div>
+<script>
+(function(){ var l='ar'; try{ l=(JSON.parse(localStorage.getItem('az_settings')||'{}')||{}).lang||'ar'; }catch(e){}
+  if(l!=='fr'&&l!=='en') return;
+  var T={fr:['← Retour','Conditions d’utilisation — Salatee','Dernière mise à jour : 22 décembre 2026'],en:['← Back','Terms of use — Salatee','Last updated: 22 December 2026']}[l];
+  document.documentElement.lang=l; document.documentElement.dir='ltr';
+  document.getElementById('t-back').textContent=T[0]; document.getElementById('t-h').textContent=T[1]; document.getElementById('t-d').textContent=T[2]; document.title=T[1];
+})();
+</script>
+</body>
+</html>
