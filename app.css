@@ -2879,8 +2879,8 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
   /* ════════ 2.0.196 — مراجعةٌ من الألف إلى الياء (طلبُ فريد، 22 ديسمبر 2026) ════════ */
   .azs button,.tl-back{font-family:inherit;}
   .mz-per small{color:var(--text-2);}
-  .tsb-top{flex-wrap:wrap;} .tsb-grp{min-width:0;}
-  @media (max-width:340px){ .tsb-top button{padding-inline:11px!important; font-size:12.5px!important;} .tsb-top .tsb-grp{order:3; flex-basis:100%; text-align:center;} }
+  .tsb-grp{min-width:0;} html:not([lang="ar"]) .tsb-top{flex-wrap:wrap;}
+  @media (max-width:340px){ .tsb-top{flex-wrap:wrap;} .tsb-top button{padding-inline:11px!important; font-size:12.5px!important;} .tsb-top .tsb-grp{order:3; flex-basis:100%; text-align:center;} }
   /* مساحةُ لمسٍ أوسع بلا تغييرٍ في الشكل */
   :is(.miniseg,.qcolor-swatches) button{position:relative;}
   :is(.miniseg,.qcolor-swatches) button::before{content:''; position:absolute; inset:-8px -3px;}
