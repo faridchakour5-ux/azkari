@@ -256,7 +256,7 @@ const CSS = String.raw`
 @font-face{font-family:'PlexAr'; src:url('fonts/ui-600.woff2') format('woff2'); font-weight:600; font-display:swap;}
 @font-face{font-family:'PlexAr'; src:url('fonts/ui-700.woff2') format('woff2'); font-weight:700; font-display:swap;}
 @font-face{font-family:'AmiriQuran'; src:url('fonts/amiri-quran.woff2') format('woff2'); font-display:swap;}
-@font-face{font-family:'Maghribi'; src:url('fonts/maghribi-5f63253c.woff2') format('woff2'); font-display:swap;}
+@font-face{font-family:'KFGQPCWarsh21'; src:url('fonts/kfgqpc-warsh21-02abffe5.ttf') format('truetype'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
 @font-face{font-family:'KFGQPCWarsh'; src:url('fonts/kfgqpc-warsh-ca45fb74.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
 /* الأرقام اللاتينيّة 0-9 في كلّ التطبيق بخطّ Reem Kufi (اختيار فريد 19 أكتوبر 2026؛ SIL OFL): تُعلَن بعد الخطوط الأصليّة فتغلب في نطاق الأرقام وحدَه ولا تمسّ حرفًا آخر */
 @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:400; font-display:swap; unicode-range:U+0030-0039;}
@@ -307,7 +307,7 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .card p{margin:0 0 8px; font-size:15.5px; color:var(--ink);}
 .lead{font-size:15.5px; color:var(--text-2); margin:6px 4px 4px; line-height:1.9;}
 .q{font-family:'AmiriQuran','Amiri',serif; font-size:clamp(27px,7.2vw,31px); line-height:2.45; color:var(--qtext); text-align:center; direction:rtl; margin:0; word-spacing:2px; -webkit-text-stroke:.014em currentColor;}
-.q.w{font-family:'Maghribi','AmiriQuran',serif; font-size:clamp(25px,6.6vw,29px); line-height:2.5; -webkit-text-stroke:0;}
+.q.w{font-family:'KFGQPCWarsh21','AmiriQuran',serif; font-size:clamp(25px,6.6vw,29px); line-height:2.5; -webkit-text-stroke:0;}
 .q.w.kf{font-family:'KFGQPCWarsh','AmiriQuran',serif; font-size:clamp(27px,7.2vw,31px); -webkit-text-stroke:.014em currentColor;}
 .q .sg{color:var(--gold); font-weight:700;}
 .dots{color:var(--text-3); font-family:'PlexAr'; font-size:17px; padding:0 4px;}
@@ -368,7 +368,7 @@ const BODY_JS = String.raw`
   var $ = function(s,r){ return (r||document).querySelector(s); };
   var esc = function(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   var SIGNS = {m:'ۘ', la:'ۙ', j:'ۚ', sl:'ۖ', ql:'ۗ', mu:'ۛ', sk:'ۜ'};
-  /* ورش بنصّ مصحف المدينة وخطّه؛ ومتصفّحٌ أقدمُ من Unicode 14 يفكّ وصلَ كلماته فيُعرَض نصُّ التطبيق بالمغربيّ */
+  /* ورش بنصّ مصحف المدينة وخطّه؛ ومتصفّحٌ أقدمُ من Unicode 14 يفكّ وصلَ كلماته فيُعرَض نصُّ التطبيق بخطّ المجمع 2.1 */
   var KF_OK=(function(){ try{ return new RegExp('^\\p{L}\\p{M}$','u').test('\u0870\u08CC'); }catch(e){ return false; } })();
   function qhtml(x, w){ /* مقطعٌ حرفيّ من المصحف مع تمييز العلامة بالذهبيّ (العلامةُ لا الحروف) */
     var kf = w && KF_OK && x.k, t = esc(kf ? x.k : x.t).replace(/[ۖ-ۜ\u08cc]/g, function(c){ return '<span class="sg">'+c+'</span>'; });

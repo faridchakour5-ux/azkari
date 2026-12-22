@@ -3,10 +3,11 @@
   @font-face{font-family:'PlexAr'; src:url('fonts/ui-600.woff2') format('woff2'); font-weight:600; font-display:swap;}
   @font-face{font-family:'PlexAr'; src:url('fonts/ui-700.woff2') format('woff2'); font-weight:700; font-display:swap;}
   @font-face{font-family:'AmiriQuran'; src:url('fonts/amiri-quran.woff2') format('woff2'); font-display:swap;}
-  @font-face{font-family:'Maghribi'; src:url('fonts/maghribi-5f63253c.woff2') format('woff2'); font-display:swap;}
   @font-face{font-family:'KFGQPCHafs'; src:url('fonts/kfgqpc-hafs-8d27bdd0.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
+  /* الإصدارُ 2.1 من خطّ المجمع نفسِه لورش: احتياطٌ لمتصفّحٍ أقدمَ من Unicode 14 (KF_OK في app.js) أو قبل وصول النصّ؛ يرسم ترميزَ wird_warsh.js */
+  @font-face{font-family:'KFGQPCWarsh21'; src:url('fonts/kfgqpc-warsh21-02abffe5.ttf') format('truetype'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
   /* خطُّ مجمع الملك فهد لرواية ورش (الإصدار 3.0 من موقع المجمع، ومعه نصُّه wird_warsh_kf.js): وهو مصحفُ ورش في التطبيق (22 ديسمبر 2026). رخصتُه تمنع تعديلَه فلا يُمَسّ الملفّ. */
-  @font-face{font-family:'KFGQPCWarsh'; src:url('fonts/kfgqpc-warsh-ca45fb74.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}   /* القوسان ﴿﴾ من الخطّ المغربيّ: هذا الخطّ يرسم القوسَ زخرفةً فيها رقم 286 */
+  @font-face{font-family:'KFGQPCWarsh'; src:url('fonts/kfgqpc-warsh-ca45fb74.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}   /* القوسان ﴿﴾ من AmiriQuran: هذا الخطّ يرسم القوسَ زخرفةً فيها رقم 286 */
   /* أرقام الآيات فقط (0-9) بخطّ Reem Kufi (SIL OFL) — اختاره فريد، 19 أكتوبر 2026 */
   @font-face{font-family:'ReemKufiNum'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'fNaskh'; src:url('fonts/naskh.woff2') format('woff2'); font-display:swap;}
@@ -179,7 +180,7 @@
   /* نصُّ القرآن يُسوَّى كما في المصحف، فتَعمُر الأسطرُ ولا تبقى فيها فُرَج */
   .card.quran .txt{font-family:'AmiriQuran',serif; font-size:calc(23px * var(--tscale)); line-height:2.25;
     text-align:justify; text-align-last:center; word-spacing:normal;}
-  body.riw-warsh .card.quran .txt{font-family:var(--warsh-ff,'Maghribi'),'AmiriQuran',serif; font-size:calc(25px * var(--tscale)); line-height:2.7;}
+  body.riw-warsh .card.quran .txt{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif; font-size:calc(25px * var(--tscale)); line-height:2.7;}
 
   /* selectable writing style for non-Qur'anic dhikr text */
   body.dfont-plex   .card:not(.quran) .txt, body.dfont-plex   #font-preview{font-family:'PlexAr',sans-serif;}
@@ -188,7 +189,6 @@
   body.dfont-cairo  .card:not(.quran) .txt, body.dfont-cairo  #font-preview{font-family:'fCairo',sans-serif;}
   body.dfont-tajawal .card:not(.quran) .txt, body.dfont-tajawal #font-preview{font-family:'fTajawal',sans-serif;}
   body.dfont-ruqaa  .card:not(.quran) .txt, body.dfont-ruqaa  #font-preview{font-family:'fRuqaa',serif; line-height:2.4;}
-  body.dfont-maghribi .card:not(.quran) .txt, body.dfont-maghribi #font-preview{font-family:'Maghribi',serif; line-height:2.6;}
 
   /* iOS-style dropdown (select) */
   .selectrow{display:flex; align-items:center; justify-content:space-between; padding:13px 16px; min-height:48px;}
@@ -281,7 +281,7 @@
 
   /* splash screen — auto-hides via CSS so it can never get stuck */
   /* ════ شاشةُ الافتتاح: «صلِّ على الحبيب ﷺ» بطراز #qsal (الانبثاق الهادئ، طلبُ فريد 19 ديسمبر 2026) ════
-     خلفيّةُ التطبيق وزليجٌ ذهبيٌّ خافت، خطّان ذهبيّان ينبسطان من معيّن، العبارةُ بالمغربيّ تنبثق
+     خلفيّةُ التطبيق وزليجٌ ذهبيٌّ خافت، خطّان ذهبيّان ينبسطان من معيّن، العبارةُ بـAmiriQuran تنبثق
      ثم تمرّ عليها لمعةٌ ذهبيّة، فالصلاةُ الإبراهيميّة، ثم تتلاشى الشاشة (نحو ثانيتين). لمسةٌ تُغلقها. */
   #splash{position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex;
     align-items:center; justify-content:center; opacity:1; overflow:hidden;
@@ -296,7 +296,7 @@
   #splash .sp-orn i{flex:1; height:1.5px; background:linear-gradient(90deg,transparent,#C9A24D,transparent); transform:scaleX(0); animation:qsLine .6s cubic-bezier(.22,.8,.3,1) .08s forwards;}
   #splash .sp-orn i:first-child{transform-origin:100% 50%;} #splash .sp-orn i:last-child{transform-origin:0 50%;}
   #splash .sp-orn b{width:9px; height:9px; background:#C9A24D; transform:rotate(45deg) scale(0); animation:qsDia .35s ease forwards;}
-  #splash .sp-t{font-family:'Maghribi','AmiriQuran',serif; font-size:clamp(40px,12vw,60px); line-height:1.5; white-space:nowrap; opacity:0; transform:scale(.96);
+  #splash .sp-t{font-family:'AmiriQuran',serif; font-size:clamp(38px,11vw,56px); line-height:1.5; padding:.45em .15em .7em; margin:-.6em 0 -.35em; white-space:nowrap; opacity:0; transform:scale(.96);
     color:transparent; background:linear-gradient(100deg,#063D30 42%,#3F8A6C 47%,#C9A24D 50%,#3F8A6C 53%,#063D30 58%) 100% 0/300% 100% no-repeat; -webkit-background-clip:text; background-clip:text; filter:drop-shadow(0 1px 8px rgba(6,61,48,.18));
     animation:qsRise .7s cubic-bezier(.22,.8,.3,1) .05s forwards, qsShine 1.1s ease .7s 1;}
   #splash .sub{font-size:15px; font-weight:600; color:var(--text-2); letter-spacing:.2px; opacity:0; text-align:center;
@@ -737,7 +737,7 @@
   .quick-pop .qp-txt{font-family:'AmiriQuran',serif; font-size:17.5px; line-height:2.05; text-align:center; color:#0A5441;}
   :root[data-bg="dark"] .quick-pop .qp-txt{color:#35B087;}
   .quick-pop #qp-rows.qp-salat .qp-row{background:transparent; padding:6px 6px 4px;}
-  .quick-pop #qp-rows.qp-salat .qp-txt{font-family:'Maghribi','AmiriQuran',serif; font-size:30px; line-height:2.1; color:#0A5441;
+  .quick-pop #qp-rows.qp-salat .qp-txt{font-family:'AmiriQuran',serif; font-size:30px; line-height:2.1; color:#0A5441;
     padding:12px 0 14px; background:linear-gradient(90deg,transparent,#C9A04F 30%,#C9A04F 70%,transparent) top/62% 1px no-repeat,
     linear-gradient(90deg,transparent,#C9A04F 30%,#C9A04F 70%,transparent) bottom/62% 1px no-repeat;}
   :root[data-bg="dark"] .quick-pop #qp-rows.qp-salat .qp-txt{color:#35B087;}
@@ -853,7 +853,7 @@
   .azs .azs-done .ring{width:110px; height:110px; margin:0 auto 18px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle,#0E6B52,#063D30); box-shadow:0 0 0 5px #D9B15C, 0 10px 30px rgba(10,84,65,.35); color:#FBF3DF; animation:azsPop .6s cubic-bezier(.2,1.4,.4,1);}
   .azs .azs-done .ring svg{width:52px; height:52px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round;}
   .azs .azs-done h3{font-size:22px; font-weight:800; margin:0 0 6px;}
-  .azs .azs-done p{font-family:'Maghribi','AmiriQuran',serif; font-size:28px; color:#0A5441; margin:4px 0 22px;}
+  .azs .azs-done p{font-family:'AmiriQuran',serif; font-size:28px; color:#0A5441; margin:4px 0 22px;}
   :root[data-bg="dark"] .azs .azs-done p{color:#35B087;}
   .azs .azs-done button{border:0; font:inherit; font-size:16px; font-weight:800; padding:13px 34px; border-radius:14px; color:#fff; background:var(--accent);}
   .azs .azs-done button.azs-share{display:block; margin:12px auto 0; background:transparent; color:#0A5441; border:1.5px solid #D9B15C; padding:11px 26px;}
@@ -1068,7 +1068,7 @@
   #qsal .qs-orn b{width:9px; height:9px; background:#C9A24D; transform:rotate(45deg) scale(0);}
   #qsal.go .qs-orn i{animation:qsLine .6s cubic-bezier(.22,.8,.3,1) .08s forwards;}
   #qsal.go .qs-orn b{animation:qsDia .35s ease forwards;}
-  #qsal .qs-t{position:relative; font-family:'Maghribi','AmiriQuran',serif; font-size:clamp(40px,12vw,60px); line-height:1.5; white-space:nowrap; opacity:0; transform:scale(.96); will-change:transform,opacity;
+  #qsal .qs-t{position:relative; font-family:'AmiriQuran',serif; font-size:clamp(38px,11vw,56px); line-height:1.5; padding:.45em .15em .7em; margin:-.6em 0 -.35em; white-space:nowrap; opacity:0; transform:scale(.96); will-change:transform,opacity;
     color:transparent; background:linear-gradient(100deg,#063D30 42%,#3F8A6C 47%,#C9A24D 50%,#3F8A6C 53%,#063D30 58%) 100% 0/300% 100% no-repeat; -webkit-background-clip:text; background-clip:text; filter:drop-shadow(0 1px 8px rgba(6,61,48,.18));}
   #qsal.go .qs-t{animation:qsRise .7s cubic-bezier(.22,.8,.3,1) .05s forwards, qsShine 1.1s ease .7s 1;}
   #qsal .qs-np{opacity:0; text-align:center; font-family:'PlexAr',system-ui,sans-serif; font-size:16px; font-weight:600; color:var(--text-2); line-height:1.7;}
@@ -1117,7 +1117,7 @@
   .wird-sura{color:var(--c-repeat); font-weight:800; font-size:15px; margin:10px 0 6px; text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent;}   /* اسمُ السورة ذهبيّ فيتميّز عن النصّ؛ والضغطُ عليه يعرض بطاقتَها */
   .wird-basmala{font-family:'AmiriQuran',serif; text-align:center; color:var(--accent);
     font-size:calc(20px * var(--scale) * var(--qscale,1)); line-height:2; margin:2px 0 10px;}
-  body.riw-warsh .wird-basmala{font-family:var(--warsh-ff,'Maghribi'),'AmiriQuran',serif; font-size:calc(22px * var(--scale) * var(--qscale,1));}
+  body.riw-warsh .wird-basmala{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif; font-size:calc(22px * var(--scale) * var(--qscale,1));}
   /* أداء: تُحسب مواضع كل صفحة عند اقترابها من الشاشة فقط (بدل حساب المصحف كاملاً دفعةً واحدة) */
   .mushaf-pg{content-visibility:auto; contain-intrinsic-size:auto 2600px;}
   .mushaf-pg.cv-on{content-visibility:visible;}
@@ -1126,7 +1126,7 @@
   .mushaf-page::before,.mushaf-page::after{content:''; flex:1; height:1px; background:var(--sep);}
   /* حفص: المسافةُ بين الأسطر = مسافتُها في ورش تمامًا (25px×2.7 = 23px×2.935) لراحة العين؛ لا يُمَسّ الحرفُ ولا التشكيل */
   .wird-text{font-family:'AmiriQuran',serif; font-size:calc(23px * var(--scale) * var(--qscale,1)); line-height:2.935; text-align:justify;}
-  body.riw-warsh .wird-text{font-family:var(--warsh-ff,'Maghribi'),'AmiriQuran',serif; font-size:calc(25px * var(--scale) * var(--qscale,1)); line-height:2.7;}
+  body.riw-warsh .wird-text{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif; font-size:calc(25px * var(--scale) * var(--qscale,1)); line-height:2.7;}
   /* لون خطّ القرآن (اختياري لورش وحفص) — أربع درجات */
   /* لونُ «خطّ القرآن» للقرآن وحده — المصحف وآياتُ الأذكار — كما يقول اسمُه.
      وكان يشمل كلَّ بطاقة ذكر، فتصير أدعيةُ النبيّ ﷺ والأحاديثُ زرقاءَ بلون
@@ -1189,7 +1189,7 @@
   /* معاينةُ خطّ القرآن تحت مِقياسه: يرى القارئُ الحجمَ قبل أن يفتح المصحف */
   .q-preview{padding:4px 18px 18px; text-align:center; line-height:2.84; color:var(--qink, var(--text));
     font-family:'AmiriQuran',serif; font-size:calc(22px * var(--qscale,1));}
-  body.riw-warsh .q-preview{font-family:var(--warsh-ff,'Maghribi'),'AmiriQuran',serif; font-size:calc(25px * var(--qscale,1)); line-height:2.5;}
+  body.riw-warsh .q-preview{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif; font-size:calc(25px * var(--qscale,1)); line-height:2.5;}
   body.qc-blue .q-preview{color:var(--qc-blue);} body.qc-blue2 .q-preview{color:var(--qc-blue2);} body.qc-navy .q-preview{color:var(--qc-navy);} body.qc-g1 .q-preview{color:var(--qc-g1);} body.qc-g2 .q-preview{color:var(--qc-g2);} body.qc-g3 .q-preview{color:var(--qc-g3);} body.qc-g4 .q-preview{color:var(--qc-g4);} body.qc-g5 .q-preview{color:var(--qc-g5);} body.qc-brown .q-preview{color:var(--qc-brown);}
   .row .tzoom .tz-lbl{display:none;}
   .wird-num{display:inline-block; color:var(--qnum, var(--accent)); font-family:'PlexAr'; font-size:.62em; font-weight:700; margin:0 3px;
@@ -1316,7 +1316,7 @@
   .tafsir-body .t-sim .sv b{display:block; font-size:12.5px; color:var(--c-repeat); margin-bottom:3px;}
   .tafsir-body .t-sim .sv .tx{font-size:18px; line-height:2.1;}
   body.qtashkeel .tafsir-body .t-sim .sv .tx{font-family:'NotoNaskhTashkeel','AmiriQuran',serif; font-palette:--hafsTashkeel;}
-  body.riw-warsh .tafsir-body .t-sim .sv .tx{font-family:var(--warsh-ff,'Maghribi'),'AmiriQuran',serif;}
+  body.riw-warsh .tafsir-body .t-sim .sv .tx{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif;}
   .tafsir-body .t-sim .sv .df{color:var(--c-repeat); font-weight:800;}
 
   .clip-body{padding:13px;}
@@ -1381,7 +1381,7 @@
   .sharh-btn svg{width:14px; height:14px;}
   .tafsir-body .t-aya{font-family:'AmiriQuran',serif; font-size:19px; line-height:2.1; color:var(--accent);
     padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--sep); text-align:center;}
-  body.riw-warsh .tafsir-body .t-aya{font-family:var(--warsh-ff,'Maghribi'),'AmiriQuran',serif; font-size:21px;}
+  body.riw-warsh .tafsir-body .t-aya{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif; font-size:21px;}
   body.qtashkeel .tafsir-body .t-aya{font-family:'NotoNaskhTashkeel','AmiriQuran',serif; font-palette:--hafsTashkeel;}
   html[data-bg="dark"] body.qtashkeel .tafsir-body .t-aya{font-palette:--hafsTashkeelDark;}
   .tafsir-body .t-txt{font-size:16px; line-height:2.05; color:var(--text); text-align:justify; white-space:pre-wrap;}
@@ -1616,7 +1616,7 @@
   .search-result .sr-sura{color:var(--c-read); font-weight:800; font-size:13px; margin-bottom:3px; display:block;}
   .search-result .sr-txt{font-family:'AmiriQuran',serif; font-size:19px; line-height:2;}
   /* نتائج البحث تتبع نفس خط المصحف الحالي */
-  body.riw-warsh .search-result .sr-txt{font-family:var(--warsh-ff,'Maghribi'),'AmiriQuran',serif; font-size:21px; line-height:2.3;}
+  body.riw-warsh .search-result .sr-txt{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif; font-size:21px; line-height:2.3;}
   body.qtashkeel .search-result .sr-txt{font-family:'NotoNaskhTashkeel','AmiriQuran',serif; font-palette:--hafsTashkeel;}
   html[data-bg="dark"] body.qtashkeel .search-result .sr-txt{font-palette:--hafsTashkeelDark;}
   .search-result .sr-txt mark{background:var(--c-repeat-bg); color:var(--c-repeat); border-radius:4px; padding:0 2px;}
@@ -1897,7 +1897,7 @@
   .hz-aya{display:none; width:100%; max-height:38vh; overflow-y:auto; box-sizing:border-box; border:1px solid var(--line); background:var(--bg); box-shadow:var(--shadow-2); border-radius:20px; padding:8px 14px 10px;}
   .hz-aya.show{display:block;}
   .hz-aya .wird-text{text-align:center; margin:0;}
-  .hz-aya.w .wird-text{font-family:var(--warsh-ff,'Maghribi'),'AmiriQuran',serif; font-size:calc(25px * var(--scale) * var(--qscale,1)); line-height:2.7; -webkit-text-stroke:0;}
+  .hz-aya.w .wird-text{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif; font-size:calc(25px * var(--scale) * var(--qscale,1)); line-height:2.7; -webkit-text-stroke:0;}
   .hz-aya.h .wird-text{font-family:'AmiriQuran',serif; font-size:calc(23px * var(--scale) * var(--qscale,1)); line-height:2.935; -webkit-text-stroke:var(--qink) currentColor;}
   .hz-aya.h .wird-text{font-family:'NotoNaskhTashkeel','AmiriQuran',serif; font-palette:--hafsTashkeel;}
   html[data-bg="dark"] .hz-aya.h .wird-text{font-palette:--hafsTashkeelDark;}
@@ -2064,7 +2064,7 @@
   .adh-since .as-t small{display:block; margin-top:3px; font-size:13px; color:var(--text-2); font-weight:600;}
   .adh-since .as-t .as-pill{display:inline-block; margin-top:7px; padding:3px 11px; border-radius:20px; font-size:12px; font-weight:800; color:var(--c-repeat); background:var(--c-repeat-bg);}
   .adh-since .as-aya{margin:12px 0 0; padding-top:10px; border-top:1px solid var(--line); font-family:'AmiriQuran',serif; font-size:19px; line-height:2; color:#0A5441;}
-  body.riw-warsh .adh-since .as-aya{font-family:var(--warsh-ff,'Maghribi'),'AmiriQuran',serif; font-size:22px;}
+  body.riw-warsh .adh-since .as-aya{font-family:var(--warsh-ff,'KFGQPCWarsh21'),'AmiriQuran',serif; font-size:22px;}
   :root[data-bg="dark"] .adh-since .as-aya{color:#35B087;}
   .adh-since .as-aya small{display:block; font-family:'PlexAr',sans-serif; font-size:11.5px; color:var(--text-3); line-height:1.4;}
   /* وضعُ رمضان: السحور والإفطار (13 ديسمبر 2026) */
@@ -2820,7 +2820,7 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
   @keyframes rpSpin{to{transform:rotate(360deg)}}
   #s-listen .reciter-info > span:first-child{color:rgba(255,255,255,.82); font-size:13.5px; font-weight:700;}
   #s-listen .reciter-sura-btn{background:rgba(255,255,255,.10); color:#F3E2B5; border:1px solid rgba(217,177,92,.45);
-    font-family:'Maghribi','AmiriQuran',serif; font-weight:400; font-size:21px; line-height:1.35; padding:3px 14px 5px; border-radius:16px;}
+    font-family:'AmiriQuran',serif; font-weight:400; font-size:21px; line-height:1.35; padding:0 14px 10px; border-radius:16px;}
   #s-listen .reciter-sura-btn .chev{color:#D9B15C; font-family:system-ui,sans-serif; font-size:13px;}
   #s-listen .reciter-status{color:rgba(255,255,255,.75);}
   #s-listen .reciter-play{width:56px; height:56px; background:linear-gradient(160deg,#F0D48C,#D9B15C 55%,#B8892E); color:#063D30;
@@ -2869,11 +2869,11 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:#C9AA72; filter:none;}
   html[data-bg="dark"] #s-listen .listen-sura.playing .ls-ic{background:#D9B15C; color:#063D30;}
   html[data-bg="dark"] #s-listen .listen-sura.playing .ls-name{color:#fff;}
 
-  /* خطّ ورش: مصحف المدينة (الصنفُ wf-naskh حين يُحمَّل نصُّه): المتغيّرُ يبدّل خطَّ نصّ القرآن بورش وحدَه؛ العباراتُ والعناوينُ تبقى بالمغربيّ.
+  /* خطّ ورش: مصحف المدينة (الصنفُ wf-naskh حين يُحمَّل نصُّه): المتغيّرُ يبدّل خطَّ نصّ القرآن بورش وحدَه؛ العباراتُ والعناوينُ بـAmiriQuran.
      وهو رفيعٌ كخطّ حفص فيأخذ الحدَّ الرفيعَ نفسَه. */
-  body.wf-naskh{--warsh-ff:'KFGQPCWarsh','Maghribi';}
-  body.wf-naskh.riw-warsh :is(.wird-text,.wird-basmala,.card.quran .txt,.tafsir-body .t-aya,.search-result .sr-txt,.qp-qtext,.q-preview),
-  body.wf-naskh .hz-aya.w .wird-text{-webkit-text-stroke:var(--qink) currentColor;}
+  body.wf-naskh{--warsh-ff:'KFGQPCWarsh','KFGQPCWarsh21';}
+  body:not(.riw-hafs).riw-warsh :is(.wird-text,.wird-basmala,.card.quran .txt,.tafsir-body .t-aya,.search-result .sr-txt,.qp-qtext,.q-preview),
+  body:not(.zz) .hz-aya.w .wird-text{-webkit-text-stroke:var(--qink) currentColor;}
   body.riw-warsh #hfont-row{display:none;}
   /* مصحفُ المدينة برواية حفص (خطُّ المجمع 3.0 ونصُّه wird_hafs_kf.js) */
   body.mm-hafs :is(.wird-text,.wird-basmala,.card.quran .txt,.tafsir-body .t-aya,.tafsir-body .t-sim .sv .tx,.search-result .sr-txt,.qp-qtext,.q-preview,.adh-since .as-aya){font-family:'KFGQPCHafs','AmiriQuran',serif;}

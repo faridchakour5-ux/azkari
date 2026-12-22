@@ -154,19 +154,19 @@ document.addEventListener('click', e=>{
   if(b.classList.contains('tz-plus'))  bumpTextScale( T_STEP);
   if(b.classList.contains('tz-minus')) bumpTextScale(-T_STEP);
 });
-let __lastMaghribi=null;
-/* لكلِّ روايةٍ خطُّها لا يُبدَّل: ورشٌ بالمغربيّ، وحفصٌ بخطّ مصحف الملك فهد. */
+let __lastWarsh=null;
+/* لكلِّ روايةٍ خطُّها لا يُبدَّل: ورشٌ بمصحف المدينة (المجمع)، وحفصٌ بالنسخ أو بمصحف المدينة. */
 function applyHafsFont(){
   // تغيّرت الرواية ⇒ تغيّر الخطُّ ⇒ يلزم إعادة بناء المصحف
   try{
-    const now = qIsMaghribi();
-    if(__lastMaghribi!==null && __lastMaghribi!==now){
+    const now = qIsWarsh();
+    if(__lastWarsh!==null && __lastWarsh!==now){
       const body=$('#wird-body');
       if(body && body.dataset.mode==='mushaf'){ __mushafRenderedRiwaya=null; renderMushaf(true); }
       else if(typeof renderWird==='function' && WIRD){ try{ renderWird(); }catch(e){} }
       try{ renderAzkar(); }catch(e){}
     }
-    __lastMaghribi=now;
+    __lastWarsh=now;
   }catch(e){}
   applyQFont();
 }
@@ -206,10 +206,11 @@ function bumpQuranScale(delta){
   q=Math.round((Math.min(Q_MAX,Math.max(Q_MIN,q+delta)))*100)/100;
   settings.quranScale=q; saveSettings(); applyQuranScale(); vibrate(6);
 }
-const DUA_FONTS=['plex','naskh','kufi','cairo','tajawal','ruqaa','maghribi'];
+const DUA_FONTS=['plex','naskh','kufi','cairo','tajawal','ruqaa'];
 function applyDuaFont(){
   DUA_FONTS.forEach(f=> document.body.classList.remove('dfont-'+f));
-  document.body.classList.add('dfont-'+(settings.duaFont||'plex'));
+  if(!DUA_FONTS.includes(settings.duaFont)) settings.duaFont='plex';      // «مغربي» حُذف (22 ديسمبر 2026)
+  document.body.classList.add('dfont-'+settings.duaFont);
 }
 /* مصحفُ روايةِ المستخدم وخطُّه يُنزَّلان بهدوءٍ بعد الإقلاع (المراجعة الشاملة، 12 ديسمبر 2026):
    لم يعد المصحفان يُخزَّنان عند التثبيت (sw.js)، فيُطلب هنا ملفُّ الرواية المختارة وحدَها
@@ -242,7 +243,7 @@ async function prefetchPages(){
   }catch(e){}
 }
 /* مصحفُ المدينة (مجمع الملك فهد 3.0) بورش وحفص: ورشٌ به وحدَه دائمًا (أمرٌ من فريد، 22 ديسمبر 2026)،
-   ولحفص خيارٌ settings.hafsFont ('ht' الافتراضيّ أو 'madina'). ونصُّ ورش بالخطّ المغربيّ لا يظهر إلّا احتياطًا: متصفّحٌ قديم (KF_OK) أو تعذُّرُ التحميل. يعمل بخطّ المجمع ونصِّه معًا (wird_<الرواية>_kf.js: وثيقةُ المجمع نفسُها
+   ولحفص خيارٌ settings.hafsFont ('ht' الافتراضيّ أو 'madina'). لا خطَّ مغربيًّا في التطبيق بتاتًا (أمرُه): الاحتياطُ لمتصفّحٍ قديم (KF_OK) أو تعذُّر التحميل نصُّ wird_warsh.js بخطّ المجمع 2.1. يعمل بخطّ المجمع ونصِّه معًا (wird_<الرواية>_kf.js: وثيقةُ المجمع نفسُها
    بترميزها الذي لا يرسمه خطٌّ آخر)، فلا يُفعَّل قبل تحميل النصّ. والفهرسُ واحد: الآيةُ i هنا هي WIRD_*.a[i]، فالعلاماتُ والتفسيرُ والبحثُ كما هي. */
 function kfData(riw){ return riw==='warsh' ? window.WIRD_WARSH_KF : window.WIRD_HAFS_KF; }
 function kfWant(riw){ return riw==='warsh' || settings.hafsFont==='madina'; }
@@ -291,7 +292,7 @@ async function setQFont(user){
   try{ renderAzkar(); }catch(e){}
   try{ const s=$('#adh-since'); if(s) delete s.dataset.k; }catch(e){}
 }
-function warshFF(){ return kfOn('warsh') ? "'KFGQPCWarsh','Maghribi','AmiriQuran',serif" : "'Maghribi','AmiriQuran',serif"; }
+function warshFF(){ return (kfOn('warsh') ? "'KFGQPCWarsh'," : '')+"'KFGQPCWarsh21','AmiriQuran',serif"; }
 function applyRiwaya(){
   try{ paintQPreview(); }catch(e){}
   setTimeout(prefetchQuran, 4000);
@@ -1950,7 +1951,7 @@ function pressShow(el, withNext, when){
 (function(){
   const t=document.querySelector('.tab[data-s="s-wird"]');
   if(t) pressShow(t, true, ()=>!t.classList.contains('on'));
-  setTimeout(()=>{ try{ qsalEl(); if(document.fonts && document.fonts.load) document.fonts.load("48px 'Maghribi'","صلِّ على الحبيب ﷺ"); }catch(e){} }, 600);
+  setTimeout(()=>{ try{ qsalEl(); if(document.fonts && document.fonts.load) document.fonts.load("48px 'AmiriQuran'","صلِّ على الحبيب ﷺ"); }catch(e){} }, 600);
 })();
 /* الرجوعُ إلى التطبيق من صفحةٍ مستقلّة (ذاكرة المتصفّح): لا تبقى الطبقةُ ظاهرة */
 window.addEventListener('pageshow', ()=>{ try{ qsalHide(0); }catch(e){}
@@ -2199,12 +2200,12 @@ function buildSuraSelect(){
      U+065E ⇐ bidammatan   تنوينُ ضمٍّ متراكب  ✔
 
    فلا حاجةَ إلى تبديلٍ ألبتّة، ويصل نصُّ المصحف إلى الشاشة كما هو. */
-/* المغربيُّ لورشٍ وحدَها بعد اليوم */
-function qIsMaghribi(){ return settings.riwaya==='warsh'; }
+function qIsWarsh(){ return settings.riwaya==='warsh'; }
 /* موضعٌ واحد سقطت منه علامةٌ في ملفّ ورش، قُوبل بالمصحف المحمدي فثبت:
    المجادلة 10 — «وعَلَى» بواوٍ بلا حركة، وفي المصحف المحمدي فتحةٌ على الواو.
    يُصحَّح عند العرض فقط، فيبقى الملفّ على القرص كما ورد من مصدره. */
 const QWFIX = [
+  [/\u0646\u064F\u06E8\u062C/g, '\u0646\u064F\u0646\u062C'],   // نُنجِے (يوسف 110، الأنبياء 87): خطُّ المجمع 2.1 يُسقط الضمّةَ مع النون الصغيرة؛ وهذا ترميزُ وثيقة المجمع 3.0 نفسُه
   [/(^|\s)\u0648\u0639\u064E\u0644\u064E\u0649(?=\s|$)/g, '$1\u0648\u064E\u0639\u064E\u0644\u064E\u0649']
 ];
 function qFix(t){
@@ -2731,7 +2732,7 @@ function quranFontFile(){
   if(b.classList.contains('qtashkeel')) return { f:'NotoNaskhTashkeel', u:'fonts/naskh-tashkeel-e03ffc71.woff2' };
   if(settings.riwaya!=='warsh' && kfOn('hafs')) return { f:'KFGQPCHafs', u:'fonts/kfgqpc-hafs-8d27bdd0.woff' };
   if(settings.riwaya==='warsh' && warshNaskh()) return { f:'KFGQPCWarsh', u:'fonts/kfgqpc-warsh-ca45fb74.woff' };
-  if(settings.riwaya==='warsh') return { f:'Maghribi', u:'fonts/maghribi-5f63253c.woff2' };
+  if(settings.riwaya==='warsh') return { f:'KFGQPCWarsh21', u:'fonts/kfgqpc-warsh21-02abffe5.ttf' };
   return { f:'AmiriQuran', u:'fonts/amiri-quran.woff2' };
 }
 async function fontDataUrl(u){
@@ -2795,7 +2796,7 @@ function shotStyleAya(el){
   const color = qc ? 'var(--qc-'+qc+')' : 'var(--accent)';
   el.querySelectorAll('.t-aya').forEach(a=>{
     let st='color:'+color+';font-size:'+(warsh?'25px':'22px')+';line-height:2.1;';
-    if(warsh) st+="font-family:"+warshFF()+";"+(warshNaskh()?"-webkit-text-stroke:var(--qink) currentColor;":"");
+    if(warsh) st+="font-family:"+warshFF()+";"+"-webkit-text-stroke:var(--qink) currentColor;";
     else if(kfOn('hafs')) st+="font-family:'KFGQPCHafs','AmiriQuran',serif;-webkit-text-stroke:var(--qink) currentColor;";
     else if(tash) st+="font-family:'NotoNaskhTashkeel','AmiriQuran',serif;font-palette:--"+(qc?(dark?'htd-':'ht-')+qc:(dark?'hafsTashkeelDark':'hafsTashkeel'))+";-webkit-text-stroke:var(--qink) currentColor;";
     else st+="font-family:'AmiriQuran',serif;-webkit-text-stroke:var(--qink) currentColor;";
@@ -7643,8 +7644,8 @@ function qpDrawLine(c, ln, sp, cx, y, D, qsz, cRep, numInk){
   c.textAlign=al;
 }
 async function qpEnsureFonts(){
-  const list=['700 30px PlexAr','600 17px PlexAr','400 16px PlexAr','40px AmiriQuran','40px Maghribi','40px NotoNaskhTashkeel','700 14px ReemKufiNum'];
-  if(kfOn()) list.push('40px '+(settings.riwaya==='warsh'?'KFGQPCWarsh':'KFGQPCHafs'));
+  const list=['700 30px PlexAr','600 17px PlexAr','400 16px PlexAr','40px AmiriQuran','40px NotoNaskhTashkeel','700 14px ReemKufiNum'];
+  if(kfOn()) list.push('40px '+(settings.riwaya==='warsh'?'KFGQPCWarsh':'KFGQPCHafs')); else if(settings.riwaya==='warsh') list.push('40px KFGQPCWarsh21');
   try{ await Promise.all(list.map(f=> document.fonts.load(f).catch(()=>{}))); await document.fonts.ready; }catch(e){}
 }
 
@@ -7664,17 +7665,16 @@ async function buildQuickPopImage(){
         cFill=cssVar('--fill-2','rgba(120,105,80,.12)'), cAcc=cssVar('--accent','#2F9E44'),
         cRep=cssVar('--c-repeat','#9E6410'), cRepBg=cssVar('--c-repeat-bg','rgba(169,113,26,.17)');
   const qFont=quranFontFamily();
-  const maghribi=/Maghribi/.test(qFont);
-  const QSZ = maghribi ? 27 : 24;
+  const QSZ = 24;
   /* كلُّ تذكيرٍ بالزمرّديّ: قرآنٌ وحديثٌ وصلاة (طلبُ فريد، 3 ديسمبر 2026) */
-  const EMER = document.documentElement.dataset.bg==='dark' ? '#35B087' : '#0A5441';              // الخط المغربي أصغر بصريًّا فيُكبَّر
+  const EMER = document.documentElement.dataset.bg==='dark' ? '#35B087' : '#0A5441';
 
   // ---- تمرير أوّل: القياس ----
   const m=document.createElement('canvas').getContext('2d');
   const innerW=W-2*PAD-2*IN;
   m.font="23px "+"'AmiriQuran',serif";
-  /* الصلاةُ على النبيّ ﷺ: بالخطّ المغربيّ وبالزمرّديّ، كبيرةً في الوسط بلا صندوق، بين زخرفتين ذهبيّتين رقيقتين (طلبُ فريد، 3 ديسمبر 2026) */
-  const SALF="'Maghribi','AmiriQuran',serif";
+  /* الصلاةُ على النبيّ ﷺ: بـAmiriQuran وبالزمرّديّ، كبيرةً في الوسط بلا صندوق، بين زخرفتين ذهبيّتين رقيقتين (طلبُ فريد، 3 ديسمبر 2026) */
+  const SALF="'AmiriQuran',serif";
   const SSZ = (kind==='salat' && sal.t.length<46) ? 42 : 31, SLH=Math.round(SSZ*1.9);
   let l2;
   if(kind==='salat'){ m.font=SSZ+"px "+SALF; l2=wrapAr(m, sal.t, W-2*PAD-24); }
@@ -7690,10 +7690,10 @@ async function buildQuickPopImage(){
       ? ('الآيات '+AR(q.ayat[0].no)+'–'+AR(q.ayat[q.ayat.length-1].no))
       : ('الآية '+AR(q.ayat[0].no)))+' · صفحة '+AR(q.pg);
   }
-  const LH1=44, LHQ = maghribi ? 60 : 50;
+  const LH1=44, LHQ = 50;
   const hBox = ls => IN + ls.length*LH1 + 14 + 30 + IN;      // نصّ + سطر المصدر/العدّاد
   const h2 = kind==='hadith' ? (IN + l2.length*LH1 + 10 + srcLines.length*21 + IN) : (kind==='salat' ? (26 + 22 + l2.length*SLH + 6 + 26 + 8) : 0);
-  const QGAP = maghribi ? 24 : 10;             // فراغ يمنع تداخل علامات الوقف مع العنوان
+  const QGAP = 10;             // فراغ يمنع تداخل علامات الوقف مع العنوان
   const h3 = q ? (IN + 28 + QGAP + qLines.length*LHQ + IN) : 0;
   const H = PAD + 44 + 8 + 16 + (h2 ? h2+14 : 0) + (q? h3+14 : 0) + 26 + 112;
 
