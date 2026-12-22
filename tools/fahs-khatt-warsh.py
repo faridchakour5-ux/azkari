@@ -12,10 +12,10 @@
      يصل إلى من فتح التطبيقَ قبلُ. هذا ما أبقى تنوينَ الضمّ ألفًا «آ» في
      سورة الملك على هاتفٍ لم يُفرَّغ مخزنُه.
   ٣. كلُّ محرفٍ في نصّ ورش (المصحف + الأذكار القرآنيّة بورش) له مِحرفٌ في الخطّ.
-  ٤. التنوينُ المتراكب الثلاثة مربوطٌ بمحارفه: U+0657→bifathatan،
-     U+065E→bidammatan، U+0656→bikasratan.
+  ٤. التنوينُ المتراكب الثلاثة مربوطٌ بمحارفه: U+0657→fathatan،
+     U+065E→dammatanaltone، U+0656→kasratan (كموقع المصحف المحمّدي الرسميّ؛ كان معكوسًا قبل 2.0.183).
   ٥. تشكيلُ النصّ كلّه بـ HarfBuzz: لا .notdef (سوى فاصل السطر U+000A)،
-     وعددُ bidammatan بعد التشكيل = عددُ U+065E في النصّ تمامًا، ولا يَخرج
+     وعددُ تنوين الضمّ (وحدَه أو مدموجًا بالشدّة) بعد التشكيل = عددُ U+065E في النصّ تمامًا، ولا يَخرج
      alefmhdofwamed إلّا من «ألف خنجريّة + مدّ» (U+0670 U+0653).
 """
 import collections, hashlib, io, json, os, re, subprocess, sys, unicodedata
@@ -66,8 +66,8 @@ cmap = tt.getBestCmap(); order = tt.getGlyphOrder()
 miss = [f'U+{ord(c):04X}' for c in cps if c not in ' \n' and ord(c) not in cmap]
 (ok if not miss else fail)(f'كلُّ محرفٍ له مِحرف' + (f' — مفقود: {miss}' if miss else ''))
 
-# ٤) التنوين المتراكب
-for cp, g in [(0x0657, 'bifathatan'), (0x065E, 'bidammatan'), (0x0656, 'bikasratan')]:
+# ٤) التنوين
+for cp, g in [(0x0657, 'fathatan'), (0x065E, 'dammatanaltone'), (0x0656, 'kasratan')]:
     (ok if cmap.get(cp) == g else fail)(
         f'U+{cp:04X} → {cmap.get(cp)} (المطلوب {g}) — {cps.get(chr(cp), 0)} موضعًا')
 
@@ -87,7 +87,8 @@ bad_nd = {k: v for k, v in notdef.items() if k != 'U+000A'}
 (ok if not bad_nd else fail)(f'لا .notdef في التشكيل (فواصلُ الأسطر {notdef.get("U+000A", 0)} لا تُرسَم أصلًا)'
                              + (f' — {bad_nd}' if bad_nd else ''))
 n65e = cps.get('ٞ', 0)
-(ok if got['bidammatan'] == n65e else fail)(f'bidammatan بعد التشكيل {got["bidammatan"]} = U+065E في النصّ {n65e}')
+ndam = sum(got[g] for g in ('dammatanaltone', 'shaddawadammatan', 'shaddamtansahine'))  # وحدَه، ومع الشدّة، ومع الشدّة والوقف
+(ok if ndam == n65e else fail)(f'تنوينُ الضمّ بعد التشكيل {ndam} = U+065E في النصّ {n65e}')
 stray = {k: v for k, v in alefsrc.items() if k != 'U+0670 U+0653'}
 (ok if not stray else fail)(f'alefmhdofwamed لا يَخرج إلّا من ألفٍ خنجريّةٍ ومدّ ({alefsrc.get("U+0670 U+0653", 0)} موضعًا)'
                             + (f' — وخرج من غيرها: {stray}' if stray else ''))

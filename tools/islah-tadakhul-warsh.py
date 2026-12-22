@@ -35,6 +35,13 @@ DESIGN = {frozenset(p) for p in [
     ('alefmesfol', 'ishmamwadamma'),
 ]}
 
+# --official: مواضعُ العلامات كما في almoshaf-almohammadi.ma (أمرُ فريد، 22 ديسمبر 2026: «مطابق تمامًا للموقع»):
+# الألفُ الصغيرة تلي الفتحةَ كما يرسمها الموقع، ولا يُزاح إلّا تداخلٌ يتجنّبه الموقعُ بمدّ الحرف (الكشيدة).
+OFFICIAL = '--official' in sys.argv
+if OFFICIAL:
+    DESIGN |= {frozenset(p) for d in ('alefmhdouf', 'alefmhdofwamed') for p in ((d, 'fatha'), (d, 'shaddawafatha'), (d, 'shadda'))} | {
+        frozenset(p) for p in (('sukun', 'fatha'), ('fatha', 'shaddawafatha'), ('fatha', 'memnoonnoonalef'), ('fatha', 'alamachohwast'))}
+
 # التلامسُ وحدَه يُعدّ تداخلًا في هذه الأزواج (طلبُ فريد، 7 ديسمبر 2026: «ءَا۬منتم» و«خلٰف» كما في المطبوع):
 # الألفُ الخنجريّة مع أيّ علامة، وأيُّ علامةٍ مع ساقِ ألفٍ — يلزم بينهما فراغٌ ولو يسير.
 DAGGER = {'alefmhdouf', 'alefmhdofwamed', 'alefmhdouf.lam', 'alefmhdofwamed.lam', 'alefmhdouf.f', 'alefmhdofwamed.f', 'alefmhdouf.s', 'alefmhdofwamed.s', 'uni0670', 'uni0670_uni0653'}   # ورش ثم حفص
@@ -42,6 +49,7 @@ ALEF = lambda n: ('alef' in n and 'maksur' not in n) or n.startswith('afii57415'
 TOUCH = 3           # بكسل (عند 123 بكسلًا للحرف)
 TOUCH_D = 4         # حول الألف الخنجريّة: فُسحةٌ أوسع تُرى على الهاتف (طلبُ فريد، 19 ديسمبر 2026: «لا تمسّ أيَّ حرف»)
 def touchy(a, b):
+    if OFFICIAL: return False
     for x, y in ((a, b), (b, a)):
         if x in DAGGER: return True
         if ALEF(x) and not ALEF(y): return True

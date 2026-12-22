@@ -2733,7 +2733,7 @@ function quranFontFile(){
   if(b.classList.contains('qtashkeel')) return { f:'NotoNaskhTashkeel', u:'fonts/naskh-tashkeel-e03ffc71.woff2' };
   if(settings.riwaya!=='warsh' && kfOn('hafs')) return { f:'KFGQPCHafs', u:'fonts/kfgqpc-hafs-8d27bdd0.woff' };
   if(settings.riwaya==='warsh' && warshNaskh()) return { f:'KFGQPCWarsh', u:'fonts/kfgqpc-warsh-ca45fb74.woff' };
-  if(settings.riwaya==='warsh') return { f:'Maghribi', u:'fonts/maghribi-3e1c336e.woff2' };
+  if(settings.riwaya==='warsh') return { f:'Maghribi', u:'fonts/maghribi-9574773b.woff2' };
   return { f:'AmiriQuran', u:'fonts/amiri-quran.woff2' };
 }
 async function fontDataUrl(u){
