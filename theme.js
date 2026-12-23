@@ -7,13 +7,15 @@
   var L=/*L*/'021A13,021E16,041611,041C16,04281E,042A21,05261C,05382B,06281E,063D30,08463A,0A4A39,0A5441,0A7A5C,0B5742,0E6B52,0F6B52,0F7357,123D31,12875B,14281E,147A60,1E7A3B,1E8566,1F7A33,25D366,28893B,2BAA68,2D5B4C,2E9A72,2E9E4F,2F9E44,2FB57F,34C77B,35B087,3F8A6C,4CC79B,4F7466,4FD39A,52CFA2,6FDDB4,7A5518,7FD3B3,8A6116,8A6420,8A6A1E,8A6A2F,8AE8C6,94641A,966E1E,9AD6C0,9E6410,A8741A,A8792A,A8823A,A9711A,A9741A,B0670A,B07A1C,B8863B,B8892E,C97F0A,C9962F,C9973F,C9A04F,C9A14E,C9A24D,C9A464,C9AA72,CDEFE0,D2B37A,D5BC8A,D5E8DE,D9B15C,E0912B,E3B25A,E6BC63,E6C377,E8C77A,E9C77A,E9C979,E9F3EE,EBDDB6,F0B254,F0D48C,F0D48E,F1D58F,F2A71B,F3E2B5,F3E6C4'/*L*/;
   /* h,s,l: اللونُ العميق؛ a,as: اللونُ الدافئ؛ bg/card: خلفيّةُ «أبيض لطيف» وبطاقاتُها */
   var T={
-    night: {name:'أزرق ليليّ وذهبيّ',    h:214,s:.82,l:1.06,a:40,as:.95,bg:'#F3F3F1',card:'#FBFBF9'},
-    petrol:{name:'بحريّ غامق ونحاسيّ',  h:190,s:.95,l:.98, a:22,as:.92,bg:'#F1F3F1',card:'#FAFBF8'},
-    garnet:{name:'عنّابيّ ورمليّ',        h:347,s:.72,l:1.08,a:34,as:.80,bg:'#F7F1EC',card:'#FCF8F4'},
-    olive: {name:'زيتونيّ وكهرمانيّ',    h:78, s:.50,l:1,   a:33,as:1,  bg:'#F4F2E6',card:'#FBF9EF'},
-    plum:  {name:'برقوقيّ وورديّ',       h:308,s:.42,l:1.05,a:14,as:.72,bg:'#F5F0F2',card:'#FBF8F9'},
-    clay:  {name:'طينيّ وعسليّ',         h:16, hl:26,s:.68,l:.98, a:42,as:1,  bg:'#F7F0E6',card:'#FCF8F1'}
+    night: {name:'أزرق ليليّ وذهبيّ',    h:214,s:.82,l:1.06,a:40,as:.95,bg:'#F3F3F1',card:'#FBFBF9',n:['#0C1626','#142238','#1B2D48']},
+    petrol:{name:'بحريّ غامق ونحاسيّ',  h:190,s:.95,l:.98, a:22,as:.92,bg:'#F1F3F1',card:'#FAFBF8',n:['#08191E','#10272E','#17343C']},
+    garnet:{name:'عنّابيّ ورمليّ',        h:347,s:.72,l:1.08,a:34,as:.80,bg:'#F7F1EC',card:'#FCF8F4',n:['#1D0E12','#2B171C','#381F26']},
+    olive: {name:'زيتونيّ وكهرمانيّ',    h:78, s:.50,l:1,   a:33,as:1,  bg:'#F4F2E6',card:'#FBF9EF',n:['#15170C','#212414','#2C301B']},
+    plum:  {name:'برقوقيّ وورديّ',       h:308,s:.42,l:1.05,a:14,as:.72,bg:'#F5F0F2',card:'#FBF8F9',n:['#1A1020','#281A30','#34233E']},
+    clay:  {name:'طينيّ وعسليّ',         h:16, hl:26,s:.68,l:.98, a:42,as:1,  bg:'#F7F0E6',card:'#FCF8F1',n:['#1D120C','#2B1C14','#38261B']}
   };
+  /* n: «ليلٌ هادئ» — ليلٌ عميقٌ بمسحةٍ من لون التطبيق: الخلفيّة والبطاقة والبطاقة الثانية (وللزمرّديّ في الأنماط نفسِها) */
+  var N0='#0B1D18';
   var ORDER=['emerald','night','petrol','garnet','olive','plum','clay'];
   function hsl(r,g,b){ r/=255;g/=255;b/=255; var M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m; if(!d) return [0,0,l];
     var s=d/(1-Math.abs(2*l-1)), h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4; return [(h*60+360)%360,s,l]; }
@@ -35,6 +37,7 @@
     L.split(',').forEach(function(x){ if(!x) return; var o=map(t,px(x)); v+='--c-'+x+':'+hex(o)+';--n-'+x+':'+o.join(',')+';'; p+='--c-'+x+':initial;--n-'+x+':initial;'; });
     return ':root{'+v+'--zl:url(icons/zellige-'+id+'.webp);}\n'
       +'html:root[data-bg="white"][data-bgs="soft"][data-theme]{--bg:'+t.bg+';--group:'+t.bg+';--card:'+t.card+';--card-2:'+t.card+';--blur:rgba('+px(t.bg).join(',')+',.84);}\n'
+      +'html:root[data-bg="dark"][data-bgs="deep"][data-theme]{--bg:'+t.n[0]+';--group:'+t.n[0]+';--card:'+t.n[1]+';--card-2:'+t.n[2]+';--blur:rgba('+px(t.n[0]).join(',')+',.84);}\n'
       +':is('+PIN+'){'+p+'--accent:#0B5742;--accent-2:#08463A;--accent-bg:rgba(11,87,66,.10);--accent-txt:#08463A;--c-repeat:#A8741A;--c-repeat-bg:rgba(168,116,26,.12);--qnum:#A8741A;--tab-on-bg:rgba(47,158,68,.14);}\n'
       +'html[data-bg="dark"] :is('+PIN+'){--accent:#34C77B;--accent-bg:rgba(52,199,123,.16);--accent-txt:#34C77B;--c-repeat:#E3B25A;--c-repeat-bg:rgba(227,178,90,.14);--qnum:#E3B25A;--tab-on-bg:rgba(52,199,123,.18);}'; }
   function set(id){ id=T[id]?id:'emerald'; cur=id;
@@ -47,6 +50,7 @@
     c:function(h){ return cur==='emerald'?h:hex(map(T[cur],px(h))); },
     zl:function(){ return cur==='emerald'?'icons/drawer-zellige.webp':'icons/zellige-'+cur+'.webp'; },
     bg:function(){ return cur==='emerald'?'':T[cur].bg; },
+    deep:function(){ return cur==='emerald'?N0:T[cur].n[0]; },
     list:function(){ return ORDER.map(function(id){ var t=T[id]; return {id:id,name:t?t.name:'زمرّديّ وذهبيّ',c1:t?hex(map(t,px('0A5441'))):'#0A5441',c2:t?hex(map(t,px('D9B15C'))):'#D9B15C'}; }); },
     _map:function(id,h){ return T[id]?hex(map(T[id],px(h))):h; }, _fam:function(h){ return fam(px(h)); } };
   try{ set((JSON.parse(localStorage.getItem('az_settings')||'{}')||{}).theme); }catch(e){}

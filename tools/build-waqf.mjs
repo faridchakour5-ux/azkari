@@ -275,6 +275,7 @@ const CSS = String.raw`
   --shadow:0 1px 2px rgba(58,53,46,.05), 0 4px 14px rgba(58,53,46,.06);
 }
 :root[data-bg="white"]{ --bg:#F2F2F7; --card:#FAFAF8; --text:#2B2B2B; --text-2:rgba(43,43,43,.6); --text-3:rgba(43,43,43,.56); --sep:rgba(43,43,43,.16); --line:rgba(43,43,43,.08); --fill:rgba(120,120,128,.1); }
+:root[data-bg="dark"][data-bgs="deep"]{ --bg:#0B1D18; --card:#122A23; }
 :root[data-bg="white"][data-bgs="soft"]{ --bg:#F6F3EB; --card:#FBF9F3; --fill:rgba(150,128,84,.12); }
 :root[data-bg="dark"]{ --bg:#121212; --card:#1E1E1E; --text:#E6E1D6; --text-2:rgba(230,225,214,.62); --text-3:rgba(230,225,214,.5); --sep:rgba(230,225,214,.14); --line:rgba(255,255,255,.07); --fill:rgba(200,200,200,.08);
   --accent:var(--c-34C77B,#34C77B); --on-accent:var(--c-05261C,#05261C); --accent-2:var(--c-2BAA68,#2BAA68); --accent-bg:rgba(var(--n-34C77B,52,199,123),.16); --gold:var(--c-E3B25A,#E3B25A); --gold-bg:rgba(var(--n-E3B25A,227,178,90),.14); --red:#E58A7E; --red-bg:rgba(229,138,126,.13); --ink:var(--c-CDEFE0,#CDEFE0); --qtext:#4CC79B;
@@ -362,7 +363,7 @@ const BODY_JS = String.raw`
 (function(){
   var D = __DATA__;
   var settings = {}; try{ settings = JSON.parse(localStorage.getItem('az_settings')||'{}') || {}; }catch(e){}
-  var bg = (settings.bg==='white'||settings.bg==='soft') ? 'white' : (settings.bg==='dark' ? 'dark' : 'sepia'); if(settings.bg==='soft') document.documentElement.setAttribute('data-bgs','soft');
+  var bg = (settings.bg==='white'||settings.bg==='soft') ? 'white' : ((settings.bg==='dark'||settings.bg==='deep') ? 'dark' : 'sepia'); if(settings.bg==='soft'||settings.bg==='deep') document.documentElement.setAttribute('data-bgs',settings.bg);
   document.documentElement.setAttribute('data-bg', bg);
   /* لونُ القرآن كما اختاره المستخدم في الإعدادات (قراءةٌ فقط) */
   var QC = {light:{g1:'var(--c-1E8566,#1E8566)',g2:'var(--c-0F6B52,#0F6B52)',g3:'var(--c-0A5441,#0A5441)',g4:'var(--c-063D30,#063D30)',g5:'var(--c-042A21,#042A21)',brown:'#4A2B15',blue:'#2166D6',blue2:'#16509E',navy:'#0B2C66'}, dark:{g1:'var(--c-8AE8C6,#8AE8C6)',g2:'var(--c-6FDDB4,#6FDDB4)',g3:'var(--c-4CC79B,#4CC79B)',g4:'var(--c-35B087,#35B087)',g5:'var(--c-35B087,#35B087)',brown:'#D3A06F',blue:'#7FB0FF',blue2:'#6A9CF0',navy:'#8FB3F5'}};

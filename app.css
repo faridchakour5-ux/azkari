@@ -79,6 +79,9 @@
     color-scheme:dark;
   }
 
+  /* «ليلٌ هادئ» (deep): الأسودُ بقواعده كلّها، بليلٍ عميقٍ من لون التطبيق بدل الرماديّ (بقيّةُ الألوان في theme.js) */
+  :root[data-bg="dark"][data-bgs="deep"]{ --bg:#0B1D18; --group:#0B1D18; --card:#122A23; --card-2:#18352C; --blur:rgba(11,29,24,.84); }
+
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;height:100%;}
   button{touch-action:manipulation;}
@@ -202,7 +205,7 @@
   .selectrow.ptrow .selectwrap{flex:1 1 100%;}
   .selectrow.ptrow .selectwrap select{width:100%; text-align:start; text-overflow:ellipsis;}
   .selectwrap select{appearance:none; -webkit-appearance:none; border:0; background:transparent; color:var(--accent);
-    font:inherit; font-size:16px; font-weight:600; padding:4px 22px 4px 6px; text-align:left; direction:rtl;}
+    font:inherit; font-size:16px; font-weight:600; padding:4px 6px 4px 24px; text-align:left; direction:rtl;}
   .selectwrap::after{content:''; position:absolute; left:5px; top:50%; transform:translateY(-50%); width:12px; height:12px; background:var(--c-B8892E,#B8892E); -webkit-mask:var(--chev) center/contain no-repeat; mask:var(--chev) center/contain no-repeat; pointer-events:none;}
   #font-preview{padding:16px; font-size:calc(20px * var(--tscale)); line-height:2; text-align:center; color:var(--text);}
   .card .meta{display:flex; align-items:center; justify-content:space-between; margin-top:18px;
@@ -2995,3 +2998,7 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:var(--c-C9AA72,#C9AA72); fil
   .swatch.th.on .dot{border-color:var(--card); box-shadow:0 0 0 2.5px var(--accent);}
   .swatch.th .lbl{line-height:1.45; text-align:center;}
   .th-note{margin:14px 0 0; font-size:13px; line-height:1.7; color:var(--text-2);}
+  :is(#bg-swatches,#bg-swatches-adh){grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px 4px;}
+  :is(#bg-swatches,#bg-swatches-adh) .swatch{width:100%; min-width:0;}
+  :is(#bg-swatches,#bg-swatches-adh) .lbl{text-align:center; line-height:1.45;}
+  :is(#bg-swatches,#bg-swatches-adh) .dot{width:46px; height:46px;}

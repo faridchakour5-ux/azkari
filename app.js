@@ -92,14 +92,17 @@ if(!settings.__d21){ settings.__d21=1; settings.adhanVoice='saqqaf';
   settings.adhanVoiceBy={fajr:'saqqaf', dhuhr:'amrani', asr:'amrani', maghrib:'wadee', isha:'saqqaf'}; store.set('az_settings', settings); }
 
 /* ترقية: الخلفيّاتُ ثلاثٌ فقط (أبيض، ورقي، أسود). من كان على خلفيّةٍ محذوفةٍ نُقل إلى الورقيّ الافتراضيّ. */
-if(!settings.__d16){ settings.__d16=1; if(!['white','soft','sepia','dark'].includes(settings.bg)) settings.bg='sepia'; store.set('az_settings', settings); }
+if(!settings.__d16){ settings.__d16=1; if(!['white','soft','sepia','dark','deep'].includes(settings.bg)) settings.bg='sepia'; store.set('az_settings', settings); }
 
-const BG_COLORS = { white:'#F2F2F7', soft:'#F6F3EB', sepia:'#EFE6D4', dark:'#121212' };
+const BG_COLORS = { white:'#F2F2F7', soft:'#F6F3EB', sepia:'#EFE6D4', dark:'#121212', deep:'#0B1D18' };
+/* خلفيّتا «أبيض لطيف» و«ليل هادئ» تتبعان لونَ التطبيق */
+const bgColor = b => (window.TH && (b==='soft' ? TH.bg() : b==='deep' ? TH.deep() : '')) || BG_COLORS[b] || '#EFE6D4';
 const BG_LIST = [
   {id:'white',  name:'أبيض',  c:'#F2F2F7'},
   {id:'soft',   name:'أبيض لطيف', c:'#F6F3EB'},
   {id:'sepia',  name:'ورقي',  c:'#EFE6D4'},
   {id:'dark',   name:'أسود',  c:'#121212'},
+  {id:'deep',   name:'ليل هادئ', c:'#0B1D18'},
 ];
 /* الافتراضيُّ لكلّ من يُثبّت التطبيق: الأبيض (أمرُ فريد، 6 ديسمبر 2026؛ كان الورقيّ)، أيًّا كان وضعُ هاتفه. والداكنُ باختيار المستخدم وحدَه. */
 const __darkMQ = (window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null);
@@ -130,13 +133,13 @@ function renderThemes(){
 function applyBg(){
   const b = settings.bg || 'white';
   /* «أبيض لطيف» (soft): هو الأبيضُ بقواعده كلّها، بخلفيّةٍ وبطاقاتٍ أدفأ قليلًا (data-bgs) */
-  document.documentElement.setAttribute('data-bg', b==='soft' ? 'white' : b);
-  if(b==='soft') document.documentElement.setAttribute('data-bgs','soft'); else document.documentElement.removeAttribute('data-bgs');
-  const mc = $('meta[name=theme-color]'); if(mc) mc.setAttribute('content', (b==='soft'&&window.TH&&TH.bg())||BG_COLORS[b]||'#EFE6D4');
+  document.documentElement.setAttribute('data-bg', b==='soft' ? 'white' : b==='deep' ? 'dark' : b);
+  if(b==='soft' || b==='deep') document.documentElement.setAttribute('data-bgs',b); else document.documentElement.removeAttribute('data-bgs');
+  const mc = $('meta[name=theme-color]'); if(mc) mc.setAttribute('content', bgColor(b));
   /* أيقوناتُ شريطَي الحالة والتنقّل (أندرويد): فاتحةٌ على الأسود، داكنةٌ على الأبيض والورقيّ —
      تتبع خلفيّةَ التطبيق لا وضعَ النظام، وإلا اختفت الساعةُ على خلفيّةٍ من لونها. */
   try{ const SB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SystemBars;
-    if(SB&&SB.setStyle) SB.setStyle({style: b==='dark'?'DARK':'LIGHT'}).catch(()=>{}); }catch(e){}
+    if(SB&&SB.setStyle) SB.setStyle({style: (b==='dark'||b==='deep')?'DARK':'LIGHT'}).catch(()=>{}); }catch(e){}
 }
 /* المدى أوسعُ من ذي قبل: لمّا صار التكبيرُ للنصّ المقروء وحدَه — لا
    للعناوين والأزرار — أمكن أن يبلغ الضِّعفَ ونصفًا بلا أن تنكسر الشاشة. */
@@ -1152,7 +1155,7 @@ function renderSwatches(){
   BG_LIST.forEach(b=>{
     const el=document.createElement('button');
     el.className='swatch'+(settings.bg===b.id?' on':'');
-    el.innerHTML='<span class="dot" style="background:'+b.c+'"></span><span class="lbl">'+b.name+'</span>';
+    el.innerHTML='<span class="dot" style="background:'+(b.id==='deep' ? 'linear-gradient(145deg,'+thc('#12805F')+','+bgColor('deep')+' 68%)' : bgColor(b.id))+'"></span><span class="lbl">'+b.name+'</span>';
     /* اختيارٌ صريحٌ من صاحب الجهاز: يُثبَّت ولا يُنقض بوضع الهاتف بعدُ */
     el.onclick=()=>{ settings.bg=b.id; settings.bgPicked=true; saveSettings(); applyBg(); renderSwatches(); vibrate(6); };
     wrap.appendChild(el);

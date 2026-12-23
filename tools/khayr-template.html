@@ -32,6 +32,7 @@
   --shadow:0 1px 2px rgba(58,53,46,.05), 0 4px 14px rgba(58,53,46,.06);
 }
 :root[data-bg="white"]{ --bg:#F2F2F7; --card:#FAFAF8; --text:#2B2B2B; --text-2:rgba(43,43,43,.6); --text-3:rgba(43,43,43,.56); --sep:rgba(43,43,43,.16); --line:rgba(43,43,43,.08); --fill:rgba(120,120,128,.1); }
+:root[data-bg="dark"][data-bgs="deep"]{ --bg:#0B1D18; --card:#122A23; }
 :root[data-bg="white"][data-bgs="soft"]{ --bg:#F6F3EB; --card:#FBF9F3; --fill:rgba(150,128,84,.12); }
 :root[data-bg="dark"]{ --bg:#121212; --card:#1E1E1E; --text:#E6E1D6; --text-2:rgba(230,225,214,.62); --text-3:rgba(230,225,214,.5); --sep:rgba(230,225,214,.14); --line:rgba(255,255,255,.07); --fill:rgba(200,200,200,.08);
   --accent:var(--c-34C77B,#34C77B); --on-accent:var(--c-05261C,#05261C); --accent-2:var(--c-2BAA68,#2BAA68); --accent-bg:rgba(var(--n-34C77B,52,199,123),.16); --gold:var(--c-E3B25A,#E3B25A); --gold-bg:rgba(var(--n-E3B25A,227,178,90),.14); --ink:var(--c-CDEFE0,#CDEFE0); --qtext:#4CC79B;
@@ -121,7 +122,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({'&':'
 
 /* قراءةٌ فقط من إعدادات التطبيق: الخلفيّةُ واللغة */
 var S = sget('az_settings', {}) || {};
-var bg = (S.bg==='white'||S.bg==='soft') ? 'white' : (S.bg==='dark' ? 'dark' : 'sepia'); if(S.bg==='soft') document.documentElement.setAttribute('data-bgs','soft');
+var bg = (S.bg==='white'||S.bg==='soft') ? 'white' : ((S.bg==='dark'||S.bg==='deep') ? 'dark' : 'sepia'); if(S.bg==='soft'||S.bg==='deep') document.documentElement.setAttribute('data-bgs',S.bg);
 document.documentElement.setAttribute('data-bg', bg);
 var lang = sget('az_khayr_lang', null) || S.lang || 'ar';
 if (!DATA.ui[lang]) lang = 'ar';
