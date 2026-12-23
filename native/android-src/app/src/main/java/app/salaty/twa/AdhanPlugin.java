@@ -47,6 +47,16 @@ public class AdhanPlugin extends Plugin {
     try { if (instance != null) instance.notifyListeners("listenStop", new JSObject()); } catch (Exception ignored) {}
   }
 
+  /** هل الهاتفُ الآن في الوضع الليليّ؟ (للوضع التلقائيّ في التطبيق) */
+  @PluginMethod
+  public void systemNight(PluginCall call) {
+    int m = getContext().getApplicationContext().getResources().getConfiguration().uiMode
+        & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+    JSObject o = new JSObject();
+    o.put("night", m == android.content.res.Configuration.UI_MODE_NIGHT_YES);
+    call.resolve(o);
+  }
+
   /** يُبقي التطبيقَ حيًّا أثناء الاستماع (on=true) أو يُطلقه (on=false). */
   @PluginMethod
   public void listenKeepAlive(PluginCall call) {

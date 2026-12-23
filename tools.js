@@ -405,6 +405,7 @@ function slStart(min){
   },1000);
   slLabel(); toast('سيتوقّف الاستماعُ بعد '+AR(min)+' دقيقة',3000);
 }
+T.sleepOff=()=>{ if(slMode) slStop(true); };   // إيقافُ الاستماع يُلغي المؤقّت
 T.sleepEnded = function(){ if(window.__sleepAtEnd){ slFire(); return true; } return false; };
 T.sleep = function(){
   let sh=$('#sl-ov');

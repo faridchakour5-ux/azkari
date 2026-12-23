@@ -577,5 +577,6 @@ add([[`من البداية`,`Depuis le début`],[`يومٌ متتالٍ`,`jour d
 { const PRN={"الفجر": "Fajr", "الظهر": "Dhuhr", "العصر": "Asr", "المغرب": "Maghrib", "العشاء": "Isha"}, CTY={"القاهرة": "Le Caire", "فلسطين": "Palestine"}; PATS.push([/^(?:(.+?) · )?([\d.]+) ميغابايت$/, m=>(m[1]?(CTY[m[1]]||D.get(m[1])||m[1])+' · ':'')+m[2]+' Mo'],[/^يرفع به أذان (.+)$/, m=>PRN[m[1]]?'Appelle la prière de '+PRN[m[1]]:null]); }
 PATS.push([/^(\d+) سؤالا في كل جولة$/, m=>m[1]+' questions par manche']);
 add([[`المجموع`,`Total`]]);
+add([[`نهاري`,`Jour`],[`ليلي`,`Nuit`],[`تلقائي`,`Auto`],[`وضع العرض`,`Mode d’affichage`],[`الوضع ولون الخلفية`,`Mode et couleur du fond`],[`يتبع هاتفَك: هو الآن في الوضع الليليّ`,`Suit votre téléphone : il est en mode nuit`],[`يتبع هاتفَك: هو الآن في الوضع النهاريّ`,`Suit votre téléphone : il est en mode jour`],[`إيقاف الاستماع`,`Arrêter l’écoute`],[`توقّف الاستماع`,`Écoute arrêtée`],[`أزرق وأبيض`,`Bleu et blanc`]]);
 window.I18N=C.make({ lang:'fr', lookup:find, abbr:v=>mapLook(ABBR,v), title:'Salatee — invocations et Coran' });
 })();

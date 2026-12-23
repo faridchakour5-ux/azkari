@@ -971,5 +971,6 @@ add([[`من البداية`,`From the beginning`],[`يومٌ متتالٍ`,`day 
 { const PRN={"الفجر": "Fajr", "الظهر": "Dhuhr", "العصر": "Asr", "المغرب": "Maghrib", "العشاء": "Isha"}, CTY={"القاهرة": "Cairo", "فلسطين": "Palestine"}; PATS.push([/^(?:(.+?) · )?([\d.]+) ميغابايت$/, m=>(m[1]?(CTY[m[1]]||D.get(m[1])||m[1])+' · ':'')+m[2]+' MB'],[/^يرفع به أذان (.+)$/, m=>PRN[m[1]]?'Calls the prayer of '+PRN[m[1]]:null]); }
 PATS.push([/^(\d+) سؤالا في كل جولة$/, m=>m[1]+' questions per round']);
 add([[`المجموع`,`Total`]]);
+add([[`نهاري`,`Day`],[`ليلي`,`Night`],[`تلقائي`,`Auto`],[`وضع العرض`,`Display mode`],[`الوضع ولون الخلفية`,`Mode and background colour`],[`يتبع هاتفَك: هو الآن في الوضع الليليّ`,`Follows your phone: it is now in night mode`],[`يتبع هاتفَك: هو الآن في الوضع النهاريّ`,`Follows your phone: it is now in day mode`],[`إيقاف الاستماع`,`Stop listening`],[`توقّف الاستماع`,`Listening stopped`],[`أزرق وأبيض`,`Blue and white`]]);
 window.I18N=C.make({ lang:'en', lookup:find, abbr:v=>mapLook(ABBR,v), title:'Salatee — Adhkar & Quran' });
 })();

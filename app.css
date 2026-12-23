@@ -3023,3 +3023,20 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:var(--c-C9AA72,#C9AA72); fil
   :is(#bg-swatches,#bg-swatches-adh) .swatch{width:100%; min-width:0;}
   :is(#bg-swatches,#bg-swatches-adh) .lbl{text-align:center; line-height:1.45;}
   :is(#bg-swatches,#bg-swatches-adh) .dot{width:46px; height:46px;}
+
+  /* ════════ النهاريّ والليليّ والتلقائيّ + زرُّ إيقاف الاستماع (طلبُ فريد، 23 ديسمبر 2026) ════════ */
+  .bgm-s{position:relative; display:flex; padding:3px; border-radius:14px; background:rgba(118,112,98,.14);} :root[data-bg="dark"] .bgm-s{background:rgba(255,255,255,.085);}
+  .bgm-s::before{content:''; position:absolute; inset-block:3px; inset-inline-start:calc(3px + (100% - 6px)/3*var(--i,0)); width:calc((100% - 6px)/3); border-radius:11px; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.13); transition:inset-inline-start .28s cubic-bezier(.3,.9,.4,1);} :root[data-bg="dark"] .bgm-s::before{background:rgba(255,255,255,.2);}
+  .bgm-s button{position:relative; flex:1 1 0; min-width:0; min-height:42px; display:flex; align-items:center; justify-content:center; gap:6px; padding:0 4px; border:0; background:none; color:var(--text-2); font:inherit; font-size:14.5px; font-weight:600; cursor:pointer;} .bgm-s button.on{color:var(--rd-ink); font-weight:700;}
+  .bgm-s svg{flex:none; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round;}
+  .bgm-n{margin:8px 2px 0; font-size:13px; line-height:1.6; color:var(--text-2); text-align:center;} .bgm-n[hidden]{display:none;}
+  .bgm + .swatches{margin-top:14px;}
+  .dr-look{margin:8px 6px 6px; padding:10px; border-radius:20px; background:var(--card); border:1px solid var(--line);}
+  .dr-look .swatches{grid-template-columns:repeat(5,1fr); gap:6px; margin-top:10px;} .dr-look .swatch{min-height:40px; justify-content:center;} .dr-look .swatch .dot{width:32px; height:32px;} .dr-look .swatch .lbl{display:none;}
+  @media (prefers-reduced-motion:reduce){ .bgm-s::before{transition:none;} }
+  #s-listen .rp-stop{flex:0 0 auto; width:46px; height:46px; border:1px solid rgba(255,255,255,.28); border-radius:50%; background:rgba(255,255,255,.14); color:#fff; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; transition:transform .15s;} #s-listen .rp-stop[hidden]{display:none;} #s-listen .rp-stop:active{transform:scale(.92);} #s-listen .rp-stop .gh-ic{width:20px; height:20px;}
+  #follow-pill .fp-stop{visibility:visible; font-size:0;} #follow-pill .fp-stop .gh-ic{width:17px; height:17px;} #follow-pill .fp-main{min-width:104px;}
+  @media (max-width:380px){ #follow-pill{gap:5px;} #follow-pill .fp-adj{width:36px; height:36px;} #follow-pill .fp-main{min-width:0; padding:0 9px 0 6px; font-size:13px;} }
+  /* الخيطُ الثلاثيّ يُرى كاملًا في صفحة الأذان: البطاقةُ تحته لا فوقه */
+  #s-adhan .head{margin-bottom:0; padding-bottom:20px;} #s-adhan :is(.prayerbar,.adh-since,.locbtn){margin-top:12px;}
+  .th-sw{grid-template-columns:repeat(4,minmax(0,1fr));} @media (max-width:350px){ .th-sw{grid-template-columns:repeat(3,minmax(0,1fr));} }

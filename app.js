@@ -104,25 +104,61 @@ const BG_LIST = [
   {id:'dark',   name:'أسود',  c:'#121212'},
   {id:'deep',   name:'ليل هادئ', c:'#0B1D18'},
 ];
-/* الافتراضيُّ لكلّ من يُثبّت التطبيق: الأبيض (أمرُ فريد، 6 ديسمبر 2026؛ كان الورقيّ)، أيًّا كان وضعُ هاتفه. والداكنُ باختيار المستخدم وحدَه. */
+/* النهاريّ والليليّ والتلقائيّ (طلبُ فريد، 23 ديسمبر 2026): التلقائيّ يتبع وضعَ الهاتف حيًّا، وهو الافتراضيّ لمن لم يختر لونًا بنفسه؛ ومن اختار بقي على اختياره.
+   settings.bg هو الظاهرُ الآن دائمًا (تقرؤه الصفحاتُ المستقلّة)، وbgDay/bgNight ما يُستعمل لكلّ وضع. */
 const __darkMQ = (window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null);
-function systemBg(){ return 'soft'; }   // الافتراضيّ «أبيض لطيف» (أمرُ فريد، 7 ديسمبر 2026)
-/* ما لم يختر المستخدمُ لونًا بنفسه، يتبع لونُ التطبيق وضعَ الهاتف — ويتبعه
-   حيًّا، فمن قلَب هاتفَه إلى الليل وهو يقرأ انقلب معه بلا إعادة فتح. */
+let __sysNight=null;                                       // من أندرويد نفسِه إن وُجد (AdhanPlugin.systemNight)، وإلّا فمن المتصفّح
+const isNightBg = b => b==='dark' || b==='deep';
+const sysNight = () => __sysNight!=null ? __sysNight : !!(__darkMQ && __darkMQ.matches);
+const bgAuto = () => settings.bgAuto!==undefined ? !!settings.bgAuto : !settings.bgPicked;
+function systemBg(){ return sysNight() ? (settings.bgNight||'deep') : (settings.bgDay||'soft'); }
 function syncBgWithSystem(){
-  if(settings.bgPicked) return false;
+  if(!bgAuto()) return false;
   const want=systemBg();
   if(settings.bg===want) return false;
   settings.bg=want; saveSettings(); applyBg();
   try{ renderSwatches(); }catch(e){}
   return true;
 }
+function askSysNight(){
+  let P=null; try{ P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Adhan; }catch(e){}
+  if(P && P.systemNight) P.systemNight().then(r=>{ if(r && typeof r.night==='boolean') __sysNight=r.night; syncBgWithSystem(); try{ paintBgMode(); }catch(e){} }).catch(()=>{ syncBgWithSystem(); });
+  else { syncBgWithSystem(); try{ paintBgMode(); }catch(e){} }
+}
 if(__darkMQ){
-  const on = ()=>{ try{ syncBgWithSystem(); }catch(e){} };
+  const on = ()=>{ try{ askSysNight(); }catch(e){} };
   if(__darkMQ.addEventListener) __darkMQ.addEventListener('change', on);
   else if(__darkMQ.addListener) __darkMQ.addListener(on);
 }
-if(!settings.bgPicked && settings.bg!==systemBg()){ settings.bg = systemBg(); try{ store.set('az_settings', settings); }catch(e){} }
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) try{ askSysNight(); }catch(e){} });
+setTimeout(()=>{ try{ askSysNight(); }catch(e){} }, 400);
+if(bgAuto() && settings.bg!==systemBg()){ settings.bg = systemBg(); try{ store.set('az_settings', settings); }catch(e){} }
+/* m: day | night | auto */
+function setBgMode(m){
+  if(isNightBg(settings.bg)) settings.bgNight=settings.bg; else settings.bgDay=settings.bg;
+  settings.bgPicked=true; settings.bgAuto = m==='auto';
+  settings.bg = m==='auto' ? systemBg() : m==='night' ? (settings.bgNight||'deep') : (settings.bgDay||'soft');
+  saveSettings(); applyBg(); renderSwatches();
+}
+/* اختيارُ لونٍ بعينه: يصير لونَ وضعه؛ وإن خالف وضعَ الهاتف الآن أُوقف التلقائيّ ليُرى ما اختاره */
+function pickBg(id){
+  const auto=bgAuto() && isNightBg(id)===sysNight();
+  if(isNightBg(id)) settings.bgNight=id; else settings.bgDay=id;
+  settings.bg=id; settings.bgPicked=true; settings.bgAuto=auto; saveSettings(); applyBg(); renderSwatches();
+}
+const BGM=[['day','نهاري','<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'],
+  ['night','ليلي','<path d="M20 14.3A8.3 8.3 0 1 1 9.7 4a6.6 6.6 0 0 0 10.3 10.3z"/>'],
+  ['auto','تلقائي','<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M12 7.5a4 4 0 0 0 0 8z" fill="currentColor"/><circle cx="12" cy="11.5" r="4"/>']];
+function paintBgMode(){
+  const cur=bgAuto() ? 'auto' : isNightBg(settings.bg) ? 'night' : 'day';
+  $$('.bgm').forEach(w=>{
+    if(!w.childElementCount) w.innerHTML='<div class="bgm-s" role="group" aria-label="وضع العرض">'+BGM.map(x=>'<button type="button" data-bgm="'+x[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+x[2]+'</svg><span>'+x[1]+'</span></button>').join('')+'</div><p class="bgm-n"></p>';
+    w.querySelectorAll('[data-bgm]').forEach(b=>{ const on=b.dataset.bgm===cur; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+    w.firstElementChild.style.setProperty('--i', BGM.findIndex(x=>x[0]===cur));
+    const n=w.querySelector('.bgm-n'), tx=cur!=='auto' ? '' : sysNight() ? 'يتبع هاتفَك: هو الآن في الوضع الليليّ' : 'يتبع هاتفَك: هو الآن في الوضع النهاريّ'; if(n.__t!==tx+settings.lang){ n.__t=tx+settings.lang; n.textContent=tx; n.hidden=!tx; }
+  });
+}
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-bgm]'); if(!b) return; vibrate(6); setBgMode(b.dataset.bgm); });
 /* لونُ التطبيق (theme.js؛ طلبُ فريد، 23 ديسمبر 2026): الافتراضيّ الزمرّديّ والذهبيّ، والبقيّةُ من الإعدادات */
 const thc = h => window.TH ? TH.c(h) : h;
 syncThemeQuran();
@@ -1166,14 +1202,14 @@ bindSeg('#riwaya-seg','riwaya', applyRiwaya);
 bindSeg('#qcolor-seg','quranColor', applyQuranColor);
 function renderSwatches(){
   /* في الإعدادات وفي صفحة الأذان تحت زرّ القبلة (طلبُ فريد، 6 ديسمبر 2026) */
-  ['#bg-swatches','#bg-swatches-adh'].forEach(sel=>{
+  paintBgMode();
+  ['#bg-swatches','#bg-swatches-adh','#bg-swatches-dr'].forEach(sel=>{
   const wrap=$(sel); if(!wrap) return; wrap.innerHTML='';
   BG_LIST.forEach(b=>{
     const el=document.createElement('button');
-    el.className='swatch'+(settings.bg===b.id?' on':'');
+    el.type='button'; el.className='swatch'+(settings.bg===b.id?' on':''); el.title=b.name; el.setAttribute('aria-pressed',settings.bg===b.id);
     el.innerHTML='<span class="dot" style="background:'+(b.id==='deep' ? 'linear-gradient(145deg,'+thc('#12805F')+','+bgColor('deep')+' 68%) border-box' : bgColor(b.id))+'"></span><span class="lbl">'+b.name+'</span>';
-    /* اختيارٌ صريحٌ من صاحب الجهاز: يُثبَّت ولا يُنقض بوضع الهاتف بعدُ */
-    el.onclick=()=>{ settings.bg=b.id; settings.bgPicked=true; saveSettings(); applyBg(); renderSwatches(); vibrate(6); };
+    el.onclick=()=>{ pickBg(b.id); vibrate(6); };
     wrap.appendChild(el);
   });
   });
@@ -4246,7 +4282,8 @@ async function openTools(page){
       return href ? '<a class="dr-i" hr'+'ef="'+href+'">'+inner+'</a>' : '<button type="button" class="dr-i'+(isSub?' sub':'')+on+'" data-a="'+id+'">'+inner+'</button>';
     };
     let h='<div class="dr-head"><div class="dr-logo"><img src="icons/icon-192.png" alt="" width="46" height="46"></div><div class="dr-txt"><div class="dr-name"><span>صلاتي</span> <span class="lt-nm">salatee</span></div>'+
-      '<div class="dr-sub" id="dr-np">'+nextPrayerHtml()+'</div><div class="dr-sub" id="dr-hj"></div></div></div><div class="dr-body">';
+      '<div class="dr-sub" id="dr-np">'+nextPrayerHtml()+'</div><div class="dr-sub" id="dr-hj"></div></div></div><div class="dr-body">'+
+      '<div class="dr-look"><div class="bgm"></div><div class="swatches" id="bg-swatches-dr"></div></div>';
     GROUPS.forEach((g,gi)=>{
       if(g[0]) h+='<div class="dr-g">'+g[0]+'</div>'; else if(gi) h+='<div class="dr-sep"></div>';
       h+=g[1].map(row).join('');
@@ -4254,7 +4291,7 @@ async function openTools(page){
     h+='<div class="dr-sep"></div><div class="dr-g">اللغة</div><div class="dr-lang" id="dr-lang">'+
       [['ar','العربية'],['fr','Français'],['en','English']].map(l=>'<button type="button" data-l="'+l[0]+'"'+(l[0]===lang?' class="on"':'')+'>'+l[1]+'</button>').join('')+'</div>';
     const v=document.getElementById('app-ver'); h+='<div class="dr-ver">'+(v?v.textContent:'')+'</div></div>';
-    dr.innerHTML=h;
+    dr.innerHTML=h; try{ renderSwatches(); }catch(e){}
     dr.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{ vibrate(6); const f=A[b.dataset.a]; if(f) f(); }));
     dr.querySelectorAll('a.dr-i').forEach(a=>a.addEventListener('click',()=>{ vibrate(5); try{ sessionStorage.setItem('az_drret','1'); }catch(e){} qsalShow(false); }));   // صفحةٌ مستقلّة: «صلِّ على الحبيب ﷺ» حتى تُفتح
     dr.querySelectorAll('#dr-lang button').forEach(b=>b.addEventListener('click',()=>{ const v2=b.dataset.l; if(v2===lang) return; settings.lang=v2; saveSettings(); vibrate(6); location.reload(); }));
@@ -7019,7 +7056,7 @@ function setupMediaSession(){
   const set=(action,fn)=>{ try{ navigator.mediaSession.setActionHandler(action, fn); }catch(e){} };
   set('play', ()=> { setWantPlay(true); audio.play().catch(()=>{}); });
   set('pause', ()=> { setWantPlay(false); audio.pause(); });
-  set('stop', ()=> { setWantPlay(false); audio.pause(); });
+  set('stop', ()=> stopReciter());
   set('previoustrack', ()=>{
     const info=currentReciterInfo();
     if(info && __audioSura!=null && __audioSura>0) playReciterSurah(info, __audioSura-1);
@@ -7229,6 +7266,25 @@ $('#reciter-play').addEventListener('click', async ()=>{
     catch(e){ $('#reciter-status').textContent='تعذّر التشغيل'; }
   } else { setWantPlay(false); audio.pause(); setPlayBtn(false); }
 });
+/* إيقافُ الاستماع كلِّه (طلبُ فريد، 23 ديسمبر 2026: كان فيه إيقافٌ مؤقّتٌ فقط): يسكت الصوتُ ويعود إلى أوّل السورة ويزول إشعارُ الهاتف،
+   والمشغّلُ يعود كما يكون عند فتح التطبيق؛ والضغطُ على ▶ بعده يبدأ السورةَ من أوّلها. */
+function stopReciter(){
+  const a=$('#reciter-audio'); if(!a) return;
+  setWantPlay(false); if(__recTimer){ clearTimeout(__recTimer); __recTimer=null; } __recTry=0; __repeatPlayed=1;
+  try{ __adhanHold=null; __yReasons.clear(); }catch(e){}
+  try{ stopFollow(); }catch(e){}
+  a.pause(); a.removeAttribute('src'); try{ a.load(); }catch(e){}
+  if(__qdlBlobUrl){ try{ URL.revokeObjectURL(__qdlBlobUrl); }catch(e){} __qdlBlobUrl=null; }
+  $('#reciter-status').textContent=''; $('#reciter-actions').style.display='none'; $('#rr-wrap').style.display='none'; try{ rcStick(); }catch(e){}
+  setPlayBtn(false); try{ rpPaint(); markListenActive(); renderFollowPill(); renderAutoReadPill(); }catch(e){}
+  if('mediaSession' in navigator){ try{ navigator.mediaSession.playbackState='none'; navigator.mediaSession.metadata=null; }catch(e){} }
+  try{ const P=adhanPlugin(); clearTimeout(__kaT); if(__kaOn && P && P.listenKeepAlive){ __kaOn=false; P.listenKeepAlive({ on:false }).catch(()=>{}); } }catch(e){}
+  try{ if(window.SalTools && SalTools.sleepOff) SalTools.sleepOff(); }catch(e){}
+  stopBtnSync();
+}
+function stopBtnSync(){ const a=$('#reciter-audio'), b=$('#reciter-stop'); if(a && b) b.hidden=!a.getAttribute('src'); }
+['#reciter-stop','#follow-stop'].forEach(s=>{ const b=$(s); if(b) b.addEventListener('click', ()=>{ vibrate(10); stopReciter(); try{ showToast('توقّف الاستماع', 1500); }catch(e){} }); });
+['loadstart','playing','pause','emptied'].forEach(ev=>$('#reciter-audio').addEventListener(ev, stopBtnSync));
 /* عند انتهاء السورة: الانتقال تلقائيًّا للسورة التالية */
 $('#reciter-audio').addEventListener('ended', ()=>{
   setPlayBtn(false);
@@ -9556,11 +9612,11 @@ function setHero(){
   try{
     const put=(id,parts)=>{ const e=document.getElementById('ss-'+id); if(!e) return;
       const h=parts.map(p=>'<span'+(p[1]?' data-noi18n':'')+'>'+escapeHtml(p[0])+'</span>').join(' · '); if(e.__h!==h+uiLang()){ e.__h=h+uiLang(); e.innerHTML=h; } };
-    const bgId=settings.bgPicked===false?systemBg():settings.bg, bg=(BG_LIST.find(b=>b.id===bgId)||{}).name||'—';
+    const bg=(BG_LIST.find(b=>b.id===settings.bg)||{}).name||'—';
     const pc=v=>AR(Math.round((parseFloat(v)||1)*100))+'٪';
     const ft=$('#font-select'), fn=ft&&ft.selectedIndex>=0 ? ft.options[ft.selectedIndex].text.replace(/ \(.*$/,'') : '';
     put('quran',[[settings.riwaya==='hafs'?'حفص':'ورش'],['الخطّ '+pc(settings.quranScale),1]].map((x,k)=>k?[pc(settings.quranScale),1]:x));
-    put('look',[[((window.TH&&TH.list().find(t=>t.id===TH.get()))||{}).name||''],[bg],[pc(settings.font),1]]);
+    put('look',[[((window.TH&&TH.list().find(t=>t.id===TH.get()))||{}).name||''],[bg],...(bgAuto()?[['تلقائي']]:[]),[pc(settings.font),1]]);
     put('lang',[[{ar:'العربية',fr:'Français',en:'English'}[settings.lang]||'العربية',1]]);
     put('notif',[[(settings.notif||settings.salat)?'مفعَّلة':'متوقّفة']]);
     const v=$('#app-ver'); put('about',[['الشروط والخصوصيّة والجولة'],[v&&/\d/.test(v.textContent)?v.textContent:'',1]].filter(x=>x[0]));
