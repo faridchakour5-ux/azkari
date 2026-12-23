@@ -125,7 +125,18 @@ if(__darkMQ){
 if(!settings.bgPicked && settings.bg!==systemBg()){ settings.bg = systemBg(); try{ store.set('az_settings', settings); }catch(e){} }
 /* لونُ التطبيق (theme.js؛ طلبُ فريد، 23 ديسمبر 2026): الافتراضيّ الزمرّديّ والذهبيّ، والبقيّةُ من الإعدادات */
 const thc = h => window.TH ? TH.c(h) : h;
-function applyTheme(id){ if(!window.TH) return; if(id!==undefined){ settings.theme=id; saveSettings(); } TH.set(settings.theme); applyBg(); }
+syncThemeQuran();
+function applyTheme(id){ if(!window.TH) return; if(id!==undefined){ settings.theme=id; saveSettings(); } TH.set(settings.theme); applyBg();
+  if(id!==undefined){ syncThemeQuran(); applyQuranColor(); try{ syncSeg('#qcolor-seg','quranColor'); }catch(e){} qcTitles(); try{ paintVoiceRow(); }catch(e){} try{ if(__qbCard){ __qbCard.off(); __qbCard=null; } paintQiblaCard(geoStore()); }catch(e){} } }
+/* «كريميّ وورديّ»: يتبعه لونُ كتابة القرآن (طلبُ فريد، 23 ديسمبر 2026). عند اختياره يصير لونُ القرآن لونَ الثيم، ويُحفَظ اختيارُه السابق
+   فيعود إليه إن ترك هذا اللون؛ وإن اختار أثناءه لونًا آخر للقرآن بقي على ما اختار. لونٌ فقط، لا حرفَ يتغيّر. */
+function syncThemeQuran(){
+  if(!window.TH || !TH.q) return; const on=TH.q();
+  if(on && !settings.__qcTh){ settings.__qcTh=settings.quranColor||'g5'; settings.quranColor='g5'; store.set('az_settings', settings); }
+  else if(!on && settings.__qcTh){ if(settings.quranColor==='g5'||settings.quranColor==='g4') settings.quranColor=settings.__qcTh; delete settings.__qcTh; store.set('az_settings', settings); }
+}
+function qcTitles(){ const q=!!(window.TH&&TH.q&&TH.q()), t={g4:q?'ورديّ غامق':'زمرّديّ غامق', g5:q?'كاكاو':'زمرّديّ أغمق'};
+  for(const k in t){ const b=document.querySelector('#qcolor-seg [data-r="'+k+'"]'); if(b) b.title=t[k]; } }
 function renderThemes(){
   const w=$('#theme-swatches'); if(!w || !window.TH) return; const cur=TH.get();
   w.innerHTML=TH.list().map(t=>'<button type="button" class="swatch th'+(t.id===cur?' on':'')+'" data-th="'+t.id+'" aria-pressed="'+(t.id===cur)+'"><span class="dot" style="--a:'+t.c1+';--b:'+t.c2+'"></span><span class="lbl">'+t.name+'</span></button>').join('');
@@ -1162,6 +1173,7 @@ function renderSwatches(){
   });
   });
 }
+qcTitles();
 $('#theme-swatches') && $('#theme-swatches').addEventListener('click', e=>{ const b=e.target.closest('[data-th]'); if(!b) return; applyTheme(b.dataset.th); renderThemes(); renderSwatches(); vibrate(6); });
 renderThemes();
 /* كان ‎#font-seg‎ ثلاثَ درجاتٍ (صغير/متوسط/كبير) في الإعدادات وحدَها، وحلّ
@@ -7813,7 +7825,7 @@ async function buildQuickPopImage(){
   const qFont=quranFontFamily();
   const QSZ = 24;
   /* كلُّ تذكيرٍ بالزمرّديّ: قرآنٌ وحديثٌ وصلاة (طلبُ فريد، 3 ديسمبر 2026) */
-  const EMER0 = document.documentElement.dataset.bg==='dark' ? '#35B087' : '#0A5441', EMER = thc(EMER0);   // القرآنُ بالزمرّديّ دائمًا، والحديثُ والصلاةُ بلون التطبيق
+  const EMER0 = document.documentElement.dataset.bg==='dark' ? '#35B087' : '#0A5441', EMER = thc(EMER0), QTH = !!(window.TH&&TH.q&&TH.q());   // القرآنُ بالزمرّديّ دائمًا، والحديثُ والصلاةُ بلون التطبيق
 
   // ---- تمرير أوّل: القياس ----
   const m=document.createElement('canvas').getContext('2d');
@@ -7913,10 +7925,10 @@ async function buildQuickPopImage(){
     c.fillStyle=cFill; rrect(c,PAD,y,W-2*PAD,h3,BOX); c.fill();
     c.font="700 14px 'PlexAr',sans-serif"; c.fillStyle=cAcc;
     c.fillText(qHead, W/2, y+IN+16);
-    c.font=QSZ+"px "+qFont; c.fillStyle=EMER0;
+    c.font=QSZ+"px "+qFont; c.fillStyle=QTH ? cssVar('--qc-g5',EMER) : EMER0;
     let ty=y+IN+28+QGAP+32;
     const numInk = document.documentElement.dataset.bg==='dark' ? '#1a1308' : '#fff';
-    for(const ln of qLines){ qpDrawLine(c, ln, qLay.sp, W/2, ty, QD, QSZ, document.documentElement.dataset.bg==='dark' ? '#E3B25A' : '#A8741A', numInk); ty+=LHQ; }
+    for(const ln of qLines){ qpDrawLine(c, ln, qLay.sp, W/2, ty, QD, QSZ, document.documentElement.dataset.bg==='dark' ? (QTH?thc('#E3B25A'):'#E3B25A') : (QTH?'#A8606B':'#A8741A'), numInk); ty+=LHQ; }
     y+=h3;
   }
 
@@ -8379,8 +8391,11 @@ const MZ_LOOK={ saqqaf:['twin','#12805F','#063D30','moon'], amrani:['square','#C
   makkah:['cube','#3B4A63','#141C2C','star'], zahrani:['pencil','#2F7DB5','#123F66','moon'], abdulbasit:['tier','#8C6A3A','#46310F','moon'], refaat:['tier','#7E5AA6','#3B2258','star'],
   suhaib:['dome','#2E8C9A','#0E4650','sun'], naina:['tier','#4F8A3D','#21461A','sun'], alafasi:['ring','#3F6FC0','#1A3570','moon'], almalki:['pencil','#B5474F','#651E27','star'],
   qatami:['ring','#1F8F8A','#0B4B4A','sun'], arkani:['dome','#5B66B8','#262C63','moon'], hamathani:['pencil','#7C8A2E','#3D4611','sun'], deghreri:['ring','#A24C86','#561F46','star'], menshawy:['dome','#B07A24','#5F3D09','moon'] };
+/* مع «كريميّ وورديّ» تأخذ الرسومُ ألوانَه (الرسمةُ نفسُها) */
+const MZ_CREAM=[['#A05560','#5E2A33'],['#66876F','#30483A'],['#B98036','#654010'],['#7A5C6E','#3E2B38'],['#8A5A44','#3D2E24'],['#B57062','#66332A']];
+function mzTint(a,id){ if(!(window.TH&&TH.q&&TH.q())) return a; const c=MZ_CREAM[Math.max(0,Object.keys(MZ_LOOK).indexOf(id))%MZ_CREAM.length]; return [a[0],c[0],c[1],a[3]]; }
 function mzArt(v){
-  const id=String(v||'').replace(/^dl_/,''), [k,c1,c2,sky]=MZ_LOOK[id]||['pencil','#12805F','#063D30','moon'], I='#FBF3DF', G='#E8C77A', g='mzg-'+(id||'x').replace(/[^a-z0-9]/g,'')+'-'+(mzArt.n=(mzArt.n||0)+1);
+  const id=String(v||'').replace(/^dl_/,''), [k,c1,c2,sky]=mzTint(MZ_LOOK[id]||['pencil','#12805F','#063D30','moon'],id), I='#FBF3DF', G='#E8C77A', g='mzg-'+(id||'x').replace(/[^a-z0-9]/g,'')+'-'+(mzArt.n=(mzArt.n||0)+1);
   const cres=(x,y)=>'<path d="M'+(x+1.5)+' '+(y-2.1)+'a2.300 2.300 0 1 0 0 4.200 1.800 1.800 0 1 1 0-4.200z" fill="'+G+'"/>';
   const win=(x,y)=>'<path d="M'+(x-1)+' '+(y+3)+'v-1.700a1 1 0 0 1 2 0v1.700z" fill="'+c2+'"/>';
   const T={

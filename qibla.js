@@ -108,13 +108,15 @@ function start(g, cb){
 /* ---- القرص ---- */
 let uid=0;
 const pt=(r,a)=>[150+r*Math.sin(a*D),150-r*Math.cos(a*D)].map(v=>v.toFixed(1)).join(' ');
+/* مع «كريميّ وورديّ» يصير النحاسُ ورديًّا؛ والشمسُ والكعبةُ والرسمةُ كما هي */
+function brass(x){ return window.TH&&TH.q&&TH.q() ? x.replace(/#(F6E3AE|C9973F|EBCB80|96691E|C9A04F|DCC590|E9CF93|EFE0BC|F1D58F|7C5617|E3D3AE)\b/g, (m,h)=>({F6E3AE:'#F4DCD6',EFE0BC:'#F1DDD8',E3D3AE:'#EAD3CC'})[h]||TH.c(m)) : x; }
 function dial(qb, sn){
   const u='qd'+(++uid), W=T('dirs'); let tk='';
   for(let a=0;a<360;a+=5){ const b=a%30===0; if(a%90===0) continue; tk+='<line x1="150" y1="'+(b?24:27)+'" x2="150" y2="'+(b?37:34)+'" transform="rotate('+a+' 150 150)" stroke="'+(b?'#F1D58F':'rgba(241,213,143,.5)')+'" stroke-width="'+(b?2.4:1.2)+'" stroke-linecap="round"/>'; }
   let star=''; for(let i=0;i<8;i++){ const a=i*45, big=i%2===0, R=big?84:60;
     star+='<path d="M150 150 L'+pt(24,a-22.5)+' L'+pt(R,a)+' Z" fill="'+(big?'#C9A04F':'#DCC590')+'"/><path d="M150 150 L'+pt(24,a+22.5)+' L'+pt(R,a)+' Z" fill="'+(big?'#E9CF93':'#EFE0BC')+'"/>'; }
   const lab=(a,t,c)=>{ const p=pt(117,a).split(' '); return '<g class="qd-l" data-x="'+p[0]+'" data-y="'+p[1]+'"><text x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="800" fill="'+c+'">'+t+'</text></g>'; };
-  return '<svg class="qdial" viewBox="0 0 300 300" role="img" aria-label="'+T('aria')+'"><defs>'+
+  return brass('<svg class="qdial" viewBox="0 0 300 300" role="img" aria-label="'+T('aria')+'"><defs>'+
     '<linearGradient id="'+u+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3AE"/><stop offset=".45" stop-color="#C9973F"/><stop offset=".7" stop-color="#EBCB80"/><stop offset="1" stop-color="#96691E"/></linearGradient>'+
     '<radialGradient id="'+u+'e" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="var(--c-0F7357,#0F7357)"/><stop offset="1" stop-color="var(--c-063D30,#063D30)"/></radialGradient>'+
     '<radialGradient id="'+u+'f" cx=".42" cy=".34" r=".8"><stop offset="0" stop-color="#FFFDF6"/><stop offset=".7" stop-color="#F6EEDB"/><stop offset="1" stop-color="#E3D3AE"/></radialGradient></defs>'+
@@ -131,7 +133,7 @@ function dial(qb, sn){
         '<g class="qd-kb"><circle cx="150" cy="73" r="22" fill="#FBF6EA" stroke="url(#'+u+'g)" stroke-width="3"/><g class="qd-kt" transform="rotate('+(-qb).toFixed(1)+' 150 73)"><path d="M138.5 63 h23 v21 h-23z" fill="#171513"/><path d="M138.5 68 h23 v3.8 h-23z" fill="#E0B455"/><path d="M152.8 75 h4.8 v9 h-4.8z" fill="#E0B455"/></g></g></g>'+
     '</g>'+
     '<circle cx="150" cy="150" r="9" fill="url(#'+u+'g)" stroke="#7C5617" stroke-width="1"/><circle cx="150" cy="150" r="3.4" fill="var(--c-063D30,#063D30)"/>'+
-    '<path class="qd-top" d="M150 25 L140 1 Q150 6 160 1 Z"/></svg>';
+    '<path class="qd-top" d="M150 25 L140 1 Q150 6 160 1 Z"/></svg>');
 }
 /* ---- النصوص ---- */
 const TX={

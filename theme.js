@@ -11,7 +11,7 @@
     petrol:{name:'بحريّ غامق ونحاسيّ',  h:190,s:.95,l:.98, a:22,as:.92,bg:'#F1F3F1',card:'#FAFBF8',n:['#08191E','#10272E','#17343C']},
     clay:  {name:'طينيّ وعسليّ',         h:16, hl:26,s:.68,l:.98, a:42,as:1,  bg:'#F7F0E6',card:'#FCF8F1',n:['#1D120C','#2B1C14','#38261B']},
     /* كريميٌّ ورديّ (طلبُ فريد، 23 ديسمبر 2026): الترويساتُ فاتحةٌ بكتابةٍ بنّيّة وخيطٍ من ثلاثة ألوان (band)، وفي الليل بنّيّة كالكاكاو */
-    cream: {name:'كريميّ وورديّ',         h:17, hl:352,s:.34,l:1,   a:354,as:.62,bg:'#F5EDE4',card:'#FFF9F5',n:['#1C1412','#2A1F1B','#382A25'],z:'cream',band:1,c1:'#F3DFD8',c2:'#C4838B'},
+    cream: {name:'كريميّ وورديّ',         h:17, hl:352,s:.34,l:1,   a:354,as:.62,bg:'#F5EDE4',card:'#FFF9F5',n:['#1C1412','#2A1F1B','#382A25'],z:'cream',band:1,q:1,c1:'#F3DFD8',c2:'#C4838B'},
     cocoa: {name:'كاكاو وورديّ',          h:17, hl:352,s:.34,l:1,   a:354,as:.62,bg:'#F5EDE4',card:'#FFF9F5',n:['#1C1412','#2A1F1B','#382A25'],z:'cream'}
   };
   /* n: «ليلٌ هادئ» — ليلٌ عميقٌ بمسحةٍ من لون التطبيق: الخلفيّة والبطاقة والبطاقة الثانية (وللزمرّديّ في الأنماط نفسِها) */
@@ -38,8 +38,19 @@
     return ':root{'+v+'--zl:url(icons/zellige-'+(t.z||id)+'.webp);}\n'
       +'html:root[data-bg="white"][data-bgs="soft"][data-theme]{--bg:'+t.bg+';--group:'+t.bg+';--card:'+t.card+';--card-2:'+t.card+';--blur:rgba('+px(t.bg).join(',')+',.84);}\n'
       +'html:root[data-bg="dark"][data-bgs="deep"][data-theme]{--bg:'+t.n[0]+';--group:'+t.n[0]+';--card:'+t.n[1]+';--card-2:'+t.n[2]+';--blur:rgba('+px(t.n[0]).join(',')+',.84);}\n'
-      +':is('+PIN+'){'+p+'--accent:#0B5742;--accent-2:#08463A;--accent-bg:rgba(11,87,66,.10);--accent-txt:#08463A;--c-repeat:#A8741A;--c-repeat-bg:rgba(168,116,26,.12);--qnum:#A8741A;--tab-on-bg:rgba(47,158,68,.14);}\n'
-      +'html[data-bg="dark"] :is('+PIN+'){--accent:#34C77B;--accent-bg:rgba(52,199,123,.16);--accent-txt:#34C77B;--c-repeat:#E3B25A;--c-repeat-bg:rgba(227,178,90,.14);--qnum:#E3B25A;--tab-on-bg:rgba(52,199,123,.18);}'+(t.z==='cream'?'\nhtml:root .quick-pop #qp-share{background:#A05560;box-shadow:none;}':'')+(t.band?band():''); }
+      +(t.q?whole():':is('+PIN+'){'+p+'--accent:#0B5742;--accent-2:#08463A;--accent-bg:rgba(11,87,66,.10);--accent-txt:#08463A;--c-repeat:#A8741A;--c-repeat-bg:rgba(168,116,26,.12);--qnum:#A8741A;--tab-on-bg:rgba(47,158,68,.14);}\n'
+      +'html[data-bg="dark"] :is('+PIN+'){--accent:#34C77B;--accent-bg:rgba(52,199,123,.16);--accent-txt:#34C77B;--c-repeat:#E3B25A;--c-repeat-bg:rgba(227,178,90,.14);--qnum:#E3B25A;--tab-on-bg:rgba(52,199,123,.18);}')+(t.z==='cream'?'\nhtml:root .quick-pop #qp-share{background:#A05560;box-shadow:none;}':'')+(t.band?band():''); }
+  /* q: «التطبيقُ كلُّه» (طلبُ فريد، 23 ديسمبر 2026): مع هذا اللون وحدَه يتبعه لونُ كتابة القرآن وأرقامُ الآيات والعلامتان وأيقوناتُ الأقسام.
+     ألوانٌ فقط: لا حرفَ ولا تشكيلَ ولا خطَّ ولا حجمَ ولا شكلَ يتغيّر. ومن اختار للقرآن الأزرقَ أو البنّيَّ أو الأسودَ يبقى على اختياره */
+  function whole(){
+    var K=function(l){ return l.map(function(h,i){ return '--k'+(i+1)+':'+h+';--k'+(i+1)+'b:rgba('+px(h).join(',')+',.15);'; }).join(''); };
+    return 'html:root{--qc-g3:#4B7257;--qc-g4:#7A3B46;--qc-g5:#4A2F26;--hm-gold:#9A6212;--text:#33261F;--text-2:rgba(51,38,31,.78);--text-3:rgba(51,38,31,.66);'
+      +K(['#4F7A5C','#A06A18','#7A5C6E','#B0563F','#8E4450','#47786A','#A85868','#86644A'])+'}\n'
+      +'html:root[data-bg="dark"]{--qc-g3:#A8BFA0;--qc-g4:#E0A7AF;--qc-g5:#D2AC9E;--hm-gold:#DCA954;--text:#EDE2D8;--text-2:rgba(237,226,216,.75);--text-3:rgba(237,226,216,.6);'
+      +'--nq-fill:rgba(196,131,139,.18);--nq-edge:rgba(219,168,176,.5);--nq-ink:#E3BFC4;--nq-line:rgba(196,131,139,.4);--nq-text:#D9A6AD;--nq-mark:#C98A93;'
+      +K(['#A8BFA0','#DCA954','#C9A9BC','#E8B4A8','#DBA8B0','#9CC4B4','#E39AA4','#D4A574'])+'}\n'
+      +'html:root:not([data-bg="dark"]) :is('+PIN+'){--c-repeat:#A8606B;--qnum:#A8606B;--c-repeat-bg:rgba(168,96,107,.14);}\n'
+      +'html:root{--qtext:#4A2F26;}\nhtml:root[data-bg="dark"]{--qtext:#D2AC9E;}'; }
   /* الترويسةُ الفاتحة: تُعاد فيها ألوانُ التدرّج نفسُها، والكتابةُ بنّيّةٌ وثانويّتُها ورديّةٌ غامقة. لا تعمل في الوضع الليليّ */
   function band(){ var P='html:root:not([data-bg="dark"]) ', a=function(l,x){ return l.map(function(q){ return P+q+(x||''); }).join(','); },
       H=[':is(#s-adhan,#s-azkar,#s-listen,#s-settings,#s-tasbih) .head','.tl-top','.dr-head','.hero','.onb .onb-hd'],
@@ -62,6 +73,8 @@
     /* لونٌ يُستعمل في رسمٍ (canvas) لا في الأنماط */
     c:function(h){ return cur==='emerald'?h:hex(map(T[cur],px(h))); },
     zl:function(){ return cur==='emerald'?'icons/drawer-zellige.webp':'icons/zellige-'+(T[cur].z||cur)+'.webp'; },
+    /* هل يتبع القرآنُ وبقيّةُ الرسوم هذا اللونَ؟ */
+    q:function(){ return cur!=='emerald'&&!!T[cur].q; },
     bg:function(){ return cur==='emerald'?'':T[cur].bg; },
     deep:function(){ return cur==='emerald'?N0:T[cur].n[0]; },
     list:function(){ return ORDER.map(function(id){ var t=T[id]; return {id:id,name:t?t.name:'زمرّديّ وذهبيّ',c1:t?t.c1||hex(map(t,px('0A5441'))):'#0A5441',c2:t?t.c2||hex(map(t,px('D9B15C'))):'#D9B15C'}; }); },
