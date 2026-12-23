@@ -38,7 +38,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>صلاتي</title>
 <script src="theme.js"></script>
-<link rel="stylesheet" href="app.css?v=d2f2caf9">
+<link rel="stylesheet" href="app.css?v=686f7972">
 </head>
 <body>
 <div class="sb-scrim" aria-hidden="true"></div>
@@ -524,26 +524,32 @@
       <div class="tsb-top">
         <button class="tsb-pick" id="tsb-pick" type="button" aria-haspopup="listbox"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>اختر الذكر</span></button>
         <span class="tsb-grp" id="tsb-grp" data-noi18n></span>
-        <button class="tsb-send" id="tsb-send" type="button"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg><span>أرسِل لصديق</span></button>
       </div>
       <i class="tsb-orn"></i>
       <div class="tsb-txt" id="t-dhikr" lang="ar" data-noi18n>سبحان الله</div>
       <i class="tsb-orn"></i>
-      <div class="tsb-src" id="tsb-src" data-noi18n></div>
-      <details class="tsb-fadl" id="tsb-fadl" hidden><summary>فضله</summary><div id="tsb-fadl-t" data-noi18n></div></details>
+      <div class="tsb-bot">
+        <button class="tsb-fb" id="tsb-fb" type="button" aria-expanded="false" aria-controls="tsb-fadl"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M12 3l2.2 5.6L20 10l-4.6 3.7L17 20l-5-3.4L7 20l1.6-6.3L4 10l5.8-1.4z"/></svg><span>فضله</span></button>
+        <div class="tsb-src" id="tsb-src" data-noi18n></div>
+        <button class="tsb-send" id="tsb-send" type="button"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg><span>أرسِل لصديق</span></button>
+      </div>
+      <div class="tsb-fadl" id="tsb-fadl" hidden><div id="tsb-fadl-t" data-noi18n></div></div>
     </div>
     <div class="tsb-recent" id="chips" aria-label="آخر ما سبّحتَ به"></div>
     <div class="counter" id="counter">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <defs><linearGradient id="tsb-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--c-E9C979,#E9C979)"/><stop offset="1" stop-color="var(--c-B8892E,#B8892E)"/></linearGradient>
-          <radialGradient id="tsb-bo" cx=".68" cy=".32" r=".72"><stop offset="0" stop-color="#FFF3CC"/><stop offset=".38" stop-color="var(--c-E6BC63,#E6BC63)"/><stop offset="1" stop-color="var(--c-94641A,#94641A)"/></radialGradient>
-          <radialGradient id="tsb-bf" cx=".68" cy=".32" r=".72"><stop offset="0" stop-color="var(--c-9AD6C0,#9AD6C0)"/><stop offset=".36" stop-color="var(--c-147A60,#147A60)"/><stop offset="1" stop-color="var(--c-05382B,#05382B)"/></radialGradient></defs>
-        <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
-        <circle class="ring-fg" id="ring" cx="60" cy="60" r="52"
-          stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+      <svg class="tsb-svg" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <radialGradient id="tsb-bf" cx=".36" cy=".3" r=".8"><stop offset="0" class="tb-u1"/><stop offset=".45" class="tb-u2"/><stop offset="1" class="tb-u3"/></radialGradient>
+          <radialGradient id="tsb-be" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="var(--c-7FD3B3,#7FD3B3)"/><stop offset=".4" stop-color="var(--c-147A60,#147A60)"/><stop offset="1" stop-color="var(--c-05382B,#05382B)"/></radialGradient>
+          <radialGradient id="tsb-bo" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#FFF3CC"/><stop offset=".42" stop-color="var(--c-E6BC63,#E6BC63)"/><stop offset="1" stop-color="var(--c-94641A,#94641A)"/></radialGradient>
+          <linearGradient id="tsb-gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--c-94641A,#94641A)"/><stop offset=".4" stop-color="#FFF3CC"/><stop offset="1" stop-color="var(--c-B8863B,#B8863B)"/></linearGradient>
+        </defs>
+        <g class="tb-en"><circle cx="60" cy="60" r="41.5"/><path id="tsb-star"/></g>
+        <circle class="tb-rip" cx="60" cy="60" r="41.5"/>
+        <circle class="tb-cord" cx="60" cy="60" r="51"/>
+        <g id="tsb-tas" class="tsb-tas"></g>
         <g id="tsb-beads"></g>
       </svg>
-      <svg class="tsb-tas" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 0V10" stroke="var(--c-C9973F,#C9973F)" stroke-width="1.4"/><circle cx="20" cy="13" r="5.4" fill="url(#tsb-bo2)"/><path d="M16.5 18.5h7l1.2 5h-9.4z" fill="var(--c-0A5441,#0A5441)"/><path d="M15.6 23.5 12 48M17.6 23.5 16 50M20 23.5V51M22.4 23.5 24 50M24.4 23.5 28 48" stroke="var(--c-0E6B52,#0E6B52)" stroke-width="1.7" stroke-linecap="round"/><path d="M15.3 23.5h9.4" stroke="var(--c-E6BC63,#E6BC63)" stroke-width="1.6" stroke-linecap="round"/><defs><radialGradient id="tsb-bo2" cx=".34" cy=".3" r=".75"><stop offset="0" stop-color="#FFF3CC"/><stop offset=".38" stop-color="var(--c-E6BC63,#E6BC63)"/><stop offset="1" stop-color="var(--c-94641A,#94641A)"/></radialGradient></defs></svg>
       <div class="mid">
         <div class="num" id="t-num">0</div>
         <div class="of" id="t-of">من 33</div>
@@ -826,6 +832,6 @@
 <script src="ma-habous.js"></script>
 <script src="ma-border.js"></script>
 <script src="qibla.js"></script>
-<script src="app.js?v=7e280f17"></script>
+<script src="app.js?v=1ed1eec1"></script>
 </body>
 </html>
