@@ -1,4 +1,4 @@
-/* ألوانُ التطبيق (طلبُ فريد، 23 ديسمبر 2026): سبعةُ أزواج، والزمرّديّ والذهبيّ هو الافتراضيّ.
+/* ألوانُ التطبيق (طلبُ فريد، 23 ديسمبر 2026): ستّةُ أزواج، والزمرّديّ والذهبيّ هو الافتراضيّ.
    ─ كيف يعمل: كلُّ لونٍ زمرّديٍّ أو ذهبيٍّ في الأنماط مكتوبٌ ‎var(--c-0A5441,#0A5441)‎ (يكتبه tools/theme-vars.mjs).
      مع الزمرّديّ لا يُعرَّف أيُّ متغيّرٍ فتبقى الألوانُ الأصليّةُ نفسُها؛ ومع غيره يُحسَب هنا مقابلُ كلّ لونٍ
      بتدويره إلى لون الزوج مع حفظ وضوحه (الإضاءةُ النسبيّة)، فلا يضعف تباينُ كتابةٍ في أيّ لون.
@@ -9,14 +9,14 @@
   var T={
     night: {name:'أزرق ليليّ وذهبيّ',    h:214,s:.82,l:1.06,a:40,as:.95,bg:'#F3F3F1',card:'#FBFBF9',n:['#0C1626','#142238','#1B2D48']},
     petrol:{name:'بحريّ غامق ونحاسيّ',  h:190,s:.95,l:.98, a:22,as:.92,bg:'#F1F3F1',card:'#FAFBF8',n:['#08191E','#10272E','#17343C']},
-    garnet:{name:'عنّابيّ ورمليّ',        h:347,s:.72,l:1.08,a:34,as:.80,bg:'#F7F1EC',card:'#FCF8F4',n:['#1D0E12','#2B171C','#381F26']},
-    olive: {name:'زيتونيّ وكهرمانيّ',    h:78, s:.50,l:1,   a:33,as:1,  bg:'#F4F2E6',card:'#FBF9EF',n:['#15170C','#212414','#2C301B']},
-    plum:  {name:'برقوقيّ وورديّ',       h:308,s:.42,l:1.05,a:14,as:.72,bg:'#F5F0F2',card:'#FBF8F9',n:['#1A1020','#281A30','#34233E']},
-    clay:  {name:'طينيّ وعسليّ',         h:16, hl:26,s:.68,l:.98, a:42,as:1,  bg:'#F7F0E6',card:'#FCF8F1',n:['#1D120C','#2B1C14','#38261B']}
+    clay:  {name:'طينيّ وعسليّ',         h:16, hl:26,s:.68,l:.98, a:42,as:1,  bg:'#F7F0E6',card:'#FCF8F1',n:['#1D120C','#2B1C14','#38261B']},
+    /* كريميٌّ ورديّ (طلبُ فريد، 23 ديسمبر 2026): الترويساتُ فاتحةٌ بكتابةٍ بنّيّة وخيطٍ من ثلاثة ألوان (band)، وفي الليل بنّيّة كالكاكاو */
+    cream: {name:'كريميّ وورديّ',         h:17, hl:352,s:.34,l:1,   a:354,as:.62,bg:'#F5EDE4',card:'#FFF9F5',n:['#1C1412','#2A1F1B','#382A25'],z:'cream',band:1,c1:'#F3DFD8',c2:'#C4838B'},
+    cocoa: {name:'كاكاو وورديّ',          h:17, hl:352,s:.34,l:1,   a:354,as:.62,bg:'#F5EDE4',card:'#FFF9F5',n:['#1C1412','#2A1F1B','#382A25'],z:'cream'}
   };
   /* n: «ليلٌ هادئ» — ليلٌ عميقٌ بمسحةٍ من لون التطبيق: الخلفيّة والبطاقة والبطاقة الثانية (وللزمرّديّ في الأنماط نفسِها) */
   var N0='#0B1D18';
-  var ORDER=['emerald','night','petrol','garnet','olive','plum','clay'];
+  var ORDER=['emerald','night','petrol','clay','cream','cocoa'];
   function hsl(r,g,b){ r/=255;g/=255;b/=255; var M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m; if(!d) return [0,0,l];
     var s=d/(1-Math.abs(2*l-1)), h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4; return [(h*60+360)%360,s,l]; }
   function rgb(h,s,l){ var a=s*Math.min(l,1-l), f=function(n){ var k=(n+h/30)%12; return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))); }; return [f(0),f(8),f(4)]; }
@@ -35,11 +35,24 @@
   var PIN='#wird-body,.wird-text,.as-aya';
   function css(id){ var t=T[id]; if(!t) return ''; var v='',p='';
     L.split(',').forEach(function(x){ if(!x) return; var o=map(t,px(x)); v+='--c-'+x+':'+hex(o)+';--n-'+x+':'+o.join(',')+';'; p+='--c-'+x+':initial;--n-'+x+':initial;'; });
-    return ':root{'+v+'--zl:url(icons/zellige-'+id+'.webp);}\n'
+    return ':root{'+v+'--zl:url(icons/zellige-'+(t.z||id)+'.webp);}\n'
       +'html:root[data-bg="white"][data-bgs="soft"][data-theme]{--bg:'+t.bg+';--group:'+t.bg+';--card:'+t.card+';--card-2:'+t.card+';--blur:rgba('+px(t.bg).join(',')+',.84);}\n'
       +'html:root[data-bg="dark"][data-bgs="deep"][data-theme]{--bg:'+t.n[0]+';--group:'+t.n[0]+';--card:'+t.n[1]+';--card-2:'+t.n[2]+';--blur:rgba('+px(t.n[0]).join(',')+',.84);}\n'
       +':is('+PIN+'){'+p+'--accent:#0B5742;--accent-2:#08463A;--accent-bg:rgba(11,87,66,.10);--accent-txt:#08463A;--c-repeat:#A8741A;--c-repeat-bg:rgba(168,116,26,.12);--qnum:#A8741A;--tab-on-bg:rgba(47,158,68,.14);}\n'
-      +'html[data-bg="dark"] :is('+PIN+'){--accent:#34C77B;--accent-bg:rgba(52,199,123,.16);--accent-txt:#34C77B;--c-repeat:#E3B25A;--c-repeat-bg:rgba(227,178,90,.14);--qnum:#E3B25A;--tab-on-bg:rgba(52,199,123,.18);}'; }
+      +'html[data-bg="dark"] :is('+PIN+'){--accent:#34C77B;--accent-bg:rgba(52,199,123,.16);--accent-txt:#34C77B;--c-repeat:#E3B25A;--c-repeat-bg:rgba(227,178,90,.14);--qnum:#E3B25A;--tab-on-bg:rgba(52,199,123,.18);}'+(t.z==='cream'?'\nhtml:root .quick-pop #qp-share{background:#A05560;box-shadow:none;}':'')+(t.band?band():''); }
+  /* الترويسةُ الفاتحة: تُعاد فيها ألوانُ التدرّج نفسُها، والكتابةُ بنّيّةٌ وثانويّتُها ورديّةٌ غامقة. لا تعمل في الوضع الليليّ */
+  function band(){ var P='html:root:not([data-bg="dark"]) ', a=function(l,x){ return l.map(function(q){ return P+q+(x||''); }).join(','); },
+      H=[':is(#s-adhan,#s-azkar,#s-listen,#s-settings,#s-tasbih) .head','.tl-top','.dr-head','.hero','.onb .onb-hd'],
+      W=['.adh-tour .at-head','.azs .azs-head','.rs-head','.quick-pop .qp-head','.install-sheet .ish-top','.sura-sheet-head','.vid-head','.mzp-sh .hd'], A=H.concat(W),
+      G='linear-gradient(90deg,#C4838B 0 33.3%,#A8BFA0 33.3% 66.6%,#DCA954 66.6%)';
+    return '\n'+a(A)+'{--c-0E6B52:#FCF5F0;--c-0A5441:#F7EAE4;--c-063D30:#F1E4D9;color:#3D2E24!important;}\n'
+      +a(A,' :not(.azs-pm,.azs-pm *)')+'{color:#3D2E24!important;text-shadow:none!important;}\n'
+      +a(A,' :is(p,small,.sub,.date,.gh-ic,.onb-ht span,#adh-date,#adh-date *,.dr-sub,.ish-sub,.qp-sub)')+'{color:#8E4450!important;}\n'
+      +a(A,' :is(button:not(.langs button,.qp-riw button),.back,.hback,.hd-back,.langs,.qp-riw)')+'{background:rgba(196,131,139,.20)!important;border-color:rgba(142,68,80,.30)!important;}\n'
+      +a(['.azs .azs-bar'])+'{background:rgba(61,46,36,.14);}\n'
+      +a(H,'::after')+'{height:4px;background:'+G+';}\n'+P+'#s-adhan .head::after{display:none;}\n'
+      +a(['.hero','.dr-head'],'::before')+'{opacity:.55;}\n'+a([H[0],'.onb .onb-hd'],'::before')+'{opacity:.8;}\n'
+      +a(W)+'{border-bottom:4px solid transparent;border-image:'+G+' 1;}'; }
   function set(id){ id=T[id]?id:'emerald'; cur=id;
     if(id==='emerald'){ root.removeAttribute('data-theme'); if(st){ st.remove(); st=null; } return; }
     root.setAttribute('data-theme',id);
@@ -48,12 +61,12 @@
   window.TH={ set:set, get:function(){ return cur; },
     /* لونٌ يُستعمل في رسمٍ (canvas) لا في الأنماط */
     c:function(h){ return cur==='emerald'?h:hex(map(T[cur],px(h))); },
-    zl:function(){ return cur==='emerald'?'icons/drawer-zellige.webp':'icons/zellige-'+cur+'.webp'; },
+    zl:function(){ return cur==='emerald'?'icons/drawer-zellige.webp':'icons/zellige-'+(T[cur].z||cur)+'.webp'; },
     bg:function(){ return cur==='emerald'?'':T[cur].bg; },
     deep:function(){ return cur==='emerald'?N0:T[cur].n[0]; },
-    list:function(){ return ORDER.map(function(id){ var t=T[id]; return {id:id,name:t?t.name:'زمرّديّ وذهبيّ',c1:t?hex(map(t,px('0A5441'))):'#0A5441',c2:t?hex(map(t,px('D9B15C'))):'#D9B15C'}; }); },
+    list:function(){ return ORDER.map(function(id){ var t=T[id]; return {id:id,name:t?t.name:'زمرّديّ وذهبيّ',c1:t?t.c1||hex(map(t,px('0A5441'))):'#0A5441',c2:t?t.c2||hex(map(t,px('D9B15C'))):'#D9B15C'}; }); },
     _map:function(id,h){ return T[id]?hex(map(T[id],px(h))):h; }, _fam:function(h){ return fam(px(h)); } };
   try{ set((JSON.parse(localStorage.getItem('az_settings')||'{}')||{}).theme); }catch(e){}
   /* شريطُ المتصفّح في الصفحات المستقلّة بلون الترويسة */
-  if(cur!=='emerald'){ var m=document.querySelector('meta[name=theme-color]'); if(m&&/^#0A5441$/i.test(m.content)) m.content=window.TH.c('#0A5441'); }
+  if(cur!=='emerald'){ var m=document.querySelector('meta[name=theme-color]'); if(m&&/^#0A5441$/i.test(m.content)) m.content=T[cur].band&&!/^(dark|deep)$/.test((JSON.parse(localStorage.getItem('az_settings')||'{}')||{}).bg)?'#FCF5F0':window.TH.c('#0A5441'); }
 })();
