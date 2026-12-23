@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0A5441">
+<script src="theme.js"></script>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="preload" href="fonts/amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
 <title>تعلّم التجويد — صلاتي</title>
@@ -19,22 +20,22 @@
 :root{
   --bg:#EFE6D4; --card:#F6EDDB; --text:#3A352E; --text-2:rgba(58,53,46,.62); --text-3:rgba(58,53,46,.6);
   --sep:rgba(58,53,46,.16); --line:rgba(58,53,46,.09); --fill:rgba(120,105,80,.12);
-  --accent:#0B5742; --accent-2:#08463A; --accent-bg:rgba(11,87,66,.10); --gold:#A8741A; --gold-bg:rgba(168,116,26,.12);
-  --ink:#063D30; --qtext:#0A5441;
+  --accent:var(--c-0B5742,#0B5742); --accent-2:var(--c-08463A,#08463A); --accent-bg:rgba(var(--n-0B5742,11,87,66),.10); --gold:var(--c-A8741A,#A8741A); --gold-bg:rgba(var(--n-A8741A,168,116,26),.12);
+  --ink:var(--c-063D30,#063D30); --qtext:#0A5441;
   --shadow:0 1px 2px rgba(58,53,46,.05), 0 4px 14px rgba(58,53,46,.06);
 }
 :root[data-bg="white"]{ --bg:#F2F2F7; --card:#FAFAF8; --text:#2B2B2B; --text-2:rgba(43,43,43,.6); --text-3:rgba(43,43,43,.56); --sep:rgba(43,43,43,.16); --line:rgba(43,43,43,.08); --fill:rgba(120,120,128,.1); }
 :root[data-bg="white"][data-bgs="soft"]{ --bg:#F6F3EB; --card:#FBF9F3; --fill:rgba(150,128,84,.12); }
 :root[data-bg="dark"]{ --bg:#121212; --card:#1E1E1E; --text:#E6E1D6; --text-2:rgba(230,225,214,.62); --text-3:rgba(230,225,214,.5); --sep:rgba(230,225,214,.14); --line:rgba(255,255,255,.07); --fill:rgba(200,200,200,.08);
-  --accent:#34C77B; --on-accent:#05261C; --accent-2:#2BAA68; --accent-bg:rgba(52,199,123,.16); --gold:#E3B25A; --gold-bg:rgba(227,178,90,.14); --ink:#CDEFE0; --qtext:#4CC79B;
+  --accent:var(--c-34C77B,#34C77B); --on-accent:var(--c-05261C,#05261C); --accent-2:var(--c-2BAA68,#2BAA68); --accent-bg:rgba(var(--n-34C77B,52,199,123),.16); --gold:var(--c-E3B25A,#E3B25A); --gold-bg:rgba(var(--n-E3B25A,227,178,90),.14); --ink:var(--c-CDEFE0,#CDEFE0); --qtext:#4CC79B;
   --shadow:0 1px 3px rgba(0,0,0,.45), 0 5px 16px rgba(0,0,0,.35); }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 body{margin:0; background:var(--bg); color:var(--text); font-family:'PlexAr',system-ui,sans-serif; line-height:1.85; -webkit-font-smoothing:antialiased; padding-bottom:calc(36px + env(safe-area-inset-bottom,0px));}
 a{color:var(--accent);}
-.hero{position:relative; overflow:hidden; color:#fff; padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 26px; background:linear-gradient(160deg,#0E6B52 0%,#0A5441 48%,#063D30 100%);}
-.hero::before{content:''; position:absolute; inset-inline-end:0; top:-30px; width:300px; height:300px; background:url(icons/drawer-zellige.webp) no-repeat center/contain; pointer-events:none;}
+.hero{position:relative; overflow:hidden; color:#fff; padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 26px; background:linear-gradient(160deg,var(--c-0E6B52,#0E6B52) 0%,var(--c-0A5441,#0A5441) 48%,var(--c-063D30,#063D30) 100%);}
+.hero::before{content:''; position:absolute; inset-inline-end:0; top:-30px; width:300px; height:300px; background:var(--zl,url(icons/drawer-zellige.webp)) no-repeat center/contain; pointer-events:none;}
 [dir=rtl] .hero::before{transform:scaleX(-1);}
-.hero::after{content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent);}
+.hero::after{content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,var(--c-D9B15C,#D9B15C) 30%,var(--c-D9B15C,#D9B15C) 70%,transparent);}
 .hero-top{position:relative; display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; flex-wrap:wrap;}
 .playlogo{vertical-align:-2px; margin-inline-start:5px; flex:0 0 auto;}
 .back{display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; white-space:nowrap; color:#fff; text-decoration:none; font-weight:600; font-size:13.5px; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,.12);}
@@ -42,7 +43,7 @@ a{color:var(--accent);}
 [dir=ltr] .back svg{transform:scaleX(-1);}
 .langs{display:flex; gap:4px; background:rgba(255,255,255,.12); padding:3px; border-radius:999px; direction:ltr;}
 .langs button{border:0; background:transparent; color:#fff; font:inherit; font-size:12.5px; font-weight:600; padding:5px 9px; border-radius:999px; cursor:pointer;}
-.langs button.on{background:#fff; color:#063D30;}
+.langs button.on{background:#fff; color:var(--c-063D30,#063D30);}
 .hero h1{position:relative; margin:0 0 6px; font-size:clamp(26px,7.4vw,34px); line-height:1.35; font-weight:800; color:#fff;}
 .hero p{position:relative; margin:0; font-size:14.5px; color:rgba(255,255,255,.86); font-weight:500; max-width:34em;}
 :focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
@@ -84,7 +85,7 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .tabs::-webkit-scrollbar{display:none;}
 .tabs button{flex:1 0 auto; border:1px solid var(--line); background:var(--card); color:var(--text-2); font:inherit; font-size:14.5px; font-weight:700; padding:9px 18px; border-radius:20px; cursor:pointer; min-height:44px;}
 .tabs button[aria-selected=true]{background:var(--accent); border-color:var(--accent); color:var(--on-accent,#fff);}
-.kh{position:relative; overflow:hidden; border-radius:20px; padding:14px 14px 12px; margin:12px 0 4px; color:var(--ink); background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow), inset 0 2px 0 #D9B15C;}
+.kh{position:relative; overflow:hidden; border-radius:20px; padding:14px 14px 12px; margin:12px 0 4px; color:var(--ink); background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow), inset 0 2px 0 var(--c-D9B15C,#D9B15C);}
 .kh-t{font-size:16px; font-weight:800; margin-bottom:10px;}
 .kh-k{display:grid; grid-template-columns:repeat(4,1fr); gap:6px;}
 .kh-k > div{background:var(--fill); border-radius:14px; padding:8px 4px 7px; text-align:center; min-width:0;}

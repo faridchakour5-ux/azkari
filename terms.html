@@ -4,6 +4,7 @@
 <script>try{var b=(JSON.parse(localStorage.getItem('az_settings')||'{}')||{}).bg;if(b==='soft'){document.documentElement.setAttribute('data-bg','white');document.documentElement.setAttribute('data-bgs','soft');}else if(b==='dark'||b==='white'||b==='sepia')document.documentElement.setAttribute('data-bg',b);}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="theme.js"></script>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <title>شروط الاستعمال — صلاتي</title>
 <style>
@@ -15,10 +16,10 @@
   @font-face{font-family:'PlexAr'; src:url('fonts/ui-latin-700.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0020-002F,U+003A-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2122,U+2191,U+2193,U+2212;}
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-02a01064.woff2') format('woff2'); font-weight:400; font-display:swap; unicode-range:U+0030-0039;}
   @font-face{font-family:'PlexAr'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0030-0039;}
-  :root{ --bg:#EFE6D4; --card:#F6EDDB; --text:#3A352E; --muted:#7a7264; --accent:#0B5742; --sep:rgba(58,53,46,.14); }
+  :root{ --bg:#EFE6D4; --card:#F6EDDB; --text:#3A352E; --muted:#7a7264; --accent:var(--c-0B5742,#0B5742); --sep:rgba(58,53,46,.14); }
   :root[data-bg="white"]{ --bg:#F2F2F7; --card:#FAFAF8; --text:#2B2B2B; --muted:#6e6e73; --sep:rgba(43,43,43,.14); }
 :root[data-bg="white"][data-bgs="soft"]{ --bg:#F6F3EB; --card:#FBF9F3; }
-  :root[data-bg="dark"]{ --bg:#121212; --card:#1E1E1E; --text:#E6E1D6; --muted:rgba(230,225,214,.6); --accent:#34C77B; --on-accent:#05261C; --sep:rgba(230,225,214,.14); }
+  :root[data-bg="dark"]{ --bg:#121212; --card:#1E1E1E; --text:#E6E1D6; --muted:rgba(230,225,214,.6); --accent:var(--c-34C77B,#34C77B); --on-accent:var(--c-05261C,#05261C); --sep:rgba(230,225,214,.14); }
   *{box-sizing:border-box;}
   body{ margin:0; font-family:'PlexAr',system-ui,sans-serif;
         background:var(--bg); color:var(--text); line-height:1.9; -webkit-font-smoothing:antialiased; }
@@ -37,16 +38,16 @@
   footer{ text-align:center; color:var(--muted); font-size:13px; margin-top:24px; }
   .back{ display:inline-block; margin-top:10px; color:var(--accent); text-decoration:none; font-weight:700; }
   /* ترويسةٌ خضراءُ بالزليج وزرُّ رجوع كبقيّة صفحات «صلاتي» (أمرُ فريد، 6 ديسمبر 2026) */
-  .hero{ position:relative; overflow:hidden; color:#fff; padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 26px; background:linear-gradient(160deg,#0E6B52 0%,#0A5441 48%,#063D30 100%); }
-  .hero::before{ content:''; position:absolute; inset-inline-end:0; top:-40px; width:260px; height:260px; background:url(icons/drawer-zellige.webp) no-repeat center/contain; transform:scaleX(-1); pointer-events:none; }
-  .hero::after{ content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,#D9B15C 30%,#D9B15C 70%,transparent); }
+  .hero{ position:relative; overflow:hidden; color:#fff; padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 26px; background:linear-gradient(160deg,var(--c-0E6B52,#0E6B52) 0%,var(--c-0A5441,#0A5441) 48%,var(--c-063D30,#063D30) 100%); }
+  .hero::before{ content:''; position:absolute; inset-inline-end:0; top:-40px; width:260px; height:260px; background:var(--zl,url(icons/drawer-zellige.webp)) no-repeat center/contain; transform:scaleX(-1); pointer-events:none; }
+  .hero::after{ content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,var(--c-D9B15C,#D9B15C) 30%,var(--c-D9B15C,#D9B15C) 70%,transparent); }
   .hero .hback{ position:relative; display:inline-flex; align-items:center; gap:6px; color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.14); }
   .hero h1{ position:relative; margin:18px 0 4px; font-size:clamp(24px,6.6vw,32px); line-height:1.35; color:#fff; max-width:760px; }
   .hero .date{ position:relative; color:rgba(255,255,255,.86); font-size:14px; }
   .hero .in{ max-width:760px; margin:0 auto; }
   header.hero{ text-align:start; margin-bottom:0; }
   .L{ display:none; } html[lang="ar"] .L.ar, html[lang="fr"] .L.fr2, html[lang="en"] .L.en2{ display:block; }
-  .key{ border-inline-start:3px solid #D9B15C; padding:10px 14px; background:rgba(150,128,84,.08); border-radius:12px; }
+  .key{ border-inline-start:3px solid var(--c-D9B15C,#D9B15C); padding:10px 14px; background:rgba(150,128,84,.08); border-radius:12px; }
   html[lang="fr"] li, html[lang="en"] li{ margin-bottom:4px; }
 </style>
 </head>

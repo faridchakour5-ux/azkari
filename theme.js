@@ -1,0 +1,55 @@
+/* ألوانُ التطبيق (طلبُ فريد، 23 ديسمبر 2026): سبعةُ أزواج، والزمرّديّ والذهبيّ هو الافتراضيّ.
+   ─ كيف يعمل: كلُّ لونٍ زمرّديٍّ أو ذهبيٍّ في الأنماط مكتوبٌ ‎var(--c-0A5441,#0A5441)‎ (يكتبه tools/theme-vars.mjs).
+     مع الزمرّديّ لا يُعرَّف أيُّ متغيّرٍ فتبقى الألوانُ الأصليّةُ نفسُها؛ ومع غيره يُحسَب هنا مقابلُ كلّ لونٍ
+     بتدويره إلى لون الزوج مع حفظ وضوحه (الإضاءةُ النسبيّة)، فلا يضعف تباينُ كتابةٍ في أيّ لون.
+   ─ يُحمَّل في <head> قبل الأنماط فلا ومضة. ولا يمسّ المصحف: PIN يُعيد فيه الألوانَ الأصليّة. */
+(function(){
+  var L=/*L*/'021A13,021E16,041611,041C16,04281E,042A21,05261C,05382B,06281E,063D30,08463A,0A4A39,0A5441,0A7A5C,0B5742,0E6B52,0F6B52,0F7357,123D31,12875B,14281E,147A60,1E7A3B,1E8566,1F7A33,25D366,28893B,2BAA68,2D5B4C,2E9A72,2E9E4F,2F9E44,2FB57F,34C77B,35B087,3F8A6C,4CC79B,4F7466,4FD39A,52CFA2,6FDDB4,7A5518,7FD3B3,8A6116,8A6420,8A6A1E,8A6A2F,8AE8C6,94641A,966E1E,9AD6C0,9E6410,A8741A,A8792A,A8823A,A9711A,A9741A,B0670A,B07A1C,B8863B,B8892E,C97F0A,C9962F,C9973F,C9A04F,C9A14E,C9A24D,C9A464,C9AA72,CDEFE0,D2B37A,D5BC8A,D5E8DE,D9B15C,E0912B,E3B25A,E6BC63,E6C377,E8C77A,E9C77A,E9C979,E9F3EE,EBDDB6,F0B254,F0D48C,F0D48E,F1D58F,F2A71B,F3E2B5,F3E6C4'/*L*/;
+  /* h,s,l: اللونُ العميق؛ a,as: اللونُ الدافئ؛ bg/card: خلفيّةُ «أبيض لطيف» وبطاقاتُها */
+  var T={
+    night: {name:'أزرق ليليّ وذهبيّ',    h:214,s:.82,l:1.06,a:40,as:.95,bg:'#F3F3F1',card:'#FBFBF9'},
+    petrol:{name:'بحريّ غامق ونحاسيّ',  h:190,s:.95,l:.98, a:22,as:.92,bg:'#F1F3F1',card:'#FAFBF8'},
+    garnet:{name:'عنّابيّ ورمليّ',        h:347,s:.72,l:1.08,a:34,as:.80,bg:'#F7F1EC',card:'#FCF8F4'},
+    olive: {name:'زيتونيّ وكهرمانيّ',    h:78, s:.50,l:1,   a:33,as:1,  bg:'#F4F2E6',card:'#FBF9EF'},
+    plum:  {name:'برقوقيّ وورديّ',       h:308,s:.42,l:1.05,a:14,as:.72,bg:'#F5F0F2',card:'#FBF8F9'},
+    clay:  {name:'طينيّ وعسليّ',         h:16, hl:26,s:.68,l:.98, a:42,as:1,  bg:'#F7F0E6',card:'#FCF8F1'}
+  };
+  var ORDER=['emerald','night','petrol','garnet','olive','plum','clay'];
+  function hsl(r,g,b){ r/=255;g/=255;b/=255; var M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m; if(!d) return [0,0,l];
+    var s=d/(1-Math.abs(2*l-1)), h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4; return [(h*60+360)%360,s,l]; }
+  function rgb(h,s,l){ var a=s*Math.min(l,1-l), f=function(n){ var k=(n+h/30)%12; return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))); }; return [f(0),f(8),f(4)]; }
+  function lum(c){ var f=function(v){ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]); }
+  /* fam: ‎g‎ زمرّديّ، ‎y‎ ذهبيّ، ‎''‎ ليس من ألوان الهويّة */
+  function fam(c){ var x=hsl(c[0],c[1],c[2]); if(x[0]>=120&&x[0]<=178&&x[1]>.12) return 'g'; if(x[0]>=30&&x[0]<=50&&x[1]>.3&&x[2]<.88&&x[2]>.1) return 'y'; return ''; }
+  function map(t,c){ var k=fam(c); if(!k) return c; var x=hsl(c[0],c[1],c[2]), Y=lum(c), h, s, l=x[2], lo, hi, i, o;
+    if(k==='g'){ h=((l>=.42&&t.hl||t.h)+(Math.max(145,x[0])-161)*.3+360)%360; s=Math.min(1,x[1]*t.s); if(l<.42) l*=t.l; } else { h=(t.a+(x[0]-40)*.5+360)%360; s=Math.min(1,x[1]*t.as); }
+    o=rgb(h,s,l);
+    /* الداكنُ (كتابةٌ على فاتح أو أرضيّةٌ لكتابةٍ بيضاء): لا يفتح عن أصله؛ والفاتحُ (كتابةٌ على داكن): لا يغمق عنه إلا يسيرًا */
+    if(x[2]<.42 ? lum(o)>Y : lum(o)<Y*(k==='y'?.85:1)){ var y=x[2]<.42?Y:Y*(k==='y'?.85:1); lo=0; hi=1; for(i=0;i<18;i++){ l=(lo+hi)/2; if(lum(rgb(h,s,l))>y) hi=l; else lo=l; } o=rgb(h,s,x[2]<.42?lo:hi); }
+    return o; }
+  function px(h){ h=h.replace('#',''); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
+  function hex(c){ return '#'+c.map(function(v){ return ('0'+v.toString(16)).slice(-2); }).join('').toUpperCase(); }
+  var cur='emerald', st=null, root=document.documentElement;
+  var PIN='#wird-body,.wird-text,.as-aya';
+  function css(id){ var t=T[id]; if(!t) return ''; var v='',p='';
+    L.split(',').forEach(function(x){ if(!x) return; var o=map(t,px(x)); v+='--c-'+x+':'+hex(o)+';--n-'+x+':'+o.join(',')+';'; p+='--c-'+x+':initial;--n-'+x+':initial;'; });
+    return ':root{'+v+'--zl:url(icons/zellige-'+id+'.webp);}\n'
+      +'html:root[data-bg="white"][data-bgs="soft"][data-theme]{--bg:'+t.bg+';--group:'+t.bg+';--card:'+t.card+';--card-2:'+t.card+';--blur:rgba('+px(t.bg).join(',')+',.84);}\n'
+      +':is('+PIN+'){'+p+'--accent:#0B5742;--accent-2:#08463A;--accent-bg:rgba(11,87,66,.10);--accent-txt:#08463A;--c-repeat:#A8741A;--c-repeat-bg:rgba(168,116,26,.12);--qnum:#A8741A;--tab-on-bg:rgba(47,158,68,.14);}\n'
+      +'html[data-bg="dark"] :is('+PIN+'){--accent:#34C77B;--accent-bg:rgba(52,199,123,.16);--accent-txt:#34C77B;--c-repeat:#E3B25A;--c-repeat-bg:rgba(227,178,90,.14);--qnum:#E3B25A;--tab-on-bg:rgba(52,199,123,.18);}'; }
+  function set(id){ id=T[id]?id:'emerald'; cur=id;
+    if(id==='emerald'){ root.removeAttribute('data-theme'); if(st){ st.remove(); st=null; } return; }
+    root.setAttribute('data-theme',id);
+    if(!st){ st=document.createElement('style'); st.id='theme-css'; (document.head||root).appendChild(st); }
+    st.textContent=css(id); }
+  window.TH={ set:set, get:function(){ return cur; },
+    /* لونٌ يُستعمل في رسمٍ (canvas) لا في الأنماط */
+    c:function(h){ return cur==='emerald'?h:hex(map(T[cur],px(h))); },
+    zl:function(){ return cur==='emerald'?'icons/drawer-zellige.webp':'icons/zellige-'+cur+'.webp'; },
+    bg:function(){ return cur==='emerald'?'':T[cur].bg; },
+    list:function(){ return ORDER.map(function(id){ var t=T[id]; return {id:id,name:t?t.name:'زمرّديّ وذهبيّ',c1:t?hex(map(t,px('0A5441'))):'#0A5441',c2:t?hex(map(t,px('D9B15C'))):'#D9B15C'}; }); },
+    _map:function(id,h){ return T[id]?hex(map(T[id],px(h))):h; }, _fam:function(h){ return fam(px(h)); } };
+  try{ set((JSON.parse(localStorage.getItem('az_settings')||'{}')||{}).theme); }catch(e){}
+  /* شريطُ المتصفّح في الصفحات المستقلّة بلون الترويسة */
+  if(cur!=='emerald'){ var m=document.querySelector('meta[name=theme-color]'); if(m&&/^#0A5441$/i.test(m.content)) m.content=window.TH.c('#0A5441'); }
+})();

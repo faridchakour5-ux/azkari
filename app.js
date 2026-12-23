@@ -120,12 +120,19 @@ if(__darkMQ){
   else if(__darkMQ.addListener) __darkMQ.addListener(on);
 }
 if(!settings.bgPicked && settings.bg!==systemBg()){ settings.bg = systemBg(); try{ store.set('az_settings', settings); }catch(e){} }
+/* لونُ التطبيق (theme.js؛ طلبُ فريد، 23 ديسمبر 2026): الافتراضيّ الزمرّديّ والذهبيّ، والبقيّةُ من الإعدادات */
+const thc = h => window.TH ? TH.c(h) : h;
+function applyTheme(id){ if(!window.TH) return; if(id!==undefined){ settings.theme=id; saveSettings(); } TH.set(settings.theme); applyBg(); }
+function renderThemes(){
+  const w=$('#theme-swatches'); if(!w || !window.TH) return; const cur=TH.get();
+  w.innerHTML=TH.list().map(t=>'<button type="button" class="swatch th'+(t.id===cur?' on':'')+'" data-th="'+t.id+'" aria-pressed="'+(t.id===cur)+'"><span class="dot" style="--a:'+t.c1+';--b:'+t.c2+'"></span><span class="lbl">'+t.name+'</span></button>').join('');
+}
 function applyBg(){
   const b = settings.bg || 'white';
   /* «أبيض لطيف» (soft): هو الأبيضُ بقواعده كلّها، بخلفيّةٍ وبطاقاتٍ أدفأ قليلًا (data-bgs) */
   document.documentElement.setAttribute('data-bg', b==='soft' ? 'white' : b);
   if(b==='soft') document.documentElement.setAttribute('data-bgs','soft'); else document.documentElement.removeAttribute('data-bgs');
-  const mc = $('meta[name=theme-color]'); if(mc) mc.setAttribute('content', BG_COLORS[b]||'#EFE6D4');
+  const mc = $('meta[name=theme-color]'); if(mc) mc.setAttribute('content', (b==='soft'&&window.TH&&TH.bg())||BG_COLORS[b]||'#EFE6D4');
   /* أيقوناتُ شريطَي الحالة والتنقّل (أندرويد): فاتحةٌ على الأسود، داكنةٌ على الأبيض والورقيّ —
      تتبع خلفيّةَ التطبيق لا وضعَ النظام، وإلا اختفت الساعةُ على خلفيّةٍ من لونها. */
   try{ const SB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SystemBars;
@@ -891,7 +898,7 @@ function azsGuideMaybe(){
   maybeGuide('azslide', 2, ()=> guidePop([
     {t:'العرضُ المتتالي للأذكار', x:'اقرأ أذكارَك في نافذةٍ كبيرةٍ هادئة: ذكرٌ واحدٌ على الشاشة بخطٍّ كبير، ثم الذي يليه.', art:'<div class="mk-azs"><div class="h"></div><div class="l" style="width:70%;margin-top:22px"></div><div class="l" style="width:84%"></div><div class="l" style="width:56%"></div><div class="c"></div></div>'},
     {t:'المسْ للعدّ', x:'كلُّ لمسةٍ تَعُدّ مرّة، فإذا تمّ عددُ الذكر انتقلتَ إلى الذي يليه وحدَك، حتى تُتمّ أذكارك.', art:MK_TAP},
-    {t:'الاختيارُ لك', x:'فعِّل «افتحه كلّما لمستُ ذكرًا» في آخر القائمة فيُفتح بلمس أيّ ذكر، أو أطفئه لتبقى القائمةُ كما هي. والبطاقةُ الخضراءُ تفتحه متى شئت.', art:'<div class="azs-row" style="margin:0;width:86%;pointer-events:none"><span class="azs-go" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;color:#FBF3DF;background:linear-gradient(160deg,#0E6B52,#063D30)">▶</span><span class="azs-t" style="font-size:13px">العرض المتتالي</span><label class="sw"><input type="checkbox" checked disabled><span class="track"></span><span class="knob"></span></label></div>'}
+    {t:'الاختيارُ لك', x:'فعِّل «افتحه كلّما لمستُ ذكرًا» في آخر القائمة فيُفتح بلمس أيّ ذكر، أو أطفئه لتبقى القائمةُ كما هي. والبطاقةُ في أعلى القائمة تفتحه متى شئت.', art:'<div class="azs-row" style="margin:0;width:86%;pointer-events:none"><span class="azs-go" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;color:#FBF3DF;background:linear-gradient(160deg,var(--c-0E6B52,#0E6B52),var(--c-063D30,#063D30))">▶</span><span class="azs-t" style="font-size:13px">العرض المتتالي</span><label class="sw"><input type="checkbox" checked disabled><span class="track"></span><span class="knob"></span></label></div>'}
   ], {doneLabel:'جرّبه الآن', onDone:()=> azsOpen()}));
   setTimeout(()=>{ try{ placeTap(); }catch(e){} }, 60);
 }
@@ -1152,6 +1159,8 @@ function renderSwatches(){
   });
   });
 }
+$('#theme-swatches') && $('#theme-swatches').addEventListener('click', e=>{ const b=e.target.closest('[data-th]'); if(!b) return; applyTheme(b.dataset.th); renderThemes(); renderSwatches(); vibrate(6); });
+renderThemes();
 /* كان ‎#font-seg‎ ثلاثَ درجاتٍ (صغير/متوسط/كبير) في الإعدادات وحدَها، وحلّ
    محلَّه شريطُ ‎.tzoom‎ في كلّ صفحة، ويعمل بالتفويض فلا ربطَ له هنا. */
 
@@ -2762,7 +2771,7 @@ async function fontDataUrl(u){
 }
 const DUA_FILES={ scheh:['fScheh','fonts/scheherazade-9302b38e.woff2','size-adjust:120%;'], naskh:['fNaskh','fonts/naskh.woff2'], kufi:['fKufi','fonts/kufi.woff2'], cairo:['fCairo','fonts/cairo.woff2'], tajawal:['fTajawal','fonts/tajawal.woff2'], ruqaa:['fRuqaa','fonts/ruqaa.woff2'] };
 async function shotCss(){
-  const qf=quranFontFile(), df=DUA_FILES[settings.duaFont], key=qf.f+'|'+settings.duaFont;
+  const qf=quranFontFile(), df=DUA_FILES[settings.duaFont], key=qf.f+'|'+settings.duaFont+'|'+(settings.theme||'');
   if(__shotCss && __shotKey===key) return __shotCss;
   let css='';
   for(const sh of Array.from(document.styleSheets)){
@@ -2974,9 +2983,9 @@ function drawPdfBands(g, W, pageH, HEAD, FOOT, S, no, total){
   g.save();
   g.direction='rtl'; g.textBaseline='alphabetic';
   // الترويسة: شريطٌ أخضرُ كترويسات التطبيق، بخطٍّ ذهبيٍّ سفليّ
-  { const gr=g.createLinearGradient(0,0,W*0.6,HEAD); gr.addColorStop(0,'#0E6B52'); gr.addColorStop(.48,'#0A5441'); gr.addColorStop(1,'#063D30');
+  { const gr=g.createLinearGradient(0,0,W*0.6,HEAD); gr.addColorStop(0,thc('#0E6B52')); gr.addColorStop(.48,thc('#0A5441')); gr.addColorStop(1,thc('#063D30'));
     g.fillStyle=gr; g.fillRect(0,0,W,HEAD);
-    g.fillStyle='#D9B15C'; g.fillRect(0,HEAD-Math.max(2,Math.round(2*S)),W,Math.max(2,Math.round(2*S))); }
+    g.fillStyle=thc('#D9B15C'); g.fillRect(0,HEAD-Math.max(2,Math.round(2*S)),W,Math.max(2,Math.round(2*S))); }
   g.strokeStyle=sep; g.lineWidth=Math.max(1,Math.round(S));
   g.font='700 '+Math.round(14*S)+"px 'PlexAr',sans-serif";
   g.textAlign='right'; g.fillStyle='#FBF3DF';
@@ -3968,7 +3977,7 @@ function qzFx(level, anchor){
     const dpr=Math.min(window.devicePixelRatio||1,2), W=innerWidth, H=innerHeight;
     cv.width=W*dpr; cv.height=H*dpr; document.body.appendChild(cv);
     const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
-    const COL=['#0B5742','#34C77B','#8AE8C6','#E3B25A','#A8741A','#ffffff'];
+    const COL=['#0B5742','#34C77B','#8AE8C6','#E3B25A','#A8741A'].map(thc).concat('#ffffff');
     const R=Math.random, rc=()=>COL[(R()*COL.length)|0];
     const r=anchor ? anchor.getBoundingClientRect() : {left:W/2-80,top:H/3,width:160,height:160};
     const cx=r.left+r.width/2, cy=r.top+r.height/2;
@@ -7783,8 +7792,8 @@ async function qpEnsureFonts(){
   try{ await Promise.all(list.map(f=> document.fonts.load(f).catch(()=>{}))); await document.fonts.ready; }catch(e){}
 }
 
-let __qpZel=null;
-function qpZellige(){ return __qpZel || (__qpZel=new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src='icons/drawer-zellige.webp'; })); }
+const __qpZel={};
+function qpZellige(){ const u=window.TH?TH.zl():'icons/drawer-zellige.webp'; return __qpZel[u] || (__qpZel[u]=new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=u; })); }
 async function buildQuickPopImage(){
   await qpEnsureFonts();
   const zel=await qpZellige();
@@ -7801,7 +7810,7 @@ async function buildQuickPopImage(){
   const qFont=quranFontFamily();
   const QSZ = 24;
   /* كلُّ تذكيرٍ بالزمرّديّ: قرآنٌ وحديثٌ وصلاة (طلبُ فريد، 3 ديسمبر 2026) */
-  const EMER = document.documentElement.dataset.bg==='dark' ? '#35B087' : '#0A5441';
+  const EMER0 = document.documentElement.dataset.bg==='dark' ? '#35B087' : '#0A5441', EMER = thc(EMER0);   // القرآنُ بالزمرّديّ دائمًا، والحديثُ والصلاةُ بلون التطبيق
 
   // ---- تمرير أوّل: القياس ----
   const m=document.createElement('canvas').getContext('2d');
@@ -7882,7 +7891,7 @@ async function buildQuickPopImage(){
     y+=h2+14;
   } else if(kind==='salat'){
     const dark=document.documentElement.dataset.bg==='dark';
-    const emer = dark ? '#35B087' : '#0A5441', gold = dark ? '#D9B15C' : '#B8863B';
+    const emer = thc(dark ? '#35B087' : '#0A5441'), gold = thc(dark ? '#D9B15C' : '#B8863B');
     const orn=(cy)=>{ c.save(); c.strokeStyle=gold; c.fillStyle=gold; c.lineWidth=1.2; c.globalAlpha=.85;
       c.beginPath(); c.moveTo(W/2-92,cy); c.lineTo(W/2-14,cy); c.moveTo(W/2+14,cy); c.lineTo(W/2+92,cy); c.stroke();
       c.beginPath(); c.moveTo(W/2,cy-6); c.lineTo(W/2+6,cy); c.lineTo(W/2,cy+6); c.lineTo(W/2-6,cy); c.closePath(); c.fill();
@@ -7901,20 +7910,20 @@ async function buildQuickPopImage(){
     c.fillStyle=cFill; rrect(c,PAD,y,W-2*PAD,h3,BOX); c.fill();
     c.font="700 14px 'PlexAr',sans-serif"; c.fillStyle=cAcc;
     c.fillText(qHead, W/2, y+IN+16);
-    c.font=QSZ+"px "+qFont; c.fillStyle=EMER;
+    c.font=QSZ+"px "+qFont; c.fillStyle=EMER0;
     let ty=y+IN+28+QGAP+32;
     const numInk = document.documentElement.dataset.bg==='dark' ? '#1a1308' : '#fff';
-    for(const ln of qLines){ qpDrawLine(c, ln, qLay.sp, W/2, ty, QD, QSZ, cRep, numInk); ty+=LHQ; }
+    for(const ln of qLines){ qpDrawLine(c, ln, qLay.sp, W/2, ty, QD, QSZ, document.documentElement.dataset.bg==='dark' ? '#E3B25A' : '#A8741A', numInk); ty+=LHQ; }
     y+=h3;
   }
 
   // التذييل: شريطٌ أخضرُ كترويسة التطبيق (تدرّج، خطٌّ ذهبيّ، زليج) و«صلاتي» مع QR في أسفل اليسار (طلبُ فريد، 3 ديسمبر 2026)
   { const by=y+26, BH=Math.max(112, H-by);
     const gr=c.createLinearGradient(0,by,W*0.55,by+BH);
-    gr.addColorStop(0,'#0E6B52'); gr.addColorStop(.48,'#0A5441'); gr.addColorStop(1,'#063D30');
+    gr.addColorStop(0,thc('#0E6B52')); gr.addColorStop(.48,thc('#0A5441')); gr.addColorStop(1,thc('#063D30'));
     c.fillStyle=gr; c.fillRect(0,by,W,BH);
     if(zel){ c.save(); c.beginPath(); c.rect(0,by,W,BH); c.clip(); c.globalAlpha=.9; c.drawImage(zel, W-230, by-46, 230, 230); c.restore(); }
-    c.fillStyle='#D9B15C'; c.fillRect(0,by,W,2);
+    c.fillStyle=thc('#D9B15C'); c.fillRect(0,by,W,2);
     const QS=74, qx=26, qy=by+(BH-QS)/2+1;
     c.save(); c.fillStyle='#fff'; rrect(c,qx-4,qy-4,QS+8,QS+8,8); c.fill(); c.restore();
     qrDraw(c, qx, qy, QS);
@@ -9073,7 +9082,7 @@ function rateOpen(){
 }
 window.rateMaybe=rateMaybe;
 
-applyBg(); applyFont(); applyRiwaya(); applyDuaFont(); setQFont();
+applyTheme(); applyFont(); applyRiwaya(); applyDuaFont(); setQFont();
 syncSeg('#riwaya-seg','riwaya'); syncSeg('#qcolor-seg','quranColor'); renderSwatches();
 applyHafsFont(); applyQuranColor();
 (function(){
@@ -9527,7 +9536,7 @@ function setHero(){
     const pc=v=>AR(Math.round((parseFloat(v)||1)*100))+'٪';
     const ft=$('#font-select'), fn=ft&&ft.selectedIndex>=0 ? ft.options[ft.selectedIndex].text.replace(/ \(.*$/,'') : '';
     put('quran',[[settings.riwaya==='hafs'?'حفص':'ورش'],['الخطّ '+pc(settings.quranScale),1]].map((x,k)=>k?[pc(settings.quranScale),1]:x));
-    put('look',[[bg],[pc(settings.font),1]]);
+    put('look',[[((window.TH&&TH.list().find(t=>t.id===TH.get()))||{}).name||''],[bg],[pc(settings.font),1]]);
     put('lang',[[{ar:'العربية',fr:'Français',en:'English'}[settings.lang]||'العربية',1]]);
     put('notif',[[(settings.notif||settings.salat)?'مفعَّلة':'متوقّفة']]);
     const v=$('#app-ver'); put('about',[['الشروط والخصوصيّة والجولة'],[v&&/\d/.test(v.textContent)?v.textContent:'',1]].filter(x=>x[0]));

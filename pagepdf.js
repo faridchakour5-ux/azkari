@@ -128,8 +128,8 @@
       const c2=document.createElement('canvas'); c2.width=W; c2.height=pageH; const g=c2.getContext('2d');
       g.fillStyle=sh.bg; g.fillRect(0,0,W,pageH);
       g.drawImage(cv,0,a,W,z-a,0,HEAD+GAP,W,z-a);
-      const gr=g.createLinearGradient(0,0,W*0.6,HEAD); gr.addColorStop(0,'#0E6B52'); gr.addColorStop(.48,'#0A5441'); gr.addColorStop(1,'#063D30');
-      g.fillStyle=gr; g.fillRect(0,0,W,HEAD); g.fillStyle='#D9B15C'; g.fillRect(0,HEAD-Math.round(2*S),W,Math.round(2*S));
+      const th=h=>window.TH?TH.c(h):h, gr=g.createLinearGradient(0,0,W*0.6,HEAD); gr.addColorStop(0,th('#0E6B52')); gr.addColorStop(.48,th('#0A5441')); gr.addColorStop(1,th('#063D30'));
+      g.fillStyle=gr; g.fillRect(0,0,W,HEAD); g.fillStyle=th('#D9B15C'); g.fillRect(0,HEAD-Math.round(2*S),W,Math.round(2*S));
       g.direction='rtl'; g.textBaseline='alphabetic';
       g.font='700 '+Math.round(14*S)+"px 'PlexAr',sans-serif"; g.textAlign='right'; g.fillStyle='#FBF3DF';
       g.fillText('صلاتي salatee', W-PAD, HEAD-Math.round(15*S));
@@ -235,7 +235,7 @@
     b.innerHTML='<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6M9.5 15.5 12 18l2.5-2.5"/></svg><span>'+T().btn+'</span>';
     b.addEventListener('click', make);
     st.textContent+='.pp-row{display:flex;justify-content:flex-start;margin-top:12px}'+
-      '.pp-one{display:inline-flex;align-items:center;gap:6px;border:0;font:700 13.5px PlexAr,sans-serif;padding:8px 15px;border-radius:999px;min-height:38px;cursor:pointer;background:var(--accent-bg,rgba(11,87,66,.1));color:var(--accent,#0B5742)}'+
+      '.pp-one{display:inline-flex;align-items:center;gap:6px;border:0;font:700 13.5px PlexAr,sans-serif;padding:8px 15px;border-radius:999px;min-height:38px;cursor:pointer;background:var(--accent-bg,rgba(var(--n-0B5742,11,87,66),.1));color:var(--accent,var(--c-0B5742,#0B5742))}'+
       '.pp-one svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pp-one:active{transform:scale(.96)}';
     addItemBtns();
     const mn=$('main'); if(mn) new MutationObserver(()=>{ clearTimeout(init._t); init._t=setTimeout(addItemBtns,60); }).observe(mn,{childList:true,subtree:true});

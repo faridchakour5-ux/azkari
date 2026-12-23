@@ -116,7 +116,7 @@ function dial(qb, sn){
   const lab=(a,t,c)=>{ const p=pt(117,a).split(' '); return '<g class="qd-l" data-x="'+p[0]+'" data-y="'+p[1]+'"><text x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="800" fill="'+c+'">'+t+'</text></g>'; };
   return '<svg class="qdial" viewBox="0 0 300 300" role="img" aria-label="'+T('aria')+'"><defs>'+
     '<linearGradient id="'+u+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3AE"/><stop offset=".45" stop-color="#C9973F"/><stop offset=".7" stop-color="#EBCB80"/><stop offset="1" stop-color="#96691E"/></linearGradient>'+
-    '<radialGradient id="'+u+'e" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#0F7357"/><stop offset="1" stop-color="#063D30"/></radialGradient>'+
+    '<radialGradient id="'+u+'e" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="var(--c-0F7357,#0F7357)"/><stop offset="1" stop-color="var(--c-063D30,#063D30)"/></radialGradient>'+
     '<radialGradient id="'+u+'f" cx=".42" cy=".34" r=".8"><stop offset="0" stop-color="#FFFDF6"/><stop offset=".7" stop-color="#F6EEDB"/><stop offset="1" stop-color="#E3D3AE"/></radialGradient></defs>'+
     '<circle class="qd-halo" cx="150" cy="150" r="146"/>'+
     '<circle cx="150" cy="150" r="141" fill="url(#'+u+'g)"/><circle cx="150" cy="150" r="134" fill="url(#'+u+'e)"/>'+
@@ -130,7 +130,7 @@ function dial(qb, sn){
         '<path d="M150 84 L159.5 150 L150 163 Z" fill="#8A5F18"/><path d="M150 84 L140.5 150 L150 163 Z" fill="#E6BE63"/>'+
         '<g class="qd-kb"><circle cx="150" cy="73" r="22" fill="#FBF6EA" stroke="url(#'+u+'g)" stroke-width="3"/><g class="qd-kt" transform="rotate('+(-qb).toFixed(1)+' 150 73)"><path d="M138.5 63 h23 v21 h-23z" fill="#171513"/><path d="M138.5 68 h23 v3.8 h-23z" fill="#E0B455"/><path d="M152.8 75 h4.8 v9 h-4.8z" fill="#E0B455"/></g></g></g>'+
     '</g>'+
-    '<circle cx="150" cy="150" r="9" fill="url(#'+u+'g)" stroke="#7C5617" stroke-width="1"/><circle cx="150" cy="150" r="3.4" fill="#063D30"/>'+
+    '<circle cx="150" cy="150" r="9" fill="url(#'+u+'g)" stroke="#7C5617" stroke-width="1"/><circle cx="150" cy="150" r="3.4" fill="var(--c-063D30,#063D30)"/>'+
     '<path class="qd-top" d="M150 25 L140 1 Q150 6 160 1 Z"/></svg>';
 }
 /* ---- النصوص ---- */

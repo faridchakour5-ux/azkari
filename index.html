@@ -37,7 +37,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>صلاتي</title>
-<link rel="stylesheet" href="app.css?v=2b8d6a51">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="app.css?v=0095bafe">
 </head>
 <body>
 <div class="sb-scrim" aria-hidden="true"></div>
@@ -534,15 +535,15 @@
     <div class="tsb-recent" id="chips" aria-label="آخر ما سبّحتَ به"></div>
     <div class="counter" id="counter">
       <svg viewBox="0 0 120 120" aria-hidden="true">
-        <defs><linearGradient id="tsb-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9C979"/><stop offset="1" stop-color="#B8892E"/></linearGradient>
-          <radialGradient id="tsb-bo" cx=".68" cy=".32" r=".72"><stop offset="0" stop-color="#FFF3CC"/><stop offset=".38" stop-color="#E6BC63"/><stop offset="1" stop-color="#94641A"/></radialGradient>
-          <radialGradient id="tsb-bf" cx=".68" cy=".32" r=".72"><stop offset="0" stop-color="#9AD6C0"/><stop offset=".36" stop-color="#147A60"/><stop offset="1" stop-color="#05382B"/></radialGradient></defs>
+        <defs><linearGradient id="tsb-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--c-E9C979,#E9C979)"/><stop offset="1" stop-color="var(--c-B8892E,#B8892E)"/></linearGradient>
+          <radialGradient id="tsb-bo" cx=".68" cy=".32" r=".72"><stop offset="0" stop-color="#FFF3CC"/><stop offset=".38" stop-color="var(--c-E6BC63,#E6BC63)"/><stop offset="1" stop-color="var(--c-94641A,#94641A)"/></radialGradient>
+          <radialGradient id="tsb-bf" cx=".68" cy=".32" r=".72"><stop offset="0" stop-color="var(--c-9AD6C0,#9AD6C0)"/><stop offset=".36" stop-color="var(--c-147A60,#147A60)"/><stop offset="1" stop-color="var(--c-05382B,#05382B)"/></radialGradient></defs>
         <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
         <circle class="ring-fg" id="ring" cx="60" cy="60" r="52"
           stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
         <g id="tsb-beads"></g>
       </svg>
-      <svg class="tsb-tas" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 0V10" stroke="#C9973F" stroke-width="1.4"/><circle cx="20" cy="13" r="5.4" fill="url(#tsb-bo2)"/><path d="M16.5 18.5h7l1.2 5h-9.4z" fill="#0A5441"/><path d="M15.6 23.5 12 48M17.6 23.5 16 50M20 23.5V51M22.4 23.5 24 50M24.4 23.5 28 48" stroke="#0E6B52" stroke-width="1.7" stroke-linecap="round"/><path d="M15.3 23.5h9.4" stroke="#E6BC63" stroke-width="1.6" stroke-linecap="round"/><defs><radialGradient id="tsb-bo2" cx=".34" cy=".3" r=".75"><stop offset="0" stop-color="#FFF3CC"/><stop offset=".38" stop-color="#E6BC63"/><stop offset="1" stop-color="#94641A"/></radialGradient></defs></svg>
+      <svg class="tsb-tas" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 0V10" stroke="var(--c-C9973F,#C9973F)" stroke-width="1.4"/><circle cx="20" cy="13" r="5.4" fill="url(#tsb-bo2)"/><path d="M16.5 18.5h7l1.2 5h-9.4z" fill="var(--c-0A5441,#0A5441)"/><path d="M15.6 23.5 12 48M17.6 23.5 16 50M20 23.5V51M22.4 23.5 24 50M24.4 23.5 28 48" stroke="var(--c-0E6B52,#0E6B52)" stroke-width="1.7" stroke-linecap="round"/><path d="M15.3 23.5h9.4" stroke="var(--c-E6BC63,#E6BC63)" stroke-width="1.6" stroke-linecap="round"/><defs><radialGradient id="tsb-bo2" cx=".34" cy=".3" r=".75"><stop offset="0" stop-color="#FFF3CC"/><stop offset=".38" stop-color="var(--c-E6BC63,#E6BC63)"/><stop offset="1" stop-color="var(--c-94641A,#94641A)"/></radialGradient></defs></svg>
       <div class="mid">
         <div class="num" id="t-num">0</div>
         <div class="of" id="t-of">من 33</div>
@@ -619,6 +620,11 @@
     <button class="set-h" type="button" aria-expanded="false" aria-controls="set-look"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.200 0 1.800-.9 1.800-1.700 0-1.300-1-1.500-1-2.600 0-.9.7-1.500 1.700-1.500H17a4 4 0 0 0 4-4C21 6.500 17 3 12 3z"/><circle cx="7.800" cy="11" r=".9"/><circle cx="10.500" cy="7.300" r=".9"/><circle cx="15" cy="7.500" r=".9"/></svg></span><span class="set-t"><b>المظهر والخطّ</b><small id="ss-look"></small></span><span class="set-ch" aria-hidden="true"></span></button>
     <div class="set-b" id="set-look">
 <div class="group">
+    <div class="row" style="display:block; padding:14px 16px;">
+      <div class="set-l">لون التطبيق</div>
+      <div class="swatches th-sw" id="theme-swatches"></div>
+      <p class="th-note">يُلوِّن الشريطَ والأزرارَ والزخرفة، ولا يمسّ كتابةَ القرآن.</p>
+    </div>
     <div class="row" style="display:block; padding:14px 16px;">
       <div class="set-l">لون الخلفية</div>
       <div class="swatches" id="bg-swatches"></div>
@@ -820,6 +826,6 @@
 <script src="ma-habous.js"></script>
 <script src="ma-border.js"></script>
 <script src="qibla.js"></script>
-<script src="app.js?v=7d73f521"></script>
+<script src="app.js?v=e175e206"></script>
 </body>
 </html>
