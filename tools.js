@@ -263,9 +263,11 @@ const IC = {
   bell:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>'
 };
 
-let ov=null, page='hub', cleanup=null, fromDr=false, startPage='hub';
+let ov=null, page='hub', cleanup=null, fromDr=false, stk=[];
 /* أداةٌ فُتحت من القائمة: الرجوعُ منها يُغلقها ويُعيد القائمة (أمرُ فريد، 6 ديسمبر 2026) */
-function backStep(){ if(page==='hub' || (fromDr && page===startPage)){ const d=fromDr; T.close(); if(d && window.__drOpen){ window.__fromDrawer=0; window.__drOpen(); } } else T.go('hub'); }
+/* الرجوعُ خطوةً خطوةً في ما فُتح فعلًا: أداةٌ فُتحت من صفحةٍ تعود إليها لا إلى «أدوات المسلم» (23 ديسمبر 2026) */
+function backStep(){ if(stk.length){ const s=stk.pop(); T.go(s.p,true); $('#tl-body').scrollTop=s.y; return; }
+  const d=fromDr; T.close(); if(d && window.__drOpen) window.__drOpen(); }
 function ensureOv(){
   if(ov) return ov;
   ov=document.createElement('div'); ov.className='tl-ov'; ov.id='tl-ov';
@@ -274,10 +276,15 @@ function ensureOv(){
   ov.querySelector('#tl-back').addEventListener('click', ()=>{ vib(6); backStep(); });
   return ov;
 }
-T.open = function(p){ fromDr=!!window.__drNav; startPage=p||'hub'; ensureOv(); ov.classList.add('show'); T.go(p||'hub'); };
+T.open = function(p){ fromDr=!!window.__drNav; stk=[]; ensureOv(); ov.classList.add('show'); T.go(p||'hub',true); };
+T.snap = () => ({p:page, y:$('#tl-body').scrollTop, k:stk.slice(), d:fromDr});
+T.restore = function(s){ ensureOv(); ov.classList.add('show'); T.go(s.p,true); stk=s.k.slice(); fromDr=s.d; $('#tl-body').scrollTop=s.y; };
+/* مغادرةُ الأداة إلى صفحةٍ في التطبيق: يُحفَظ مكانُها فيعود إليها الرجوع */
+const leave = tab => { const o=navHere(); T.close(); if(tab){ window.__navFrom=o; document.querySelector('.tab[data-s="'+tab+'"]').click(); } else navPush(o); };
 T.close = function(){ if(cleanup){ try{ cleanup(); }catch(e){} cleanup=null; } if(ov) ov.classList.remove('show'); };
 const PAGES = {};
-T.go = function(p){
+T.go = function(p, keep){
+  if(!keep && p!==page) stk.push({p:page, y:$('#tl-body').scrollTop});
   if(cleanup){ try{ cleanup(); }catch(e){} cleanup=null; }
   page=p; const body=$('#tl-body'); body.scrollTop=0;
   const P=PAGES[p]||PAGES.hub; $('#tl-title').textContent=P.title;
@@ -319,7 +326,7 @@ PAGES.hub = { title:'أدوات المسلم', render(body){
   body.innerHTML=(now.getDay()===5?fridayHtml():'')+hd+'<div class="tl-grid">'+tiles.map(t=>
     '<button class="tl-tile" data-p="'+t[0]+'"><span class="ic">'+IC[t[2]]+'</span><b>'+t[1]+'</b><small>'+t[3]+'</small>'+(t[0]==='rev'&&due?'<span class="tl-badge">'+AR(due)+'</span>':'')+'</button>').join('')+'</div>';
   body.querySelectorAll('.tl-tile').forEach(b=>b.addEventListener('click',()=>{ vib(6); T.go(b.dataset.p); }));
-  const fk=body.querySelector('#fri-kahf'); if(fk) fk.addEventListener('click',()=>{ T.close(); try{ T.readKahf(); }catch(e){} });
+  const fk=body.querySelector('#fri-kahf'); if(fk) fk.addEventListener('click',()=>{ window.__navFrom=navHere(); T.close(); try{ T.readKahf(); }catch(e){} });
 }};
 /* قراءة سورة الكهف في المصحف: السورةُ رقمُ 18 → الفهرسُ 17 */
 T.readKahf = function(){
@@ -343,8 +350,8 @@ function heroHtml(t, d, kp){
 }
 T.heroHtml=heroHtml;
 /* انتقالٌ من الأدوات إلى صفحات التطبيق (يومي، سجلّ القراءة) */
-T.goAzkar=function(id){ T.close(); try{ document.querySelector('.tab[data-s="s-azkar"]').click(); setTimeout(()=>{ try{ showAzkarPage(id); }catch(e){} },80); }catch(e){} };
-T.goQuran=function(){ T.close(); try{ document.querySelector('.tab[data-s="s-wird"]').click(); const m=settings.mushafMark; if(m&&m.ai!=null) setTimeout(()=>{ try{ jumpToMark(m.ai); }catch(e){} },400); }catch(e){} };
+T.goAzkar=function(id){ try{ leave('s-azkar'); setTimeout(()=>{ try{ showAzkarPage(id); }catch(e){} },80); }catch(e){} };
+T.goQuran=function(){ try{ leave('s-wird'); const m=settings.mushafMark; if(m&&m.ai!=null) setTimeout(()=>{ try{ jumpToMark(m.ai); }catch(e){} },400); }catch(e){} };
 const WDN=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
 PAGES.qibla = { title:'اتجاه القبلة', render(body){
   const g=sget('az_geo',null);
@@ -877,7 +884,7 @@ T.addReview = async function(si,a,b,o){
 };
 const rvName = x => { try{ return 'سورة '+window.WIRD_HAFS.sur[x.s].n+' ('+AR(x.a)+(x.b!==x.a?'–'+AR(x.b):'')+')'+(x.riw==='warsh'?' — ورش':''); }catch(e){ return 'مقطع'; } };
 PAGES.rev = { title:'مراجعة الحفظ', render(body){
-  let draftSi=null, a=1, b=1, ready=false;
+  let draftSi=T.rvSi!=null?T.rvSi:null, a=1, b=1, ready=false; T.rvSi=null;
   const draw=async()=>{
     if(!window.WIRD_HAFS){ try{ await hzLoad(); }catch(e){} }
     ready=!!window.WIRD_HAFS; const today=lk(new Date()); const all=rvAll();
@@ -896,7 +903,7 @@ PAGES.rev = { title:'مراجعة الحفظ', render(body){
       '<button class="tl-btn" id="rv-add">أضِف إلى المراجعة</button>'+
       '<div class="tl-note">يعمل بالتكرار المتباعد: ما سهُل عليك تتباعد مراجعتُه (غدًا ← 3 أيّام ← أسبوع ← أسبوعان ← شهر…)، وما صعُب يعود قريبًا. وهو محفوظٌ على هاتفك فقط. ويمكنك أيضًا إضافة المقطع من شاشة «التحفيظ».</div></div>'+
       (later.length?'<div class="tl-card"><h3>القادم</h3>'+later.map(x=>item(x,false)).join('')+'</div>':'');
-    body.querySelector('#rv-sura').onclick=()=>{ vib(6); T.close(); openSuraOverlay(si, k=>{ closeSuraOverlay(); draftSi=k; a=1; b=1; T.open('rev'); }, 'اختر السورة'); };
+    body.querySelector('#rv-sura').onclick=async()=>{ vib(6); await needWird(); const sn=T.snap(); leave(); openSuraOverlay(si, k=>{ closeSuraOverlay(); T.rvSi=k; NAV.pop(); T.restore(sn); }, 'اختر السورة'); };
     body.querySelector('#rv-a').oninput=e=>{ a=Math.max(1,Math.min(n,parseInt(e.target.value,10)||1)); if(b<a) b=a; };
     body.querySelector('#rv-b').oninput=e=>{ b=Math.max(1,Math.min(n,parseInt(e.target.value,10)||1)); };
     body.querySelector('#rv-add').onclick=async()=>{ vib(8); if(b<a) b=a; if(await T.addReview(si,a,b)) draw(); };
@@ -908,7 +915,7 @@ PAGES.rev = { title:'مراجعة الحفظ', render(body){
       if(q('.md')) q('.md').onclick=()=>upd(x=>set(x,x.lvl));
       if(q('.hd')) q('.hd').onclick=()=>upd(x=>{ x.lvl=0; x.due=lk(addDays(new Date(),1)); });
       if(q('.rm')) q('.rm').onclick=async()=>{ if(await T.ask('حذف هذا المقطع من المراجعة؟')) upd((x,L)=>{ L.splice(L.indexOf(x),1); }); };
-      if(q('.ls')) q('.ls').onclick=async()=>{ const x=rvAll().find(z=>z.id===id); if(!x) return; T.close(); try{ __hzSel={si:x.s,from:x.a,to:x.b}; const rw=x.riw==='warsh'?'warsh':'hafs'; await hzLoad(rw); hzStart(x.s,x.a,x.b,Object.assign(hzCfg(),{riw:rw},x.wrec?{wrec:x.wrec}:{})); }catch(e){ toast('تعذّر التشغيل — يحتاج اتصالًا',3000); } };
+      if(q('.ls')) q('.ls').onclick=async()=>{ const x=rvAll().find(z=>z.id===id); if(!x) return; leave(); try{ __hzSel={si:x.s,from:x.a,to:x.b}; const rw=x.riw==='warsh'?'warsh':'hafs'; await hzLoad(rw); hzStart(x.s,x.a,x.b,Object.assign(hzCfg(),{riw:rw},x.wrec?{wrec:x.wrec}:{})); }catch(e){ toast('تعذّر التشغيل — يحتاج اتصالًا',3000); } };
     });
   };
   draw();

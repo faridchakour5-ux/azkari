@@ -25,7 +25,7 @@
       x:'html:root{--rd-ink:#1C1C1E;--rd-box:rgba(118,118,128,.10);}html:root[data-bg="dark"]{--rd-ink:#F2F2F7;--rd-box:rgba(118,118,128,.24);}'
         +'html:root .dr-logo{border-color:#E5E5EA;}'
         +'html:root #drawer .dr-i:not(.on) svg,html:root #set-list .set-ic{border-radius:10px;background:var(--ic,#007AFF);stroke:#fff;color:#fff;}'
-        +'html:root .tsb-txt{color:var(--rd-ink);}html:root #s-listen .reciter-play{background:#fff;color:#0071EB;}',
+        +'html:root .tsb-txt{color:var(--rd-ink);}html:root #s-listen :is(.reciter-play,.rp-stop){background:#fff;color:#0071EB;}',
       k:['#007AFF','#FF9500','#5856D6','#FF2D55','#AF52DE','#1F9FB8','#FF3B30','#2BB24C']}
   };
   /* n: «ليلٌ هادئ» — ليلٌ عميقٌ بمسحةٍ من لون التطبيق: الخلفيّة والبطاقة والبطاقة الثانية (وللزمرّديّ في الأنماط نفسِها) */

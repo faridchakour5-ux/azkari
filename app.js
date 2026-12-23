@@ -94,6 +94,9 @@ if(!settings.__d21){ settings.__d21=1; settings.adhanVoice='saqqaf';
 /* ترقية: الخلفيّاتُ ثلاثٌ فقط (أبيض، ورقي، أسود). من كان على خلفيّةٍ محذوفةٍ نُقل إلى الورقيّ الافتراضيّ. */
 if(!settings.__d16){ settings.__d16=1; if(!['white','soft','sepia','dark','deep'].includes(settings.bg)) settings.bg='sepia'; store.set('az_settings', settings); }
 
+/* __d23 (أمرٌ من فريد، 23 ديسمبر 2026): الليليّ الافتراضيّ هو الأسود، و«ليل هادئ» اختياريّ. 2.0.206 كان يحفظ «ليل هادئ» وحدَه عند التبديل، فيُعاد مرّةً واحدة. */
+if(!settings.__d23){ settings.__d23=1; if(settings.bgNight==='deep') delete settings.bgNight; if(settings.bg==='deep') settings.bg='dark'; store.set('az_settings', settings); }
+
 const BG_COLORS = { white:'#F2F2F7', soft:'#F6F3EB', sepia:'#EFE6D4', dark:'#121212', deep:'#0B1D18' };
 /* خلفيّتا «أبيض لطيف» و«ليل هادئ» تتبعان لونَ التطبيق */
 const bgColor = b => (window.TH && (b==='soft' ? TH.bg() : b==='deep' ? TH.deep() : '')) || BG_COLORS[b] || '#EFE6D4';
@@ -111,7 +114,7 @@ let __sysNight=null;                                       // من أندروي�
 const isNightBg = b => b==='dark' || b==='deep';
 const sysNight = () => __sysNight!=null ? __sysNight : !!(__darkMQ && __darkMQ.matches);
 const bgAuto = () => settings.bgAuto!==undefined ? !!settings.bgAuto : !settings.bgPicked;
-function systemBg(){ return sysNight() ? (settings.bgNight||'deep') : (settings.bgDay||'soft'); }
+function systemBg(){ return sysNight() ? (settings.bgNight||'dark') : (settings.bgDay||'soft'); }
 function syncBgWithSystem(){
   if(!bgAuto()) return false;
   const want=systemBg();
@@ -137,7 +140,7 @@ if(bgAuto() && settings.bg!==systemBg()){ settings.bg = systemBg(); try{ store.s
 function setBgMode(m){
   if(isNightBg(settings.bg)) settings.bgNight=settings.bg; else settings.bgDay=settings.bg;
   settings.bgPicked=true; settings.bgAuto = m==='auto';
-  settings.bg = m==='auto' ? systemBg() : m==='night' ? (settings.bgNight||'deep') : (settings.bgDay||'soft');
+  settings.bg = m==='auto' ? systemBg() : m==='night' ? (settings.bgNight||'dark') : (settings.bgDay||'soft');
   saveSettings(); applyBg(); renderSwatches();
 }
 /* اختيارُ لونٍ بعينه: يصير لونَ وضعه؛ وإن خالف وضعَ الهاتف الآن أُوقف التلقائيّ ليُرى ما اختاره */
@@ -1851,7 +1854,7 @@ $('#salat-toast') && $('#salat-toast').addEventListener('click', ()=> $('#salat-
    كان الرجوعُ يعتمد على سجلّ المتصفّح (pushState/popstate)، وفي تطبيق أندرويد لا يصل ذلك دائمًا إلى الصفحة
    فلا يحدث شيءٌ عند الضغط. الآن خطواتُ الرجوع في دالّةٍ واحدة handleBack():
    في التطبيق يستدعيها زرُّ الرجوع في الهاتف مباشرةً (App «backButton»)، وفي الموقع يستدعيها popstate.
-   الترتيب: أعلى نافذةٍ مفتوحة ← القائمةُ الجانبيّة ← العرضُ المتتالي ← أدواتُ المسلم ← القائمةُ إن فُتحت الصفحةُ منها
+   الترتيب: أعلى نافذةٍ مفتوحة ← القائمةُ الجانبيّة ← العرضُ المتتالي ← أدواتُ المسلم ← المكانُ السابق (NAV)
    ← صفحةُ الأذان؛ وفي صفحة الأذان نافذةُ تأكيدٍ بطراز التطبيق «هل تريد الخروج؟»، ولا يُخرَج إلّا بـ«نعم». */
 function closeTopLayer(){
   const mp=$('#mark-pick'); if(mp && mp.classList.contains('show')){ closeMarkPick(); return true; }
@@ -1865,14 +1868,62 @@ function closeTopLayer(){
   if(top.classList.contains('show') && !top.classList.contains('adh-tour')) top.classList.remove('show');
   return true;
 }
+/* ---- الرجوعُ إلى حيث كنتَ تمامًا (طلبُ فريد، 23 ديسمبر 2026) ----
+   كلُّ انتقالٍ يحفظ المكانَ الذي غادرتَه: الصفحةُ وقسمُها وموضعُ التمرير، والقائمةُ الجانبيّة أو الأداةُ إن كانت مفتوحة.
+   كلُّ صفحةٍ مرّةً واحدةً في السجلّ (آخرُ زيارة)، فلا يطول الرجوعُ ولا يدور. */
+const NAV=[]; let __navBusy=false;
+const navMode=()=>{ const b=document.querySelector('#tasbih-mode-seg button.on'); return b?b.dataset.t:'fiqh'; };
+function navHere(){
+  const t=document.querySelector('.tab.on'), o={s:t?t.dataset.s:'s-adhan', y:Math.round(window.scrollY), fd:window.__fromDrawer?1:0};
+  try{
+    if(o.s==='s-listen') o.m=__listenCat; else if(o.s==='s-tasbih') o.m=navMode(); else if(o.s==='s-azkar') o.m=currentTab;
+    else if(o.s==='s-settings'){ const s=document.querySelector('#set-list .set-sec.open'); o.m=s?s.dataset.sec:null; }
+    if(document.body.classList.contains('dr-open')){ const b=document.querySelector('#drawer .dr-body'); o.dr=1; o.dy=b?b.scrollTop:0; }
+    if(window.SalTools && SalTools.isOpen()) o.tool=SalTools.snap();
+  }catch(e){}
+  return o;
+}
+const navKey=o=>o.s+'|'+(o.s==='s-listen'||o.s==='s-tasbih'?o.m:'')+'|'+(o.tool?o.tool.p:'');
+function navPush(o){
+  if(__navBusy || !o) return; const k=navKey(o);
+  for(let i=NAV.length-1;i>=0;i--) if(navKey(NAV[i])===k) NAV.splice(i,1);
+  NAV.push(o); if(NAV.length>8) NAV.shift();
+}
+function navBack(){
+  const cur=navKey(navHere());
+  while(NAV.length){ const o=NAV.pop(); if(!o.dr && navKey(o)===cur) continue; navTo(o); return true; }
+  return false;
+}
+function navTo(o){
+  __navBusy=true;
+  try{
+    const t=document.querySelector('.tab[data-s="'+o.s+'"]');
+    if(t && !t.classList.contains('on')) t.click();
+    if(o.s==='s-listen' && o.m!==__listenCat) applyListenMode(o.m);
+    else if(o.s==='s-tasbih' && o.m!==navMode()) applyTasbihMode(o.m);
+    else if(o.s==='s-azkar' && o.m!==currentTab) showAzkarPage(o.m);
+    else if(o.s==='s-settings') setOpen(o.m);
+  }catch(e){} finally{ __navBusy=false; }
+  window.__fromDrawer=o.fd; hdBackSync();
+  if(o.s!=='s-wird') navScroll(o.y);                       // المصحفُ يعود إلى موضعه بنفسه
+  if(o.tool) openTools(null, o.tool);
+  if(o.dr && window.__drOpen){ window.__drOpen(); const b=document.querySelector('#drawer .dr-body'); if(b) b.scrollTop=o.dy||0; }
+}
+/* الصفحةُ قد تكتمل بعد إطارٍ أو أكثر: يُعاد الموضعُ حتى يستقرّ، وأوّلُ لمسةٍ تُوقف ذلك */
+function navScroll(y){
+  let on=true; const off=()=>{ on=false; }, sid=(document.querySelector('.tab.on')||{dataset:{}}).dataset.s;
+  ['touchstart','wheel','pointerdown'].forEach(e=>window.addEventListener(e, off, {once:true, passive:true}));
+  const go=()=>{ if(on && Math.abs(window.scrollY-y)>2 && document.querySelector('.tab.on[data-s="'+sid+'"]')) window.scrollTo(0,y); };
+  go(); requestAnimationFrame(go); [60,180,400,800].forEach(ms=>setTimeout(go, ms));
+}
 function handleBack(){
   if(closeTopLayer()) return true;
   if(window.__drClose && __drClose()) return true;
   if(__azs){ azsClose(); return true; }
   if(window.SalTools && SalTools.back()) return true;
-  if(window.__fromDrawer && window.__drOpen && !document.querySelector('.tab.on[data-s="s-adhan"]')){ window.__fromDrawer=0; hdBackSync(); window.__drOpen(); return true; }
+  if(navBack()) return true;
   const active=document.querySelector('.tab.on');
-  if(active && active.dataset.s!=='s-adhan'){ const homeTab=document.querySelector('.tab[data-s="s-adhan"]'); if(homeTab) homeTab.click(); return true; }
+  if(active && active.dataset.s!=='s-adhan'){ const homeTab=document.querySelector('.tab[data-s="s-adhan"]'); if(homeTab){ __navBusy=true; try{ homeTab.click(); }finally{ __navBusy=false; } } return true; }
   return false;
 }
 let __exitAsking=false;
@@ -1895,6 +1946,7 @@ function askExit(onYes){
       return;
     }catch(e){}
   }
+  try{ history.scrollRestoration='manual'; }catch(e){}      // وإلّا أعاد المتصفّحُ تمريرًا قديمًا عند كلّ رجوع
   try{ history.pushState({az:1}, ''); }catch(e){ return; }
   let leaving=false;
   window.addEventListener('popstate', ()=>{
@@ -1919,8 +1971,9 @@ function hdBackSync(){
 }
 /* ---------- tab switching ---------- */
 $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
-  if(!window.__drNav) window.__fromDrawer=0;
   const __wasOn=t.classList.contains('on');
+  { const from=window.__navFrom||navHere(); window.__navFrom=null; if(!__wasOn || from.dr || from.tool) navPush(from); }
+  if(!window.__drNav) window.__fromDrawer=0;
   $$('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
   { const tm=document.getElementById('tab-menu'); if(tm) tm.classList.toggle('on', t.dataset.s==='s-tasbih'||t.dataset.s==='s-settings'); }
   /* صفحةُ الوِرد تُموضِع نفسَها بعدُ على آخر موضعٍ بلغه القارئ، فلا تُصفَّر
@@ -1943,12 +1996,12 @@ $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
   }
   if(t.dataset.s==='s-listen') openListen();
   if(t.dataset.s==='s-adhan'){ try{ tickPrayerBar(); adhPaintDate(); }catch(e){} }
-  if(t.dataset.s==='s-azkar' && !window.__drNav){ try{ azAutoCat(catMeta(currentTab).hidden); }catch(e){} }
+  if(t.dataset.s==='s-azkar' && !window.__drNav && !__navBusy){ try{ azAutoCat(catMeta(currentTab).hidden); }catch(e){} }
   if(t.dataset.s==='s-azkar' && !__wasOn) setTimeout(azsGuideMaybe, 1100);
   if(t.dataset.s==='s-settings'){ try{ renderBackupStatus(); }catch(e){} try{ renderQdlBar(); }catch(e){} }
   if(t.dataset.s==='s-tasbih'){
     const on=document.querySelector('#tasbih-mode-seg button.on');
-    if(on && on.dataset.t==='fiqh'){ try{ openFiqh(); }catch(e){} }
+    if(on && on.dataset.t==='fiqh' && !(__navBusy && window.FIQH && $('#fiqh-body').childElementCount)){ try{ openFiqh(); }catch(e){} }
   }
   if(t.dataset.s!=='s-wird'){ try{ stopAutoRead(); }catch(e){} }
   try{ renderFollowPill(); renderAutoReadPill(); }catch(e){}
@@ -2055,7 +2108,9 @@ function pressShow(el, withNext, when){
 })();
 /* الرجوعُ إلى التطبيق من صفحةٍ مستقلّة (ذاكرة المتصفّح): لا تبقى الطبقةُ ظاهرة */
 window.addEventListener('pageshow', ()=>{ try{ qsalHide(0); }catch(e){}
-  try{ if(sessionStorage.getItem('az_drret')){ sessionStorage.removeItem('az_drret'); setTimeout(()=>{ if(window.__drOpen) window.__drOpen(); }, 250); } }catch(e){} });
+  /* العودةُ من صفحةٍ مستقلّة: القائمةُ فوق الصفحة التي كانت تحتها، ولو أُعيد تحميلُ التطبيق */
+  try{ const r=sessionStorage.getItem('az_drret'); if(r){ sessionStorage.removeItem('az_drret'); const v=JSON.parse(r);
+    setTimeout(()=>{ if(!NAV.length && v.n) NAV.push(...v.n); if(v.o && v.o.s) navTo(v.o); else if(window.__drOpen) window.__drOpen(); }, 250); } }catch(e){} });
 function waitFor(cond, maxMs){
   return new Promise(res=>{ const t0=Date.now(); (function chk(){ let ok=false; try{ ok=!!cond(); }catch(e){} if(ok || Date.now()-t0>(maxMs||10000)) return res(ok); setTimeout(chk, 60); })(); });
 }
@@ -2214,7 +2269,8 @@ async function wirdPartShow(target){
   return true;
 }
 async function openWird(opt){
-  if(WIRD && WIRD.__riwaya===settings.riwaya){ renderWirdKpi(); applyWirdMode(); return; }
+  /* المصحفُ قد يكون حُمِّل من «الاستماع» قبل فتح هذه الصفحة: بلا هذه العلامة كانت «صلِّ على الحبيب» تبقى 6 ثوانٍ فوق المصحف (23 ديسمبر 2026) */
+  if(WIRD && WIRD.__riwaya===settings.riwaya){ window.__wirdReady=true; renderAmountChips(); renderWirdKpi(); applyWirdMode(); return; }
   if(wirdLoading) return;
   wirdLoading=true;
   if(kfWant(settings.riwaya==='warsh'?'warsh':'hafs') && !kfOn()){ try{ await setQFont(); }catch(e){} }
@@ -3796,7 +3852,7 @@ function applyListenMode(mode){
 $('#listen-cat') && $('#listen-cat').addEventListener('click', ()=>{
   vibrate(6);
   openLabelOverlay(LISTEN_CATS.map(c=>({id:c.id, label:c.name, ic:c.ic})), __listenCat,
-    id=>{ closeSuraOverlay(); applyListenMode(id); }, 'اختر القسم');
+    id=>{ closeSuraOverlay(); if(id!==__listenCat) navPush(navHere()); applyListenMode(id); }, 'اختر القسم');
 });
 applyListenMode('quran');
 
@@ -4181,11 +4237,12 @@ function loadTools(){
 }
 /* أدواتُ المسلم تُحمَّل مسبقًا بعد الإقلاع (70KB) فتُفتح القبلةُ وغيرُها فورًا بلا طبقة «صلِّ على الحبيب» (شكوى فريد، 6 ديسمبر 2026) */
 setTimeout(()=>{ try{ (window.requestIdleCallback||(f=>setTimeout(f,0)))(()=>loadTools()); }catch(e){} }, 3500);
-async function openTools(page){
+async function openTools(page, snap){
   const fromDr=!!window.__drNav;
   let ok=!!window.SalTools;
   if(!ok) await qsalHold(async()=>{ ok=await loadTools(); }, 900);   // أوّلُ تحميلٍ للأدوات: «صلِّ على الحبيب ﷺ» تُغطّيه
   if(!ok){ showToast('تعذّر تحميل الأدوات — جرّب ثانيةً', 3200); return; }
+  if(snap){ SalTools.restore(snap); return; }
   vibrate(6); const dn=window.__drNav; window.__drNav=fromDr; SalTools.open(page); window.__drNav=dn;
 }
 /* ===== القائمة الجانبيّة (هامبورغر): كلُّ صفحاتِ التطبيق وأدواتِه في مكانٍ واحد ===== */
@@ -4233,7 +4290,7 @@ async function openTools(page){
   const isOpen=()=>dr.classList.contains('show');
   /* ما يُفتح من القائمة يعود إليها بالرجوع (أمرُ فريد، 6 ديسمبر 2026): __fromDrawer */
   const later=fn=>{ close(); setTimeout(()=>{ window.__drNav=true; window.__fromDrawer=1; try{ fn(); }finally{ setTimeout(()=>{ window.__drNav=false; try{ hdBackSync(); }catch(e){} },120); } },190); };
-  const goTab=(sid,fn,pre)=>()=>later(()=>{ if(pre) pre(); const t=document.querySelector('.tab[data-s="'+sid+'"]'); if(t) t.click(); if(fn) setTimeout(fn,70); });
+  const goTab=(sid,fn,pre)=>()=>{ const from=navHere(); later(()=>{ if(pre) pre(); window.__navFrom=from; const t=document.querySelector('.tab[data-s="'+sid+'"]'); if(t) t.click(); if(fn) setTimeout(fn,70); }); };
   const tool=p=>()=>later(()=>openTools(p));
   const A={
     adhan:goTab('s-adhan'),
@@ -4293,7 +4350,7 @@ async function openTools(page){
     const v=document.getElementById('app-ver'); h+='<div class="dr-ver">'+(v?v.textContent:'')+'</div></div>';
     dr.innerHTML=h; try{ renderSwatches(); }catch(e){}
     dr.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{ vibrate(6); const f=A[b.dataset.a]; if(f) f(); }));
-    dr.querySelectorAll('a.dr-i').forEach(a=>a.addEventListener('click',()=>{ vibrate(5); try{ sessionStorage.setItem('az_drret','1'); }catch(e){} qsalShow(false); }));   // صفحةٌ مستقلّة: «صلِّ على الحبيب ﷺ» حتى تُفتح
+    dr.querySelectorAll('a.dr-i').forEach(a=>a.addEventListener('click',()=>{ vibrate(5); try{ sessionStorage.setItem('az_drret',JSON.stringify({o:navHere(),n:NAV})); }catch(e){} qsalShow(false); }));   // صفحةٌ مستقلّة: «صلِّ على الحبيب ﷺ» حتى تُفتح
     dr.querySelectorAll('#dr-lang button').forEach(b=>b.addEventListener('click',()=>{ const v2=b.dataset.l; if(v2===lang) return; settings.lang=v2; saveSettings(); vibrate(6); location.reload(); }));
     // التاريخ الهجريّ: يأتي بعد تحميل tools.js (صغير ومُخزَّن)
     loadTools().then(ok=>{ const el=document.getElementById('dr-hj'); if(ok && el && window.SalTools && SalTools.hijriOk()) el.textContent=SalTools.hLabel(SalTools.hijri(new Date())); });
@@ -4582,7 +4639,7 @@ $('#tasbih-mode-btn').addEventListener('click', ()=>{
   vibrate(6);
   openLabelOverlay($$('#tasbih-mode-seg button').map(b=>({id:b.dataset.t,label:b.textContent.trim(),ic:(b.querySelector('svg')||{}).outerHTML})),
     $$('#tasbih-mode-seg button').find(b=>b.classList.contains('on'))?.dataset.t,
-    id=>{ closeSuraOverlay(); applyTasbihMode(id); }, 'اختر القسم');
+    id=>{ closeSuraOverlay(); if(id!==navMode()) navPush(navHere()); applyTasbihMode(id); }, 'اختر القسم');
 });
 (function(){ const b=$('#tasbih-mode-seg button.on'); if(b){ $('#tasbih-mode-name').textContent=b.textContent.trim(); $('#tasbih-mode-ic').innerHTML=b.querySelector('svg').outerHTML; } })();
 
@@ -7079,10 +7136,13 @@ function updateMediaSession(reciterName, surahName){
   });
 }
 /* ---- صفحة الاستماع المستقلّة ---- */
+/* بياناتُ السور للقوائم خارج المصحف (الاستماع، مراجعة الحفظ) */
+async function needWird(){
+  if(WIRD && WIRD.__riwaya===settings.riwaya) return;
+  try{ if(!wirdGlobal()) await loadScript(wirdFile()); WIRD=wirdGlobal(); if(WIRD) WIRD.__riwaya=settings.riwaya; }catch(e){}
+}
 async function openListen(){
-  if(!WIRD || WIRD.__riwaya!==settings.riwaya){
-    try{ if(!wirdGlobal()) await loadScript(wirdFile()); WIRD=wirdGlobal(); if(WIRD) WIRD.__riwaya=settings.riwaya; }catch(e){}
-  }
+  await needWird();
   presetListenPlayer();
   /* العودةُ إلى الصفحة بلا تغيير: لا يُعاد بناءُ صفّ القرّاء (34 صورة) ولا قائمة السور (114 صفًّا) —
      كانت تُمحى وتُرسم في كلّ زيارةٍ فتختفي الصورُ وتعود فتومض الشاشة (شكوى فريد، 6 ديسمبر 2026) */

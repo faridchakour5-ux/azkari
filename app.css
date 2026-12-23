@@ -3034,7 +3034,12 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:var(--c-C9AA72,#C9AA72); fil
   .dr-look{margin:8px 6px 6px; padding:10px; border-radius:20px; background:var(--card); border:1px solid var(--line);}
   .dr-look .swatches{grid-template-columns:repeat(5,1fr); gap:6px; margin-top:10px;} .dr-look .swatch{min-height:40px; justify-content:center;} .dr-look .swatch .dot{width:32px; height:32px;} .dr-look .swatch .lbl{display:none;}
   @media (prefers-reduced-motion:reduce){ .bgm-s::before{transition:none;} }
-  #s-listen .rp-stop{flex:0 0 auto; width:46px; height:46px; border:1px solid rgba(255,255,255,.28); border-radius:50%; background:rgba(255,255,255,.14); color:#fff; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; transition:transform .15s;} #s-listen .rp-stop[hidden]{display:none;} #s-listen .rp-stop:active{transform:scale(.92);} #s-listen .rp-stop .gh-ic{width:20px; height:20px;}
+  /* زرُّ الإيقاف توأمُ زرّ التشغيل: الذهبيُّ نفسُه والحجمُ نفسُه (طلبُ فريد، 23 ديسمبر 2026) */
+  #s-listen .rp-stop{flex:0 0 auto; width:56px; height:56px; border:0; border-radius:50%; background:linear-gradient(160deg,var(--c-F0D48C,#F0D48C),var(--c-D9B15C,#D9B15C) 55%,var(--c-B8892E,#B8892E)); color:var(--c-063D30,#063D30); box-shadow:0 6px 16px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.5); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; transition:transform .15s;} #s-listen .rp-stop[hidden]{display:none;} #s-listen .rp-stop:active{transform:scale(.92);} #s-listen .rp-stop .gh-ic{width:22px; height:22px;}
+  #s-listen .reciter-sura-btn{white-space:nowrap; max-width:100%;}
+  @media (max-width:430px){ #s-listen .rp-top{gap:9px;} #s-listen .reciter-sura-btn{font-size:19px; padding-inline:10px;} }
+  @media (max-width:400px){ #s-listen .rp-av{width:50px; height:50px;} #s-listen :is(.reciter-play,.rp-stop){width:52px; height:52px;} #s-listen .reciter-sura-btn{font-size:17px; padding-inline:8px;} }
+  @media (max-width:350px){ #s-listen .rp-top{gap:7px;} #s-listen .rp-av{width:42px; height:42px;} #s-listen :is(.reciter-play,.rp-stop){width:48px; height:48px;} #s-listen .reciter-sura-btn{font-size:15px; padding-inline:6px; gap:3px;} }
   #follow-pill .fp-stop{visibility:visible; font-size:0;} #follow-pill .fp-stop .gh-ic{width:17px; height:17px;} #follow-pill .fp-main{min-width:104px;}
   @media (max-width:380px){ #follow-pill{gap:5px;} #follow-pill .fp-adj{width:36px; height:36px;} #follow-pill .fp-main{min-width:0; padding:0 9px 0 6px; font-size:13px;} }
   /* الخيطُ الثلاثيّ يُرى كاملًا في صفحة الأذان: البطاقةُ تحته لا فوقه */
