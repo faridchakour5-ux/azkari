@@ -108,58 +108,42 @@ function start(g, cb){
 /* ---- القرص ---- */
 let uid=0;
 const pt=(r,a)=>[150+r*Math.sin(a*D),150-r*Math.cos(a*D)].map(v=>v.toFixed(1)).join(' ');
-/* مع «كريميّ وورديّ» و«كاكاو وورديّ» يصير النحاسُ ورديًّا؛ والشمسُ والكعبةُ والرسمةُ كما هي */
-function brass(x){ return window.TH&&TH.q&&TH.q() ? x.replace(/#(F6E3AE|C9973F|EBCB80|96691E|C9A04F|DCC590|E9CF93|F1D58F|FFD98A|B58A35)\b/g, (m,h)=>({F6E3AE:'#F4DCD6',FFD98A:'#F2C9C4'})[h]||TH.c(m)) : x; }
-/* القرص (طلبُ فريد «أنيقة أكثر»، 23 ديسمبر 2026): إطارٌ رفيع، ودرجاتٌ دقيقةٌ مرقّمة، ووجهٌ محفورٌ بنجمةٍ هندسيّة، وعقربٌ نحيل، وقوسٌ خارجيٌّ يبيّن كم بقي للدوران.
-   ألوانُ الوجه والعقرب من الأنماط (--qf*، --qn*) فيصير داكنًا في الليل. المنطقُ (الاتجاه والدقّة) لم يُمَسّ. */
-function star(n,k,R,r0){ let d=''; for(let i=0;i<n;i++){ const x=360/n*i+(r0||0); d+='M'+pt(R,x)+'L'+pt(R,x+360/n*k); } return d; }
-function dial(qb, sn){
-  const u='qd'+(++uid), W=T('dirs'); let t1='',t2='',nm='',rose='';
-  for(let a=0;a<360;a+=3){ if(a%90===0) continue; const b=a%30===0, l='M'+pt(136.5,a)+'L'+pt(b?129:a%15===0?131:133,a); if(b) t2+=l; else t1+=l; }
-  for(let a=30;a<360;a+=30) if(a%90) nm+='<text x="150" y="35" transform="rotate('+a+' 150 150)" text-anchor="middle" dominant-baseline="central" font-size="8.6" font-weight="700">'+a+'</text>';
-  for(let i=7;i>=0;i--){ const j=i<4?i*90:(i-4)*90+45, R=i<4?66:40, w=i<4?8.5:7;
-    rose+='<path d="M150 150 L'+pt(w,j-45)+' L'+pt(R,j)+' Z" class="qd-r1"/><path d="M150 150 L'+pt(w,j+45)+' L'+pt(R,j)+' Z" class="qd-r2"/>'; }
-  const lab=(a,t,c)=>{ const p=pt(117,a).split(' '); return '<g class="qd-l" data-x="'+p[0]+'" data-y="'+p[1]+'"><text x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="'+c+'">'+t+'</text></g>'; };
-  return brass('<svg class="qdial" viewBox="0 0 300 300" role="img" aria-label="'+T('aria')+'"><defs>'+
-    '<linearGradient id="'+u+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3AE"/><stop offset=".38" stop-color="#C9973F"/><stop offset=".62" stop-color="#EBCB80"/><stop offset="1" stop-color="#96691E"/></linearGradient>'+
-    '<radialGradient id="'+u+'e" cx=".5" cy=".36" r=".72"><stop offset="0" stop-color="var(--c-0F7357,#0F7357)"/><stop offset="1" stop-color="var(--c-063D30,#063D30)"/></radialGradient>'+
-    '<radialGradient id="'+u+'f" cx=".42" cy=".32" r=".82"><stop offset="0" class="qd-f1"/><stop offset=".68" class="qd-f2"/><stop offset="1" class="qd-f3"/></radialGradient>'+
-    '<radialGradient id="'+u+'v" cx=".5" cy=".5" r=".5"><stop offset=".86" stop-color="#1B1407" stop-opacity="0"/><stop offset="1" stop-color="#1B1407" stop-opacity=".22"/></radialGradient></defs>'+
-    '<circle class="qd-halo h2" cx="150" cy="150" r="147"/><circle class="qd-halo" cx="150" cy="150" r="148.5"/><path class="qd-arc"/>'+
-    '<circle cx="150" cy="150" r="143" fill="url(#'+u+'g)"/><circle cx="150" cy="150" r="140" fill="url(#'+u+'e)"/>'+
+/* القرص بأسلوب iOS (طلبُ فريد «Modern pro, style iOS»، 23 ديسمبر 2026): بلا إطارٍ ولا زخرفة — شُرَطُ الدرجات، والأرقامُ خارجها، وخطٌّ ثابتٌ في الأعلى،
+   والكعبةُ أيقونةٌ مستديرةُ الزوايا، وسهمٌ واحدٌ في الوسط. الألوانُ كلُّها من الأنماط (--q*) فتتبع الوضعَ والثيم. المنطقُ (الاتجاه والدقّة) لم يُمَسّ. */
+function dial(qb){
+  const W=T('dirs'); let t1='',t2='',nm='';
+  for(let a=0;a<360;a+=2){ const b=a%30===0, l='M'+pt(133,a)+'L'+pt(b?116:120,a); if(b) t2+=l; else t1+=l; }
+  for(let a=30;a<360;a+=30) nm+='<text data-a="'+a+'" x="150" y="6.5" transform="rotate('+a+' 150 150)" text-anchor="middle" dominant-baseline="central">'+a+'</text>';
+  const lab=(a,t)=>{ const p=pt(103,a).split(' '); return '<g class="qd-l" data-x="'+p[0]+'" data-y="'+p[1]+'"><text x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle" dominant-baseline="central">'+t+'</text></g>'; };
+  return '<svg class="qdial" viewBox="0 0 300 300" role="img" aria-label="'+T('aria')+'">'+
+    '<circle class="qd-halo" cx="150" cy="150" r="45"/><circle class="qd-halo h2" cx="150" cy="150" r="45"/><circle class="qd-hub" cx="150" cy="150" r="45"/>'+
+    '<path class="qd-arc"/>'+
     '<g class="qd-rot">'+
-      '<path d="'+t1+'" stroke="#F1D58F" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round"/><path d="'+t2+'" stroke="#F1D58F" stroke-width="1.7" stroke-linecap="round"/>'+
-      '<g fill="#F1D58F" fill-opacity=".82">'+nm+'</g>'+
-      '<circle cx="150" cy="150" r="101" fill="url(#'+u+'g)"/><circle cx="150" cy="150" r="99" fill="url(#'+u+'f)"/><circle cx="150" cy="150" r="99" fill="url(#'+u+'v)"/>'+
-      '<g fill="none" class="qd-en"><circle cx="150" cy="150" r="94.5"/><circle cx="150" cy="150" r="92.5"/><path d="'+star(16,6,92.5)+star(8,3,46,22.5)+'"/></g>'+
-      rose+
-      lab(0,W[0],'#FFD98A')+lab(90,W[1],'#FBF6EA')+lab(180,W[2],'#FBF6EA')+lab(270,W[3],'#FBF6EA')+
-      '<g class="qd-sun" style="display:none"><circle cx="150" cy="104" r="5.6" fill="#F2A71B" stroke="#fff" stroke-width="1.2"/>'+[0,45,90,135,180,225,270,315].map(a=>'<line x1="150" y1="95.8" x2="150" y2="93" stroke="#E08E00" stroke-width="1.5" stroke-linecap="round" transform="rotate('+a+' 150 104)"/>').join('')+'</g>'+
+      '<path d="'+t1+'" class="qd-t1"/><path d="'+t2+'" class="qd-t2"/><g class="qd-nm">'+nm+'</g>'+
+      '<path class="qd-no" d="M150 1.5 156 12.500H144Z"/>'+
+      '<g class="qd-ls">'+lab(0,W[0])+lab(90,W[1])+lab(180,W[2])+lab(270,W[3])+'</g>'+
+      '<g class="qd-sun" style="display:none"><circle class="qd-sb" cx="150" cy="6.5" r="11"/><circle cx="150" cy="6.5" r="4"/><path d="'+[0,45,90,135,180,225,270,315].map(a=>{ const s=Math.sin(a*D), c=Math.cos(a*D); return 'M'+(150+6.2*s).toFixed(1)+' '+(6.5-6.2*c).toFixed(1)+'L'+(150+8*s).toFixed(1)+' '+(6.5-8*c).toFixed(1); }).join('')+'"/></g>'+
       '<g class="qd-k" transform="rotate('+qb.toFixed(1)+' 150 150)">'+
-        '<path d="M150 88 L154.8 146 L150 152 Z" class="qd-n2"/><path d="M150 88 L145.2 146 L150 152 Z" class="qd-n1"/>'+
-        '<path d="M150 150V187" class="qd-tl"/><circle cx="150" cy="191" r="3.6" class="qd-tl"/>'+
-        '<g class="qd-kb"><circle cx="150" cy="72" r="20" fill="#FBF6EA"/><circle cx="150" cy="72" r="19" fill="none" stroke="url(#'+u+'g)" stroke-width="2.2"/>'+
-        '<g class="qd-kt" transform="rotate('+(-qb).toFixed(1)+' 150 72)"><path d="M150 60.5 161 64.5 150 68.5 139 64.5Z" fill="#3A3631"/><path d="M139 64.5 150 68.5V84L139 79.6Z" fill="#12100E"/><path d="M161 64.5 150 68.5V84L161 79.6Z" fill="#24211D"/>'+
-        '<path d="M139 67.6 150 71.6V74.2L139 70.2ZM161 67.6 150 71.6V74.2L161 70.2Z" fill="#E0B455"/><path d="M153.6 76.2 156.7 75V81.3L153.6 82.5Z" fill="#E0B455"/></g></g></g>'+
+        '<path class="qd-ar" d="M150 121C151.2 121 152.2 121.7 152.6 122.8L167.8 169.5C168.9 172.7 165.7 175.4 162.8 173.9L151.3 168.1C150.5 167.7 149.5 167.7 148.7 168.1L137.2 173.9C134.3 175.4 131.1 172.7 132.2 169.5L147.4 122.8C147.8 121.7 148.8 121 150 121Z"/>'+
+        '<g class="qd-kb"><g class="qd-kt" transform="rotate('+(-qb).toFixed(1)+' 150 79)"><rect class="qd-kr" x="136.5" y="65.5" width="27" height="27" rx="7.5"/><path d="M137 74.3H163M137 77.8H163" stroke="#E0B455" stroke-width="1.5"/><rect x="153.2" y="81.5" width="4.8" height="10.5" rx="1" fill="#E0B455"/></g></g></g>'+
     '</g>'+
-    '<circle cx="150" cy="150" r="7.5" fill="url(#'+u+'g)"/><circle cx="150" cy="150" r="4.6" fill="var(--c-063D30,#063D30)"/><circle cx="148.6" cy="148.5" r="1.3" fill="#fff" fill-opacity=".7"/>'+
-    '<path class="qd-top" d="M150 24 L144.2 8 L150 -3 L155.8 8Z"/><path d="M150 -1.2 L146 8 L150 19.5Z" fill="#fff" fill-opacity=".22"/></svg>');
+    '<rect class="qd-top" x="147.9" y="14" width="4.2" height="27" rx="2.1"/></svg>';
 }
 /* قوسُ ما بقي: من العلامة أعلى القرص إلى جهة الكعبة، من الطرف الأقصر */
-function arcPath(d){ const a=Math.abs(d); if(a<5) return ''; const s=d>0?1:-1, r=148.5; return 'M'+pt(r,4*s)+'A'+r+' '+r+' 0 0 '+(s>0?1:0)+' '+pt(r,d); }
+function arcPath(d){ const a=Math.abs(d); if(a<5) return ''; const s=d>0?1:-1, r=126.5; return 'M'+pt(r,0)+'A'+r+' '+r+' 0 0 '+(s>0?1:0)+' '+pt(r,d); }
 /* ---- النصوص ---- */
 const TX={
- ar:{dirs:['ش','ق','ج','غ'],aria:'بوصلة القبلة',ok:'أنت متّجهٌ نحو القبلة',r:n=>'أدِر يمينًا ⁦'+n+'°⁩',l:n=>'أدِر يسارًا ⁦'+n+'°⁩',back:'القبلةُ خلفك — استدِر',
+ ar:{dirs:['ش','ق','ج','غ'],aria:'بوصلة القبلة',ok:'أنت متّجهٌ نحو القبلة',r:'أدِر يمينًا',l:'أدِر يسارًا',back:'القبلةُ خلفك — استدِر',
    bad:'البوصلةُ غيرُ دقيقةٍ الآن',badS:'حرّك الهاتفَ في الهواء على شكل 8 بضعَ مرّات، وابتعد عن المعادن والمغانط',
    none:'لا تصل قراءةٌ من مستشعر البوصلة في هذا الجهاز',noneS:'اعتمد الزاويةَ المكتوبة، أو اتجاهَ الشمس نهارًا',
    wait:'جارٍ قراءةُ المستشعر…',tap:'اضغط لتشغيل البوصلة',den:'لم يُسمح بالمستشعر',good:'قراءةُ البوصلة مستقرّة',hint:'ضَع الهاتفَ مستويًا وأدِره حتى تصل الكعبةُ إلى العلامة أعلى البوصلة',
    sunR:n=>'القبلةُ عن يمين الشمس بـ ⁦'+n+'°⁩',sunL:n=>'القبلةُ عن يسار الشمس بـ ⁦'+n+'°⁩',sun0:'القبلةُ الآن في جهة الشمس',sunB:'القبلةُ الآن في الجهة المقابلة للشمس'},
- fr:{dirs:['N','E','S','O'],aria:'Boussole de la Qibla',ok:'Vous êtes face à la Qibla',r:n=>'Tournez à droite de '+n+'°',l:n=>'Tournez à gauche de '+n+'°',back:'La Qibla est derrière vous',
+ fr:{dirs:['N','E','S','O'],aria:'Boussole de la Qibla',ok:'Vous êtes face à la Qibla',r:'Tournez à droite',l:'Tournez à gauche',back:'La Qibla est derrière vous',
    bad:'Boussole imprécise pour l’instant',badS:'Faites quelques « 8 » dans l’air avec le téléphone, loin des métaux et des aimants',
    none:'Aucune mesure du capteur de boussole sur cet appareil',noneS:'Fiez-vous à l’angle indiqué ou, de jour, à la direction du soleil',
    wait:'Lecture du capteur…',tap:'Touchez pour activer la boussole',den:'Capteur non autorisé',good:'Mesure stable',hint:'Tenez le téléphone à plat et tournez jusqu’à amener la Kaaba sous le repère du haut',
    sunR:n=>'La Qibla est à '+n+'° à droite du soleil',sunL:n=>'La Qibla est à '+n+'° à gauche du soleil',sun0:'La Qibla est en ce moment du côté du soleil',sunB:'La Qibla est en ce moment à l’opposé du soleil'},
- en:{dirs:['N','E','S','W'],aria:'Qibla compass',ok:'You are facing the Qibla',r:n=>'Turn right '+n+'°',l:n=>'Turn left '+n+'°',back:'The Qibla is behind you',
+ en:{dirs:['N','E','S','W'],aria:'Qibla compass',ok:'You are facing the Qibla',r:'Turn right',l:'Turn left',back:'The Qibla is behind you',
    bad:'The compass is not accurate right now',badS:'Move the phone in a figure 8 a few times, away from metal and magnets',
    none:'No reading from this device’s compass sensor',noneS:'Use the angle shown or, by day, the direction of the sun',
    wait:'Reading the sensor…',tap:'Tap to start the compass',den:'Sensor not allowed',good:'Stable reading',hint:'Hold the phone flat and turn until the Kaaba reaches the mark at the top',
@@ -172,10 +156,11 @@ function sunText(g){ const s=sun(g.lat,g.lng); if(s.alt<3 || s.alt>80) return ''
 function live(box, g, opt){
   opt=opt||{}; const qb=bearing(g.lat,g.lng);
   box.innerHTML='<div class="qd-wrap">'+dial(qb)+'<svg class="qd-8" viewBox="0 0 120 60" aria-hidden="true"><path d="M60 30 C75 5 110 5 110 30 C110 55 75 55 60 30 C45 5 10 5 10 30 C10 55 45 55 60 30Z"/><g><rect x="-6" y="-10" width="12" height="20" rx="2.6"/><animateMotion dur="2.6s" repeatCount="indefinite" path="M60 30 C75 5 110 5 110 30 C110 55 75 55 60 30 C45 5 10 5 10 30 C10 55 45 55 60 30Z"/></g></svg></div>'+
-    '<div class="qd-st" data-noi18n aria-live="polite"><b></b><small></small></div>';
-  const rot=box.querySelector('.qd-rot'), labs=[...box.querySelectorAll('.qd-l')], kt=box.querySelector('.qd-kt'), arc=box.querySelector('.qd-arc'), sn=box.querySelector('.qd-sun'), b=box.querySelector('.qd-st b'), sm=box.querySelector('.qd-st small');
-  const say=(x,y,c)=>{ if(b.textContent!==x) b.textContent=x; if(sm.textContent!==(y||'')) sm.textContent=y||''; if(box.dataset.q!==c) box.dataset.q=c; };
-  const sunPos=()=>{ const s=sun(g.lat,g.lng); sn.style.display=s.alt>3?'':'none'; sn.setAttribute('transform','rotate('+s.az.toFixed(1)+' 150 150)'); };
+    '<div class="qd-st" data-noi18n><div class="qd-big"><svg class="a-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span></span><svg class="a-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div><b aria-live="polite"></b><small></small></div>';
+  const rot=box.querySelector('.qd-rot'), labs=[...box.querySelectorAll('.qd-l')], kt=box.querySelector('.qd-kt'), arc=box.querySelector('.qd-arc'), sn=box.querySelector('.qd-sun'), b=box.querySelector('.qd-st b'), sm=box.querySelector('.qd-st small'), big=box.querySelector('.qd-big'), bn=big.querySelector('span');
+  const say=(x,y,c,n,d)=>{ n=n==null?'':''+n; if(bn.textContent!==n) bn.textContent=n; if(big.dataset.d!==(d||'')) big.dataset.d=d||''; if(b.textContent!==x) b.textContent=x; if(sm.textContent!==(y||'')) sm.textContent=y||''; if(box.dataset.q!==c) box.dataset.q=c; };
+  const sunPos=()=>{ const s=sun(g.lat,g.lng); sn.style.display=s.alt>3?'':'none'; sn.setAttribute('transform','rotate('+s.az.toFixed(1)+' 150 150)');
+    box.querySelectorAll('.qd-nm text').forEach(t=>{ t.style.display=s.alt>3 && Math.abs(DF(+t.dataset.a,s.az))<9 ? 'none' : ''; }); };
   sunPos();
   let stopE=null, ok=false, sT=0, vT=0;
   const show=e=>{
@@ -183,12 +168,12 @@ function live(box, g, opt){
     allowed=true;
     rot.setAttribute('transform','rotate('+(-e.h).toFixed(1)+' 150 150)');
     labs.forEach(l=>l.setAttribute('transform','rotate('+e.h.toFixed(1)+' '+l.dataset.x+' '+l.dataset.y+')'));
-    kt.setAttribute('transform','rotate('+(e.h-qb).toFixed(1)+' 150 72)');
+    kt.setAttribute('transform','rotate('+(e.h-qb).toFixed(1)+' 150 79)');
     const d=DF(qb,e.h), a=Math.abs(d); arc.setAttribute('d',e.q==='bad'?'':arcPath(d));
     if(e.q==='bad'){ ok=false; say(T('bad'),T('badS'),'bad'); return; }
     const was=ok; ok=was?a<7:a<4;
-    if(ok){ if(!was && !(opt.mute&&opt.mute()) && Date.now()-vT>6000){ vT=Date.now(); try{ (typeof vibrate==='function'?vibrate:x=>navigator.vibrate&&navigator.vibrate(x))([18,60,28]); }catch(x){} } say(T('ok'),e.q==='good'?T('good'):'','ok'); }
-    else say(a>160?T('back'):(d>0?T('r'):T('l'))(Math.round(a)), opt.hint===false?'':T('hint'),'turn');
+    if(ok){ if(!was && !(opt.mute&&opt.mute()) && Date.now()-vT>6000){ vT=Date.now(); try{ (typeof vibrate==='function'?vibrate:x=>navigator.vibrate&&navigator.vibrate(x))([18,60,28]); }catch(x){} } say(T('ok'),e.q==='good'?T('good'):'','ok',Math.round(qb)); }
+    else say(a>160?T('back'):T(d>0?'r':'l'), opt.hint===false?'':T('hint'),'turn',Math.round(a),d>0?'r':'l');
   };
   /* محرّكاتُ كروم الحديثة صارت تملك requestPermission كالآيفون، وتمنحه بلا سؤال: نستمع فورًا ونطلب الإذنَ بصمت، ولا نطلب لمسةً إلا إن لم تصل قراءة */
   let allowed=!needsPerm(), gen=0;

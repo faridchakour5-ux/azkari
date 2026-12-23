@@ -1051,21 +1051,13 @@ function tsbCount(id){ return tsbS.c[id||tsbS.cur]|0; }
 function saveTasbih(){ store.set('az_tsb', tsbS); }
 function tsbToday(){ const k=todayKey(); if(tsbS.day!==k){ tsbS.day=k; tsbS.today=0; } }
 function tsbGroupName(g){ const x=TSB_GROUPS.find(a=>a[0]===g); return x ? x[1] : ''; }
-/* سبحةٌ حقيقيّة (طلبُ فريد «أنيقة أكثر»، 23 ديسمبر 2026): 33 حبّةً لؤلؤيّة تصير زمرّديّةً مع العدّ والجاريةُ ذهبيّة، وفاصلان بعد 11 و22،
-   والإمامُ والشرّابةُ في الأسفل ومنه يبدأ العدّ. الرسمُ وحدَه؛ العدُّ وحفظُه كما كانا */
+/* حلقةُ المسبحة بأسلوب iOS (طلبُ فريد «Modern pro, style iOS»، 23 ديسمبر 2026): حلقةٌ عريضةٌ تمتلئ، وعليها 33 نقطةً بعدد حبّات السبحة.
+   الرسمُ وحدَه؛ العدُّ وحفظُه كما كانا */
+const TB_P=360/33, TB_C=2*Math.PI*52;
 (function(){
-  const g=$('#tsb-beads'), T=$('#tsb-tas'), S=$('#tsb-star'); if(!g) return;
-  const P=360/35.7, xy=(r,a)=>[60-r*Math.sin(a*Math.PI/180), 60+r*Math.cos(a*Math.PI/180)].map(v=>v.toFixed(2));   // الزاويةُ من الأسفل باتّجاه عقارب الساعة
-  let a=P*1.3, h='';
-  for(let i=0;i<33;i++){
-    if(i===11||i===22){ const d=a-P*.2, p=xy(51,d); h+='<rect class="tb-sep" x="-1" y="-4.1" width="2" height="8.2" rx="1" transform="translate('+p.join(' ')+') rotate('+d.toFixed(1)+')"/>'; a+=P*.6; }
-    const p=xy(51,a); h+='<g class="tsb-bd" style="transform-origin:'+p[0]+'px '+p[1]+'px"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.35"/><ellipse class="tb-hl" cx="'+(p[0]-1.35).toFixed(2)+'" cy="'+(p[1]-1.7).toFixed(2)+'" rx="1.25" ry=".8" transform="rotate(-35 '+(p[0]-1.35).toFixed(2)+' '+(p[1]-1.7).toFixed(2)+')"/></g>'; a+=P;
-  }
+  const g=$('#tsb-beads'); if(!g) return; let h='';
+  for(let i=0;i<33;i++){ const r=i*TB_P*Math.PI/180; h+='<circle class="tsb-bd" cx="'+(60+52*Math.sin(r)).toFixed(2)+'" cy="'+(60-52*Math.cos(r)).toFixed(2)+'" r="1.15"/>'; }
   g.innerHTML=h;
-  let th=''; for(let i=-5;i<=5;i++){ const x=i*.62, e=i*1.18; th+='M'+(60+x).toFixed(2)+' 126.5C'+(60+x*1.5).toFixed(2)+' 133 '+(60+e*1.12).toFixed(2)+' 139 '+(60+e).toFixed(2)+' '+(147.5-Math.abs(i)*.45).toFixed(2); }
-  T.innerHTML='<path class="tb-th" d="'+th+'"/><path class="tb-au" d="M56.400 123.200h7.200l.9 4.200q-4.500 1.700-9 0z"/><rect class="tb-au" x="56.800" y="121.200" width="6.400" height="2.300" rx="1.100"/>'+
-    '<path class="tb-im" d="M60 104.500C63.400 107 64.300 110.500 63.400 114.200 62.800 117 61.600 119.200 61.300 121.300H58.700C58.400 119.200 57.200 117 56.600 114.200 55.700 110.500 56.600 107 60 104.500Z"/><path class="tb-hl" d="M58.300 109c-.9 1.700-.9 3.400-.4 5" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round" stroke-opacity=".6"/><rect class="tb-sep" x="56.200" y="105.300" width="7.600" height="1.700" rx=".85"/>'.replace(/(\.\d)00/g,'$1');
-  let d=''; for(let i=0;i<16;i++){ d+='M'+xy(41.5,i*22.5)+'L'+xy(41.5,i*22.5+135); } S.setAttribute('d',d);
 })();
 function renderChips(){
   const c=$('#chips'); if(!c) return;
@@ -1091,13 +1083,16 @@ function paintTasbih(fresh){
   const rnd=goal && n>=goal ? Math.floor(n/goal) : 0;
   $('#tsb-round').textContent= rnd ? ('أتممتَ '+AR(rnd)+(rnd===1?' دورة':' دورات')) : '';
   const per=goal||33, inRound=(n>0 && n%per===0) ? per : n%per, frac=Math.min(inRound/per,1);
-  const lit=Math.round(frac*33);
+  const pos=Math.max(0,frac*33-1), lit=inRound?Math.floor(pos+1e-6)+1:0;                  // موضعُ رأس الحلقة بالحبّات
+  const fg=$('#tsb-fg'); if(fg){ fg.style.strokeDasharray=(frac===1?TB_C:pos*TB_P/360*TB_C+.01).toFixed(2)+' 999'; fg.classList.toggle('z',!inRound); }
   $$('#tsb-beads .tsb-bd').forEach((b,i)=> { b.classList.toggle('on', i<lit); b.classList.toggle('cur', i===lit-1); });
   const own=$('#t-own'), dg=it.goal;
   if(own){ const show=!!dg && [33,99,100].indexOf(dg)<0; own.hidden=!show; if(show){ own.dataset.g=dg; own.textContent=AR(dg); } }
   $$('#targets button').forEach(b=> b.classList.toggle('on', !b.hidden && +b.dataset.g===goal));
+  const vis=$$('#targets button').filter(b=>!b.hidden), ti=vis.findIndex(b=>b.classList.contains('on')), tg=$('#targets');   // إبهامُ الشريط المقسَّم
+  tg.style.setProperty('--n',vis.length); tg.style.setProperty('--i',Math.max(0,ti)); tg.classList.toggle('no',ti<0);
   tsbToday();
-  $('#tsb-stats').textContent='اليوم '+AR(tsbS.today|0)+' · المجموع '+AR(tsbS.total|0);
+  $('#tsb-d').textContent=AR(tsbS.today|0); $('#tsb-t').textContent=AR(tsbS.total|0);
 }
 function tsbFadl(on){ $('#tsb-fadl').hidden=!on; const b=$('#tsb-fb'); b.classList.toggle('on',on); b.setAttribute('aria-expanded',on); }
 $('#tsb-fb').addEventListener('click', ()=>{ vibrate(6); tsbFadl($('#tsb-fadl').hidden); });

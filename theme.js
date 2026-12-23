@@ -4,7 +4,7 @@
      بتدويره إلى لون الزوج مع حفظ وضوحه (الإضاءةُ النسبيّة)، فلا يضعف تباينُ كتابةٍ في أيّ لون.
    ─ يُحمَّل في <head> قبل الأنماط فلا ومضة. ولا يمسّ المصحف: PIN يُعيد فيه الألوانَ الأصليّة. */
 (function(){
-  var L=/*L*/'021A13,021E16,041611,041C16,04281E,042A21,05261C,05382B,06281E,063D30,08463A,0A4A39,0A5441,0A7A5C,0B5742,0E6B52,0F6B52,0F7357,123D31,14281E,147A60,1E7A3B,1E8566,1F7A33,25D366,28893B,2BAA68,2D5B4C,2E9A72,2E9E4F,2F9E44,34C77B,35B087,3F8A6C,4CC79B,4F7466,52CFA2,6FDDB4,7A5518,7FD3B3,8A6116,8A6A1E,8A6A2F,8AE8C6,94641A,966E1E,9E6410,A8741A,A8792A,A8823A,A9711A,A9741A,B0670A,B07A1C,B8863B,B8892E,C97F0A,C9962F,C9973F,C9A04F,C9A14E,C9A24D,C9A464,C9AA72,CDEFE0,D2B37A,D5BC8A,D5E8DE,D9B15C,E0912B,E3B25A,E6BC63,E6C377,E8C77A,E9C77A,E9F3EE,EBDDB6,F0B254,F0D48C,F0D48E,F1D58F,F2A71B,F3E2B5,F3E6C4'/*L*/;
+  var L=/*L*/'021A13,021E16,041611,041C16,04281E,042A21,05261C,063D30,08463A,0A4A39,0A5441,0A7A5C,0B5742,0E6B52,0F6B52,123D31,1E7A3B,1E8566,1F7A33,25D366,28893B,2BAA68,2D5B4C,2E9A72,2E9E4F,2F9E44,34C77B,35B087,3F8A6C,4CC79B,4F7466,52CFA2,6FDDB4,7A5518,7FD3B3,8A6116,8A6A1E,8A6A2F,8AE8C6,966E1E,9E6410,A8741A,A8792A,A8823A,A9711A,A9741A,B0670A,B07A1C,B8863B,B8892E,C97F0A,C9962F,C9973F,C9A04F,C9A14E,C9A24D,C9A464,C9AA72,CDEFE0,D2B37A,D5BC8A,D5E8DE,D9B15C,E3B25A,E6C377,E8C77A,E9C77A,E9F3EE,EBDDB6,F0B254,F0D48C,F0D48E,F1D58F,F2A71B,F3E2B5,F3E6C4'/*L*/;
   /* h,s,l: اللونُ العميق؛ a,as: اللونُ الدافئ؛ bg/card: خلفيّةُ «أبيض لطيف» وبطاقاتُها */
   var T={
     night: {name:'أزرق ليليّ وذهبيّ',    h:214,s:.82,l:1.06,a:40,as:.95,bg:'#F3F3F1',card:'#FBFBF9',n:['#0C1626','#142238','#1B2D48']},
@@ -46,7 +46,7 @@
     var K=function(l){ return l.map(function(h,i){ return '--k'+(i+1)+':'+h+';--k'+(i+1)+'b:rgba('+px(h).join(',')+',.15);'; }).join(''); };
     return 'html:root{--qok:#6F9E7A;--qokt:#4B7257;--qc-g3:#4B7257;--qc-g4:#7A3B46;--qc-g5:#4A2F26;--hm-gold:#9A6212;--text:#33261F;--text-2:rgba(51,38,31,.78);--text-3:rgba(51,38,31,.66);'
       +K(['#4F7A5C','#A06A18','#7A5C6E','#B0563F','#8E4450','#47786A','#A85868','#86644A'])+'}\n'
-      +'html:root[data-bg="dark"]{--qokt:#A8BFA0;--tu1:#74645E;--tu2:#3A2E29;--tu3:#17110F;--qf1:#30241F;--qf2:#231A17;--qf3:#17110F;--qc-g3:#A8BFA0;--qc-g4:#E0A7AF;--qc-g5:#D2AC9E;--hm-gold:#DCA954;--text:#EDE2D8;--text-2:rgba(237,226,216,.75);--text-3:rgba(237,226,216,.6);'
+      +'html:root[data-bg="dark"]{--qokt:#A8BFA0;--qc-g3:#A8BFA0;--qc-g4:#E0A7AF;--qc-g5:#D2AC9E;--hm-gold:#DCA954;--text:#EDE2D8;--text-2:rgba(237,226,216,.75);--text-3:rgba(237,226,216,.6);'
       +'--nq-fill:rgba(196,131,139,.18);--nq-edge:rgba(219,168,176,.5);--nq-ink:#E3BFC4;--nq-line:rgba(196,131,139,.4);--nq-text:#D9A6AD;--nq-mark:#C98A93;'
       +K(['#A8BFA0','#DCA954','#C9A9BC','#E8B4A8','#DBA8B0','#9CC4B4','#E39AA4','#D4A574'])+'}\n'
       +'html:root:not([data-bg="dark"]) :is('+PIN+'){--c-repeat:#A8606B;--qnum:#A8606B;--c-repeat-bg:rgba(168,96,107,.14);}\n'

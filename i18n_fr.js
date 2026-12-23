@@ -576,6 +576,6 @@ add([[`سجلٌّ بينك وبين نفسك، محفوظٌ على هاتفك و
 add([[`من البداية`,`Depuis le début`],[`يومٌ متتالٍ`,`jour d’affilée`],[`الأذكار من كتاب «حصن المسلم». اللهم تقبّل واغفر لنا.`,`Invocations tirées du livre « Hisn al-Muslim » (La Citadelle du musulman). Qu’Allah accepte et nous pardonne.`],[`تلاوةٌ كاملةٌ بورش تُقتطَع آيةً آية بتوقيت mp3quran، وترقيمُها ترقيمُ مصحف ورش في التطبيق.`,`Récitation complète en ورش découpée verset par verset (minutage mp3quran), avec la numérotation du mushaf ورش de l’application.`],[`محمد رفعت`,`Mohamed Rifaat`],[`صهيب هاني`,`Suhaib Hani`],[`أحمد نعينع`,`Ahmed Nuaina`],[`الشمال`,`Nord`],[`الشمال الشرقيّ`,`Nord-est`],[`الشرق`,`Est`],[`الجنوب الشرقيّ`,`Sud-est`],[`الجنوب`,`Sud`],[`الجنوب الغربيّ`,`Sud-ouest`],[`الغرب`,`Ouest`],[`الشمال الغربيّ`,`Nord-ouest`]]);
 { const PRN={"الفجر": "Fajr", "الظهر": "Dhuhr", "العصر": "Asr", "المغرب": "Maghrib", "العشاء": "Isha"}, CTY={"القاهرة": "Le Caire", "فلسطين": "Palestine"}; PATS.push([/^(?:(.+?) · )?([\d.]+) ميغابايت$/, m=>(m[1]?(CTY[m[1]]||D.get(m[1])||m[1])+' · ':'')+m[2]+' Mo'],[/^يرفع به أذان (.+)$/, m=>PRN[m[1]]?'Appelle la prière de '+PRN[m[1]]:null]); }
 PATS.push([/^(\d+) سؤالا في كل جولة$/, m=>m[1]+' questions par manche']);
-PATS.push([/^اليوم (\d+) · المجموع (\d+)$/, m=>'Aujourd’hui '+m[1]+' · Total '+m[2]]);
+add([[`المجموع`,`Total`]]);
 window.I18N=C.make({ lang:'fr', lookup:find, abbr:v=>mapLook(ABBR,v), title:'Salatee — invocations et Coran' });
 })();
