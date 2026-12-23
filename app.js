@@ -1155,7 +1155,7 @@ function renderSwatches(){
   BG_LIST.forEach(b=>{
     const el=document.createElement('button');
     el.className='swatch'+(settings.bg===b.id?' on':'');
-    el.innerHTML='<span class="dot" style="background:'+(b.id==='deep' ? 'linear-gradient(145deg,'+thc('#12805F')+','+bgColor('deep')+' 68%)' : bgColor(b.id))+'"></span><span class="lbl">'+b.name+'</span>';
+    el.innerHTML='<span class="dot" style="background:'+(b.id==='deep' ? 'linear-gradient(145deg,'+thc('#12805F')+','+bgColor('deep')+' 68%) border-box' : bgColor(b.id))+'"></span><span class="lbl">'+b.name+'</span>';
     /* اختيارٌ صريحٌ من صاحب الجهاز: يُثبَّت ولا يُنقض بوضع الهاتف بعدُ */
     el.onclick=()=>{ settings.bg=b.id; settings.bgPicked=true; saveSettings(); applyBg(); renderSwatches(); vibrate(6); };
     wrap.appendChild(el);

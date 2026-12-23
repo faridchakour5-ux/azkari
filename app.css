@@ -2994,7 +2994,7 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:var(--c-C9AA72,#C9AA72); fil
   /* ===== لون التطبيق (طلبُ فريد، 23 ديسمبر 2026): دائرةٌ بلونَي الزوج؛ والحسابُ في theme.js ===== */
   .th-sw{grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px 6px;}
   .swatch.th{width:100%; min-width:0;}
-  .swatch.th .dot{border:3px solid var(--card); box-shadow:0 0 0 1px var(--sep); background:linear-gradient(135deg,var(--a) 0 56%,var(--b) 56% 100%);} /* theme-skip */
+  .swatch.th .dot{border:3px solid var(--card); box-shadow:0 0 0 1px var(--sep); background:linear-gradient(135deg,var(--a) 0 56%,var(--b) 56% 100%) border-box;} /* theme-skip */
   .swatch.th.on .dot{border-color:var(--card); box-shadow:0 0 0 2.5px var(--accent);}
   .swatch.th .lbl{line-height:1.45; text-align:center;}
   .th-note{margin:14px 0 0; font-size:13px; line-height:1.7; color:var(--text-2);}
