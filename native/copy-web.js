@@ -33,4 +33,9 @@ for(const item of ITEMS){
   if(!fs.existsSync(src)){ console.warn('تحذير: غير موجود', item); continue; }
   copyRec(src, path.join(WWW, item));
 }
+/* أذانُ وديع موجودٌ في res/raw (resources/adhan_wadee.mp3، الملفُّ نفسُه)؛ فلا يُحمَل في الحزمة مرّتين */
+{
+  const a = path.join(WWW, 'audio', 'adhan-wadee.mp3'), b = path.join(__dirname, 'resources', 'adhan_wadee.mp3');
+  if(fs.existsSync(a) && fs.existsSync(b) && fs.readFileSync(a).equals(fs.readFileSync(b))) fs.rmSync(a);
+}
 console.log('تمّ نسخ ملفات الويب إلى www/ ✓');

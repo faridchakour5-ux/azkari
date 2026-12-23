@@ -731,7 +731,7 @@ PAGES.muez = { title:'المؤذّنون', render(body){
   const stop=()=>{ if(aud){ try{ aud.pause(); }catch(_){} } if(btn) btn.classList.remove('playing'); btn=null; };
   const play=b=>{ vib(6); if(btn===b){ stop(); return; } stop(); if(!b.dataset.src) return;
     if(!aud){ aud=new Audio(); aud.addEventListener('ended',stop); aud.addEventListener('error',()=>{ stop(); M.toast('تعذّر التشغيل — تأكّد من اتّصالك بالإنترنت',3200); }); }
-    aud.src=b.dataset.src; btn=b; b.classList.add('playing'); aud.play().catch(stop); };
+    btn=b; b.classList.add('playing'); muezSrc(b.dataset.src).then(u=>{ if(btn!==b) return; aud.src=u; aud.play().catch(()=>{ if(btn===b) stop(); }); }); };
   const PLAY='<svg class="pl" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="ps" viewBox="0 0 24 24"><rect x="7" y="6" width="3.5" height="12" rx="1"/><rect x="13.5" y="6" width="3.5" height="12" rx="1"/></svg>';
   const av=o=>M.art(o.v);
   const nameOf=(L,v)=>{ const x=L.find(o=>o.v===v); return x?x.name:'هاشم السقاف'; };

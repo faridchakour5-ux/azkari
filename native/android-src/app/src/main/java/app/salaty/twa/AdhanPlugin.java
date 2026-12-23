@@ -173,6 +173,26 @@ public class AdhanPlugin extends Plugin {
     }).start();
   }
 
+  /** ملفُّ أذان وديع (res/raw) منسوخًا إلى الذاكرة المؤقّتة ليسمعه المستخدمُ في الواجهة؛ خدمةُ الأذان لا تستعمله. */
+  @PluginMethod
+  public void wadeeFile(PluginCall call) {
+    new Thread(() -> {
+      try {
+        File out = new File(getContext().getCacheDir(), "adhan-wadee.mp3");
+        if (out.length() < 100 * 1024) {
+          int id = getContext().getResources().getIdentifier("adhan_wadee", "raw", getContext().getPackageName());
+          File part = new File(getContext().getCacheDir(), "adhan-wadee.part");
+          try (InputStream in = getContext().getResources().openRawResource(id); FileOutputStream fo = new FileOutputStream(part)) {
+            byte[] buf = new byte[16384]; int n;
+            while ((n = in.read(buf)) > 0) fo.write(buf, 0, n);
+          }
+          if (!part.renameTo(out)) throw new Exception("rename");
+        }
+        JSObject r = new JSObject(); r.put("path", out.getAbsolutePath()); call.resolve(r);
+      } catch (Exception e) { call.reject(e.getMessage() == null ? "wadee" : e.getMessage()); }
+    }).start();
+  }
+
   @PluginMethod
   public void deleteVoice(PluginCall call) {
     String id = call.getString("id", "");

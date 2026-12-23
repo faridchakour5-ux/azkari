@@ -1516,6 +1516,9 @@ document.addEventListener('visibilitychange', awakeTick);
 const awakeSel=$('#awake-select');
 if(awakeSel){ awakeSel.value=settings.awake||'play'; awakeSel.addEventListener('change', ()=>{ settings.awake=awakeSel.value; saveSettings(); vibrate(6); awakeTick(); }); }
 
+const recqSel=$('#recq-select');
+if(recqSel){ recqSel.value=recHQ()?'hi':'lo'; recqSel.addEventListener('change', ()=>{ settings.recQ=recqSel.value; saveSettings(); vibrate(6); try{ renderListenList(); }catch(e){}
+  showToast(recHQ() ? 'التلاوةُ بأعلى جودةٍ متاحة' : 'التلاوةُ بحجمٍ أصغر لتوفير البيانات', 2600); }); }
 const preMinSel=$('#premin-select');
 if(preMinSel){ preMinSel.value=String(preMin()); preMinSel.addEventListener('change', ()=>{
   settings.preMin=Number(preMinSel.value); saveSettings(); vibrate(6);
@@ -2004,6 +2007,7 @@ $$('.tab').forEach(t=> t.addEventListener('click', ()=>{
     if(on && on.dataset.t==='fiqh' && !(__navBusy && window.FIQH && $('#fiqh-body').childElementCount)){ try{ openFiqh(); }catch(e){} }
   }
   if(t.dataset.s!=='s-wird'){ try{ stopAutoRead(); }catch(e){} }
+  if(t.dataset.s!=='s-adhan' && window.__mzStop) window.__mzStop();
   try{ renderFollowPill(); renderAutoReadPill(); }catch(e){}
   /* زرُّ الرجوع يوضَع في الإطار نفسِه: كان يُضاف بعد 120ms فتنزل الصفحةُ فجأةً فتبدو كأنّها حُمِّلت مرّتين */
   try{ hdBackSync(); }catch(e){}
@@ -4740,7 +4744,7 @@ const HZ_RECS=[
   { id:'ghamdi',   name:'سعد الغامدي',          dir:'Ghamadi_40kbps' },
   { id:'minshawi', name:'محمد صدّيق المنشاوي',   dir:'Minshawy_Murattal_128kbps' },
   { id:'shur',     name:'سعود الشريم',          dir:'Saood_ash-Shuraym_128kbps' },
-  { id:'maher',    name:'ماهر المعيقلي',         dir:'Maher_AlMuaiqly_64kbps' },
+  { id:'maher',    name:'ماهر المعيقلي',         dir:'MaherAlMuaiqly128kbps' },
   { id:'husary',   name:'محمود خليل الحصري',    dir:'Husary_128kbps' },
   { id:'sudais',   name:'عبد الرحمن السديس',     dir:'Abdurrahmaan_As-Sudais_192kbps' },
   { id:'alafasy',  name:'مشاري العفاسي',        dir:'Alafasy_128kbps' }
@@ -5857,15 +5861,18 @@ function maaroufFiles(){
   [23,54].forEach(n=>{ f[n]=A+encodeURIComponent('عبد المغيث معروف  برواية ورش سورة رقم '+pad3(n)+'.mp3'); });
   return f;
 }
+/* hq: التسجيلُ نفسُه بجودةٍ أعلى (أمرُ فريد «أعلى دقّةٍ في الصوت»، 24 ديسمبر 2026): mp3quran يبثّ عبد الباسط بـ32kbps والمعيقلي بـ64 والغامدي بـ96،
+   وquranicaudio.com يبثّها بـ192 و256 و256. قوبلت مدّةُ السور الـ114 وغلافُ الصوت بين المصدرين: تطابقٌ تامّ، إلّا ما في hqNot (المائدةُ غائبةٌ
+   وتسعُ سورٍ مبتورةٌ عند المعيقلي هناك) فتبقى من mp3quran. والحذيفي ومحمد أيوب تسجيلاهما هناك مختلفان، فلم يُبدَّلا. */
 const RECITERS=[
   {id:'ghamdi',      name:'سعد الغامدي',      exact:'سعد الغامدي',   match:['الغامدي'],
-    fallback:'https://server9.mp3quran.net/s_gmd/'},
+    fallback:'https://server9.mp3quran.net/s_gmd/', hq:'https://download.quranicaudio.com/quran/sa3d_al-ghaamidi/complete/'},
   {id:'shur',       name:'سعود الشريم',      exact:'سعود الشريم',   match:['الشريم']},
   {id:'minshawi',    name:'محمد المنشاوي',     exact:'محمد صديق المنشاوي', match:['المنشاوي']},
   {id:'minshawi-mjwd', name:'المنشاوي (مجوّد)', exact:'محمد صديق المنشاوي', match:['المنشاوي'],
     prefer:/مجود/, fallback:'https://server10.mp3quran.net/minsh_mjwd/'},
   {id:'abdulbasit',  name:'عبد الباسط عبد الصمد', exact:'عبد الباسط عبد الصمد', match:['الباسط'],
-    prefer:/حفص.*مرتل/, fallback:'https://server7.mp3quran.net/basit/'},
+    prefer:/حفص.*مرتل/, fallback:'https://server7.mp3quran.net/basit/', hq:'https://download.quranicaudio.com/quran/abdul_basit_murattal/'},
   {id:'qzabri',      name:'عمر القزابري',      exact:'عمر القزابري',  match:['القزابري'],
     fallback:'https://server11.mp3quran.net/qzabri/'},
   {id:'souilis',     name:'يونس اسويلص',       exact:'يونس اسويلص',   match:['اسويلص','سويلص','سويلس']},
@@ -5881,7 +5888,8 @@ const RECITERS=[
     fallback:'https://server6.mp3quran.net/turki/'},
   {id:'mhmd-lfkyh',  name:'محمد الفقيه اليمني', match:['الفقيه']},
   {id:'koshi',       name:'العيون الكوشي',     exact:'العيون الكوشي', match:['الكوشي']},
-  {id:'maher',       name:'ماهر المعيقلي',     exact:'ماهر المعيقلي', match:['المعيقلي']},
+  {id:'maher',       name:'ماهر المعيقلي',     exact:'ماهر المعيقلي', match:['المعيقلي'],
+    hq:'https://download.quranicaudio.com/quran/maher_256/', hqNot:[2,5,14,19,76,77,92,94,95,100]},
   {id:'qtami',       name:'ناصر القطامي',      exact:'ناصر القطامي',  match:['القطامي']},
   {id:'jaleel',      name:'خالد الجليل',       exact:'خالد الجليل',   match:['الجليل']},
   {id:'hzza',        name:'هزاع البلوشي',      exact:'هزاع البلوشي',  match:['البلوشي','هزاع']},
@@ -5997,8 +6005,8 @@ async function fetchReciterCatalog(){
           list:new Set(Object.keys(r.files).map(Number)) }; return; }
         const found=findReciter(list, r);
         const m=found && pickMoshaf(found.moshaf, r.prefer);
-        if(m && m.server){ map[r.id]={ server:m.server, name:r.name, moshaf:m.name, list:surahSet(m.surah_list) }; }
-        else if(r.fallback){ map[r.id]={ server:r.fallback, name:r.name, moshaf:'', list:null }; }
+        if(m && m.server){ map[r.id]={ rid:r.id, server:m.server, name:r.name, moshaf:m.name, list:surahSet(m.surah_list) }; }
+        else if(r.fallback){ map[r.id]={ rid:r.id, server:r.fallback, name:r.name, moshaf:'', list:null }; }
       });
       __reciterCatalog=map; __rcatStale=false;
       rcatSave(map);
@@ -6009,7 +6017,7 @@ async function fetchReciterCatalog(){
       if(__reciterCatalog && __rcatStale) return __reciterCatalog;
       if(saved){ __reciterCatalog=saved; __rcatStale=true; return saved; }
       /* ولا فهرسَ محفوظًا بعد (أوّلُ استعمالٍ بلا اتّصال): الروابطُ الاحتياطيّةُ الثابتة لمن له رابطٌ ثابت */
-      const fb={}; RECITERS.forEach(r=>{ if(r.fallback && !r.external) fb[r.id]={ server:r.fallback, name:r.name, moshaf:'', list:null }; });
+      const fb={}; RECITERS.forEach(r=>{ if(r.fallback && !r.external) fb[r.id]={ rid:r.id, server:r.fallback, name:r.name, moshaf:'', list:null }; });
       if(Object.keys(fb).length){ __reciterCatalog=fb; __rcatStale=true; return fb; }
       __reciterCatalog=null; throw e; }
     finally{ __reciterFetching=null; }
@@ -6060,7 +6068,24 @@ function qdlHas(url){ return !!(__qdlSet && __qdlSet.has(url)); }
 /* رابطُ السورة عند القارئ: من خريطته إن كانت له، وإلّا على نمط mp3quran */
 function reciterSuraUrl(info, num){
   if(info.files) return info.files[num] || null;
-  return info.server + pad3(num) + '.mp3';
+  const base=info.server + pad3(num) + '.mp3', r=info.rid && RECITERS.find(x=>x.id===info.rid);
+  if(!r || !r.hq || (r.hqNot && r.hqNot.includes(num))) return base;
+  const hq=r.hq + pad3(num) + '.mp3';
+  if(qdlHas(hq)) return hq; if(qdlHas(base)) return base;        // ما نُزّل من قبلُ يُسمَع كما هو
+  return recHQ() && !__hqOff ? hq : base;
+}
+/* جودةُ التلاوة: الأعلى افتراضًا، و«توفير البيانات» من الإعدادات (أو من توفير البيانات في الهاتف) */
+let __hqOff=false;
+function recHQ(){ if(settings.recQ) return settings.recQ!=='lo'; try{ return !(navigator.connection && navigator.connection.saveData); }catch(e){ return true; } }
+/* تعذّر المصدرُ الأعلى: يُكمَل من mp3quran من الموضع نفسِه، دون أن يشعر المستمع */
+function hqFallback(a){
+  if(__hqOff || !a || !a.error || !/quranicaudio\.com/.test(a.currentSrc||a.src||'')) return false;
+  if(!navigator.onLine) return false;
+  __hqOff=true; const info=currentReciterInfo(); if(!info || __audioSura==null) return false;
+  const pos=a.currentTime||0, src=reciterSuraUrl(info, suraNumOf(__audioSura));
+  a.addEventListener('loadedmetadata', ()=>{ try{ if(pos>1) a.currentTime=pos; }catch(e){} }, {once:true});
+  a.src=src; if(__wantPlay) a.play().then(()=>{ setPlayBtn(true); const st=$('#reciter-status'); if(st) st.textContent=''; }).catch(()=>{});
+  return true;
 }
 function qdlUrl(info, si){
   if(!info || info.noDl || !(info.server || info.files)) return null;
@@ -6375,6 +6400,7 @@ async function playReciterSurah(info, si){
        يُغني عنه ضغطٌ، وكان يُقال له «اضغط» فيضغط ولا شيء. ونُمهل لحظةً
        ليُسجَّل الخطأُ على العنصر قبل الحكم. */
     setTimeout(()=>{
+      if(hqFallback(audio) || __hqOff && !audio.error && /mp3quran/.test(audio.src)) return;
       if(audio.error) reciterSrcDead();
       else $('#reciter-status').textContent='اضغط تشغيل يدويًّا';
     }, 80);
@@ -7379,6 +7405,7 @@ function setWantPlay(v){ __wantPlay=!!v; }
 function recoverReciter(force){
   const a=$('#reciter-audio');
   if(!a || !a.src || a.ended || __recTimer) return;
+  if(hqFallback(a)) return;
   // وقفةٌ بلا خطأ: لا نستأنف إلّا إذا كان المستمعُ طالبًا للتشغيل
   if(a.paused && !a.error && !__wantPlay) return;
   /* MEDIA_ERR_SRC_NOT_SUPPORTED: المصدرُ نفسُه لا يُقرأ (سورةٌ غيرُ مسجّلة،
@@ -8441,6 +8468,12 @@ async function scheduleNativeNotifs(){
 /* الصوتُ الثاني الاختياريّ للأذان: يُسمّى هنا حين يُضاف ملفُّه (انظر native/apply-android.js)؛ فارغٌ = لا خيار */
 const ADHAN_ALT_NAME = 'سعيد بلقاضي — المغربي';
 /* أذانُ وديع اليمني هو الافتراضيّ؛ «alt» (المغربيّ) لا يُستعمل إلا إن اختاره المستخدمُ صراحةً (وإن غاب الملفّ رجع النظامُ إلى وادي) */
+/* أذانُ وديع في الحزمة مرّةً واحدة (res/raw، ترفعه خدمةُ الأذان) لا مرّتين (3.2MB): معاينتُه تطلب ملفَّه من الأصليّ، وإلّا فمن الموقع */
+async function muezSrc(src){
+  if(!isNative() || src!=='audio/adhan-wadee.mp3') return src;
+  try{ const r=await Capacitor.Plugins.Adhan.wadeeFile(); if(r && r.path) return Capacitor.convertFileSrc(r.path); }catch(e){}
+  return SHARE_BASE+src;
+}
 const ADHAN_DL=[
   {id:'makkah',  name:'مكة المكرمة', mb:'2.4'},
   {id:'zahrani', name:'منصور الزهراني', mb:'2.3'},
@@ -8595,13 +8628,15 @@ function paintVoiceRow(){
   const list=$('#adhan-dl-list'); if(!list) return;
   let mzAud=null, mzBtn=null;
   const mzStop=()=>{ if(mzAud){ try{ mzAud.pause(); }catch(_){} } if(mzBtn) mzBtn.classList.remove('playing'); mzBtn=null; };
+  window.__mzStop=mzStop;                                  // مغادرةُ الصفحة تُسكت المعاينة
   list.addEventListener('click', async e=>{
     const pl=e.target.closest('.mz-play');
     if(pl){ vibrate(6);
       if(mzBtn===pl){ mzStop(); return; }
       mzStop(); if(!mzAud){ mzAud=new Audio(); mzAud.addEventListener('ended', mzStop); mzAud.addEventListener('error', ()=>{ mzStop(); showToast('تعذّر التشغيل — تأكّد من اتّصالك بالإنترنت',3200); }); }
-      mzAud.src=pl.dataset.src; mzBtn=pl; pl.classList.add('playing');
-      try{ await mzAud.play(); }catch(_){ mzStop(); }
+      mzBtn=pl; pl.classList.add('playing'); const u=await muezSrc(pl.dataset.src); if(mzBtn!==pl) return;
+      mzAud.src=u;
+      try{ await mzAud.play(); }catch(_){ if(mzBtn===pl) mzStop(); }
       return; }
     const pk=e.target.closest('button[data-pick]');
     if(pk){ vibrate(6); const id=pk.dataset.pick; settings.adhanVoice = BUILTIN_VOICES.includes(id) ? id : 'dl_'+id; settings.adhanVoiceBy={}; saveSettings();

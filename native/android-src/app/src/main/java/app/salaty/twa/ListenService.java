@@ -147,7 +147,8 @@ public class ListenService extends Service {
       if (wifi == null) {
         WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         if (wm != null) {
-          int mode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+          /* LOW_LATENCY لا يعمل إلّا والشاشةُ مضيئةٌ والتطبيقُ ظاهر، فلا ينفع التلاوةَ والشاشةُ مطفأة؛ وHIGH_PERF يعمل حتى أندرويد 13 */
+          int mode = Build.VERSION.SDK_INT >= 34
               ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY : WifiManager.WIFI_MODE_FULL_HIGH_PERF;
           wifi = wm.createWifiLock(mode, "salaty:listen");
           wifi.setReferenceCounted(false);

@@ -4,7 +4,7 @@
 <script>/* لونُ الخلفية قبل أوّل رسم: لا ومضةَ لونٍ آخر عند الفتح */try{var __s=JSON.parse(localStorage.getItem('az_settings')||'{}')||{},__b=__s.bg||'soft';if(__s.bgAuto!==undefined?__s.bgAuto:!__s.bgPicked)__b=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?(__s.bgNight||'dark'):(__s.bgDay||'soft');var __r=document.documentElement;if(__b==='soft'){__r.setAttribute('data-bg','white');__r.setAttribute('data-bgs','soft');}else if(__b==='deep'){__r.setAttribute('data-bg','dark');__r.setAttribute('data-bgs','deep');}else if(__b==='dark'||__b==='sepia'||__b==='white'){__r.setAttribute('data-bg',__b);__r.removeAttribute('data-bgs');}}catch(e){}</script>
 <meta charset="utf-8">
 <!-- سياسة أمان المحتوى: كل الموارد من نطاق التطبيق فقط، والاتصال الخارجي محصور في mp3quran -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' https: blob:; connect-src 'self' https://*.mp3quran.net https://archive.org https://*.archive.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' https: blob:; connect-src 'self' https://*.mp3quran.net https://download.quranicaudio.com https://archive.org https://*.archive.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- لا تكبيرَ بالأصبعين: يُزيح الصفحةَ عن موضعها ويُفسد القراءة. وعِوَضُه
      شريطُ «حجم الكتابة» في كلّ صفحة — تكبيرٌ وتصغيرٌ بنسبةٍ ظاهرة. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
@@ -38,7 +38,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>صلاتي</title>
 <script src="theme.js"></script>
-<link rel="stylesheet" href="app.css?v=77dcc529">
+<link rel="stylesheet" href="app.css?v=daefeb2c">
 </head>
 <body>
 <div class="sb-scrim" aria-hidden="true"></div>
@@ -727,6 +727,15 @@
     <div class="row"><span class="k">المساحة التي تشغلها</span><span class="v" id="st-dl-size">—</span></div>
     <div class="row"><span class="k">المتاح في الجهاز (تقريبًا)</span><span class="v" id="st-dl-free">—</span></div>
     <div class="btn-row b-amber" id="qdl-clear" style="display:none">احذف كلّ التلاوات المُنزَّلة</div>
+    <div class="selectrow ptrow">
+      <span class="k">جودة صوت التلاوة</span>
+      <div class="selectwrap">
+        <select id="recq-select">
+          <option value="hi">الأعلى المتاحة (افتراضي)</option>
+          <option value="lo">توفير البيانات</option>
+        </select>
+      </div>
+    </div>
   </div>
   <div class="gnote">التلاوات التي نزّلتَها من صفحة «الاستماع» تُسمَع دون إنترنت. يمكنك حذفها من هنا لتوفير المساحة.</div>
     </div>
@@ -826,6 +835,6 @@
 <script src="ma-habous.js"></script>
 <script src="ma-border.js"></script>
 <script src="qibla.js"></script>
-<script src="app.js?v=f3dd6032"></script>
+<script src="app.js?v=2a37e73f"></script>
 </body>
 </html>

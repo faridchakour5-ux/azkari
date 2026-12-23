@@ -63,10 +63,16 @@ public class AdhanReceiver extends BroadcastReceiver {
         String pv = intent == null ? null : intent.getStringExtra(EXTRA_VOICE);
         if (pv != null && !pv.isEmpty()) svc.putExtra(AdhanService.EXTRA_VOICE, AdhanService.cleanVoice(pv));
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-          ContextCompat.startForegroundService(app, svc);
-        } else {
-          app.startService(svc);
+        try {
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ContextCompat.startForegroundService(app, svc);
+          } else {
+            app.startService(svc);
+          }
+        } catch (Exception e) {   /* بلا إذن المنبّه الدقيق يمنع أندرويد 12+ بدءَ الخدمة من الخلفيّة: لا يمرّ الوقتُ بصمتٍ تامّ */
+          AdhanService.log(app, "start-fail " + e.getClass().getSimpleName());
+          showPre(app, name == null || name.isEmpty() ? "حان وقتُ الصلاة" : "حان وقتُ صلاة " + name,
+              "منع الهاتفُ رفعَ الأذان الآن. افتح «صلاتي» ثم صفحةَ الأذان لضبط الإذن.");
         }
       }
     } catch (Exception ignored) {
