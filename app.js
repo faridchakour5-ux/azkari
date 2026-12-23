@@ -320,6 +320,12 @@ async function loadKf(riw){
   if(!kfData(riw)){ try{ await loadScript('wird_'+riw+'_kf.js'); }catch(e){ return false; } }
   return kfOn(riw);
 }
+/* المصحفُ بالخطّ الأرديّ (نستعليق) — حفص، بنصّ مجمع الملك فهد وخطّه (طلبُ فريد، 24 ديسمبر 2026): settings.nstQ، في صفحة المصحف وحدَها
+   (وبطاقةُ التفسير والبحثُ والمشاركةُ بنصّ حفص المعتاد). wird_hafs_nst.js: a النصّ، w علامةُ الوقف فوق رقم الآية، tj الألوان، b البسملة؛ والفهرسُ فهرسُ حفص نفسُه. */
+const nstWant=()=> settings.nstQ===true && settings.riwaya!=='warsh';
+const nstOn=()=> nstWant() && !!window.WIRD_NST;
+const mAya=(i,t)=> nstOn() ? WIRD_NST.a[i] : qAya(i,t);
+const mNumW=i=> nstOn() && WIRD_NST.w[i] ? ' data-w="'+WIRD_NST.w[i]+'"' : '';
 /* نصُّ الآية المعروض */
 function qAya(i, t, riw){ riw=(riw||settings.riwaya)==='warsh'?'warsh':'hafs'; return kfOn(riw) ? kfData(riw).a[i] : qFix(t); }
 /* آياتٌ خارج المصحف (الأذكار…): الكلمةُ بترميز التطبيق ← الكلمةُ نفسُها في نصّ المجمع */
@@ -330,24 +336,27 @@ function qAz(o){
   return t.replace(/[^\s﴿﴾]+/g, w=> Object.prototype.hasOwnProperty.call(X,w) ? X[w] : w);
 }
 function basmalaTxt(sn){
+  if(nstOn()) return WIRD_NST.b;
   if(kfOn()){ const K=kfData(settings.riwaya); return K.bx[sn]||K.b; }
   if(settings.riwaya!=='warsh' && (sn===95||sn===97)) return BASMALA.hafs.replace('\u0628\u0650','\u0628\u0651\u0650');   // شدّةُ الباء قبل التين والقدر كما في وثيقة المجمع
   return BASMALA[settings.riwaya]||BASMALA.hafs;
 }
 function applyQFont(){
   document.body.classList.toggle('tj-on', tjOn());
+  document.body.classList.toggle('nst-on', nstOn());
   document.body.classList.toggle('wf-naskh', kfOn('warsh'));
 }
 let __qfKey='';
-const qfKey=()=> settings.riwaya+(kfOn()?'+kf':'')+(tjOn()?'+tj':'');
+const qfKey=()=> settings.riwaya+(kfOn()?'+kf':'')+(tjOn()?'+tj':'')+(nstOn()?'+nst':'');
 /* عند تبديل المصحف أو وصول نصّه: يُعاد رسمُ ما يعرض القرآن */
 async function setQFont(user){
   const riw=settings.riwaya==='warsh'?'warsh':'hafs';
   if(kfWant(riw) && !(await loadKf(riw)) && settings.riwaya===riw && user){
     showToast(riw==='warsh' && !KF_OK ? 'مصحف المدينة برواية ورش يحتاج تحديث «Android System WebView» في هاتفك' : 'تعذّر تحميل مصحف المدينة — تحقّق من الاتصال ثم أعد المحاولة', 4200);
   }
+  if(nstWant() && !window.WIRD_NST){ try{ await loadScript('wird_hafs_nst.js'); }catch(e){} if(!window.WIRD_NST && user) showToast('تعذّر تحميل المصحف بالخطّ الأرديّ — تحقّق من الاتصال', 3600); }
   applyQFont(); const k=qfKey(); if(__qfKey===k) return; const first=!__qfKey; __qfKey=k;
-  try{ paintQPreview(); }catch(e){} if(first && !kfOn()) return;
+  try{ paintQPreview(); }catch(e){} if(first && !kfOn() && !nstOn()) return;
   try{ prefetchQuran(); }catch(e){}
   try{ const b=$('#wird-body');
     if(b && b.dataset.mode==='mushaf' && WIRD && WIRD.__riwaya===settings.riwaya){ __mushafRenderedRiwaya=null;
@@ -2225,7 +2234,7 @@ function renderWirdFirst(body, P){
       }
     }
     if(!textOpen){ parts.push('<div class="wird-text">'); textOpen=true; }
-    parts.push('<span class="aya-t" data-tai="'+gi+'">'+qAya(gi,a.t)+'</span> <span class="wird-num circ" data-ai="'+gi+'">'+(gi-S[si].i+1)+'</span> ');
+    parts.push('<span class="aya-t" data-tai="'+gi+'">'+mAya(gi,a.t)+'</span> <span class="wird-num circ" data-ai="'+gi+'"'+mNumW(gi)+'>'+(gi-S[si].i+1)+'</span> ');
   }
   if(textOpen) parts.push('</div>');
   if(pgOpen) parts.push('</div>');
@@ -2277,7 +2286,7 @@ async function openWird(opt){
   if(WIRD && WIRD.__riwaya===settings.riwaya){ window.__wirdReady=true; renderAmountChips(); renderWirdKpi(); applyWirdMode(); return; }
   if(wirdLoading) return;
   wirdLoading=true;
-  if(kfWant(settings.riwaya==='warsh'?'warsh':'hafs') && !kfOn()){ try{ await setQFont(); }catch(e){} }
+  if((kfWant(settings.riwaya==='warsh'?'warsh':'hafs') && !kfOn()) || (nstWant() && !nstOn())){ try{ await setQFont(); }catch(e){} }
   let first=false;
   if(opt && opt.first && !wirdGlobal() && quranFirstUse()){
     try{ await loadScript(wirdH1File()); const P=wirdH1Global(); if(P && P.a && P.a.length){ renderWirdFirst($('#wird-body'), P); $('#wird-body').dataset.qf='1'; first=true; } }catch(e){}
@@ -2493,7 +2502,7 @@ function buildMushaf(body){
       const b=basmalaHtml(si); if(b) parts.push(b);
     }
     if(!textOpen){ parts.push('<div class="wird-text">'); textOpen=true; }
-    parts.push('<span class="aya-t" data-tai="'+i+'">'+qAya(i,a.t)+'</span>\u00A0<span class="wird-num circ" data-ai="'+i+'">'+(i-WIRD.sur[si].i+1)+'</span> ');
+    parts.push('<span class="aya-t" data-tai="'+i+'">'+mAya(i,a.t)+'</span>\u00A0<span class="wird-num circ" data-ai="'+i+'"'+mNumW(i)+'>'+(i-WIRD.sur[si].i+1)+'</span> ');
   }
   if(textOpen) parts.push('</div>');
   if(pgOpen) parts.push('</div>');
@@ -4284,9 +4293,9 @@ async function openTools(page, snap){
     shield:I('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'),
     photo:I('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>')
   };
-  IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.wirdt=I('<path d="M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3.2 3H16a2 2 0 0 0-1.4 3.4c.8.9.2 2.6-2.6 2.6z"/><circle cx="7.8" cy="11.5" r="1"/><circle cx="11" cy="7.6" r="1"/><circle cx="15.6" cy="8.8" r="1"/>'); IC.rlog=IC.wird; IC.hq=I('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'); IC.day=I('<rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M8.5 13l2.3 2.3 4.7-4.8"/>'); IC.adhan=IC.bell; IC.muez=I('<path d="M12 3v2M7 21h10M8 21V11a4 4 0 0 1 8 0v10M5 21h14"/><circle cx="12" cy="8" r="1"/>'); IC.use=I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>');
+  IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.wirdt=I('<path d="M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3.2 3H16a2 2 0 0 0-1.4 3.4c.8.9.2 2.6-2.6 2.6z"/><circle cx="7.8" cy="11.5" r="1"/><circle cx="11" cy="7.6" r="1"/><circle cx="15.6" cy="8.8" r="1"/>'); IC.wirdn=IC.wirdt; IC.rlog=IC.wird; IC.hq=I('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'); IC.day=I('<rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M8.5 13l2.3 2.3 4.7-4.8"/>'); IC.adhan=IC.bell; IC.muez=I('<path d="M12 3v2M7 21h10M8 21V11a4 4 0 0 1 8 0v10M5 21h14"/><circle cx="12" cy="8" r="1"/>'); IC.use=I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>');
   /* المصحفُ من القائمة: الروايةُ وخطُّها معًا (kf: مصحفُ المدينة بنصّ المجمع وخطّه) */
-  const drMushaf=(r,tj)=>{ settings.tjQ=!!tj;
+  const drMushaf=(r,tj,nst)=>{ settings.tjQ=!!tj; settings.nstQ=!!nst;
     saveSettings(); drRiwaya(r); setQFont(true);
   };
   const drRiwaya=r=>{ if(settings.riwaya===r) return; const b=document.querySelector('#riwaya-seg button[data-r="'+r+'"]'); if(b) b.click(); try{ syncRiwayaPills(); }catch(e){} };
@@ -4303,6 +4312,7 @@ async function openTools(page, snap){
     wirdw:goTab('s-wird',null,()=>drMushaf('warsh')),
     wirdh:goTab('s-wird',null,()=>drMushaf('hafs')),
     wirdt:goTab('s-wird',()=>{ if(!store.get('az_tjintro',0)){ store.set('az_tjintro',1); setTimeout(tjLegend, 2600); } },()=>drMushaf('hafs',true)),
+    wirdn:goTab('s-wird',()=>{ if(!store.get('az_tjintro',0)){ store.set('az_tjintro',1); setTimeout(tjLegend, 2600); } },()=>drMushaf('hafs',true,true)),
     listen:goTab('s-listen'), azkar:goTab('s-azkar',()=>{ azAutoCat(catMeta(currentTab).hidden); }),
     wasaya:goTab('s-azkar',()=>showAzkarPage('wasaya')),
     fiqh:goTab('s-tasbih',()=>applyTasbihMode('fiqh')), tasbih:goTab('s-tasbih',()=>applyTasbihMode('tasbih')), quiz:goTab('s-tasbih',()=>applyTasbihMode('quiz')),
@@ -4313,7 +4323,7 @@ async function openTools(page, snap){
     settings:goTab('s-settings'), info:()=>later(async()=>{ if(await loadTools()) SalTools.onboard(true); })
   };
   const GROUPS=[
-    [null,[['adhan','الأذان ومواقيت الصلاة'],['muez','المؤذّنون'],['wird','القرآن برواية حفص ورواية ورش'],['wirdw','مصحف المدينة — ورش'],['wirdh','مصحف المدينة — حفص'],['wirdt','المصحف الملوّن — حفص'],['listen','الاستماع'],['azkar','الأذكار'],['fiqh','الفقه'],['tasbih','المسبحة'],['use','وقتي'],['settings','الإعدادات']]],
+    [null,[['adhan','الأذان ومواقيت الصلاة'],['muez','المؤذّنون'],['wird','القرآن برواية حفص ورواية ورش'],['wirdw','مصحف المدينة — ورش'],['wirdh','مصحف المدينة — حفص'],['wirdt','المصحف الملوّن — حفص'],['wirdn','المصحف الملوّن — الخطّ الأرديّ'],['listen','الاستماع'],['azkar','الأذكار'],['fiqh','الفقه'],['tasbih','المسبحة'],['use','وقتي'],['settings','الإعدادات']]],
     ['أدوات المسلم',[['day','يومي'],['qibla','القبلة'],['rlog','سجلّ القراءة'],['cal','التقويم الهجريّ'],['pt','صلواتي'],['fast','الصيام'],['rev','مراجعة الحفظ'],['hq','اختبر حفظك'],['sleep','مؤقّت النوم'],['bell','تذكيراتي']]],
     ['التعلّم والاستماع',[['hifz','التحفيظ'],['seera','السيرة النبوية'],['stories','قصص الأنبياء'],['hadith','الأحاديث الصحيحة'],['duat','الدعاة'],['wasaya','وصايا النبي ﷺ'],['waqf','الوقف والابتداء','waqf.html'],['khayr','أبواب الخير','khayr.html'],['qudsi','الأحاديث القدسية الصحيحة','qudsi.html'],['tajweed','تعلّم التجويد','tajweed.html'],['quiz','اختبار الثقافة الإسلامية']]],
     ['المزيد',[['info','الجولة التعريفيّة'],['terms','شروط الاستعمال','terms.html'],['shield','سياسة الخصوصية','privacy.html'],['photo','صور القرّاء (النَّسب والتراخيص)','credits.html']]]
@@ -4336,8 +4346,8 @@ async function openTools(page, snap){
     const cur=curKey(), due=dueCount(), lang=(settings.lang==='fr'||settings.lang==='en')?settings.lang:'ar';
     const row=(it)=>{
       const [id,label,href]=it;
-      const isSub=/^wird[wht]$/.test(id);
-      const on=(isSub ? (cur==='wird' && settings.riwaya===(id==='wirdw'?'warsh':'hafs') && (id==='wirdw' || tjOn()===(id==='wirdt'))) : (id===cur && id!=='wird')) ? ' on' : ''; const bdg=(id==='rev'&&due)?'<span class="dr-bdg">'+due+'</span>':'';
+      const isSub=/^wird[whtn]$/.test(id);
+      const on=(isSub ? (cur==='wird' && id===(settings.riwaya==='warsh' ? 'wirdw' : nstWant() ? 'wirdn' : tjOn() ? 'wirdt' : 'wirdh')) : (id===cur && id!=='wird')) ? ' on' : ''; const bdg=(id==='rev'&&due)?'<span class="dr-bdg">'+due+'</span>':'';
       const inner=IC[id]+'<span class="t">'+label+'</span>'+bdg;
       /* «hr'+'ef» مقسومةٌ عمدًا: كانت روبوتاتُ البحث تقرأ القالبَ في app.js رابطًا فتطلب المسارَ الحرفيّ «/'+href+'» (404) */
       return href ? '<a class="dr-i" hr'+'ef="'+href+'">'+inner+'</a>' : '<button type="button" class="dr-i'+(isSub?' sub':'')+on+'" data-a="'+id+'">'+inner+'</button>';
@@ -4950,8 +4960,8 @@ const HZ_TJ_META={
   grey:['لا يُنطق','#9A9899','#8C8A8B','ما لا يُنطق، أو أُدغم فيما بعده']
 };
 /* يلفّ أجزاءَ الآية بألوانها من tajweed_hafs.js («البداية:اللون+الطول»)؛ والنصُّ نفسُه لا يتغيّر حرفًا */
-function hzTjHtml(t, ai){
-  const T=window.HZ_TJ; if(!T || T.v[ai]==null) return null;
+function hzTjHtml(t, ai, T){
+  T=T||window.HZ_TJ; if(!T || T.v[ai]==null) return null;
   let out='', p=0; const seen=new Set();
   if(T.v[ai]) T.v[ai].split(',').forEach(r=>{
     const m=/^(\d+):(\d+)(?:\+(\d+))?$/.exec(r); if(!m) return;
@@ -4972,9 +4982,10 @@ function tjPaint(){
   document.body.classList.toggle('tj-on', on);
   if(__tjIO){ __tjIO.disconnect(); __tjIO=null; }
   if(!on || !body) return;
-  if(!window.HZ_TJ){ loadScript('tajweed_hafs.js').then(()=>{ if(window.HZ_TJ) tjPaint(); }).catch(()=>{}); return; }
+  const T=nstOn() ? WIRD_NST.tj : window.HZ_TJ;
+  if(!T){ loadScript('tajweed_hafs.js').then(()=>{ if(window.HZ_TJ) tjPaint(); }).catch(()=>{}); return; }
   const paint=pg=>{ if(pg.dataset.tj) return; pg.dataset.tj='1';
-    pg.querySelectorAll('.aya-t').forEach(e=>{ const t=e.textContent, r=hzTjHtml(t, +e.dataset.tai); if(r) e.innerHTML=r.html; }); };
+    pg.querySelectorAll('.aya-t').forEach(e=>{ const t=e.textContent, r=hzTjHtml(t, +e.dataset.tai, T); if(r) e.innerHTML=r.html; }); };
   const pages=body.querySelectorAll('.mushaf-pg');
   if(!('IntersectionObserver' in window)){ pages.forEach(paint); return; }
   __tjIO=new IntersectionObserver(es=> es.forEach(x=>{ if(x.isIntersecting){ paint(x.target); __tjIO && __tjIO.unobserve(x.target); } }), {rootMargin:'1800px 0px'});

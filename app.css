@@ -11,6 +11,8 @@
   @font-face{font-family:'KFGQPCWarsh21'; src:url('fonts/kfgqpc-warsh21-02abffe5.ttf') format('truetype'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
   /* خطُّ مجمع الملك فهد لرواية ورش (الإصدار 3.0 من موقع المجمع، ومعه نصُّه wird_warsh_kf.js): وهو مصحفُ ورش في التطبيق (22 ديسمبر 2026). رخصتُه تمنع تعديلَه فلا يُمَسّ الملفّ. */
   @font-face{font-family:'KFGQPCWarsh'; src:url('fonts/kfgqpc-warsh-ca45fb74.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}   /* القوسان ﴿﴾ من AmiriQuran: هذا الخطّ يرسم القوسَ زخرفةً فيها رقم 286 */
+  /* خطّ مجمع الملك فهد «حفص نستعليق» 0.10 (الأرديّ)، بلا تعديل، ومعه نصُّه wird_hafs_nst.js */
+  @font-face{font-family:'KFGQPCNastaliq'; src:url('fonts/kfgqpc-nastaliq-2d2308c1.otf') format('opentype'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F,U+FD40-FDFF;}
   /* أرقام الآيات فقط (0-9) بخطّ Reem Kufi (SIL OFL) — اختاره فريد، 19 أكتوبر 2026 */
   @font-face{font-family:'ReemKufiNum'; src:url('fonts/reemkufi-num-0c339200.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0030-0039;}
   /* خطُّ الأذكار (اختيارُ فريد من 6، 22 ديسمبر 2026): Scheherazade New بلا تعديل؛ حروفُه أصغرُ من PlexAr فيُكبَّر بـsize-adjust */
@@ -3051,3 +3053,10 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:var(--c-C9AA72,#C9AA72); fil
   .rp-seek input[type=range]{height:36px; margin:-9px 0;}
   :is(html[lang="fr"],html[lang="en"]) .tl-hero .qz-kpis b{font-size:14.5px; line-height:1.7;}
   @media (max-width:340px){ :is(html[lang="fr"],html[lang="en"]) .tl-hero .qz-kpis b{font-size:12.5px;} }
+  /* ════ المصحفُ بالخطّ الأرديّ (24 ديسمبر 2026) ════ */
+  body.nst-on #wird-body :is(.wird-text,.wird-basmala){font-family:'KFGQPCNastaliq','KFGQPCHafs',serif;}
+  body.nst-on #wird-body .wird-text{font-size:calc(23.5px * var(--scale) * var(--qscale,1)); line-height:2.5;}
+  /* علامةُ وقف آخر الآية فوق رقمها كما في وثيقة المجمع */
+  body.nst-on #wird-body .wird-num.circ[data-w]{position:relative;}
+  body.nst-on #wird-body .wird-num.circ[data-w]::before{content:attr(data-w); position:absolute; left:50%; bottom:100%; height:0; width:0; font:400 1.7em/0 'KFGQPCNastaliq',serif; direction:ltr; white-space:nowrap; color:var(--qink-w,var(--c-063D30,#063D30)); transform:translate(-.35em,.12em); pointer-events:none;}
+  html[data-bg="dark"] body.nst-on #wird-body .wird-num.circ[data-w]::before{color:#EDE8DC;}
