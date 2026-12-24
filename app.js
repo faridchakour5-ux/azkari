@@ -8784,7 +8784,7 @@ function adhNextOccasion(L){
     if(i===0) txt=L==='fr'?('Aujourd’hui : '+nm(e)):L==='en'?('Today: '+nm(e)):('اليوم '+nm(e));
     else if(i===1) txt=L==='fr'?('Demain : '+nm(e)):L==='en'?('Tomorrow: '+nm(e)):('غدًا '+nm(e));
     else txt=L==='fr'?(i+' jours avant '+nm(e)):L==='en'?(i+' days until '+nm(e)):('بقي '+i+' '+(i<=10?'أيّام':'يومًا')+' على '+nm(e));
-    return '<span class="ad-ev">'+CRESCENT_SVG+'<span>'+escapeHtml(pre?pre+' · '+txt:txt)+'</span></span>';
+    return '<span class="ad-ev">'+CRESCENT_SVG+'<span dir="auto">'+escapeHtml(pre?pre+' · '+txt:txt)+'</span></span>';
   }
   return '';
 }

@@ -1,0 +1,32 @@
+<!DOCTYPE html><!-- صورُ إعلان Google Ads ← node tools/make-ads.mjs (بلا آياتٍ ولا صور قرّاء) -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;src:url(../../fonts/ui-700.woff2);font-weight:700}@font-face{font-family:P;src:url(../../fonts/ui-600.woff2);font-weight:600}
+@font-face{font-family:P;src:url(../../fonts/ui-latin-700.woff2);font-weight:700;unicode-range:U+0020-007E,U+00A0-024F,U+2010-203A}@font-face{font-family:P;src:url(../../fonts/ui-latin-600.woff2);font-weight:600;unicode-range:U+0020-007E,U+00A0-024F,U+2010-203A}
+*{margin:0;box-sizing:border-box}html{overflow:hidden}body{width:100vw;height:100vh;overflow:hidden;font-family:P;position:relative;display:flex;align-items:center;justify-content:center}
+.z{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:radial-gradient(ellipse 54% 54% at 50% 50%,transparent 62%,#000 128%)}.z i{position:absolute;width:78vmin;height:78vmin;background:center/contain no-repeat}
+.z i:nth-child(1){left:-24vmin;top:-20vmin}.z i:nth-child(2){right:-24vmin;bottom:-20vmin;transform:rotate(180deg)}
+body.logo{flex-direction:column;background:radial-gradient(circle at 50% 42%,#FFFDF9,#FFF8EE 55%,#F5E7CF);color:#0A5441;text-align:center}
+body.logo .z i{background:#C39A45;opacity:.2;-webkit-mask:url(../../icons/adhan-zellige-mask.webp) center/contain no-repeat}
+.lg{background:url(../../tools/logo-gold-word.png) center/contain no-repeat}
+h1{font-weight:700;line-height:1.35}p{font-weight:600}
+.ln{height:3px;background:linear-gradient(90deg,transparent,#D9B15C 25%,#D9B15C 75%,transparent)}
+.tx{position:relative;display:flex;flex-direction:column}
+.tile{background:#FFF8EE;border-radius:22%;display:flex;align-items:center;justify-content:center;box-shadow:0 .6vmin 2.4vmin rgba(0,0,0,.22)}.tile b{width:86%;height:70%;background:url(../../tools/logo-gold-word.png) center/contain no-repeat}
+.ph{position:relative;flex:none}.ph img{position:absolute;display:block;border-radius:5.2vmin;border:.9vmin solid #14110d;box-shadow:0 2.4vmin 5vmin rgba(0,0,0,.35);background:#14110d}
+body.adhan{background:linear-gradient(140deg,#0E6B52,#0A5441 50%,#063D30);color:#FBF6EA}body.adhan p{color:#E6C377}
+body.menu{background:linear-gradient(140deg,#FBEFE9,#F6E3DC 55%,#EFD3CB);color:#4A2F26}body.menu p{color:#8E4753}
+body.adhan .z i{background-image:url(../../icons/drawer-zellige.webp);opacity:.5}body.menu .z i{background-image:url(../../icons/zellige-cream.webp);opacity:.55}
+</style></head><body><div class="z"><i></i><i></i></div><script>
+const q=new URLSearchParams(location.search),L=q.get('l'),K=q.get('k'),R=innerWidth/innerHeight,wide=R>1.4,tall=R<.9,vm=Math.min(innerWidth,innerHeight)/100,B=document.body;B.className=K;B.dir=L==='ar'?'rtl':'ltr';
+const T={ar:{logo:['الأذان · القرآن · الأذكار','مجّانيّ وبلا إعلانات'],adhan:['مواقيت الصلاة<br>والأذان والقبلة','مجّانيّ وبلا إعلانات'],menu:['رفيقُك اليوميّ<br>للصلاة والذكر','بلا إعلانات ولا حساب']},
+fr:{logo:['Adhan · Coran · Invocations','Gratuit et sans publicité'],adhan:['Horaires de prière,<br>adhan et qibla','Gratuit et sans publicité'],menu:['Votre compagnon<br>de prière au quotidien','Sans publicité ni compte']}}[L][K];
+const px=(e,o)=>{for(const k in o)e.style[k]=typeof o[k]==='number'?o[k]*vm+'px':o[k]};
+const h=document.createElement('h1'),p=document.createElement('p'),ln=document.createElement('div');h.innerHTML=T[0];p.textContent=T[1];ln.className='ln';
+if(K==='logo'){const g=document.createElement('div');g.className='lg tx';px(g,{width:wide?82:80,height:52});px(ln,{width:60,margin:(wide?.5:3)*vm+'px 0 '+(wide?2:4)*vm+'px'});px(h,{fontSize:L==='ar'?(wide?7.4:7):(wide?6.4:5.7)});px(p,{fontSize:wide?5:4.4,color:'#8A5F14',marginTop:1.6});B.append(g,ln,h,p);}
+else{const t=document.createElement('div');t.className='tx';const l=document.createElement('div');l.className='tile';l.innerHTML='<b></b>';const S=wide?19:tall?17:15;px(l,{width:S,height:S,marginBottom:wide?4:2.5});px(h,{fontSize:wide?(L==='ar'?9:8):(L==='ar'?7.4:6.6)});px(ln,{width:wide?40:44,margin:(wide?2.5:1.6)*vm+'px 0'});px(p,{fontSize:wide?5:4.3});t.append(l,h,ln,p);
+const f=document.createElement('div');f.className='ph';const W=wide?43:tall?47:38,H=W*2;f.innerHTML=[2,1].map(n=>`<img src="shots/${L}-${K}-${n}.png">`).join('');const [b2,b1]=f.children,s=L==='ar'?1:1;
+px(b1,{width:W,height:H});px(b2,{width:W*.92,height:H*.92});
+if(wide){B.style.gap=9*vm+'px';px(f,{width:W*1.72,height:H});px(b1,{left:0,top:9});px(b2,{left:W*.78,top:20,transform:'rotate(5deg)'});f.style.alignSelf='flex-start';}
+else{B.style.flexDirection='column';B.style.justifyContent='flex-start';t.style.alignItems='center';t.style.textAlign='center';px(t,{marginTop:tall?8:5,marginBottom:tall?5:3.5});px(f,{width:W*1.78,height:H});px(b1,{left:W*.02,top:0});px(b2,{left:W*.84,top:6,transform:'rotate(5deg)'});}
+B.append(t,f);}
+</script></body></html>

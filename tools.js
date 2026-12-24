@@ -72,7 +72,7 @@ css.textContent=`
 .tl-top{position:relative; overflow:hidden; display:flex; align-items:center; gap:12px; padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 18px; color:#fff; background:linear-gradient(160deg,var(--c-0E6B52,#0E6B52) 0%,var(--c-0A5441,#0A5441) 48%,var(--c-063D30,#063D30) 100%);}
 /* ترويسةُ الأدوات بالشريط الأخضر والزليج والخطّ الذهبيّ كبقيّة الصفحات (أمرُ فريد، 6 ديسمبر 2026) */
 .tl-top::before{content:''; position:absolute; inset-inline-end:-20px; top:-70px; width:220px; height:220px; background:var(--zl,url(icons/drawer-zellige.webp)) no-repeat center/contain; opacity:.85; pointer-events:none;}
-html[lang="ar"] .tl-top::before{transform:scaleX(-1);}
+.tl-top::before{transform:scaleX(-1);}
 .tl-top::after{content:''; position:absolute; inset-inline:0; bottom:0; height:2px; background:linear-gradient(90deg,transparent,var(--c-D9B15C,#D9B15C) 30%,var(--c-D9B15C,#D9B15C) 70%,transparent);}
 .tl-top .tl-back{position:relative; border:0; background:rgba(255,255,255,.16); color:#fff;}
 .tl-top .tl-title{position:relative; color:#fff; font-size:20px;}
