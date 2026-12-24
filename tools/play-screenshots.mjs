@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* صلاتي — يستبدل لقطاتِ الهاتف في صفحة المتجر (Google Play) عبر الـAPI. لا يمسّ الوصفَ ولا العنوان ولا اللقطات الأخرى.
  *
- *   PLAY_SA_JSON=… node tools/play-screenshots.mjs --dir store/screenshots-ar --lang ar,fr-FR,en-US [--show] [--dry-run]
+ *   PLAY_SA_JSON=… node tools/play-screenshots.mjs --dir store/screenshots-ar --lang ar,fr-FR,en-US [--type sevenInchScreenshots] [--show] [--dry-run]
  *
  * يحذف كلَّ phoneScreenshots في كلّ لغةٍ مذكورة ثم يرفع ملفّات المجلّد بترتيب أسمائها (حتّى 8). ولا سرَّ في هذا الملفّ. */
 import fs from "node:fs";
@@ -26,10 +26,11 @@ const call = async (m, u, o, raw) => {
   if (!r.ok) die(m + " " + u.replace(/^https:\/\/[^/]+/, "") + " → " + r.status + " " + (j.error?.message || t.slice(0, 300)));
   return j;
 };
+const TYPE = opt("type") || "phoneScreenshots";   // sevenInchScreenshots للجهاز اللوحيّ 7 بوصة
 const langs = (opt("lang") || "ar").split(",");
 const edit = await call("POST", API + "/edits", {}), E = API + "/edits/" + edit.id;
 for (const l of langs) {
-  const cur = (await call("GET", E + "/listings/" + l + "/phoneScreenshots")).images || [];
+  const cur = (await call("GET", E + "/listings/" + l + "/" + TYPE)).images || [];
   console.log("[" + l + "] الحاليّة:", cur.length);
 }
 if (flag("show")) { await call("DELETE", E); process.exit(0); }
@@ -37,8 +38,8 @@ const dir = opt("dir") || die("--dir مطلوب");
 const files = fs.readdirSync(dir).filter(f => f.endsWith(".png")).sort().slice(0, 8);
 if (!files.length) die("لا صورَ في " + dir);
 for (const l of langs) {
-  await call("DELETE", E + "/listings/" + l + "/phoneScreenshots");
-  for (const f of files) { const r = await call("POST", UP + "/edits/" + edit.id + "/listings/" + l + "/phoneScreenshots?uploadType=media", null, fs.readFileSync(path.join(dir, f))); console.log("[" + l + "] ↑", f, r.image?.id ? "✓" : ""); }
+  await call("DELETE", E + "/listings/" + l + "/" + TYPE);
+  for (const f of files) { const r = await call("POST", UP + "/edits/" + edit.id + "/listings/" + l + "/" + TYPE + "?uploadType=media", null, fs.readFileSync(path.join(dir, f))); console.log("[" + l + "] ↑", f, r.image?.id ? "✓" : ""); }
 }
 if (flag("dry-run")) { await call("DELETE", E); console.log("• تجربةٌ فقط: أُلغي التعديل"); process.exit(0); }
 const done = await call("POST", E + ":commit"); console.log("✓ أُرسل إلى Play:", done.id || "تمّ");
