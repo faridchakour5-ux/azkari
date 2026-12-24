@@ -160,10 +160,18 @@ def add_ogg(LIB):
                     if o and o.get('original')==r[2]: h=int(F[r[2]]['size'])*8/1000/(r[1]*60)>=180; r.append(1 if h else 2); c[0 if h else 1]+=1
     print('Ogg: مقدَّمة',c[0],'احتياط',c[1])
 def write(LIB):
+    weak(LIB)
     add_ogg(LIB)
     out='/* مولَّدٌ بـtools/build-duat.py — لا يُعدَّل باليد. تسجيلاتُ الدعاة عاليةُ الجودة: {الداعية:[{t:المجموعة, s:[{i:مادّةُ الأرشيف, f:[[الاسم, الدقائق, الملفّ, Ogg؟],…]}]}]} */\nwindow.DUAT_LIB='+json.dumps(LIB,ensure_ascii=False,separators=(',',':'))+';\n'
     out=re.sub('[٠-٩۰-۹]',lambda m:'\\u%04x'%ord(m[0]),out)      # أرقامٌ هنديّةٌ في أسماء الملفّات (روابط) تُكتب بترميزها، والأسماءُ الظاهرةُ لاتينيّة
     open(ROOT+'/duat.js','w',encoding='utf-8').write(out); print('✓ duat.js',len(out.encode()),'بايت')
+# صوتُها المقيسُ (أفضلُ 4 عيّنات) دون 6800 هرتز: حُذفت بأمر فريد «أي نسخة صوتها ضعيف احذفها» (24 ديسمبر 2026)
+WEAK=[["Doros-Mohima_Mohamed-Hassan-mp3", "0791-05-.mp3"], ["Doros-Mohima_Mohamed-Hassan-mp3", "0802-16-.mp3"], ["Fadfada_Mohamed-Hassan-mp3", "0655-.mp3"], ["Fadfada_Mohamed-Hassan-mp3", "0661-.mp3"], ["Fadfada_Mohamed-Hassan-mp3", "0682-.mp3"]]
+def weak(LIB):
+    for G in LIB.values():
+        for g in G:
+            for s in g['s']: s['f']=[r for r in s['f'] if [s['i'],r[2]] not in WEAK]
+            g['s']=[s for s in g['s'] if s['f']]
 def main():
     if '--ogg' in sys.argv: write(json.loads(re.search(r'window\.DUAT_LIB=(\{.*\});',open(ROOT+'/duat.js',encoding='utf-8').read(),re.S)[1])); return
     fetch='--probe' in sys.argv
