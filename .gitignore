@@ -14,3 +14,4 @@ netlify/functions/node_modules/
 
 # ناتجُ tools/release-aab.sh
 dist/
+__pycache__/
