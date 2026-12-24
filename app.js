@@ -2721,7 +2721,7 @@ function lsBar(){
   if(!on) return;
   const playing=!a.paused && !a.ended;
   p.classList.toggle('is-playing', playing);
-  $('#lsp-who').textContent=n.who; $('#lsp-name').textContent=n.it.name;
+  if(!$('#lsp-who').classList.contains('wait')) $('#lsp-who').textContent=n.who; $('#lsp-name').textContent=n.it.name;
   const pb=$('#lsp-play'), ic=playing?'1':'0';
   if(pb.dataset.p!==ic){ pb.dataset.p=ic; pb.innerHTML=playing?ICON_PAUSE:ICON_PLAY; pb.setAttribute('aria-label', playing?'إيقافٌ مؤقّت':'تشغيل'); }
 }
@@ -2730,11 +2730,23 @@ function lsToggle(){
   if(a.paused){ if(a.ended) a.currentTime=0; setWantPlay(true); a.play().catch(()=>{}); } else { setWantPlay(false); a.pause(); }
 }
 /* تشغيلُ تسجيلٍ من قائمة: يُجرَّب رابطٌ بعد رابط، وإن تعذّرت كلُّها وُسم */
+/* ترتيبُ المصادر (24 ديسمبر 2026، «ينقطع صوتُ نبيل العوضي»): ملفّاتُ 192–320 ك.ب/ث تنقطع على شبكةٍ متوسّطة. ولأكثرها في الأرشيف نسخةُ Ogg
+   من الأصل نفسِه بربع الحجم، وصوتُها المقيسُ مطابقٌ له (فرقٌ نحو نصف ديسيبل)؛ فتُقدَّم، ويبقى الأصلُ بعدها. آيفون القديم لا يقرأ Ogg فيأخذ الأصل. */
+let __ogg=null;
+function oggOk(){ if(__ogg===null){ try{ __ogg=!!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"'); }catch(e){ __ogg=false; } } return __ogg; }
+function lsSrcs(c){
+  const og=c.og && oggOk() ? c.og : null;
+  return (og && (c.ogFirst || !recHQ()) ? [og, c.url, c.alt] : [c.url, og, c.alt]).filter(Boolean);
+}
+function setAudioSrc(a, u, rec){
+  if(!rec){ __recBusy=false; __recPos=0; __recTok++; }                 // مادّةٌ جديدة: لا موضعَ محفوظًا من سابقتها
+  a.src=u;
+}
 function lsPlay(it, urls, o){
   const a=$('#reciter-audio'); if(!a || !it) return;
   if(__lsNow && __lsNow.it===it){ lsToggle(); return; }
   try{ stopFollow(); }catch(e){}
-  __audioSura=null; __lsNow=Object.assign({it}, o); const me=__lsNow;
+  __audioSura=null; __lsNow=Object.assign({it, urls}, o); const me=__lsNow; __recTry=0;
   const tryUrl=k=>{
     if(__lsNow!==me) return;                      // اختير غيرُه أثناء المحاولة
     if(k>=urls.length){
@@ -2743,8 +2755,8 @@ function lsPlay(it, urls, o){
       stopReciter(); showToast(o.fail, 4200); o.redraw(); return;
     }
     let dead=false; const next=()=>{ if(!dead){ dead=true; tryUrl(k+1); } };
-    a.src=urls[k]; setWantPlay(true); a.onerror=next;
-    a.play().then(()=>{ if(__lsNow===me){ a.onerror=null; it.bad=false; } }).catch(e=>{ if(e && e.name==='NotAllowedError'){ dead=true; setWantPlay(false); lsBar(); } else next(); });
+    setAudioSrc(a, urls[k]); setWantPlay(true); a.onerror=next;
+    a.play().then(()=>{ if(__lsNow===me){ a.onerror=null; it.bad=false; } }).catch(e=>{ if(e && e.name==='AbortError') return; if(e && e.name==='NotAllowedError'){ dead=true; setWantPlay(false); lsBar(); } else next(); });
   };
   tryUrl(0);
   if(!o.auto) vibrate(6);
@@ -2758,13 +2770,13 @@ function lsPlay(it, urls, o){
 function lsStep(d, auto){
   const n=__lsNow; if(!n || !n.list) return false;
   const c=n.list[n.list.indexOf(n.it)+d]; if(!c) return false;
-  lsPlay(c, [c.url, c.alt].filter(Boolean), { who:n.who, album:n.album, fail:n.fail, redraw:n.redraw, list:n.list, auto:auto||0 });
+  lsPlay(c, lsSrcs(c), { who:n.who, album:n.album, fail:n.fail, redraw:n.redraw, list:n.list, auto:auto||0 });
   return true;
 }
 function markStory(){ lsMark('#stories-list','i',__stories,'#ls-cur'); }
 function playStory(i){
   const c=__stories && __stories[i]; if(!c) return;
-  lsPlay(c, [c.url, c.alt].filter(Boolean), { list:__stories, who:(__qisasCur?(__qisasCur.src?__qisasCur.name.split(' — ')[0]:lsShort(__qisasCur.name)):seriesOf().title), album:seriesOf().title,
+  lsPlay(c, lsSrcs(c), { list:__stories, who:(__qisasCur?(__qisasCur.src?__qisasCur.name.split(' — ')[0]:lsShort(__qisasCur.name)):seriesOf().title), album:seriesOf().title,
     fail:'تعذّر تشغيل هذه الحلقة — جرّب غيرها أو سلسلةً أخرى', redraw:()=>renderStories(__stories) });
 }
 ['play','pause','ended'].forEach(ev=> $('#reciter-audio') && $('#reciter-audio').addEventListener(ev, ()=>{ try{ markStory(); lsBar(); }catch(e){} }));
@@ -3426,9 +3438,11 @@ function fixMojibake(t){
   }
   return s;
 }
-function driveUrls(id){
-  return [ 'https://drive.usercontent.google.com/download?id='+id+'&export=download',
-           'https://drive.google.com/uc?export=download&id='+id ];
+/* Google Drive صار يرفض (403) تشغيلَ ملفّاته من أيّ موقعٍ أو تطبيقٍ آخر، فكانت مقاطعُ الرشيدي «تعذّر» كلُّها (لقطةُ فريد، 24 ديسمبر 2026):
+   تُفتح في Drive نفسِه حيث تعمل، إلى أن يوجد لها مصدرٌ يُشغَّل هنا. */
+function driveOpen(id){
+  try{ const a=$('#reciter-audio'); if(a && !a.paused){ setWantPlay(false); a.pause(); } }catch(e){}
+  window.open('https://drive.google.com/file/d/'+encodeURIComponent(id)+'/view', '_blank', 'noopener'); vibrate(6);
 }
 let __duatCur=null, __duatItems=[], __duatLoading=false;
 const __duatCache={};
@@ -3571,7 +3585,7 @@ async function fetchDuat(d){
   if(!d.files){
     if(!window.DUAT_LIB) await loadScript('duat.js');
     for(const g of (DUAT_LIB[d.id]||[])) for(const s of g.s) for(const f of s.f)
-      out.push({ name:f[0], min:f[1], url:archiveUrl(s.i, f[2]), g:g.t });
+      { const og=f[3] ? archiveUrl(s.i, f[2].replace(/\.[^.]+$/,'.ogg')) : null; out.push({ name:f[0], min:f[1], url:archiveUrl(s.i, f[2]), og, ogFirst:f[3]===1, g:g.t }); }
   }
   return __duatCache[d.id]=out;
 }
@@ -3582,7 +3596,7 @@ function duatRow(s,i){
       '<span class="st-ic">'+ICON_PLAY+'</span>'+
       '<span class="st-nm">'+escapeHtml(s.name)+'</span>'+
       (s.vid?'<span class="st-open" data-open="'+i+'">فيديو</span>':'')+
-      '<span class="st-du">'+escapeHtml(s.bad?'تعذّر':(s.min?fmtDur(s.min*60):''))+'</span>'+
+      '<span class="st-du">'+escapeHtml(s.drive?'يُفتح في Drive':s.bad?'تعذّر':(s.min?fmtDur(s.min*60):''))+'</span>'+
       (s.own?'<span class="st-del" role="button" data-del="'+i+'" aria-label="احذف هذا المقطع">'+
         '<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg></span>':'')+
     '</button>';
@@ -3681,7 +3695,8 @@ $('#vid-close') && $('#vid-close').addEventListener('click', closeVideo);
 $('#vid-overlay') && $('#vid-overlay').addEventListener('click', e=>{ if(e.target.id==='vid-overlay') closeVideo(); });
 function playDuat(i){
   const c=__duatItems[i]; if(!c) return;
-  lsPlay(c, c.drive ? driveUrls(c.drive) : [c.url, c.alt].filter(Boolean), { who:(__duatCur?__duatCur.name:''), album:'الدعاة',
+  if(c.drive){ driveOpen(c.drive); return; }
+  lsPlay(c, lsSrcs(c), { who:(__duatCur?__duatCur.name:''), album:'الدعاة',
     fail:'تعذّر تشغيل هذا التسجيل — جرّب غيره', redraw:()=>renderDuat() });
 }
 ['play','pause','ended'].forEach(ev=> $('#reciter-audio') && $('#reciter-audio').addEventListener(ev, ()=>{ try{ markDuat(); }catch(e){} }));
@@ -5986,7 +6001,7 @@ function hqFallback(a){
   __hqOff=true; const info=currentReciterInfo(); if(!info || __audioSura==null) return false;
   const pos=a.currentTime||0, src=reciterSuraUrl(info, suraNumOf(__audioSura));
   a.addEventListener('loadedmetadata', ()=>{ try{ if(pos>1) a.currentTime=pos; }catch(e){} }, {once:true});
-  a.src=src; if(__wantPlay) a.play().then(()=>{ setPlayBtn(true); const st=$('#reciter-status'); if(st) st.textContent=''; }).catch(()=>{});
+  setAudioSrc(a, src); __recPos=pos; if(__wantPlay) a.play().then(()=>{ setPlayBtn(true); const st=$('#reciter-status'); if(st) st.textContent=''; }).catch(()=>{});
   return true;
 }
 function qdlUrl(info, si){
@@ -6294,7 +6309,7 @@ async function playReciterSurah(info, si){
   const surahNum=WIRD.sur[si].s;
   const local=await qdlLocalSrc(qdlUrl(info, si));
   if(__audioSura!==si) return;          // اختيرت سورةٌ أخرى أثناء القراءة من المخزن
-  audio.src=local || reciterSuraUrl(info, surahNum);
+  setAudioSrc(audio, local || reciterSuraUrl(info, surahNum));
   $('#reciter-sura').textContent='سورة '+WIRD.sur[si].n;
   markListenActive();
   updateMediaSession(info.name, WIRD.sur[si].n);
@@ -6302,7 +6317,8 @@ async function playReciterSurah(info, si){
   setWantPlay(true);
   audio.play().then(()=>{ setPlayBtn(true);
     setTimeout(()=>{ try{ if($('#s-listen').classList.contains('active')) spotReadBtn(); }catch(e){} }, 1200);   // وميضُ «اقرأ مع القارئ» وسهمُها (طلبُ فريد)
-  }).catch(()=>{
+  }).catch(e=>{
+    if(e && e.name==='AbortError') return;                    // بُدِّل المصدرُ أثناء البدء: الحارسُ يتولّاه
     /* رفضُ التشغيل له سببان لا يستويان: منعُ المتصفّح حتى يلمسَ المستخدمُ
        الشاشة — فيُطلب منه الضغط، وهو ينفع؛ أو عطبٌ في المصدر نفسِه — فلا
        يُغني عنه ضغطٌ، وكان يُقال له «اضغط» فيضغط ولا شيء. ونُمهل لحظةً
@@ -7267,7 +7283,7 @@ $('#reciter-play').addEventListener('click', async ()=>{
    والمشغّلُ يعود كما يكون عند فتح التطبيق؛ والضغطُ على ▶ بعده يبدأ السورةَ من أوّلها. */
 function stopReciter(){
   const a=$('#reciter-audio'); if(!a) return;
-  setWantPlay(false); if(__recTimer){ clearTimeout(__recTimer); __recTimer=null; } __recTry=0; __repeatPlayed=1;
+  setWantPlay(false); if(__recTimer){ clearTimeout(__recTimer); __recTimer=null; } __recTry=0; __recBusy=false; __recPos=0; __repeatPlayed=1;
   try{ __adhanHold=null; __yReasons.clear(); }catch(e){}
   try{ stopFollow(); }catch(e){}
   a.pause(); a.removeAttribute('src'); try{ a.load(); }catch(e){}
@@ -7316,63 +7332,91 @@ let __recTimer=null, __recTry=0;
    السطر لأعطى ‎let‎ خطأَ منطقةِ التحريم. و‎undefined‎ يعطي false وهو الصواب. */
 var __wantPlay=false;
 function setWantPlay(v){ __wantPlay=!!v; }
+/* إعادةُ الكتابة (24 ديسمبر 2026): كان الحارسُ يعيد التحميلَ كلَّ 8 ثوانٍ وإن كان الخادمُ في الطريق إلى الردّ (أرشيفُ الإنترنت
+   قد يتأخّر 10–20 ثانية)، فيقطع محاولتَه بنفسه ويسكت الصوتُ طويلًا — وقد يعود إلى أوّل التسجيل لأنّ الموضعَ يُقرأ صفرًا أثناء التحميل.
+   الآن: يُحفظ آخرُ موضعٍ سُمع (__recPos)، ولا تُقطَع محاولةٌ جاريةٌ قبل مهلتها، وكلُّ محاولةٍ تطلب خادمًا آخر (أو النسخةَ الأخفّ). */
+var __recPos=0, __recProg=0, __recLoadAt=0, __recBusy=false, __recTok=0;     // var: يُنادى setAudioSrc قبل هذا السطر
+function recMsg(){ const t=navigator.onLine===false ? 'لا اتصال بالإنترنت — يُكمل حين يعود' : 'ضعف في الاتصال — إعادة المحاولة…';
+  const st=$('#reciter-status'); if(st && !__lsNow) st.textContent=t; lsWait(__lsNow ? t : ''); }
+function recNextSrc(a){
+  const cur=a.currentSrc||a.src;
+  if(__lsNow && __lsNow.urls){                                // محاولةٌ أولى: المصدرُ نفسُه من خادمٍ آخر، ثم المصادرُ بالتناوب
+    if(__lsNow.light) return srcAgain(__lsNow.it.og);
+    const u=__lsNow.urls, base=x=>x.replace(/[?&]sr=\d+$/,''), k=Math.max(0, u.indexOf(base(cur)));
+    return srcAgain(u[(k + (__recTry>1 ? 1 : 0)) % u.length]);
+  }
+  return srcAgain(cur);
+}
+/* رابطُ الأرشيف العامّ يُحوَّل كلَّ مرّةٍ إلى خادمٍ من اثنين أو ثلاثة؛ وعلامةٌ في آخره تمنع المتصفّحَ من الرجوع إلى المتعثّر نفسِه */
+function srcAgain(u){ return /^https:\/\/archive\.org\/download\//.test(u) ? u.replace(/\?sr=\d+$/,'')+'?sr='+(Date.now()%100000) : u; }
 function recoverReciter(force){
   const a=$('#reciter-audio');
   if(!a || !a.src || a.ended || __recTimer) return;
+  if(__lsNow && a.onerror && !force) return;                  // أوّلُ تشغيلٍ: lsPlay تجرّب المصادرَ بنفسها
   if(hqFallback(a)) return;
   // وقفةٌ بلا خطأ: لا نستأنف إلّا إذا كان المستمعُ طالبًا للتشغيل
   if(a.paused && !a.error && !__wantPlay) return;
+  const pos=a.currentTime||__recPos||0;
   /* MEDIA_ERR_SRC_NOT_SUPPORTED: المصدرُ نفسُه لا يُقرأ (سورةٌ غيرُ مسجّلة،
      أو صيغةٌ لا تُدعم). هذا لا تُصلحه إعادةُ المحاولة، وكان يدور بلا انتهاء
-     على «ضعف في الاتصال» وهو غيرُ صحيح. */
-  if(a.error && a.error.code===4){ reciterSrcDead(); return; }
-  const pos=a.currentTime||0, src=a.currentSrc||a.src;
-  __recTry=Math.min(__recTry+1, 6);
-  const st=$('#reciter-status'); if(st) st.textContent='ضعف في الاتصال — إعادة المحاولة…';
+     على «ضعف في الاتصال» وهو غيرُ صحيح. أمّا ما سُمع بعضُه فمصدرُه صالحٌ والعطبُ في الشبكة. */
+  if(a.error && a.error.code===4 && pos<1 && navigator.onLine!==false){ if(__lsNow) lsDead(); else reciterSrcDead(); return; }
+  if(a.error && a.error.code===4 && __recTry>=8){ if(__lsNow) lsDead(); else reciterSrcDead(); return; }
+  recMsg();
+  if(navigator.onLine===false) return;                         // حدثُ online (أو الحارسُ) يُكمل من الموضع نفسِه
+  if(!a.error && force!==true){ if(a.paused) a.play().catch(()=>{}); return; }     // فرغ المخزنُ والتحميلُ جارٍ: الحارسُ يحكم بعد لحظات
+  __recTry=Math.min(__recTry+1, 9);
   __recTimer=setTimeout(()=>{
     __recTimer=null;
-    const b=$('#reciter-audio'); if(!b || !b.src || b.ended) return;
-    const resume=()=>{ try{ if(pos>0 && b.currentTime<pos) b.currentTime=pos; }catch(e){} b.play().catch(()=> recoverReciter()); };
-    if(b.error || force===true){      // خطأ فعلي، أو العدّادُ واقفٌ والصوتُ «شغّال» (الحارس): أعِد تحميل المقطع ثمّ تابِع من الموضع نفسه
-      const onReady=()=>{ b.removeEventListener('loadeddata', onReady); resume(); };
-      b.addEventListener('loadeddata', onReady);
-      try{ b.src=src; b.load(); }catch(e){ recoverReciter(); }
-    } else resume();
-  }, Math.min(1200*__recTry, 6000));
+    const b=$('#reciter-audio'); if(!b || !b.src || b.ended || !__wantPlay) return;
+    recLoad(b, pos);
+  }, __recTry<2 ? 60 : Math.min(1200*(__recTry-1), 6000));
 }
+function recLoad(b, pos){
+  const tok=++__recTok;
+  __recBusy=true; __recLoadAt=__recProg=Date.now(); __recPos=pos;
+  b.addEventListener('loadedmetadata', ()=>{ if(tok===__recTok && pos>0) try{ b.currentTime=pos; }catch(e){} }, {once:true});
+  setAudioSrc(b, recNextSrc(b), true); b.play().catch(()=>{});
+}
+/* تسجيلٌ سُمع أو بدأ ثم تعذّر نهائيًّا */
+function lsDead(){ const n=__lsNow; if(!n) return; n.it.bad=true; stopReciter(); showToast(n.fail||'تعذّر التشغيل', 4200); try{ n.redraw(); }catch(e){} }
+/* سطرُ الحال في شريط التسجيلات مكانَ اسم المتحدّث */
+function lsWait(t){ const w=$('#lsp-who'); if(!w || !__lsNow) return; w.classList.toggle('wait', !!t); w.textContent=t||__lsNow.who; }
 /* الانتقالُ في شريط الصوت — من الإشعار أو من داخل التطبيق — يُبطل الموضعَ
    المحفوظ، فيلحق العرضُ بالقارئ حيث صار لا حيث كان. */
 $('#reciter-audio').addEventListener('seeked', ()=>{ try{ qsClearYCache(); }catch(e){} });
-$('#reciter-audio').addEventListener('error', ()=>recoverReciter());
-$('#reciter-audio').addEventListener('stalled', ()=>{ const a=$('#reciter-audio'); if(a && !a.paused) recoverReciter(); });
-/* «waiting» و«suspend»: المَخزَنُ فرغ أو التحميلُ تعلّق — وهما أكثرُ وقوعًا من
-   «stalled» على شبكةٍ ضعيفة، ولم يكن لهما معالجٌ أصلًا. */
-$('#reciter-audio').addEventListener('waiting', ()=>{ const a=$('#reciter-audio'); if(a && !a.paused) recoverReciter(); });
-$('#reciter-audio').addEventListener('suspend', ()=>{
-  const a=$('#reciter-audio');
-  if(a && a.paused && !a.ended && __wantPlay && a.readyState<3) recoverReciter();
-});
-/* حارسٌ كلَّ أربعِ ثوان: لا ينتظر حَدَثًا من المتصفّح، بل يقيس التقدّمَ بنفسه.
-   فإن كان المستمعُ طالبًا للتشغيل والعدّادُ لم يتحرّك — أو وقف العنصرُ بلا
-   أمرٍ منه — استأنفنا. وبهذا تُنقَذ الحالاتُ الصامتةُ التي لا حَدَثَ لها. */
-let __wdLast=-1, __wdSame=0;
+$('#reciter-audio').addEventListener('error', ()=>{ __recBusy=false; recoverReciter(); });
+$('#reciter-audio').addEventListener('stalled', ()=>{ const a=$('#reciter-audio'); if(!a.paused && a.readyState<3 && __recPos>0) recMsg(); });
+$('#reciter-audio').addEventListener('waiting', ()=>{ const a=$('#reciter-audio'), n=__lsNow; if(a.paused || __recBusy || !(__recPos>0) || a.seeking || Date.now()-__seekAt<4000) return;
+  recMsg();
+  if(n && n.it.og && oggOk() && !/\.ogg(\?|$)/.test(a.currentSrc) && (n.under=(n.under||0)+1)>=2){ n.light=true; recoverReciter(true); } });   // نفد المخزنُ مرّتين: الشبكةُ أبطأُ من هذا الملفّ، فالنسخةُ الأخفّ من الموضع نفسِه
+let __seekAt=0;
+$('#reciter-audio').addEventListener('progress', ()=>{ __recProg=Date.now(); });
+$('#reciter-audio').addEventListener('loadstart', ()=>{ __recProg=__recLoadAt=Date.now(); if(!__recBusy) __recPos=0; });
+$('#reciter-audio').addEventListener('seeking', ()=>{ const a=$('#reciter-audio'); __seekAt=Date.now(); if(!__recBusy) __recPos=a.currentTime||0; __recProg=Date.now(); });
+$('#reciter-audio').addEventListener('timeupdate', ()=>{ const a=$('#reciter-audio'); if(!__recBusy && a.currentTime>0) __recPos=a.currentTime; });
+/* حارسٌ كلَّ ثانية: لا ينتظر حَدَثًا من المتصفّح، بل يقيس التقدّمَ بنفسه.
+   فإن كان المستمعُ طالبًا للتشغيل والعدّادُ لم يتحرّك — أو وقف العنصرُ بلا أمرٍ منه — استأنفنا.
+   المُهَل: خادمٌ لم يردّ بعدُ 12ث (ثم 25ث للمحاولات التالية)؛ وتحميلٌ سكت وفرغ المخزنُ 4ث؛ وتحميلٌ جارٍ لكنّه أبطأُ من الصوت 25ث؛ وعدّادٌ واقفٌ والصوتُ محمَّل 8ث. */
+let __wdLast=-1, __wdAt=0;
 setInterval(()=>{
-  const a=$('#reciter-audio');
-  if(!a || !a.src || a.ended || !__wantPlay){ __wdSame=0; __wdLast=-1; return; }
-  if(a.paused){                               // وقفةٌ لم يطلبها المستمع
-    __wdSame=0; __wdLast=-1;
-    a.play().catch(()=> recoverReciter());
-    return;
-  }
+  const a=$('#reciter-audio'), now=Date.now();
+  if(!a || !a.src || a.ended || !__wantPlay || __recTimer){ __wdLast=-1; __wdAt=now; return; }
   const t=a.currentTime||0;
-  if(Math.abs(t-__wdLast)<0.05){              // العدّادُ واقفٌ والصوتُ «شغّال»
-    __wdSame++;
-    if(__wdSame>=2){ __wdSame=0; recoverReciter(true); }
-  } else { __wdSame=0; }
-  __wdLast=t;
-}, 4000);
-$('#reciter-audio').addEventListener('playing', ()=>{ __recTry=0; if(__recTimer){ clearTimeout(__recTimer); __recTimer=null; }
-  const st=$('#reciter-status'); if(st && /ضعف في الاتصال/.test(st.textContent)) st.textContent=''; });   // عاد الصوت: تُمحى رسالةُ الضعف
+  if(Math.abs(t-__wdLast)>=0.05 && !a.paused){ __wdLast=t; __wdAt=now; return; }
+  const stuck=now-__wdAt;
+  if(a.paused){ if(stuck>=4000){ __wdAt=now; a.play().catch(()=>{ if(a.error) recoverReciter(); }); } return; }     // وقفةٌ لم يطلبها المستمع
+  if(navigator.onLine===false){ if(stuck>2000) recMsg(); return; }                                                // حدثُ online يُكمل
+  let lim;
+  if(a.readyState>=3) lim=8000;
+  else if(__recBusy || a.readyState<1) lim=(now-__recLoadAt < (__recTry ? 25000 : 12000)) ? Infinity : 0;
+  else lim=(now-__recProg>4000) ? 3000 : 25000;
+  if(stuck>=lim){ __wdAt=now; recoverReciter(true); }
+}, 1000);
+$('#reciter-audio').addEventListener('playing', ()=>{ const a=$('#reciter-audio'); __recBusy=false; __wdAt=Date.now(); if(__lsNow) a.onerror=null; if(__recTimer){ clearTimeout(__recTimer); __recTimer=null; }
+  lsWait(''); const st=$('#reciter-status'); if(st && /ضعف في الاتصال|لا اتصال/.test(st.textContent)) st.textContent=''; });   // عاد الصوت: تُمحى رسالةُ الضعف
+/* عدّادُ المحاولات يُصفَّر بعد عشرين ثانيةً من الصوت المتّصل، لا بمجرّد عودته */
+setInterval(()=>{ if(__recTry && __wantPlay && !__recBusy && !__recTimer && Date.now()-__recLoadAt>20000 && Date.now()-__wdAt<1500) __recTry=0; }, 5000);
 $('#reciter-audio').addEventListener('pause', ()=>{ setPlayBtn(false); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; try{ renderFollowPill(); renderAutoReadPill(); }catch(e){} });
 $('#reciter-audio').addEventListener('playing', ()=>{ setPlayBtn(true); if('mediaSession' in navigator) navigator.mediaSession.playbackState='playing'; try{ renderFollowPill(); renderAutoReadPill(); }catch(e){} });
 $('#reciter-audio').addEventListener('ended', ()=>{ try{ qsFoldCal(); QSY=null; renderFollowPill(); renderAutoReadPill(); }catch(e){} });
@@ -7480,7 +7524,7 @@ function listenTitle(){
   /* عاد الاتّصال: نستأنف فورًا بدل انتظار مهلة إعادة المحاولة */
   window.addEventListener('online', ()=>{
     const r=$('#reciter-audio');
-    if(r && r.src && __wantPlay && (r.paused || r.readyState<3)){ __recTry=0; if(__recTimer){ clearTimeout(__recTimer); __recTimer=null; } recoverReciter(true); }
+    if(r && r.src && __wantPlay && (r.paused || r.readyState<3 || r.error)){ __recTry=0; if(__recTimer){ clearTimeout(__recTimer); __recTimer=null; } recoverReciter(true); }
   });
 })();
 setupMediaSession();

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """قائمةُ تسجيلات الدعاة (duat.js) — التسجيلاتُ عاليةُ الجودة وحدَها (أمرُ فريد، 24 ديسمبر 2026).
 
-  python3 tools/build-duat.py <مجلّدُ عمل> [--probe]     # يحتاج numpy وffmpeg
+  python3 tools/build-duat.py <مجلّدُ عمل> [--probe | --ogg]     # يحتاج numpy وffmpeg؛ --ogg: علامةُ النسخة الأخفّ وحدَها
 يقرأ من أرشيف الإنترنت موادَّ منتقاةً باليد (ITEMS)، ويُبقي الملفَّ إن اجتمع فيه:
   • 110 ك.ب/ث فأكثر (90 لـm4a)، وثلاثُ دقائقَ فأكثر، وصوتٌ لا فيديو؛
   • وصوتٌ واسعٌ حقًّا: تُؤخذ عيّنةٌ من وسط كلّ ملفّ ويُقاس أعلى تردّدٍ فيها، فكثيرٌ من ملفّات «128» و«320» أصلُها 32 نُفخ حجمُه؛
@@ -148,7 +148,24 @@ def okfiles(i,o={}):
 def pick(fs,o):
     """المكتباتُ الكبيرة (cap) تُقاس منها عيّنةٌ ثابتةٌ بضعفين ونصف، فلا يُثقَل على الأرشيف"""
     m=int(o.get('cap',9999)*2.5); return fs if len(fs)<=m else [fs[j] for j in sorted(random.Random(7).sample(range(len(fs)),m))]
+def add_ogg(LIB):
+    """العنصرُ الرابع لكلّ ملفّ: 1 = له نسخةُ Ogg من الأصل وهو ثقيلٌ (180 ك.ب/ث فأكثر) فتُقدَّم، 2 = له نسخةٌ تُستعمل عند ضعف الشبكة. اسمُها اسمُ الأصل بامتداد ogg."""
+    c=[0,0]
+    for g in LIB.values():
+        for x in g:
+            for s in x['s']:
+                F={f['name']:f for f in meta(s['i'])['files']}
+                for r in s['f']:
+                    del r[3:]; o=F.get(os.path.splitext(r[2])[0]+'.ogg')
+                    if o and o.get('original')==r[2]: h=int(F[r[2]]['size'])*8/1000/(r[1]*60)>=180; r.append(1 if h else 2); c[0 if h else 1]+=1
+    print('Ogg: مقدَّمة',c[0],'احتياط',c[1])
+def write(LIB):
+    add_ogg(LIB)
+    out='/* مولَّدٌ بـtools/build-duat.py — لا يُعدَّل باليد. تسجيلاتُ الدعاة عاليةُ الجودة: {الداعية:[{t:المجموعة, s:[{i:مادّةُ الأرشيف, f:[[الاسم, الدقائق, الملفّ, Ogg؟],…]}]}]} */\nwindow.DUAT_LIB='+json.dumps(LIB,ensure_ascii=False,separators=(',',':'))+';\n'
+    out=re.sub('[٠-٩۰-۹]',lambda m:'\\u%04x'%ord(m[0]),out)      # أرقامٌ هنديّةٌ في أسماء الملفّات (روابط) تُكتب بترميزها، والأسماءُ الظاهرةُ لاتينيّة
+    open(ROOT+'/duat.js','w',encoding='utf-8').write(out); print('✓ duat.js',len(out.encode()),'بايت')
 def main():
+    if '--ogg' in sys.argv: write(json.loads(re.search(r'window\.DUAT_LIB=(\{.*\});',open(ROOT+'/duat.js',encoding='utf-8').read(),re.S)[1])); return
     fetch='--probe' in sys.argv
     if fetch:
         J=[(i,f) for v in ITEMS.values() for a,_,o in v for i in ids(a) for f in pick(okfiles(i,o),o)]; random.Random(3).shuffle(J); print('للقياس:',len(J),flush=True)
@@ -200,8 +217,6 @@ def main():
                     ext=os.path.splitext(r[4])[1]; s['f'].append([r[2],r[5],r[4]])
                 st.setdefault(k,[]).extend(r[1] for r in rows)
         LIB[k]=groups; b=sorted(st.get(k,[0])); print(k,'مجموعات',len(groups),'تسجيلات',len(b) if st.get(k) else 0,'أوسطُ التردّد',b[len(b)//2],'| أُسقط',drop)
-    out='/* مولَّدٌ بـtools/build-duat.py — لا يُعدَّل باليد. تسجيلاتُ الدعاة عاليةُ الجودة: {الداعية:[{t:المجموعة, s:[{i:مادّةُ الأرشيف, f:[[الاسم, الدقائق, الملفّ],…]}]}]} */\nwindow.DUAT_LIB='+json.dumps(LIB,ensure_ascii=False,separators=(',',':'))+';\n'
-    out=re.sub('[٠-٩۰-۹]',lambda m:'\\u%04x'%ord(m[0]),out)      # أرقامٌ هنديّةٌ في أسماء الملفّات (روابط) تُكتب بترميزها، والأسماءُ الظاهرةُ لاتينيّة
-    open(ROOT+'/duat.js','w',encoding='utf-8').write(out); print('✓ duat.js',len(out.encode()),'بايت')
+    write(LIB)
 if __name__=='__main__':
     W=os.path.abspath(sys.argv[1]); os.makedirs(W+'/sp',exist_ok=True); os.makedirs(W+'/m',exist_ok=True); main()

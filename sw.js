@@ -1,5 +1,5 @@
 /* صلاتي — service worker v256 */
-const CACHE = 'azkari-v495';
+const CACHE = "azkari-v496";
 /* في تطبيق أندرويد (Capacitor: https://localhost) ملفّاتُ التطبيق على الجهاز أصلًا، فلا نخزّن منها نسخةً ثانيةً
    ولا نمرّر طلباتِها بالعامل (طلبُ فريد «جدّ سريع»، 13 ديسمبر 2026): كان فتحُ القرآن يكتب نسخةَ المصحف
    (نحو 1.5 ميغابايت) في المخزن كلَّ مرّة. التلاواتُ المُنزَّلة (مخزنُ azkari-qdl) تبقى كما هي. */
@@ -10,8 +10,8 @@ const NATIVE = self.location.protocol === 'https:' && self.location.hostname ===
    يُنزَّلان بهدوءٍ بعد الإقلاع (prefetchQuran في index.html) فيبقى القرآنُ دون إنترنت. */
 const ASSETS = [
   './index.html',
-  './app.css?v=7f422fd8',
-  './app.js?v=0482bb6a',
+  './app.css?v=47399a1c',
+  './app.js?v=f1a83963',
   './tools.js',
   './data.js', './azkar_more.js',
   './adhan.min.js',
@@ -32,6 +32,7 @@ const ASSETS = [
   './fonts/reemkufi-num-02a01064.woff2',
   './fonts/scheherazade-9302b38e.woff2',
   './icons/icon-192.png',
+  './icons/logo-gold.webp',
   './icons/drawer-zellige.webp',
   './icons/adhan-zellige-mask.webp'
 ];
@@ -109,7 +110,8 @@ self.addEventListener('fetch', e => {
   // الطلبات الخارجيّة تمرّ كما هي — إلّا تلاوةً نزّلها صاحبُ الجهاز
   try {
     if (new URL(url).origin !== self.location.origin) {
-      if (/\.mp3(\?|$)/i.test(url)) {
+      /* تسجيلاتُ الأرشيف لا تُنزَّل إلى هذا المخزن: تمرّ مباشرةً بلا وسيطٍ يطيل طريقَ البثّ */
+      if (/\.mp3(\?|$)/i.test(url) && !(/^https:\/\/archive\.org\//.test(url) && !/a51208aaaaaaaaaaaaaa|jafar-al-saadi|023_2hhhhhhhhhhhhhhhh0210503/.test(url))) {
         e.respondWith((async () => {
           const c = await caches.open(QDL);
           const hit = await c.match(url, { ignoreVary: true, ignoreSearch: true });
