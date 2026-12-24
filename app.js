@@ -2591,30 +2591,23 @@ function markBookmarkedAya(){
 }
 /* ==================== قصص الأنبياء (الشيخ نبيل العوضي) ====================
    تُجلب قائمة الحلقات من أرشيف الإنترنت وقت الاستعمال، فلا تتعطّل بروابط ثابتة. */
-/* سلاسل قصص الأنبياء — من عدّة شيوخ، ولكلّ سلسلةٍ معرّفاتٌ محقَّقة في الأرشيف */
+/* المقاطعُ في stories_audio.js (مولَّدٌ بـtools/build-stories.py): أسماءٌ مصحَّحةٌ وترتيبُ السرد وأعلى تسجيلٍ وُجد لكلّ سلسلة.
+   كانت تُجلَب من الأرشيف عند كلّ فتح: بطيئةً، ومُدَدُ بعضها «0 د»، وترتيبُها أبجديّ (فحصُ صفحة الاستماع، 24 ديسمبر 2026). */
 const QISAS = [
-  { id:'awadi',  name:'قصص الأنبياء — نبيل العوضي',
-    ids:['2024_20250102','qasas-anbiya','Kassas.Anbiyaa_Sheikh.Nabil.Al3awadhy','prophets_stories_Nabel-ElAwadde',
-         'Selselet_9isas_al-anbia_Cheikh_Nabil_Al-awadi_up-by-muslem','way_12_20160523'] },
-  { id:'khamis', name:'قصص الأنبياء — عثمان الخميس',
-    ids:['Qisas_al_Anbiya','Prophets_stories-othman_khamis_up_by_muslem','khamis-kasas'] },
-  { id:'suwaidan', name:'قصص الأنبياء — طارق السويدان',
-    ids:['yt-1s.com-01'] },
-  { id:'abdelmalik', name:'قصص الأنبياء — محمد عبد الملك',
-    ids:['rabi23462363265eaaa2020_yahoo_65'] },
-  { id:'baqa',   name:'قصص الأنبياء — باقةٌ من الشيوخ',
-    ids:['Prophets_stories_up_by_muslem'] },
-  { id:'ahsan',  name:'أحسن القصص — مجموعة',
-    ids:['beststories'] }
+  { id:'awadi',      name:'قصص الأنبياء — نبيل العوضي' },
+  { id:'khamis',     name:'قصص الأنبياء — عثمان الخميس' },
+  { id:'suwaidan',   name:'قصص الأنبياء — طارق السويدان' },
+  { id:'abdelmalik', name:'قصص الأنبياء — محمد عبد الملك' },
+  { id:'baqa',       name:'قصص الأنبياء — باقةٌ من الشيوخ' },
+  { id:'ahsan',      name:'أحسن القصص' }
 ];
-/* ==================== السيرة النبوية ====================
-   سلاسلُ دروسٍ كاملةٍ منسوبةٍ إلى أصحابها في عناوينها، فُحص أوّلُ ملفٍّ من كلٍّ منها. */
+/* ==================== السيرة النبوية ==================== */
 const SEERA = [
-  { id:'s-awadi',    name:'السيرة النبوية — نبيل العوضي',        ids:['seera_nabawiya_al3awadi','Seera_sheikhNabilAl3awadhy'], sort:true },
-  { id:'s-hajj',     name:'السيرة النبوية — محمد سيد حاج',       ids:['Sira__Nabawiya','Hajj-sirah'], sort:true },
-  { id:'s-suwaidan', name:'السيرة النبوية — طارق السويدان',      ids:['al-seerah-nabawiyyah-tareq-suwaidan','scrom.miui.gallery'], sort:true, ep:'الدرس' },
-  { id:'s-sarjani',  name:'في ظلال السيرة: العهد المدني — راغب السرجاني', ids:['Fi_Dilal_Seera_RagheB_SarjanI_Al_Ahd-madani_uP_bY_mUSLEm'], sort:true },
-  { id:'s-huwayni',  name:'صحيح السيرة النبوية — أبو إسحاق الحويني', ids:['saheeh_assera'], sort:true, ep:'الدرس' }
+  { id:'s-awadi',    name:'السيرة النبوية — نبيل العوضي' },
+  { id:'s-hajj',     name:'السيرة النبوية — محمد سيد حاج' },
+  { id:'s-suwaidan', name:'السيرة النبوية — طارق السويدان' },
+  { id:'s-sarjani',  name:'في ظلال السيرة النبوية — راغب السرجاني' },
+  { id:'s-huwayni',  name:'صحيح السيرة النبوية — أبو إسحاق الحويني' }
 ];
 /* ==================== الأحاديث الصحيحة ====================
    قراءةٌ صوتيّةٌ لكتب الصحيح وحدها — الصحيحان وما اتّفقا عليه — فكلُّ حديثٍ
@@ -2637,17 +2630,12 @@ const SERIES = {
 let __seriesKind='stories';
 const seriesOf = () => SERIES[__seriesKind] || SERIES.stories;
 function seriesFind(id){ for(const k in SERIES){ const q=SERIES[k].list.find(x=>x.id===id); if(q) return q; } return null; }
-/* رقمُ الحلقة من اسم ملفّها — للترتيب، ولتسميةِ ما لا عنوانَ له */
-function epNum(u){
-  const f=decodeURIComponent(String(u||'').split('/').pop()||''); const m=f.match(/\d+/);
-  return m ? parseInt(m[0],10) : Infinity;
-}
 let __stories=null, __storyLoading=false, __qisasCur=null;
 const __qisasCache={};
 function fmtDur(sec){
   const s=Math.round(parseFloat(sec)||0); if(!s) return '';
   const h=Math.floor(s/3600), m=Math.floor((s%3600)/60);
-  return h? (AR(h)+':'+String(m).padStart(2,'0')) : (AR(m)+' د');
+  return h ? AR(h)+' س'+(m?' و'+AR(m)+' د':'') : AR(Math.max(1,m))+' د';      // «1:26» كانت تُقرأ دقيقةً و26 ثانية
 }
 async function fetchQisas(q){
   if(__qisasCache[q.id]) return __qisasCache[q.id];
@@ -2656,46 +2644,24 @@ async function fetchQisas(q){
     const L=window.HADITH_LIB && HADITH_LIB[q.id]; if(!L) return null;
     return __qisasCache[q.id]=L[1].map(f=>({ name:f[0], dur:fmtDur(f[1]*60), url:archiveUrl(L[0], f[2]) }));
   }
-  let best=null;
-  for(const id of (q.ids||[])){
-    const it=await archiveItem(id);
-    if(!it || !it.files.length) continue;
-    if(!best || it.files.length>best.length) best=it.files;
-    if(it.files.length>=3) break;          // سلسلةٌ معتبرة، يكفي
-  }
-  /* عناوينُ أنظف: «السنة المقروءة (كتاب الإيمان)_2» ← «كتاب الإيمان»، ويُحذف ما
-     يتكرّر في كلّ حلقة (اسمُ القسم، و«قراءة من كتاب…»). والأصلُ لا يُمسّ. */
-  /* «030 قصة شعيب» ← «قصة شعيب» مرتّبةً برقمها، وبلا نشيد المقدّمة */
-  if(best && best.every(f=>/\/\d{3}%20/.test(f.url)))
-    best=best.filter(f=>!/نشيد/.test(f.name)).sort((x,y)=> epNum(x.url)-epNum(y.url)).map(f=>Object.assign({}, f, {name:f.name.replace(/^\d{3}\s+/,'')}));
-  if(best && SEERA.includes(q)){
-    best=best.map(f=>{
-      let n=String(f.name||'');
-      n=n.replace(/\s*[-–]\s*قراءة من كتاب[^]*$/,'')
-         .replace(/^السنة المقروءة\s*\(([^)]*)\)\s*_?\d*\s*$/,'$1')
-         .replace(/_\d+\s*$/,'')
-         .replace(/^السيرة النبوية\s*[-–]\s*/,'')
-         .replace(/\s*[-–]\s*www\.[\w.-]+\s*$/i,'').trim();
-      return n && n!==f.name ? Object.assign({}, f, {name:n}) : f;
-    });
-  }
-  if(best && q.sort){
-    best=best.slice().sort((x,y)=> epNum(x.url)-epNum(y.url));
-    if(q.ep) best=best.map(f=>{ const n=epNum(f.url); return Object.assign({}, f, { name: isFinite(n) ? (q.ep+' '+AR(n)) : f.name }); });
-  }
-  if(best) __qisasCache[q.id]=best;
-  return best;
+  try{ if(!window.STORIES_LIB) await loadScript('stories_audio.js'); }catch(e){}
+  const L=window.STORIES_LIB && STORIES_LIB[q.id]; if(!L) return null;
+  return __qisasCache[q.id]=L.f.map(f=>{ const l=f[4], url=archiveUrl(L.i[f[2]], f[3]);
+    return { name:f[0], dur:fmtDur(f[1]*60), url, og: !l ? null : l.length ? archiveUrl(L.i[l[0]], l[1]) : url.replace(/\.[^.]+$/,'.ogg'), ogFirst:l===1 }; });
 }
+const RETRY_BTN='<button class="duat-add ls-retry" type="button"><svg class="gh-ic" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>أعِد المحاولة</button>';
 function renderStories(list){
   const box=$('#stories-list'); if(!box) return;
   if(!list || !list.length){
-    box.innerHTML='<div class="search-hint">تعذّر تحميل هذه السلسلة — جرّب سلسلةً أخرى أو تحقّق من الإنترنت.</div>';
+    box.innerHTML='<div class="search-hint">تعذّر تحميل هذه السلسلة — جرّب سلسلةً أخرى أو تحقّق من الإنترنت.</div>'+RETRY_BTN;
+    try{ lsHeroSeries(); }catch(e){}
+    box.querySelector('.ls-retry').addEventListener('click', ()=>{ vibrate(6); if(__qisasCur) pickQisas(__qisasCur.id); });
     return;
   }
   box.innerHTML=list.map((s,i)=>
     '<button class="story-item'+(s.bad?' bad':'')+'" data-i="'+i+'">'+
       '<span class="st-ic">'+ICON_PLAY+'</span>'+
-      '<span class="st-nm">'+escapeHtml(String(s.name).replace(/شعبب/g,'شعيب'))+'</span>'+
+      '<span class="st-nm">'+escapeHtml(s.name)+'</span>'+
       '<span class="st-du">'+escapeHtml(s.bad?'تعذّر':(s.dur||''))+'</span>'+
     '</button>').join('');
   box.querySelectorAll('.story-item').forEach(b=> b.addEventListener('click', ()=> playStory(parseInt(b.dataset.i))));
@@ -2734,9 +2700,10 @@ function lsToggle(){
    من الأصل نفسِه بربع الحجم، وصوتُها المقيسُ مطابقٌ له (فرقٌ نحو نصف ديسيبل)؛ فتُقدَّم، ويبقى الأصلُ بعدها. آيفون القديم لا يقرأ Ogg فيأخذ الأصل. */
 let __ogg=null;
 function oggOk(){ if(__ogg===null){ try{ __ogg=!!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"'); }catch(e){ __ogg=false; } } return __ogg; }
+function lsLight(c){ return c.og && (!/\.ogg$/.test(c.og) || oggOk()) ? c.og : null; }      // النسخةُ الأخفّ: Ogg من الأصل نفسِه، أو تسجيلٌ آخرُ أصغر
 function lsSrcs(c){
-  const og=c.og && oggOk() ? c.og : null;
-  return (og && (c.ogFirst || !recHQ()) ? [og, c.url, c.alt] : [c.url, og, c.alt]).filter(Boolean);
+  const og=lsLight(c);
+  return (og && (c.ogFirst || !recHQ()) ? [og, c.url] : [c.url, og]).filter(Boolean);
 }
 function setAudioSrc(a, u, rec){
   if(!rec){ __recBusy=false; __recPos=0; __recTok++; }                 // مادّةٌ جديدة: لا موضعَ محفوظًا من سابقتها
@@ -2745,12 +2712,14 @@ function setAudioSrc(a, u, rec){
 function lsPlay(it, urls, o){
   const a=$('#reciter-audio'); if(!a || !it) return;
   if(__lsNow && __lsNow.it===it){ lsToggle(); return; }
+  if(navigator.onLine===false && !o.auto){ showToast('لا اتّصال الآن — التسجيلاتُ تحتاج إلى الإنترنت', 3600); return; }
   try{ stopFollow(); }catch(e){}
-  __audioSura=null; __lsNow=Object.assign({it, urls}, o); const me=__lsNow; __recTry=0;
+  if(__audioSura!=null) __lastSura=__audioSura;                       // تعود السورةُ إلى المشغّل حين ينتهي الدرس
+  __audioSura=null; __playTok++; __lsNow=Object.assign({it, urls}, o); const me=__lsNow; __recTry=0;
   const tryUrl=k=>{
     if(__lsNow!==me) return;                      // اختير غيرُه أثناء المحاولة
     if(k>=urls.length){
-      a.onerror=null; it.bad=true;
+      a.onerror=null; it.bad=navigator.onLine!==false;
       if(me.auto && me.auto<3 && navigator.onLine!==false && lsStep(1, me.auto+1)){ o.redraw(); return; }   // تعذّر التالي وحدَه: نتخطّاه إلى ما بعده (مرّتين على الأكثر)
       stopReciter(); showToast(o.fail, 4200); o.redraw(); return;
     }
@@ -2775,9 +2744,9 @@ function lsStep(d, auto){
 }
 function markStory(){ lsMark('#stories-list','i',__stories,'#ls-cur'); }
 function playStory(i){
-  const c=__stories && __stories[i]; if(!c) return;
+  const L=__stories, c=L && L[i]; if(!c) return;
   lsPlay(c, lsSrcs(c), { list:__stories, who:(__qisasCur?(__qisasCur.src?__qisasCur.name.split(' — ')[0]:lsShort(__qisasCur.name)):seriesOf().title), album:seriesOf().title,
-    fail:'تعذّر تشغيل هذه الحلقة — جرّب غيرها أو سلسلةً أخرى', redraw:()=>renderStories(__stories) });
+    fail:'تعذّر تشغيل هذه الحلقة — جرّب غيرها أو سلسلةً أخرى', redraw:()=>{ if(__stories===L) renderStories(L); } });
 }
 ['play','pause','ended'].forEach(ev=> $('#reciter-audio') && $('#reciter-audio').addEventListener(ev, ()=>{ try{ markStory(); lsBar(); }catch(e){} }));
 function openQisasPicker(){
@@ -2821,14 +2790,14 @@ function lsHeroSeries(){
       '</div></div>'+
     '<div class="qz-sec">'+escapeHtml(S.pick)+'</div>'+
     '<div class="qz-grid ls-grid">'+S.list.map(x=>{
-      const on=q&&x.id===q.id, c=__qisasCache[x.id];
+      const on=q&&x.id===q.id, c=__qisasCache[x.id] || (window.STORIES_LIB && STORIES_LIB[x.id] && STORIES_LIB[x.id].f);
       return '<button type="button" data-sq="'+x.id+'" class="'+(on?'on':'')+'"'+(on?' aria-current="true"':'')+'>'+
         '<span class="qz-gi">'+(cat.ic||IC_BOOK)+'</span><span class="qz-gt"><span class="qz-gn">'+escapeHtml(lsShort(x.name))+'</span>'+
         '<span class="qz-gc">'+(x.rd ? escapeHtml(x.rd) : c&&c.length ? lsCount(c.length,...unit) : escapeHtml(x.src||'من أرشيف الإنترنت'))+'</span></span></button>';
     }).join('')+'</div>'+
     '<div class="qz-sec">'+(__seriesKind==='hadith'?'المقاطع':'الحلقات')+(q?' · '+escapeHtml(lsShort(q.name)):'')+'</div>';
   el.querySelectorAll('[data-sq]').forEach(b=> b.addEventListener('click', ()=>{
-    const id=b.dataset.sq; if(q && id===q.id) return; vibrate(6); pickQisas(id);
+    const id=b.dataset.sq; if(q && id===q.id && (__stories || __storyLoading)) return; vibrate(6); pickQisas(id);
   }));
 }
 function lsHeroDuat(){
@@ -2851,14 +2820,14 @@ function lsHeroDuat(){
     }).join('')+'</div>'+
     (d ? '<div class="qz-sec">تسجيلات '+escapeHtml(d.name)+'</div>' : '');
   el.querySelectorAll('[data-sd]').forEach(b=> b.addEventListener('click', ()=>{
-    const id=b.dataset.sd; if(d && id===d.id) return; vibrate(6); pickDuat(id);
+    const id=b.dataset.sd; if(d && id===d.id && (n || __duatLoading)) return; vibrate(6); pickDuat(id);
   }));
 }
 async function openStories(){
   const btn=$('#stories-pick');
   if(btn && !btn.__wired){ btn.__wired=true; btn.addEventListener('click', ()=>{ vibrate(6); openQisasPicker(); }); }
   const S=seriesOf();
-  if(__qisasCur && S.list.includes(__qisasCur)) return renderStories(__stories);
+  if(__qisasCur && S.list.includes(__qisasCur) && (__stories || __storyLoading)){ if(__stories) renderStories(__stories); return; }   // ما لم يُحمَّل من قبلُ يُعاد طلبُه
   __qisasCur=null; __stories=null;
   const saved=store.get(S.key, null);
   return pickQisas((saved && S.list.find(q=>q.id===saved)) ? saved : S.list[0].id);
@@ -3412,32 +3381,6 @@ const DUAT = [
   { id:'albani',   name:'الألباني' },
   { id:'benhamza', name:'مصطفى بنحمزة' }
 ];
-const AV_RE=/\.(mp3|mp4|m4a)$/i;
-/* عناوين الأرشيف تأتي أحيانًا بترميز windows-1256 (أو utf-8) مقروءًا على أنّه latin-1،
-   فتظهر حروفًا مشوّشة مثل «ÓæÑÉ ÇáÝÇÊÍÉ». نُعيد فكّها هنا عند العرض. */
-const CP1252_BACK={'\u20AC':0x80,'\u201A':0x82,'\u0192':0x83,'\u201E':0x84,'\u2026':0x85,'\u2020':0x86,'\u2021':0x87,'\u02C6':0x88,'\u2030':0x89,'\u0160':0x8A,'\u2039':0x8B,'\u0152':0x8C,'\u017D':0x8E,'\u2018':0x91,'\u2019':0x92,'\u201C':0x93,'\u201D':0x94,'\u2022':0x95,'\u2013':0x96,'\u2014':0x97,'\u02DC':0x98,'\u2122':0x99,'\u0161':0x9A,'\u203A':0x9B,'\u0153':0x9C,'\u017E':0x9E,'\u0178':0x9F};
-function fixMojibake(t){
-  let s=String(t||'');
-  if(!s || /[؀-ۿ]/.test(s)) return s;      // عربيّ سليم أصلًا
-  if(!/[¡-ÿ]/.test(s)) return s;           // لا شيء يُفكّ
-  let bytes;
-  try{
-    bytes=new Uint8Array([...s].map(c=>{
-      const n=c.codePointAt(0);
-      if(n<=0xFF) return n;
-      const b=CP1252_BACK[c];           // ‚ƒ„…†‡ˆ‰Š‹Œ… تُقابل بايتات 80–9F
-      if(b==null) throw new Error('x');
-      return b;
-    }));
-  }catch(e){ return s; }
-  for(const enc of ['utf-8','windows-1256']){
-    try{
-      const out=new TextDecoder(enc,{fatal:true}).decode(bytes);
-      if(/[؀-ۿ]/.test(out)) return out.replace(/\s{2,}/g,' ').trim();
-    }catch(e){}
-  }
-  return s;
-}
 /* Google Drive صار يرفض (403) تشغيلَ ملفّاته من أيّ موقعٍ أو تطبيقٍ آخر، فكانت مقاطعُ الرشيدي «تعذّر» كلُّها (لقطةُ فريد، 24 ديسمبر 2026):
    تُفتح في Drive نفسِه حيث تعمل، إلى أن يوجد لها مصدرٌ يُشغَّل هنا. */
 function driveOpen(id){
@@ -3447,90 +3390,10 @@ function driveOpen(id){
 let __duatCur=null, __duatItems=[], __duatLoading=false;
 const __duatCache={};
 
-/* عنوانٌ أنظف: إن كان فيه اسمٌ عربيّ كاملٌ إلى جانب نقحرةٍ لاتينيّة، نُبقي العربيّة والأرقام */
-function cleanTitle(t){
-  const s=fixMojibake(t);
-  if(!/[؀-ۿ]/.test(s) || !/[A-Za-z]{3}/.test(s)) return s;
-  const ar=s.replace(/[A-Za-z][A-Za-z'’\-]*/g,' ')
-            .replace(/\s{2,}/g,' ')
-            .replace(/^[\s._\-]+|[\s._\-]+$/g,'');
-  const n=(ar.match(/[؀-ۿ]/g)||[]).length;
-  return n>=8 ? ar : s;
-}
-/* تمييز التلاوة من الخطبة: المطلوب هنا الخطب والدروس لا تلاوة القرآن */
-const RE_KHUTBA=/(خطب|درس|دروس|محاضر|تفسير|شرح|موعظ|مواعظ|لقاء|فتو|سيرة|حديث|قصص|قصة|رقائق|khutb|dars|lecture|muhadar|tafsir|seerah)/i;
-const RE_TILAWA=/(تلاو|ترتيل|مرتل|مجوّد|مجود|المصحف|مصحف|تجويد|recitation|murattal|mujawwad|tilaw|quran|qur.?an|holy)/i;
-const RE_SURA_FILE=/^\s*\d{0,3}\s*[-._ ]*\s*(سورة|سوره|surat|surah)\b/i;
-function looksQuran(t){
-  const x=String(t||'');
-  if(RE_KHUTBA.test(x)) return false;          // درسٌ أو تفسيرٌ ولو ذُكرت فيه سورة
-  return RE_TILAWA.test(x) || RE_SURA_FILE.test(x);
-}
 /* اسم الملفّ قد يحتوي مجلّدات، فيُرمَّز كلّ مقطعٍ وحده وإلّا صار / إلى %2F وفشل الرابط */
 function archiveUrl(id, name){
   return 'https://archive.org/download/'+encodeURIComponent(id)+'/'
        + String(name).split('/').map(encodeURIComponent).join('/');
-}
-/* يُرجع {t:عنوان المادّة, files:[…]} أو null */
-/* الأرشيفُ يُولّد من كلّ تسجيلٍ نسخًا: الأصلَ ثمّ ‎64Kbps‎ و‎VBR‎ وغيرَها،
-   فتظهر الخطبةُ الواحدة مرارًا وأرداؤها أوّلًا. نجمعُها بأصلها ونُبقي أجودَها:
-   الأصلَ إن وُجد، وإلا أكبرَها حجمًا — فالحجمُ عند تساوي المدّة هو الجودة. */
-function fileBitrate(f){
-  const L=parseFloat(f.length||0), S=parseFloat(f.size||0);
-  return (L>1 && S>0) ? (S*8)/L/1000 : 0;      // كيلوبت في الثانية
-}
-function bestOfEach(files){
-  const groups=new Map();
-  for(const f of files){
-    const key=String(f.original || f.name).replace(AV_RE,'').replace(/_(64kb|128kb|vbr|ia|spoken)$/i,'');
-    const g=groups.get(key);
-    if(!g){ groups.set(key,f); continue; }
-    const better = (a,b)=>{
-      const ao=String(a.source||'')==='original', bo=String(b.source||'')==='original';
-      if(ao!==bo) return ao;                                        // الأصلُ مُقدَّم
-      const av=/\.mp4$/i.test(a.name||''), bv=/\.mp4$/i.test(b.name||'');
-      if(av!==bv) return av;                                        // ثمّ الفيديو
-      return (parseFloat(a.size||0) > parseFloat(b.size||0));       // ثمّ الأكبر حجمًا
-    };
-    if(better(f,g)) groups.set(key,f);
-  }
-  return [...groups.values()];
-}
-async function archiveItem(id){
-  try{
-    const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(id), {mode:'cors'});
-    if(!r.ok) return null;
-    const d=await r.json();
-    const md=d.metadata||{};
-    let raw=(d.files||[]).filter(f=>{
-      if(!AV_RE.test(f.name||'')) return false;
-      if(String(f.private)==='true') return false;
-      const sz=parseFloat(f.size||0);
-      return !sz || sz>200000;                 // نتجاهل القصاصات الصغيرة جدًّا
-    });
-    if(!raw.length) return null;
-    raw=bestOfEach(raw);
-    // رابطٌ مباشر إلى خادم الأرشيف يتفادى التحويل، ويُجرَّب إن فشل الأوّل
-    const enc = n => String(n).split('/').map(encodeURIComponent).join('/');
-    const direct = (d.server && d.dir) ? ('https://'+d.server+d.dir+'/') : null;
-    const files=raw.map(f=>{
-      const nm=cleanTitle((f.title||f.name||'').replace(AV_RE,''));
-      const kb=Math.round(fileBitrate(f));
-      return { name:nm, url:archiveUrl(id,f.name),
-               alt: direct ? (direct+enc(f.name)) : null,
-               dur:fmtDur(f.length),
-               kb: kb>=32 ? kb : 0,
-               vid:/\.mp4$/i.test(f.name||''), q:looksQuran(nm) };
-    });
-    const nq=files.filter(f=>f.q).length;
-    const title=[md.title, (Array.isArray(md.subject)?md.subject.join(' '):md.subject)||''].join(' ');
-    const coll=(Array.isArray(md.collection)?md.collection.join(' '):md.collection)||'';
-    return {
-      id, t:String(md.title||id), creator:String(md.creator||''),
-      quranItem: (nq/files.length)>0.6 || looksQuran(title) || /quran|tilawa|recitation/i.test(coll),
-      files
-    };
-  }catch(e){ return null; }
 }
 /* ==================== مقاطعُ يُضيفها صاحبُ الجهاز بنفسه ====================
    نسبةُ المقطع إلى قائله لا يعرفها البحثُ الآليّ معرفةً يقينيّة، ويعرفها من
@@ -3625,11 +3488,12 @@ function renderDuat(){
   if(!__duatCur){ box.innerHTML='<div class="search-hint">اختر داعيةً من القائمة أعلاه.</div>'; return; }
   if(__duatLoading){ box.innerHTML='<div class="search-hint">…جارٍ التحميل</div>'; return; }
   box.innerHTML=(__duatItems.length>20 ? '<label class="duat-q"><svg class="gh-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="duat-q" placeholder="ابحث في التسجيلات" autocomplete="off" enterkeyhint="search"></label>' : '')+
-    (__duatItems.length ? '<div id="duat-rows"></div>' : '<div class="search-hint">تعذّر تحميل القائمة — تحقّق من الاتصال.</div>')+
+    (__duatItems.length ? '<div id="duat-rows"></div>' : '<div class="search-hint">تعذّر تحميل القائمة — تحقّق من الاتصال.</div>'+RETRY_BTN)+
     '<button class="duat-add" id="duat-add" type="button">'+
       '<svg class="gh-ic" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>أضِف مقطعًا برابطه</button>';
   const qi=$('#duat-q'); if(qi){ qi.value=__duatQ; let t=0; qi.addEventListener('input', ()=>{ clearTimeout(t); t=setTimeout(()=>{ __duatQ=qi.value; duatRows(); }, 160); }); }
   duatRows();
+  const rt=box.querySelector('.ls-retry'); if(rt) rt.addEventListener('click', ()=>{ vibrate(6); loadDuatList(__duatCur); });
   const rows=$('#duat-rows');
   if(rows) rows.addEventListener('click', e=>{
     const b=e.target.closest('.story-item'); if(!b) return;
@@ -3671,7 +3535,7 @@ function openVideo(it){
   if(!it) return;
   const ov=$('#vid-overlay'), v=$('#duat-video'); if(!ov||!v) return;
   try{ const a=$('#reciter-audio'); if(a){ setWantPlay(false); a.pause(); } }catch(e){}
-  const urls=[it.url, it.alt].filter(Boolean);
+  const urls=[it.url].filter(Boolean);
   $('#vid-title').textContent=it.name||'فيديو';
   const ob=$('#vid-open');
   if(ob) ob.onclick=()=>{ if(urls[0]) window.open(urls[0],'_blank','noopener'); };
@@ -3697,7 +3561,7 @@ function playDuat(i){
   const c=__duatItems[i]; if(!c) return;
   if(c.drive){ driveOpen(c.drive); return; }
   lsPlay(c, lsSrcs(c), { who:(__duatCur?__duatCur.name:''), album:'الدعاة',
-    fail:'تعذّر تشغيل هذا التسجيل — جرّب غيره', redraw:()=>renderDuat() });
+    fail:'تعذّر تشغيل هذا التسجيل — جرّب غيره', redraw:()=>duatRows() });
 }
 ['play','pause','ended'].forEach(ev=> $('#reciter-audio') && $('#reciter-audio').addEventListener(ev, ()=>{ try{ markDuat(); }catch(e){} }));
 
@@ -3727,6 +3591,7 @@ function openDuat(){
     if(saved && DUAT.find(d=>d.id===saved)) return pickDuat(saved);
     return renderDuat();
   }
+  if(!__duatItems.length && !__duatLoading) return loadDuatList(__duatCur);      // تعذّرت في المرّة السابقة: تُطلب من جديد
   renderDuat();
 }
 
@@ -4829,7 +4694,7 @@ function hzPlan(c, from, to){
 }
 function hzStart(si, from, to, c){
   if(!HZD()) return;
-  try{ const r=$('#reciter-audio'); if(r && !r.paused){ setWantPlay(false); r.pause(); } }catch(e){}
+  try{ const r=$('#reciter-audio'); if(__lsNow) stopReciter(); else if(r && !r.paused){ setWantPlay(false); r.pause(); } }catch(e){}
   try{ stopAutoRead(); }catch(e){}
   hzStop(true);
   __hz={ si, from, to, c, items:hzPlan(c,from,to), i:0, cycle:1, paused:false, timer:null, tries:0 };
@@ -5895,11 +5760,11 @@ function nearestOwnedSura(info, si){
 }
 function suraNameOf(si){ return (WIRD && WIRD.sur && WIRD.sur[si]) ? WIRD.sur[si].n : ''; }
 /* بيانٌ صريحٌ حين لا تكون السورةُ مسجّلةً — بدل الصمت أو دعوى ضعف الاتّصال */
-function tellSuraMissing(info, si){
+function tellSuraMissing(info, si, quiet){
   const nm=suraNameOf(si), who=(info&&info.name)||'هذا القارئ';
-  const st=$('#reciter-status'); if(st) st.textContent='سورة '+nm+' غير مسجّلة بصوت '+who;
+  const st=$('#reciter-status'); if(st && !quiet) st.textContent='سورة '+nm+' غير مسجّلة بصوت '+who;
   try{ showToast('سورة '+nm+' لم تُسجَّل بصوت '+who+' — اختر قارئًا آخر', 4200); }catch(e){}
-  setPlayBtn(false);
+  if(!quiet) setPlayBtn(false);
 }
 let __reciterCatalog=null, __reciterFetching=null, __rcatStale=false;
 async function fetchReciterCatalog(){
@@ -6132,6 +5997,7 @@ function rpPaint(){
     const dur=isFinite(a.duration)? a.duration : 0;
     const c=$(bar[1]); if(c && dur) c.textContent=fmtClock(r.value/1000*dur); };
   const commit=()=>{
+    if(!__rpDrag) return;                       // change وtouchend وmouseup تأتي معًا: كان كلُّ سحبٍ ثلاثَ انتقالات، ولمسُ الشريط بلا سحبٍ يقفز بالصوت
     const dur=isFinite(a.duration)? a.duration : 0;
     if(dur) a.currentTime = r.value/1000*dur;
     __rpDrag=false; vibrate(4); rpPaint();
@@ -6186,6 +6052,17 @@ function rpDecor(playing){
 function renderReciterChips(){
   const wrap=$('#reciter-chips'); if(!wrap) return;
   const playing=audioPlaying() && !__lsNow;
+  if(wrap.childElementCount){
+    wrap.querySelectorAll('button[data-id]').forEach(b=>{
+      const on=b.dataset.id===settings.reciter, k=on&&playing?1:0; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
+      if((b.__k||0)===k) return; b.__k=k; const av=b.firstElementChild;
+      if(RC_PHOTO[b.dataset.id]){ const e=av.querySelector('.rc-eq'); if(e) e.remove(); if(k) av.insertAdjacentHTML('beforeend','<span class="rc-eq">'+EQZ+'</span>'); }
+      else av.innerHTML=k?EQZ:escapeHtml(reciterMonogram((RECITERS.find(x=>x.id===b.dataset.id)||{}).name));
+    });
+    try{ rpDecor(playing); }catch(e){}
+    return;
+  }
+  const kOn=playing;
   let qHead=false;
   wrap.innerHTML = RECITERS.map(r=>{
     const on = settings.reciter===r.id;
@@ -6197,6 +6074,7 @@ function renderReciterChips(){
       '<span class="rc-nm">'+escapeHtml(r.name)+'</span>'+
     '</button>';
   }).join('');
+  if(kOn){ const b=wrap.querySelector('button.on'); if(b) b.__k=1; }
   try{ rpDecor(playing); }catch(e){}
   rcHintArm();
   if(!wrap.__rcBound){
@@ -6237,9 +6115,21 @@ function rcHintArm(){
   __rcHintObs.observe(w);
 }
 let __audioSura=null; // فهرس السورة المختارة للاستماع
+let __lastSura=null;            // ما كان في المشغّل قبل درسٍ أو قصّة
+let __srcRid=null, __playTok=0; // القارئُ الذي يُسمَع الآن، ورقمُ آخر طلبِ تشغيل (يُبطل ما قبله)
+/* سورةٌ تُسمَع الآن من القارئ المختار نفسِه: لا يُقطَع صوتُها إن تعذّرت السورةُ الجديدة، ولا تُعاد من أوّلها بلمسها ثانيةً */
+function suraLive(){ const a=$('#reciter-audio'); return !!(a && a.getAttribute('src') && !__lsNow && !a.ended && __audioSura!=null && __srcRid===settings.reciter); }
+/* لا يمكن تشغيلُ ما اختير: إن كان غيرُه يُسمَع بقي كما هو، وإلّا سكت المشغّلُ وعُرضت السورةُ المختارة */
+function suraHold(si){
+  if(__lsNow || (suraLive() && __wantPlay)) return true;
+  const a=$('#reciter-audio'); if(a && a.getAttribute('src')) stopReciter();
+  __audioSura=si; const n=$('#reciter-sura'); if(n) n.textContent='سورة '+suraNameOf(si);
+  setPlayBtn(false); return false;
+}
 async function onReciterPick(r){
   vibrate(6);
   if(r.external){ window.open(r.external, '_blank', 'noopener'); return; }
+  if(r.id===settings.reciter && suraLive()){ if($('#reciter-audio').paused) $('#reciter-play').click(); return; }     // هو الذي يُسمَع: لا يُعاد من أوّله
   settings.reciter=r.id; saveSettings();
   $$('#reciter-chips button').forEach(b=> b.classList.toggle('on', b.dataset.id===r.id));
   const player=$('#reciter-player'), status=$('#reciter-status');
@@ -6249,9 +6139,10 @@ async function onReciterPick(r){
   try{
     const catalog=await fetchReciterCatalog();
     const info=catalog && catalog[r.id];
+    if(settings.reciter!==r.id) return;             // اختير قارئٌ آخرُ أثناء التحميل
     if(!info){ status.textContent='غير متوفّر حاليًّا'; return; }
     status.textContent='';
-    if(__audioSura==null) __audioSura=currentSuraFromScroll();
+    if(__audioSura==null) __audioSura=__lastSura!=null ? __lastSura : currentSuraFromScroll();
     try{ renderListenList(); }catch(e){}            // علاماتُ ما ليس مسجّلًا تتبع القارئ
     /* بُدِّل القارئُ لا السورة: فإن لم تكن عنده هذه السورةُ بدأنا بأقربِ ما
        يملكه وأخبرناه، ولا يُترك صامتًا. */
@@ -6289,14 +6180,15 @@ async function qdlLocalSrc(url){
 }
 async function playReciterSurah(info, si){
   if(!WIRD || !WIRD.sur[si]) return;
+  const tok=++__playTok, rid=settings.reciter;
   try{ await qdlReady(); }catch(e){}
+  if(tok!==__playTok) return;
   /* لا يُطلب ما ليس عند القارئ: كان الطلبُ يقع على 404 فيُستأنف بلا انتهاء */
-  if(!reciterHasSura(info, si)){ __audioSura=si; tellSuraMissing(info, si); markListenActive(); return; }
+  if(!reciterHasSura(info, si)){ tellSuraMissing(info, si, suraHold(si)); return; }
   /* بلا اتّصالٍ لا يُسمَع إلّا ما نُزّل، فيُقال السببُ لا «تعذّر التشغيل» */
   if(!navigator.onLine && !qdlHas(qdlUrl(info, si))){
-    __audioSura=si; markListenActive(); setPlayBtn(false);
     const st=$('#reciter-status');
-    if(st) st.textContent='لا اتّصال — نزِّل السورة لتُسمَع دون إنترنت';
+    if(!suraHold(si) && st) st.textContent='لا اتّصال — نزِّل السورة لتُسمَع دون إنترنت';
     try{ showToast('سورة '+suraNameOf(si)+' غيرُ مُنزَّلة، ولا اتّصالَ الآن — نزِّلها وأنت متّصلٌ لتُسمَع دائمًا', 4600); }catch(e){}
     return;
   }
@@ -6308,7 +6200,8 @@ async function playReciterSurah(info, si){
   const audio=$('#reciter-audio');
   const surahNum=WIRD.sur[si].s;
   const local=await qdlLocalSrc(qdlUrl(info, si));
-  if(__audioSura!==si) return;          // اختيرت سورةٌ أخرى أثناء القراءة من المخزن
+  if(tok!==__playTok) return;           // اختير غيرُها أثناء القراءة من المخزن
+  __srcRid=rid;
   setAudioSrc(audio, local || reciterSuraUrl(info, surahNum));
   $('#reciter-sura').textContent='سورة '+WIRD.sur[si].n;
   markListenActive();
@@ -7098,7 +6991,7 @@ async function openListen(){
   presetListenPlayer();
   /* العودةُ إلى الصفحة بلا تغيير: لا يُعاد بناءُ صفّ القرّاء (34 صورة) ولا قائمة السور (114 صفًّا) —
      كانت تُمحى وتُرسم في كلّ زيارةٍ فتختفي الصورُ وتعود فتومض الشاشة (شكوى فريد، 6 ديسمبر 2026) */
-  const sig=[settings.riwaya, settings.reciter, ($('#listen-cat-name')||{}).textContent, __audioSura].join('|');   // الفهرسُ حين يصل يُعيد رسمَ القائمة بنفسه
+  const sig=[settings.riwaya, settings.reciter, __audioSura].join('|');   // الفهرسُ حين يصل يُعيد رسمَ القائمة بنفسه
   const built=($('#reciter-chips')||{}).childElementCount && ($('#listen-list')||{}).childElementCount;
   if(built && window.__listenSig===sig) return;
   renderReciterChips();
@@ -7121,6 +7014,7 @@ const LISTEN_DEFAULT_RECITER='ghamdi';
 function presetListenPlayer(){
   const a=$('#reciter-audio');
   if(!WIRD || !WIRD.sur || (a && a.src) || __audioSura!=null) return;
+  if(__lastSura!=null){ __audioSura=__lastSura; $('#reciter-sura').textContent='سورة '+suraNameOf(__lastSura); try{ markListenActive(); }catch(e){} return; }
   const idx=WIRD.sur.findIndex(x=>x.s===LISTEN_DEFAULT_SURA);
   if(idx<0) return;
   __audioSura=idx;
@@ -7164,6 +7058,7 @@ function renderListenList(){
       playListenSura(parseInt(b.dataset.si));
     });
   }
+  if(inf && __qdlBusy.size) WIRD.sur.forEach((s,i)=>{ const b=__qdlBusy.get(qdlUrl(inf,i)); if(b) qdlPaint(i,'busy',b.pct); });     // ما زال يُنزَّل
   markListenActive();
   renderQdlBar();
 }
@@ -7177,7 +7072,7 @@ async function qdlToggle(si){
   const nm=suraNameOf(si);
   vibrate(8);
   const busy=__qdlBusy.get(url);
-  if(busy){ busy.abort(); qdlPaint(si, 'idle'); showToast('أُوقف تنزيل سورة '+nm, 2200); return; }
+  if(busy){ busy.abort(); qdlPaint(si, 'idle', 0, url); showToast('أُوقف تنزيل سورة '+nm, 2200); return; }
   if(qdlHas(url)){
     await qdlRemove(url); qdlPaint(si, 'idle'); renderQdlBar();
     showToast('حُذفت سورة '+nm+' من الجهاز', 2400); return;
@@ -7188,17 +7083,18 @@ async function qdlToggle(si){
   }
   qdlPaint(si, 'busy', 0);
   try{
-    const ok=await qdlDownload(url, pct=> qdlPaint(si, 'busy', pct));
-    if(ok){ qdlPaint(si, 'on'); renderQdlBar(); showToast('نُزّلت سورة '+nm+' — تُسمَع الآن دون إنترنت', 3200); }
-    else qdlPaint(si, 'idle');
+    const ok=await qdlDownload(url, pct=> qdlPaint(si, 'busy', pct, url));
+    if(ok){ qdlPaint(si, 'on', 0, url); renderQdlBar(); showToast('نُزّلت سورة '+nm+' — تُسمَع الآن دون إنترنت', 3200); }
+    else qdlPaint(si, 'idle', 0, url);
   }catch(e){
-    qdlPaint(si, 'idle');
+    qdlPaint(si, 'idle', 0, url);
     showToast(navigator.onLine ? ('تعذّر تنزيل سورة '+nm+' — جرّب ثانيةً')
                                : 'لا اتّصال — التنزيل يحتاج إنترنت', 4000);
   }
 }
 /* حالةُ الزرّ وحدَه، فلا تُبنى القائمةُ كلُّها في كلّ نبضةِ تقدّم */
-function qdlPaint(si, state, pct){
+function qdlPaint(si, state, pct, url){
+  if(url && url!==qdlUrl(currentReciterInfo(), si)) return;                       // بُدِّل القارئُ أثناء التنزيل: لا تُوسَم سورتُه بما نُزّل لغيره
   const el=document.querySelector('#listen-list [data-dl="'+si+'"]'); if(!el) return;
   el.classList.toggle('on',   state==='on');
   el.classList.toggle('busy', state==='busy');
@@ -7231,10 +7127,11 @@ function markListenActive(){
     const on = i===__audioSura;
     b.classList.toggle('playing', on);
     const ic=b.querySelector('.ls-ic');
-    if(ic) ic.innerHTML = on ? (playing ? EQZ : ICON_PAUSE) : ICON_PLAY;
+    const k=on && playing ? 1 : 0; if(ic && b.__k!==k){ b.__k=k; ic.innerHTML = k ? EQZ : ICON_PLAY; }
   });
 }
 async function playListenSura(idx){
+  if(idx===__audioSura && suraLive()){ vibrate(6); $('#reciter-play').click(); return; }      // لمسُ السورة الجارية يوقفها أو يُكملها، ولا يعيدها من أوّلها
   vibrate(6);
   const r=RECITERS.find(x=>x.id===settings.reciter)||RECITERS[0];
   settings.reciter=r.id;
@@ -7276,7 +7173,7 @@ $('#reciter-play').addEventListener('click', async ()=>{
   if(audio.paused){
     setWantPlay(true);
     try{ await audio.play(); setPlayBtn(true); }
-    catch(e){ $('#reciter-status').textContent='تعذّر التشغيل'; }
+    catch(e){ if(!e || e.name!=='AbortError') $('#reciter-status').textContent = e && e.name==='NotAllowedError' ? 'اضغط تشغيل يدويًّا' : 'تعذّر التشغيل'; }
   } else { setWantPlay(false); audio.pause(); setPlayBtn(false); }
 });
 /* إيقافُ الاستماع كلِّه (طلبُ فريد، 23 ديسمبر 2026: كان فيه إيقافٌ مؤقّتٌ فقط): يسكت الصوتُ ويعود إلى أوّل السورة ويزول إشعارُ الهاتف،
@@ -7289,7 +7186,8 @@ function stopReciter(){
   a.pause(); a.removeAttribute('src'); try{ a.load(); }catch(e){}
   if(__qdlBlobUrl){ try{ URL.revokeObjectURL(__qdlBlobUrl); }catch(e){} __qdlBlobUrl=null; }
   $('#reciter-status').textContent=''; $('#reciter-actions').style.display='none'; $('#rr-wrap').style.display='none'; try{ rcStick(); }catch(e){}
-  __lsNow=null; try{ lsBar(); markStory(); markDuat(); }catch(e){}
+  if(__lsNow && __lastSura!=null) __audioSura=__lastSura;
+  __playTok++; __srcRid=null; __lsNow=null; try{ lsBar(); markStory(); markDuat(); }catch(e){}
   setPlayBtn(false); try{ rpPaint(); markListenActive(); renderFollowPill(); renderAutoReadPill(); }catch(e){}
   if('mediaSession' in navigator){ try{ navigator.mediaSession.playbackState='none'; navigator.mediaSession.metadata=null; }catch(e){} }
   try{ const P=adhanPlugin(); clearTimeout(__kaT); if(__kaOn && P && P.listenKeepAlive){ __kaOn=false; P.listenKeepAlive({ on:false }).catch(()=>{}); } }catch(e){}
@@ -7316,8 +7214,9 @@ $('#reciter-audio').addEventListener('ended', ()=>{
   if(info && __audioSura!=null){
     let nx=__audioSura+1;
     while(nx < WIRD.sur.length && !reciterHasSura(info, nx)) nx++;   // تخطّي ما ليس مسجّلًا
-    if(nx < WIRD.sur.length) playReciterSurah(info, nx);
+    if(nx < WIRD.sur.length){ playReciterSurah(info, nx); return; }
   }
+  setWantPlay(false);                                             // آخرُ سورة
 });
 /* استئناف تلقائي عند تعثّر الشبكة أثناء البثّ — يُكمل من نفس الموضع ولا يُعيد من البداية */
 let __recTimer=null, __recTry=0;
@@ -7389,7 +7288,7 @@ $('#reciter-audio').addEventListener('error', ()=>{ __recBusy=false; recoverReci
 $('#reciter-audio').addEventListener('stalled', ()=>{ const a=$('#reciter-audio'); if(!a.paused && a.readyState<3 && __recPos>0) recMsg(); });
 $('#reciter-audio').addEventListener('waiting', ()=>{ const a=$('#reciter-audio'), n=__lsNow; if(a.paused || __recBusy || !(__recPos>0) || a.seeking || Date.now()-__seekAt<4000) return;
   recMsg();
-  if(n && n.it.og && oggOk() && !/\.ogg(\?|$)/.test(a.currentSrc) && (n.under=(n.under||0)+1)>=2){ n.light=true; recoverReciter(true); } });   // نفد المخزنُ مرّتين: الشبكةُ أبطأُ من هذا الملفّ، فالنسخةُ الأخفّ من الموضع نفسِه
+  if(n && lsLight(n.it) && a.currentSrc.replace(/[?&]sr=\d+$/,'')!==n.it.og && (n.under=(n.under||0)+1)>=2){ n.light=true; recoverReciter(true); } });   // نفد المخزنُ مرّتين: الشبكةُ أبطأُ من هذا الملفّ، فالنسخةُ الأخفّ من الموضع نفسِه
 let __seekAt=0;
 $('#reciter-audio').addEventListener('progress', ()=>{ __recProg=Date.now(); });
 $('#reciter-audio').addEventListener('loadstart', ()=>{ __recProg=__recLoadAt=Date.now(); if(!__recBusy) __recPos=0; });
@@ -7414,7 +7313,15 @@ setInterval(()=>{
   if(stuck>=lim){ __wdAt=now; recoverReciter(true); }
 }, 1000);
 $('#reciter-audio').addEventListener('playing', ()=>{ const a=$('#reciter-audio'); __recBusy=false; __wdAt=Date.now(); if(__lsNow) a.onerror=null; if(__recTimer){ clearTimeout(__recTimer); __recTimer=null; }
-  lsWait(''); const st=$('#reciter-status'); if(st && /ضعف في الاتصال|لا اتصال/.test(st.textContent)) st.textContent=''; });   // عاد الصوت: تُمحى رسالةُ الضعف
+  lsWait(''); const st=$('#reciter-status'); if(st && st.textContent) st.textContent=''; clearTimeout(__ldT); });   // عاد الصوت: يُمحى سطرُ الحال
+/* بين الضغط وبدء الصوت: الزرُّ ❚❚ وسطرُ «جارٍ التحميل»؛ كان لا يظهر شيءٌ، والأرشيفُ قد يتأخّر ثوانيَ */
+let __ldT=0;
+const ldText=()=>{ const a=$('#reciter-audio'); if(!a.getAttribute('src') || a.paused || a.readyState>=3 || __recBusy) return;
+  if(__lsNow){ if(!$('#lsp-who').classList.contains('wait')) lsWait('…جارٍ التحميل'); } else { const st=$('#reciter-status'); if(st && !st.textContent) st.textContent='…جارٍ التحميل'; } };
+const ldArm=()=>{ clearTimeout(__ldT); __ldT=setTimeout(ldText, 700); };
+['play','seeking'].forEach(ev=>$('#reciter-audio').addEventListener(ev, ldArm));
+$('#reciter-audio').addEventListener('play', ()=>{ if(!__lsNow){ const b=$('#reciter-play'); if(b) b.innerHTML=ICON_PAUSE; } });
+$('#reciter-audio').addEventListener('pause', ()=>{ clearTimeout(__ldT); if(!__wantPlay){ lsWait(''); if(!__lsNow && $('#reciter-status').textContent) $('#reciter-status').textContent=''; } });
 /* عدّادُ المحاولات يُصفَّر بعد عشرين ثانيةً من الصوت المتّصل، لا بمجرّد عودته */
 setInterval(()=>{ if(__recTry && __wantPlay && !__recBusy && !__recTimer && Date.now()-__recLoadAt>20000 && Date.now()-__wdAt<1500) __recTry=0; }, 5000);
 $('#reciter-audio').addEventListener('pause', ()=>{ setPlayBtn(false); if('mediaSession' in navigator) navigator.mediaSession.playbackState='paused'; try{ renderFollowPill(); renderAutoReadPill(); }catch(e){} });

@@ -3083,3 +3083,8 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:var(--c-C9AA72,#C9AA72); fil
   body:has(#s-listen.active.ls-on) #totop-btn{bottom:calc(222px + env(safe-area-inset-bottom));}   /* فوق شريط التشغيل لا عليه */
 /* حالُ الاتّصال في شريط التسجيلات */
 #lsp-who.wait{opacity:1; font-weight:600;}
+/* فحصُ صفحة الاستماع (24 ديسمبر 2026): سطرُ الحال بين الوقتين — كان يزاحم اسمَ السورة ويركب عليه في الشاشات الصغيرة */
+#s-listen .rp-times{align-items:center; gap:8px;}
+#s-listen .rp-times .reciter-status{flex:1 1 auto; min-width:0; max-width:none; text-align:center; line-height:1.45; font-size:12.5px!important; font-weight:600; color:rgba(255,255,255,.92); direction:rtl;}
+.qz-hero .qz-hero-d{text-align:right;}      /* الفرنسيّة والإنجليزيّة: محاذاةُ السطر كعنوانه */
+.ls-retry{width:calc(100% - 32px); margin-inline:16px;}
