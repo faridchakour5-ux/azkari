@@ -1,19 +1,18 @@
 <!DOCTYPE html>
-<!-- صورةُ المتجر العريضة 1024×500 ← feature-1024x500.png بـ: node tools/make-store-feature.mjs -->
+<!-- (الشعارُ الذهبيّ على العاجيّ منذ 24 ديسمبر 2026) صورةُ المتجر العريضة 1024×500 ← feature-1024x500.png بـ: node tools/make-store-feature.mjs -->
 <html lang="ar"><head><meta charset="utf-8"><style>
 @font-face{font-family:'PlexAr'; src:url('../fonts/ui-700.woff2') format('woff2'); font-weight:700;}
 @font-face{font-family:'PlexAr'; src:url('../fonts/ui-600.woff2') format('woff2'); font-weight:600;}
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:1024px;height:500px;overflow:hidden;position:relative;background:linear-gradient(135deg,#0E6B52,#0A5441 50%,#063D30);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'PlexAr',sans-serif;text-align:center}
+body{width:1024px;height:500px;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 42%,#FFFDF9,#FFF8EE 55%,#F7EBD6);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'PlexAr',sans-serif;text-align:center}
 .tag,.sub{direction:rtl}
-.z{position:absolute;width:560px;height:560px;top:-30px;background:url(../icons/drawer-zellige.webp) no-repeat center/contain;opacity:.6;-webkit-mask:linear-gradient(90deg,#000 45%,transparent 88%);mask:linear-gradient(90deg,#000 45%,transparent 88%)}
+.z{position:absolute;width:560px;height:560px;top:-30px;background:url(../icons/adhan-zellige-mask.webp) no-repeat center/cover;opacity:.3;filter:brightness(0) saturate(100%) invert(56%) sepia(46%) saturate(620%) hue-rotate(2deg);-webkit-mask:linear-gradient(90deg,#000 30%,transparent 85%);mask:linear-gradient(90deg,#000 30%,transparent 85%)}
 .z.a{left:-200px}.z.b{right:-200px;transform:scaleX(-1)}
-.name{width:400px;height:236px;background:center/contain no-repeat;position:relative}
-.or{position:relative;width:360px;height:2px;margin:18px 0 20px;background:linear-gradient(90deg,transparent,#D9B15C 25%,#D9B15C 75%,transparent)}
-.tag{position:relative;font-weight:700;font-size:34px;color:#FBF6EA}
-.sub{position:relative;font-weight:600;font-size:22px;color:#E6C377;margin-top:8px}
+.name{width:470px;height:300px;background:url(../tools/logo-gold-word.png) center/contain no-repeat;position:relative}
+.or{position:relative;width:360px;height:2px;margin:4px 0 14px;background:linear-gradient(90deg,transparent,#D9B15C 25%,#D9B15C 75%,transparent)}
+.tag{position:relative;font-weight:700;font-size:34px;color:#0A5441}
+.sub{position:relative;font-weight:600;font-size:22px;color:#8A5F14;margin-top:8px}
 </style></head><body><div class="z a"></div><div class="z b"></div>
 <div class="name" id="n"></div><div class="or"></div>
 <div class="tag">القرآن · الأذان · الأذكار · التفسير</div><div class="sub">مجّانيّ وبلا إعلانات</div>
-<script>fetch('logo-light.svg').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'image/svg+xml').documentElement;d.style.cssText='width:100%;height:100%';document.getElementById('n').appendChild(d);});</script>
 </body></html>
