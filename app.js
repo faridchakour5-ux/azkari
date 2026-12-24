@@ -2738,24 +2738,33 @@ function lsPlay(it, urls, o){
   const tryUrl=k=>{
     if(__lsNow!==me) return;                      // اختير غيرُه أثناء المحاولة
     if(k>=urls.length){
-      a.onerror=null; it.bad=true; stopReciter();
-      showToast(o.fail, 4200); o.redraw(); return;
+      a.onerror=null; it.bad=true;
+      if(me.auto && me.auto<3 && navigator.onLine!==false && lsStep(1, me.auto+1)){ o.redraw(); return; }   // تعذّر التالي وحدَه: نتخطّاه إلى ما بعده (مرّتين على الأكثر)
+      stopReciter(); showToast(o.fail, 4200); o.redraw(); return;
     }
     let dead=false; const next=()=>{ if(!dead){ dead=true; tryUrl(k+1); } };
     a.src=urls[k]; setWantPlay(true); a.onerror=next;
     a.play().then(()=>{ if(__lsNow===me){ a.onerror=null; it.bad=false; } }).catch(e=>{ if(e && e.name==='NotAllowedError'){ dead=true; setWantPlay(false); lsBar(); } else next(); });
   };
   tryUrl(0);
-  vibrate(6);
+  if(!o.auto) vibrate(6);
   if('mediaSession' in navigator){
     try{ navigator.mediaSession.metadata=new MediaMetadata({ title:it.name, artist:o.who, album:o.album||'' }); }catch(e){}
   }
   markStory(); markDuat(); lsBar();
 }
+/* المقطعُ التالي يبدأ وحدَه في الأحاديث والقصص والسيرة (طلبُ فريد، 24 ديسمبر 2026): __lsNow.list القائمةُ التي بدأ منها،
+   فيُكمل فيها وإن انتقل المستمعُ إلى غيرها. auto = كم مقطعًا متتاليًا حاولنا بلا اختيارٍ منه. الدعاةُ بلا تتابع. */
+function lsStep(d, auto){
+  const n=__lsNow; if(!n || !n.list) return false;
+  const c=n.list[n.list.indexOf(n.it)+d]; if(!c) return false;
+  lsPlay(c, [c.url, c.alt].filter(Boolean), { who:n.who, album:n.album, fail:n.fail, redraw:n.redraw, list:n.list, auto:auto||0 });
+  return true;
+}
 function markStory(){ lsMark('#stories-list','i',__stories,'#ls-cur'); }
 function playStory(i){
   const c=__stories && __stories[i]; if(!c) return;
-  lsPlay(c, [c.url, c.alt].filter(Boolean), { who:(__qisasCur?(__qisasCur.src?__qisasCur.name.split(' — ')[0]:lsShort(__qisasCur.name)):seriesOf().title), album:seriesOf().title,
+  lsPlay(c, [c.url, c.alt].filter(Boolean), { list:__stories, who:(__qisasCur?(__qisasCur.src?__qisasCur.name.split(' — ')[0]:lsShort(__qisasCur.name)):seriesOf().title), album:seriesOf().title,
     fail:'تعذّر تشغيل هذه الحلقة — جرّب غيرها أو سلسلةً أخرى', redraw:()=>renderStories(__stories) });
 }
 ['play','pause','ended'].forEach(ev=> $('#reciter-audio') && $('#reciter-audio').addEventListener(ev, ()=>{ try{ markStory(); lsBar(); }catch(e){} }));
@@ -7040,10 +7049,12 @@ function setupMediaSession(){
   set('pause', ()=> { setWantPlay(false); audio.pause(); });
   set('stop', ()=> stopReciter());
   set('previoustrack', ()=>{
+    if(__lsNow){ lsStep(-1); return; }
     const info=currentReciterInfo();
     if(info && __audioSura!=null && __audioSura>0) playReciterSurah(info, __audioSura-1);
   });
   set('nexttrack', ()=>{
+    if(__lsNow){ lsStep(1); return; }
     const info=currentReciterInfo();
     if(info && __audioSura!=null && WIRD && __audioSura+1<WIRD.sur.length) playReciterSurah(info, __audioSura+1);
   });
@@ -7277,6 +7288,7 @@ $('#lsp-play') && $('#lsp-play').addEventListener('click', lsToggle);
 $('#reciter-audio').addEventListener('ended', ()=>{
   setPlayBtn(false);
   if(window.__sleepAtEnd && window.SalTools && SalTools.sleepEnded()) return;   // مؤقّت النوم: «عند نهاية السورة»
+  if(__lsNow){ if(!lsStep(1, 1)) setWantPlay(false); return; }                   // درسٌ أو حديثٌ أو قصّة: لا تكرارَ السورة هنا، بل المقطعُ التالي
   const total = __repeatMode==='inf' ? Infinity : (parseInt(__repeatMode,10)||1);
   if(__repeatPlayed < total){
     __repeatPlayed++;
@@ -7450,7 +7462,7 @@ function listenTitle(){
   if(a){
     a.addEventListener('playing', ()=>{ const x=listenTitle(); listenKeepAlive(true, x.title, x.text); });
     a.addEventListener('pause', ()=>{ if(!__wantPlay && !__adhanHold) listenKeepAlive(false); });   // وقفةٌ من النظام: نُبقيها ليستأنف الحارس؛ ووقفةُ الأذان تُبقي الخدمةَ حيّةً لنستأنف بعده
-    a.addEventListener('ended', ()=> listenKeepAlive(false));
+    a.addEventListener('ended', ()=>{ if(!(__lsNow && __wantPlay)) listenKeepAlive(false); });   // المقطعُ التالي قد يتأخّر تحميلُه: لا تُطلَق الخدمةُ بينهما
   }
   if(h){
     h.addEventListener('playing', ()=>{ if(__hz) listenKeepAlive(true, 'تحفيظ — سورة '+HZD().sur[__hz.si].n, hzRec(__hz.c).name+' — صلاتي'); });
