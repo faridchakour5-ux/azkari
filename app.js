@@ -2619,12 +2619,14 @@ const SEERA = [
 /* ==================== الأحاديث الصحيحة ====================
    قراءةٌ صوتيّةٌ لكتب الصحيح وحدها — الصحيحان وما اتّفقا عليه — فكلُّ حديثٍ
    فيها صحيحٌ ومصدرُه اسمُ الكتاب. ولم تُدخَل الأربعون النوويّة ولا رياض
-   الصالحين: فيهما أحاديثُ ضعّفها بعضُ أهل العلم، فلا تُعرض تحت «الصحيحة». */
+   الصالحين: فيهما أحاديثُ ضعّفها بعضُ أهل العلم، فلا تُعرض تحت «الصحيحة».
+   المقاطعُ في hadith_audio.js (مولَّدٌ بـtools/build-hadith-audio.py): تسجيلاتٌ عاليةُ الجودة وحدَها (أمرُ فريد، 24 ديسمبر 2026). */
 const HADITH = [
-  { id:'h-bukhari', name:'صحيح البخاري — قراءة صوتية',  src:'صحيح البخاري', ids:['Bokharee_up_by_ayoub-islam','bokhari_audio'], sort:true },
-  { id:'h-muslim',  name:'صحيح مسلم — قراءة صوتية',     src:'صحيح مسلم',   ids:['saheh-muslim-mp3'], sort:true },
-  { id:'h-lulu',    name:'اللؤلؤ والمرجان فيما اتّفق عليه الشيخان', src:'متّفقٌ عليه: البخاري ومسلم', ids:['0001Ar01Lo2lo2WaMarjanAB'], sort:true },
-  { id:'h-mukhtasar', name:'مختصر صحيح مسلم',          src:'صحيح مسلم',   ids:['Mokhtassar_moslim_by_www.Morocco-Islamic.com'], sort:true, ep:'الجزء' }
+  { id:'h-bukhari',   name:'صحيح البخاري كاملًا',              src:'صحيح البخاري', rd:'بصوت د. يوسف بن نوح أحمد' },
+  { id:'h-muslim',    name:'صحيح مسلم كاملًا',                 src:'صحيح مسلم',    rd:'بصوت د. يوسف بن نوح أحمد' },
+  { id:'h-bukhari-m', name:'البخاري: مقاطع قصيرة',        src:'صحيح البخاري', rd:'قناة المجد للحديث النبويّ', nt:'تنقصه حلقاتٌ لم توجد' },
+  { id:'h-lulu',      name:'اللؤلؤ والمرجان', src:'متّفقٌ عليه: البخاري ومسلم', rd:'ما اتّفق عليه الشيخان · قناة المجد', nt:'تنقصه 5 حلقاتٍ لم توجد' },
+  { id:'h-mukhtasar', name:'تلخيص مسلم للقرطبي',          src:'صحيح مسلم',    rd:'من مجالس «عليكم بسنّتي»' }
 ];
 /* الأقسامُ التي تُعرض سلاسلَ حلقات: لكلٍّ قائمتُه وعنوانُه ومفتاحُ حفظِ آخر اختيار */
 const SERIES = {
@@ -2649,6 +2651,11 @@ function fmtDur(sec){
 }
 async function fetchQisas(q){
   if(__qisasCache[q.id]) return __qisasCache[q.id];
+  if(HADITH.includes(q)){
+    try{ if(!window.HADITH_LIB) await loadScript('hadith_audio.js'); }catch(e){}
+    const L=window.HADITH_LIB && HADITH_LIB[q.id]; if(!L) return null;
+    return __qisasCache[q.id]=L[1].map(f=>({ name:f[0], dur:fmtDur(f[1]*60), url:archiveUrl(L[0], f[2]) }));
+  }
   let best=null;
   for(const id of (q.ids||[])){
     const it=await archiveItem(id);
@@ -2661,7 +2668,7 @@ async function fetchQisas(q){
   /* «030 قصة شعيب» ← «قصة شعيب» مرتّبةً برقمها، وبلا نشيد المقدّمة */
   if(best && best.every(f=>/\/\d{3}%20/.test(f.url)))
     best=best.filter(f=>!/نشيد/.test(f.name)).sort((x,y)=> epNum(x.url)-epNum(y.url)).map(f=>Object.assign({}, f, {name:f.name.replace(/^\d{3}\s+/,'')}));
-  if(best && (SEERA.includes(q) || HADITH.includes(q))){
+  if(best && SEERA.includes(q)){
     best=best.map(f=>{
       let n=String(f.name||'');
       n=n.replace(/\s*[-–]\s*قراءة من كتاب[^]*$/,'')
@@ -2785,7 +2792,7 @@ function lsHeroSeries(){
   const unit=__seriesKind==='hadith'?['مقطعٌ واحد','مقطعان','مقاطع','مقطعًا']:['حلقةٌ واحدة','حلقتان','حلقات','حلقةً'];
   el.innerHTML='<div class="qz-hero ls-hero">'+
       '<div class="qz-hero-t">'+escapeHtml(S.title)+'</div>'+
-      '<div class="qz-hero-d">'+(q ? escapeHtml(lsShort(q.name))+(q.src?' · المصدر: '+escapeHtml(q.src):'') : escapeHtml(cat.sub||''))+'<br>تُشغَّل من أرشيف الإنترنت (يحتاج اتصالًا)</div>'+
+      '<div class="qz-hero-d">'+(q ? escapeHtml(lsShort(q.name))+(q.rd?'<br><span>'+escapeHtml(q.rd)+'</span>'+(q.nt?'<br><span>'+escapeHtml(q.nt)+'</span>':''):'') : escapeHtml(cat.sub||''))+'<br>'+(__seriesKind==='hadith'?'<span>تسجيلاتٌ عاليةُ الجودة (تحتاج اتّصالًا)</span>':'تُشغَّل من أرشيف الإنترنت (يحتاج اتصالًا)')+'</div>'+
       '<div class="qz-kpis qz-kpis3">'+
         '<div><b>'+AR(S.list.length)+'</b><span>'+(__seriesKind==='hadith'?'الكتب':'السلاسل')+'</span></div>'+
         '<div><b>'+(__storyLoading?'…':(n?AR(n):'—'))+'</b><span>'+(__seriesKind==='hadith'?'المقاطع':'الحلقات')+'</span></div>'+
@@ -2796,7 +2803,7 @@ function lsHeroSeries(){
       const on=q&&x.id===q.id, c=__qisasCache[x.id];
       return '<button type="button" data-sq="'+x.id+'" class="'+(on?'on':'')+'"'+(on?' aria-current="true"':'')+'>'+
         '<span class="qz-gi">'+(cat.ic||IC_BOOK)+'</span><span class="qz-gt"><span class="qz-gn">'+escapeHtml(lsShort(x.name))+'</span>'+
-        '<span class="qz-gc">'+(c&&c.length ? lsCount(c.length,...unit) : escapeHtml(x.src||'من أرشيف الإنترنت'))+'</span></span></button>';
+        '<span class="qz-gc">'+(x.rd ? escapeHtml(x.rd) : c&&c.length ? lsCount(c.length,...unit) : escapeHtml(x.src||'من أرشيف الإنترنت'))+'</span></span></button>';
     }).join('')+'</div>'+
     '<div class="qz-sec">'+(__seriesKind==='hadith'?'المقاطع':'الحلقات')+(q?' · '+escapeHtml(lsShort(q.name)):'')+'</div>';
   el.querySelectorAll('[data-sq]').forEach(b=> b.addEventListener('click', ()=>{
