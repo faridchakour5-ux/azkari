@@ -10,7 +10,7 @@ const WWW  = path.resolve(__dirname, 'www');
 const ITEMS = [
   'index.html', 'app.js', 'app.css', 'data.js', 'azkar_more.js', 'adhan.min.js', 'ma-habous.js', 'ma-border.js', 'qibla.js', 'theme.js', 'pt-regions.js', 'wird_hafs.js', 'wird_warsh.js', 'wird_warsh_kf.js', 'wird_hafs_nst.js', 'wird_hafs_h1.js', 'wird_warsh_h1.js', 'wird/idx.js',
   // ملفّاتٌ تُحمَّل عند الطلب من داخل index.html — بدونها تتعطّل صفحاتُها
-  'tools.js', 'cities.js', 'i18n_core.js', 'i18n_fr.js', 'i18n_en.js', 'mutash.js', 'fadl.js', 'wasaya.js', 'fiqh.js', 'thabat.js', 'sunna.js', 'sharh.js', 'quiz.js', 'quiz2.js', 'quiz3.js', 'tafsir.js', 'hifz_warsh.js', 'qalun.js', 'tajweed_hafs.js', 'riwmap.js',
+  'tools.js', 'cities.js', 'i18n_core.js', 'i18n_fr.js', 'i18n_en.js', 'mutash.js', 'fadl.js', 'wasaya.js', 'fiqh.js', 'thabat.js', 'sunna.js', 'sharh.js', 'quiz.js', 'quiz2.js', 'duat.js', 'quiz3.js', 'tafsir.js', 'hifz_warsh.js', 'qalun.js', 'tajweed_hafs.js', 'riwmap.js',
   'manifest.json', 'privacy.html', 'terms.html', 'credits.html', 'waqf.html', 'khayr.html', 'qudsi.html', 'tajweed.html', 'pagepdf.js', 'sw.js', 'fonts', 'icons', 'audio', 'reciters'
 ];
 

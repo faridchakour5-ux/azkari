@@ -3060,3 +3060,23 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:var(--c-C9AA72,#C9AA72); fil
   body.nst-on #wird-body .wird-num.circ[data-w]{position:relative;}
   body.nst-on #wird-body .wird-num.circ[data-w]::before{content:attr(data-w); position:absolute; left:50%; bottom:100%; height:0; width:0; font:400 1.7em/0 'KFGQPCNastaliq',serif; direction:ltr; white-space:nowrap; color:var(--qink-w,var(--c-063D30,#063D30)); transform:translate(-.35em,.12em); pointer-events:none;}
   html[data-bg="dark"] body.nst-on #wird-body .wird-num.circ[data-w]::before{color:#EDE8DC;}
+
+  /* ════ شريطُ تشغيل الدعاة والقصص (24 ديسمبر 2026): بطاقةُ مشغّل القرآن نفسُها، ثابتةٌ فوق شريط التبويب ════ */
+  #s-listen .ls-player{position:fixed; left:max(10px,env(safe-area-inset-left)); right:max(10px,env(safe-area-inset-right)); bottom:calc(86px + env(safe-area-inset-bottom)); margin:0 auto; max-width:620px; z-index:60;
+    gap:8px; padding:13px 14px 8px; border-radius:22px; animation:lspIn .28s ease-out;}
+  #s-listen .ls-player[hidden]{display:none;}
+  @keyframes lspIn{from{transform:translateY(24px); opacity:0;} to{transform:none; opacity:1;}}
+  #s-listen .ls-player .rp-av{width:46px; height:46px;} #s-listen .ls-player .rp-av svg{width:22px; height:22px;}
+  #s-listen .ls-player :is(.reciter-play,.rp-stop){width:50px; height:50px;}
+  #s-listen .ls-player .reciter-info b{color:#fff; font-size:15.5px; line-height:1.45; font-weight:800; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere;}
+  #s-listen.ls-on{padding-bottom:150px;}
+  @media (max-width:350px){ #s-listen .ls-player .rp-av{display:none;} #s-listen .ls-player :is(.reciter-play,.rp-stop){width:46px; height:46px;} }
+  @media (prefers-reduced-motion:reduce){ #s-listen .ls-player{animation:none;} }
+  /* قوائمُ الدعاة: مجموعاتٌ وبحث (24 ديسمبر 2026) */
+  .dg-h{display:flex; align-items:center; gap:10px; margin:18px 18px 9px;} .dg-h b{flex:1; min-width:0; color:var(--rd-ink); font-size:15.5px; font-weight:800; line-height:1.5;}
+  .dg-h span{flex:none; min-width:30px; padding:2px 10px; border-radius:999px; text-align:center; font-size:13px; font-weight:800; color:var(--rd-gold); background:rgba(var(--n-C9A04F,201,160,79),.14);}
+  .dg-more{display:flex; align-items:center; justify-content:center; gap:8px; width:calc(100% - 32px); min-height:46px; margin:0 16px 8px; border:1px dashed rgba(var(--n-C9A04F,201,160,79),.6); border-radius:18px; background:none; color:var(--rd-ink); font:inherit; font-size:14.5px; font-weight:800; cursor:pointer;}
+  .duat-q{display:flex; align-items:center; gap:9px; margin:4px 16px 6px; padding:0 14px; min-height:48px; border:1px solid var(--line); border-radius:18px; background:var(--card); box-shadow:var(--shadow-1);}
+  .duat-q .gh-ic{flex:none; width:20px; height:20px; color:var(--rd-gold);} .duat-q input{flex:1; min-width:0; height:46px; border:0; outline:0; background:none; color:var(--text); font:inherit; font-size:15.5px;} .duat-q:focus-within{border-color:var(--rd-gold);}
+  @media (max-width:390px){ .dg-more,.duat-q{width:auto; margin-inline:var(--gx,8px);} .dg-more{width:calc(100% - 2*var(--gx,8px));} .dg-h{margin-inline:calc(var(--gx,8px) + 4px);} }
+  body:has(#s-listen.active.ls-on) #totop-btn{bottom:calc(222px + env(safe-area-inset-bottom));}   /* فوق شريط التشغيل لا عليه */
