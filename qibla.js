@@ -135,16 +135,19 @@ function arcPath(d){ const a=Math.abs(d); if(a<5) return ''; const s=d>0?1:-1, r
 const TX={
  ar:{dirs:['ش','ق','ج','غ'],aria:'بوصلة القبلة',ok:'أنت متّجهٌ نحو القبلة',r:'أدِر يمينًا',l:'أدِر يسارًا',back:'القبلةُ خلفك — استدِر',
    bad:'البوصلةُ غيرُ دقيقةٍ الآن',badS:'حرّك الهاتفَ في الهواء على شكل 8 بضعَ مرّات، وابتعد عن المعادن والمغانط',
+   pc:'من الشمال، مع عقارب الساعة',pcS:'الحاسوبُ بلا مستشعرِ اتجاه. للبوصلة الحيّة افتح «صلاتي» على هاتفك',
    none:'لا تصل قراءةٌ من مستشعر البوصلة في هذا الجهاز',noneS:'اعتمد الزاويةَ المكتوبة، أو اتجاهَ الشمس نهارًا',
    wait:'جارٍ قراءةُ المستشعر…',tap:'اضغط لتشغيل البوصلة',den:'لم يُسمح بالمستشعر',good:'قراءةُ البوصلة مستقرّة',hint:'ضَع الهاتفَ مستويًا وأدِره حتى تصل الكعبةُ إلى العلامة أعلى البوصلة',
    sunR:n=>'القبلةُ عن يمين الشمس بـ ⁦'+n+'°⁩',sunL:n=>'القبلةُ عن يسار الشمس بـ ⁦'+n+'°⁩',sun0:'القبلةُ الآن في جهة الشمس',sunB:'القبلةُ الآن في الجهة المقابلة للشمس'},
  fr:{dirs:['N','E','S','O'],aria:'Boussole de la Qibla',ok:'Vous êtes face à la Qibla',r:'Tournez à droite',l:'Tournez à gauche',back:'La Qibla est derrière vous',
    bad:'Boussole imprécise pour l’instant',badS:'Faites quelques « 8 » dans l’air avec le téléphone, loin des métaux et des aimants',
+   pc:'depuis le nord, sens horaire',pcS:'Un ordinateur n’a pas de capteur. Pour la boussole en direct, ouvrez Salatee sur votre téléphone',
    none:'Aucune mesure du capteur de boussole sur cet appareil',noneS:'Fiez-vous à l’angle indiqué ou, de jour, à la direction du soleil',
    wait:'Lecture du capteur…',tap:'Touchez pour activer la boussole',den:'Capteur non autorisé',good:'Mesure stable',hint:'Tenez le téléphone à plat et tournez jusqu’à amener la Kaaba sous le repère du haut',
    sunR:n=>'La Qibla est à '+n+'° à droite du soleil',sunL:n=>'La Qibla est à '+n+'° à gauche du soleil',sun0:'La Qibla est en ce moment du côté du soleil',sunB:'La Qibla est en ce moment à l’opposé du soleil'},
  en:{dirs:['N','E','S','W'],aria:'Qibla compass',ok:'You are facing the Qibla',r:'Turn right',l:'Turn left',back:'The Qibla is behind you',
    bad:'The compass is not accurate right now',badS:'Move the phone in a figure 8 a few times, away from metal and magnets',
+   pc:'from north, clockwise',pcS:'A computer has no compass sensor. For the live compass, open Salatee on your phone',
    none:'No reading from this device’s compass sensor',noneS:'Use the angle shown or, by day, the direction of the sun',
    wait:'Reading the sensor…',tap:'Tap to start the compass',den:'Sensor not allowed',good:'Stable reading',hint:'Hold the phone flat and turn until the Kaaba reaches the mark at the top',
    sunR:n=>'The Qibla is '+n+'° to the right of the sun',sunL:n=>'The Qibla is '+n+'° to the left of the sun',sun0:'The Qibla is towards the sun right now',sunB:'The Qibla is opposite the sun right now'}};
@@ -163,8 +166,9 @@ function live(box, g, opt){
     box.querySelectorAll('.qd-nm text').forEach(t=>{ t.style.display=s.alt>3 && Math.abs(DF(+t.dataset.a,s.az))<9 ? 'none' : ''; }); };
   sunPos();
   let stopE=null, ok=false, sT=0, vT=0;
+  const pc=()=>typeof PC!=='undefined' && PC.mq.matches && !isNative(), sayPc=()=>say(T('pc'),T('pcS'),'pc',Math.round(qb));   // الحاسوب: زاويةٌ ثابتةٌ من الشمال ما لم يكن فيه مستشعر
   const show=e=>{
-    if(e.h==null){ if(allowed) say(T('none'),T('noneS'),'none'); else say(T('tap'),'','tap'); return; }
+    if(e.h==null){ if(pc()) sayPc(); else if(allowed) say(T('none'),T('noneS'),'none'); else say(T('tap'),'','tap'); return; }
     allowed=true;
     rot.setAttribute('transform','rotate('+(-e.h).toFixed(1)+' 150 150)');
     labs.forEach(l=>l.setAttribute('transform','rotate('+e.h.toFixed(1)+' '+l.dataset.x+' '+l.dataset.y+')'));
@@ -178,9 +182,9 @@ function live(box, g, opt){
   /* محرّكاتُ كروم الحديثة صارت تملك requestPermission كالآيفون، وتمنحه بلا سؤال: نستمع فورًا ونطلب الإذنَ بصمت، ولا نطلب لمسةً إلا إن لم تصل قراءة */
   let allowed=!needsPerm(), gen=0;
   const halt=()=>{ gen++; if(stopE){ stopE(); stopE=null; clearInterval(sT); ok=false; } };
-  const run=()=>{ if(stopE) return; const me=++gen; say(T('wait'),'','wait'); sunPos(); sT=setInterval(sunPos,60000); stopE=start(g,show);
-    if(!allowed) ask().then(v=>{ if(v && me===gen){ allowed=true; } else if(!v && !allowed && me===gen) say(T('tap'),'','tap'); }); };
-  const tap=async()=>{ if(allowed) return true; allowed=await ask(); halt(); if(allowed) run(); else say(T('den'),T('noneS'),'none'); return false; };
+  const run=()=>{ if(stopE) return; const me=++gen; if(pc()) sayPc(); else say(T('wait'),'','wait'); sunPos(); sT=setInterval(sunPos,60000); stopE=start(g,show);
+    if(!allowed) ask().then(v=>{ if(v && me===gen){ allowed=true; } else if(!v && !allowed && me===gen && !pc()) say(T('tap'),'','tap'); }); };
+  const tap=async()=>{ if(allowed||pc()) return true; allowed=await ask(); halt(); if(allowed) run(); else say(T('den'),T('noneS'),'none'); return false; };
   return { run, halt, tap, show };
 }
 window.QB={bearing,decl,sun,heading,start,dial,live,sunText,needsPerm};

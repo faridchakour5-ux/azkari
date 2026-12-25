@@ -114,6 +114,9 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .foot{margin:24px 12px 0; text-align:center; color:var(--text-3); font-size:13px;}
 .foot .qrb{display:block; margin:10px auto 0; width:92px;} .foot .qrb svg{display:block; width:92px; height:92px; border-radius:10px; border:1px solid var(--sep);}
 .ltr-term{unicode-bidi:isolate;}
+
+/* الحاسوب: العنوانُ والأزرارُ فوق عمود القراءة لا في زوايا الشاشة */
+@media (min-width:1080px){ .hero{padding:26px max(18px,calc((100vw - 920px)/2)) 34px;} main{max-width:920px; padding-top:22px;} .tabs{padding-inline:max(18px,calc((100vw - 920px)/2));} }
 </style>
 </head>
 <body>

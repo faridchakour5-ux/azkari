@@ -122,6 +122,8 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .card .exr p.q:not(.w){font-size:clamp(25px,6.8vw,29px); color:var(--qtext); margin:0;}
 .q.w{font-family:'KFGQPCWarsh21','AmiriQuran',serif; font-size:clamp(23px,6.2vw,27px); line-height:2.7; -webkit-text-stroke:0;}
 .q.w.kf{font-family:'KFGQPCWarsh','AmiriQuran',serif; font-size:clamp(25px,6.8vw,29px); line-height:2.4; -webkit-text-stroke:.014em currentColor;}
+/* الحاسوب: العنوانُ والأزرارُ فوق عمود القراءة لا في زوايا الشاشة */
+@media (min-width:1080px){ .hero{padding:26px max(18px,calc((100vw - 920px)/2)) 34px;} main{max-width:920px; padding-top:22px;} .tabs{padding-inline:max(18px,calc((100vw - 920px)/2));} }
 </style>
 </head>
 <body>

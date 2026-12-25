@@ -4028,6 +4028,15 @@ async function openTools(page, snap){
   if(snap){ SalTools.restore(snap); return; }
   vibrate(6); const dn=window.__drNav; window.__drNav=fromDr; SalTools.open(page); window.__drNav=dn;
 }
+/* ===== الحاسوب (طلبُ فريد، 25 ديسمبر 2026) =====
+   شاشةٌ عريضةٌ وفأرة، وفي المتصفّح وحدَه: يُحمَّل desktop.css وdesktop.js. الهاتفُ والتطبيقُ لا يحمّلانهما ولا يتغيّر فيهما شيء. */
+const PC={on:false, mq:window.matchMedia('(min-width:1080px) and (hover:hover) and (pointer:fine)'), set:null};
+function pcInit(){
+  if(isNative()) return;
+  let asked=false; const go=()=>{ if(PC.set){ PC.set(PC.mq.matches); return; } if(!PC.mq.matches || asked) return; asked=true;
+    const l=document.createElement('link'); l.rel='stylesheet'; l.href='desktop.css'; l.media=PC.mq.media; l.onload=()=>loadScript('desktop.js').catch(()=>{ l.remove(); }); document.head.appendChild(l); };
+  go(); try{ PC.mq.addEventListener('change', go); }catch(e){}
+}
 /* ===== القائمة الجانبيّة (هامبورغر): كلُّ صفحاتِ التطبيق وأدواتِه في مكانٍ واحد ===== */
 (function(){
   const tabM=document.getElementById('tab-menu'), dr=document.getElementById('drawer'), sc=document.getElementById('dr-scrim');
@@ -4072,7 +4081,8 @@ async function openTools(page, snap){
   const close=()=>{ sc.classList.remove('show'); dr.classList.remove('show'); dr.setAttribute('aria-hidden','true'); document.body.classList.remove('dr-open'); tabM.classList.remove('on'); };
   const isOpen=()=>dr.classList.contains('show');
   /* ما يُفتح من القائمة يعود إليها بالرجوع (أمرُ فريد، 6 ديسمبر 2026): __fromDrawer */
-  const later=fn=>{ close(); setTimeout(()=>{ window.__drNav=true; window.__fromDrawer=1; try{ fn(); }finally{ setTimeout(()=>{ window.__drNav=false; try{ hdBackSync(); }catch(e){} },120); } },190); };
+  const later=fn=>{ if(PC.on){ try{ if(window.SalTools && SalTools.isOpen()) SalTools.close(); }catch(e){} fn(); return; }   // الحاسوب: القائمةُ ثابتةٌ فلا تُغلَق
+    close(); setTimeout(()=>{ window.__drNav=true; window.__fromDrawer=1; try{ fn(); }finally{ setTimeout(()=>{ window.__drNav=false; try{ hdBackSync(); }catch(e){} },120); } },190); };
   const goTab=(sid,fn,pre)=>()=>{ const from=navHere(); later(()=>{ if(pre) pre(); window.__navFrom=from; const t=document.querySelector('.tab[data-s="'+sid+'"]'); if(t) t.click(); if(fn) setTimeout(fn,70); }); };
   const tool=p=>()=>later(()=>openTools(p));
   const A={
@@ -4139,8 +4149,8 @@ async function openTools(page, snap){
     // التاريخ الهجريّ: يأتي بعد تحميل tools.js (صغير ومُخزَّن)
     loadTools().then(ok=>{ const el=document.getElementById('dr-hj'); if(ok && el && window.SalTools && SalTools.hijriOk()) el.textContent=SalTools.hLabel(SalTools.hijri(new Date())); });
   }
-  window.__drOpen=()=>open();
-  function open(){ render(); sc.classList.add('show'); dr.classList.add('show'); dr.setAttribute('aria-hidden','false'); document.body.classList.add('dr-open'); tabM.classList.add('on'); vibrate(6); }
+  window.__drOpen=()=>open(); window.__dr={render, close, cur:curKey, np:nextPrayerHtml};
+  function open(){ if(PC.on) return; render(); sc.classList.add('show'); dr.classList.add('show'); dr.setAttribute('aria-hidden','false'); document.body.classList.add('dr-open'); tabM.classList.add('on'); vibrate(6); }
   tabM.addEventListener('click',()=> isOpen()? close() : open());
   sc.addEventListener('click',close);
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && isOpen()) close(); });
@@ -4150,6 +4160,7 @@ async function openTools(page, snap){
   window.__drClose=()=>{ if(isOpen()){ close(); return true; } return false; };
   window.openDrawer=open;
 })();
+pcInit();
 /* الجولةُ التعريفيّة: لمن يفتح التطبيقَ لأوّل مرّة فقط (بعد شاشة الافتتاح)، ويمكن إعادتُها من الإعدادات */
 try{ if(!__hadSettings && !store.get('az_onb', false)) setTimeout(async()=>{ if(await loadTools()) SalTools.onboard(); }, 4300); }catch(e){}
 (function(){

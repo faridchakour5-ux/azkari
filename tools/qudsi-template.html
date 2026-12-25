@@ -108,6 +108,8 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .kh-k b{display:block; font-size:18px; font-weight:800; line-height:1.3; color:var(--gold);}
 .kh-k span{display:block; font-size:12.5px; line-height:1.4; color:var(--text-2); font-weight:600;}
 .empty{text-align:center; color:var(--text-2); padding:26px 10px;}
+/* الحاسوب: العنوانُ والأزرارُ فوق عمود القراءة لا في زوايا الشاشة */
+@media (min-width:1080px){ .hero{padding:26px max(18px,calc((100vw - 920px)/2)) 34px;} main{max-width:920px; padding-top:22px;} .tabs{padding-inline:max(18px,calc((100vw - 920px)/2));} }
 </style>
 </head>
 <body>

@@ -2376,7 +2376,7 @@
   #fiqh-body .fq-hero .qz-kpis b{font-size:18px;}
   #fiqh-body .fq-disc{margin-top:14px;}
   #fiqh-body .fq-top .qz-sec{margin-top:16px;}
-  #fiqh-body .fq-cats{margin-bottom:6px;}
+  #fiqh-body .fq-cats{margin-bottom:6px; overflow:visible; -webkit-mask-image:none; mask-image:none;}
   #fiqh-body .fq-cats .qz-gi svg{width:20px; height:20px;}
   #fiqh-body .fq-idx{margin-bottom:0;}
   #fiqh-body .fq-idx button.on{border-color:transparent; background:linear-gradient(160deg,var(--c-0E6B52,#0E6B52),var(--c-0A5441,#0A5441) 48%,var(--c-063D30,#063D30)); box-shadow:var(--shadow-1), inset 0 -2px 0 var(--c-D9B15C,#D9B15C);}

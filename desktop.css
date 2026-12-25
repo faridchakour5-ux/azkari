@@ -1,0 +1,153 @@
+/* ═══ «صلاتي» على الحاسوب (طلبُ فريد، 25 ديسمبر 2026) ═══
+   يُحمَّل من app.js (PC) في المتصفّح على شاشةٍ ≥1080px وبفأرةٍ فقط: لا في الهاتف ولا في تطبيق أندرويد.
+   القائمةُ ثابتةٌ على الجانب بدل الشريط السفليّ، والصفحاتُ أعمدة. لا قاعدةَ هنا تمسّ نصَّ القرآن (#wird-body). */
+:root{--sb:300px; --pr:var(--sb); --pl:0px; --off:calc((var(--pl) - var(--pr)) / 2);}
+html:not([lang="ar"]){--pr:0px; --pl:var(--sb);}
+body{padding-left:var(--pl); padding-right:var(--pr); padding-bottom:0;}
+.tabbar,.sb-scrim,.hd-back,.rr-tip,#dr-scrim{display:none!important;}
+*{scrollbar-width:thin; scrollbar-color:rgba(var(--n-0A5441,10,84,65),.28) transparent;}
+html[data-bg="dark"] *{scrollbar-color:rgba(255,255,255,.22) transparent;}
+:where(button,a,select,.row,.btn-row,[role="button"]){cursor:pointer;}
+:where(button,a,input,select,[role="button"]):focus-visible{outline:2.5px solid var(--c-D9B15C,#D9B15C); outline-offset:2px;}
+
+/* ── القائمةُ الثابتة ── */
+#drawer.drawer, html:not([lang="ar"]) #drawer.drawer{width:var(--sb); transform:none; visibility:visible; transition:none; z-index:70; border-radius:0; box-shadow:none; border-inline-end:1px solid var(--line); background:var(--card);}
+#drawer .dr-head, html:not([lang="ar"]) #drawer .dr-head{border-radius:0; padding:22px 20px 18px;}
+#drawer .dr-head::before{width:240px; height:240px; opacity:.55;}
+#drawer .dr-body{padding:6px 12px 24px; overscroll-behavior:contain;}
+#drawer .dr-look{background:var(--bg);}
+#drawer .dr-i{min-height:44px; border-radius:14px; font-size:15px; transition:background-color .15s ease;}
+#drawer .dr-i svg{width:18px; height:18px; padding:7px;}
+#drawer .dr-i.sub{min-height:38px; font-size:14px;} #drawer .dr-i.sub svg{width:14px; height:14px; padding:5px;}
+#drawer .dr-i:not(.on):hover{background:var(--accent-bg);}
+#drawer .dr-i:active{transform:none;}
+#drawer .dr-g{padding:14px 10px 6px;}
+
+/* ── إطارُ الصفحة ── */
+.screen{max-width:min(1200px, calc(100vw - var(--sb) - 56px)); padding-top:20px; padding-bottom:36px;}
+:is(#s-adhan,#s-azkar,#s-listen,#s-settings,#s-tasbih) .head{border-radius:26px; padding:20px 30px 24px!important; margin:0 0 18px!important; box-shadow:var(--shadow-1);}
+:is(#s-adhan,#s-azkar,#s-listen,#s-settings,#s-tasbih) .head h1{margin:0 0 4px!important; font-size:32px!important;}
+#s-adhan::before,#s-azkar::before{display:none;}
+.pc-cols{display:grid; gap:22px; align-items:start;}
+.pc-cols > *{min-width:0;}
+:is(.card,.group,.set-sec,.muez,.prayerbar,.adh-qb,.adh-since,.adh-ram,.adh-live,.reciter-actions,.rr-wrap,.qz-hero){margin-inline:0!important;}
+
+/* ── الأذان: الصلاةُ القادمة وأوقاتُ اليوم في صفّ، والقبلةُ بجانبها ── */
+.pc-adhan{grid-template-columns:minmax(0,1fr) 372px;}
+#s-adhan .pc-adhan .prayerbar{margin-top:0;}
+#s-adhan .prayerbar .next{padding-block:30px 26px;}
+#s-adhan .prayerbar .next b{font-size:46px;} #s-adhan .prayerbar .next .np-qb b{font-size:15px;}
+#s-adhan .prayerbar .next .next-clock{font-size:64px; letter-spacing:3px;}
+#s-adhan .prayerbar .next > span:first-of-type{font-size:15px;} #s-adhan .prayerbar .next .next-time{font-size:18px;}
+#s-adhan .prayerbar .times{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-top:16px; background:none; border:0; box-shadow:none; overflow:visible;}
+#s-adhan .prayerbar .t{position:relative; flex-direction:column; justify-content:center; gap:6px; padding:20px 6px 18px; border:1px solid var(--line)!important; border-radius:20px; background:var(--card); box-shadow:var(--shadow-1); text-align:center;}
+#s-adhan .prayerbar .t .vl{font-size:18px;}
+#s-adhan .prayerbar .t.next-p{background:linear-gradient(160deg,var(--c-0E6B52,#0E6B52),var(--c-0A5441,#0A5441) 48%,var(--c-063D30,#063D30)); border-color:var(--c-D9B15C,#D9B15C)!important;}
+#s-adhan .prayerbar .t.next-p .nm{color:#fff;} #s-adhan .prayerbar .t.next-p .vl{color:var(--c-F0D48E,#F0D48E);}
+#s-adhan .prayerbar .t.next-p .nm::before{display:none;}
+#s-adhan .prayerbar .t.next-p .tmw{position:absolute; top:-11px; left:50%; transform:translateX(-50%); margin:0; background:var(--c-D9B15C,#D9B15C); color:#3A2A08;}
+#s-adhan .adh-qb{margin-top:0;}
+#s-adhan .adh-bg{display:none;}
+.pc-phone{display:flex; align-items:center; gap:22px; margin-top:18px; padding:18px 24px; border-radius:22px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-1);}
+.pc-phone .q{flex:0 0 auto; padding:8px; border-radius:16px; background:#fff; border:1px solid var(--line); line-height:0;}
+.pc-phone b{display:block; font-size:18px; font-weight:800; color:var(--rd-ink);} .pc-phone small{display:block; margin:4px 0 8px; font-size:14.5px; line-height:1.8; color:var(--text-2); font-weight:600;}
+.pc-phone a{display:inline-flex; align-items:center; gap:8px; font-size:14.5px; font-weight:800; color:var(--accent); text-decoration:none;}
+.pc-phone a:hover{text-decoration:underline;}
+#s-adhan .gtitle{margin:26px 4px 12px;}
+#adhan-dl-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:10px; padding:0 12px 12px;}
+#adhan-dl-list .mz-r{border:1px solid var(--line); border-radius:16px;} #adhan-dl-list .mz-r:hover{border-color:var(--c-D9B15C,#D9B15C);}
+#mz-per-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); column-gap:26px;}
+.pc-adhan2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.pc-adhan2 .group{margin-top:0;}
+
+/* ── الاستماع: السورُ في عمودين، والمشغّلُ ثابتٌ بجانبها ── */
+#s-listen .listen-cat, #s-tasbih > .listen-cat{margin-inline:0; max-width:420px;}
+#s-listen .reciter-box{position:static!important; margin:14px 0 18px; padding:0; background:none;}
+#s-listen .reciter-chips{padding-inline:2px;}
+.pc-chips{position:relative;}
+.pc-arr{position:absolute; top:50%; z-index:3; width:42px; height:42px; margin-top:-21px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--accent); box-shadow:var(--shadow-2); display:grid; place-items:center;}
+.pc-arr svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round;} .pc-arr.r{right:-14px;} .pc-arr.l{left:-14px;}
+.pc-arr:hover{border-color:var(--c-D9B15C,#D9B15C);}
+.pc-listen{grid-template-columns:minmax(0,1fr) 384px;}
+.pc-listen.one{display:none;}
+.pc-side{position:sticky; top:20px;}
+#s-listen .pc-listen .listen-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:10px; margin:0;}
+#s-listen .pc-side .reciter-player{margin:0;} #s-listen .pc-side .reciter-actions{margin-top:12px;} #s-listen .pc-side .rr-wrap{margin-top:12px;}
+#s-listen .listen-sura{margin:0;}
+#s-listen .stories-box{max-width:960px; margin-inline:auto;}
+#s-listen .ls-player{left:calc(var(--pl) + 16px); right:calc(var(--pr) + 16px); bottom:20px; max-width:720px;}
+
+/* ── الأذكار: الأقسامُ عمودٌ ثابت، والأذكارُ بجانبه ── */
+.pc-azkar{grid-template-columns:252px minmax(0,1fr);}
+#s-azkar.az-solo .pc-azkar{grid-template-columns:minmax(0,900px); justify-content:center;} #s-azkar.az-solo .pc-azkar .pc-side{display:none;}
+.pc-azkar .pc-side{max-height:calc(100vh - 40px); overflow-y:auto; padding:2px;}
+#s-azkar .pc-side .az-quick{grid-template-columns:1fr; margin:0;}
+#s-azkar .pc-side #time-seg.az-grid{grid-template-columns:1fr; gap:4px; margin:12px 0 0; padding:8px; border-radius:20px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-1);}
+#s-azkar .pc-side #time-seg.az-grid button{flex-direction:row; justify-content:flex-start; gap:11px; min-height:44px; padding:4px 8px; border-color:transparent; box-shadow:none; background:none; text-align:start;}
+#s-azkar .pc-side #time-seg.az-grid button.ag-h{display:flex!important;} #s-azkar .pc-side #time-seg.az-grid .ag-more{display:none;}
+#s-azkar .pc-side #time-seg.az-grid button.on{background:linear-gradient(160deg,var(--c-0E6B52,#0E6B52),var(--c-0A5441,#0A5441) 55%,var(--c-063D30,#063D30));}
+#s-azkar .pc-side #time-seg.az-grid button:not(.on):hover{background:var(--accent-bg);}
+#s-azkar .pc-side #time-seg.az-grid .ag-nm{font-size:14.5px;} #s-azkar .pc-side #time-seg.az-grid .ag-ic{width:32px; height:32px; flex:0 0 32px;}
+#s-azkar .pc-main > *{margin-inline:0;} #s-azkar .pc-main .azs-wrap{margin-top:0;}
+#s-azkar .pc-main #az-list .card{padding-inline:24px;}
+
+/* ── المسبحة: العدّادُ وبطاقةُ الذكر جنبًا إلى جنب؛ والفقهُ والاختبارُ بعرضٍ مريحٍ للقراءة ── */
+#tasbih-wrap.tasbih-wrap:not([style*="none"]){display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:26px; align-items:center;}
+#tasbih-wrap .counter{width:340px; height:340px; margin:8px auto 22px;}
+#tasbih-wrap .tsb-recent{flex-wrap:wrap; overflow:visible; mask:none; -webkit-mask:none;} #tasbih-wrap .pc-main > *{margin-inline:0;} #tasbih-wrap .tsb-txt{font-size:calc(1em * 1.15 + 14px); min-height:150px;}
+#fiqh-body,#quiz-body{max-width:940px; margin-inline:auto;}
+#fiqh-body .fq-top,#fiqh-body .fq-card{margin-inline:0;} #fiqh-body .fq-card{padding-inline:30px;}
+:is(#fiqh-body,#quiz-body,#duat-hero,#stories-hero) .qz-grid{overflow:visible; mask:none; -webkit-mask:none;}
+:is(#fiqh-body,#quiz-body) .qz-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+:is(#duat-hero,#stories-hero) .qz-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));}
+#fiqh-body .wa-idx{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));}
+:is(.qz-grid > button,.listen-sura,.tl-tile,.set-h,.rc-chip):hover{border-color:var(--c-D9B15C,#D9B15C);}
+
+/* ── الإعدادات: الأقسامُ عمودٌ، وما في القسم بجانبه ── */
+#s-settings .set-list{grid-template-columns:330px minmax(0,1fr); grid-template-rows:repeat(8,auto) minmax(0,1fr); gap:10px 22px; margin:0;}
+#s-settings .set-sec{display:contents;}
+#s-settings .set-h{grid-column:1; background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow-1); min-height:64px;}
+html[dir="rtl"] #s-settings .set-h :is(b,small){text-align:right;}
+#s-settings .set-sec.open .set-h{border-color:var(--c-D9B15C,#D9B15C); background:var(--accent-bg);}
+#s-settings .set-sec .set-ch{transform:rotate(90deg);} #s-settings .set-sec.open .set-ch{transform:rotate(90deg);}
+html:not([dir="rtl"]) #s-settings .set-sec .set-ch{transform:rotate(-90deg);}
+#s-settings .set-sec.open .set-b{grid-column:2; grid-row:1 / -1; align-self:start; padding:14px 6px; background:var(--card); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow-1);}
+
+/* ── القرآن: العمودُ كما كان، وفهرسُ السور بجانبه ── */
+#s-wird.screen{max-width:760px; padding-top:8px;}
+.pc-suras{display:none;}
+body.qr-wird{--qi:0px;}
+@media (min-width:1320px){
+  body.qr-wird{--qi:252px;}
+  html[lang="ar"] body.qr-wird{--pl:var(--qi); --off:calc((var(--qi) - var(--sb)) / 2);}
+  html:not([lang="ar"]) body.qr-wird{--pr:var(--qi); --off:calc((var(--sb) - var(--qi)) / 2);}
+  body.qr-wird .pc-suras{display:flex; flex-direction:column; position:fixed; top:0; bottom:0; left:0; width:252px; z-index:55; background:var(--card); border-right:1px solid var(--line);}
+  html:not([lang="ar"]) body.qr-wird .pc-suras{left:auto; right:0; border-right:0; border-left:1px solid var(--line);}
+}
+.pc-suras h2{margin:0; padding:20px 18px 10px; font-size:16px; font-weight:800; color:var(--rd-ink);}
+.pc-suras input{margin:0 12px 10px; padding:10px 14px; border-radius:14px; border:1px solid var(--line); background:var(--bg); color:var(--text); font:inherit; font-size:14.5px;}
+.pc-suras div{flex:1; overflow-y:auto; padding:0 10px 20px; overscroll-behavior:contain;}
+.pc-suras button{display:flex; align-items:center; gap:10px; width:100%; padding:7px 8px; border:0; border-radius:12px; background:none; color:var(--text); font:inherit; font-size:15px; font-weight:700; text-align:start;}
+.pc-suras button:hover{background:var(--accent-bg);}
+.pc-suras button i{flex:0 0 32px; height:32px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:13px; font-weight:800; color:var(--rd-gold); background:var(--rd-gold-bg);}
+.pc-suras button.on{background:linear-gradient(160deg,var(--c-0E6B52,#0E6B52),var(--c-063D30,#063D30)); color:#fff;} .pc-suras button.on i{background:rgba(255,255,255,.14); color:var(--c-F0D48E,#F0D48E);}
+.mushaf-jump,.follow-pill,.autoread-pill,.hifz-pill,#hz-dock,.hz-echo{left:calc(50% + var(--off));}
+.follow-pill,.autoread-pill,.hifz-pill,#hz-dock{bottom:24px;} .hz-echo{bottom:84px;}
+.totop-btn,.riwaya-float{left:calc(50% + var(--off) - 364px);}
+.qsearch-fab,.mark-float{right:calc(50% - var(--off) - 364px);}
+.totop-btn,.qsearch-fab{bottom:24px;}
+.q-hint,.salat-toast{left:calc(var(--pl) + 16px); right:calc(var(--pr) + 16px); bottom:28px;} .salat-toast.up{bottom:96px;}
+
+/* ── أدوات المسلم (أنماطُها تُحقن بعد هذا الملفّ، فتُسبَق المحدِّدات بـbody) ── */
+body .tl-ov{left:var(--pl); right:var(--pr); z-index:66;} body .tl-ov::after{display:none;}
+body .tl-top{padding:18px 30px 22px;} body .tl-top .tl-title{font-size:26px;}
+body .tl-body{padding:24px max(28px, calc((100% - 980px) / 2)) 40px;}
+body .tl-grid{grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px;} body .tl-tile{padding:22px 12px 18px;}
+body .tl-card:has(.ql-tips){display:none;}
+body .mzp-sh{border-radius:26px; margin:auto;}
+
+/* ── النوافذ ── */
+.sura-sheet,.vid-sheet{max-width:560px;}
+.azs .azs-card{max-width:680px;}
+@media (max-width:1240px){ .pc-adhan{grid-template-columns:minmax(0,1fr) 330px;} .pc-listen{grid-template-columns:minmax(0,1fr) 350px;} .pc-azkar{grid-template-columns:220px minmax(0,1fr);} :root{--sb:272px;} #drawer .dr-i{font-size:14px;} #drawer .dr-i.sub{font-size:13px; padding-inline-start:18px; gap:9px;} #s-settings .set-list{grid-template-columns:270px minmax(0,1fr);} #s-adhan .prayerbar .times{grid-template-columns:repeat(3,minmax(0,1fr));} }
+@media print{ #drawer,.pc-suras{display:none!important;} body{padding:0;} }

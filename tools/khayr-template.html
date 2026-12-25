@@ -95,6 +95,8 @@ main{max-width:720px; margin:0 auto; padding:14px max(10px,env(safe-area-inset-l
 .kh-k b{display:block; font-size:18px; font-weight:800; line-height:1.3; color:var(--gold); unicode-bidi:plaintext;}
 .kh-k span{display:block; font-size:12.5px; line-height:1.4; color:var(--text-2); font-weight:600;}
 .kh-d{display:flex; gap:5px; justify-content:center; margin-top:11px;} .kh-d i{width:9px; height:9px; border-radius:50%; background:var(--sep);} .kh-d i.on{background:var(--c-D9B15C,#D9B15C);}
+/* الحاسوب: العنوانُ والأزرارُ فوق عمود القراءة لا في زوايا الشاشة */
+@media (min-width:1080px){ .hero{padding:26px max(18px,calc((100vw - 920px)/2)) 34px;} main{max-width:920px; padding-top:22px;} .tabs{padding-inline:max(18px,calc((100vw - 920px)/2));} }
 </style>
 </head>
 <body>

@@ -456,7 +456,10 @@ const html = `<!DOCTYPE html>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="preload" href="fonts/amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
 <title>الوقف والابتداء — صلاتي</title>
-<style>${CSS}</style>
+<style>${CSS}
+/* الحاسوب: العنوانُ والأزرارُ فوق عمود القراءة لا في زوايا الشاشة */
+@media (min-width:1080px){ .hero{padding:26px max(18px,calc((100vw - 920px)/2)) 34px;} main{max-width:920px; padding-top:22px;} .tabs{padding-inline:max(18px,calc((100vw - 920px)/2));} }
+</style>
 </head>
 <body>
 <header class="hero">
