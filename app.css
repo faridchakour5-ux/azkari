@@ -3148,3 +3148,4 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:var(--c-C9AA72,#C9AA72); fil
   [data-q="tap"] .qd-st{min-height:0; margin-bottom:6px;} .qd-st small:empty{display:none;}
   /* ════ خطُّ العناوين: عنوانُ كلّ صفحةٍ وأداة، واسمُ التطبيق في القائمة، وعنوانُ العرض المتتالي */
   .head h1, .tl-title, .dr-name, .azs .azs-ttl{font-family:'AmiriT','PlexAr',sans-serif; font-weight:700; letter-spacing:0;}
+  #s-wird .head h1, .dr-name{line-height:1.482;}      /* ارتفاعُ السطر كما كان بخطّ الواجهة: المصحفُ لا ينزل بكسلًا */
