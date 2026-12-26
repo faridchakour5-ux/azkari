@@ -3115,3 +3115,28 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:var(--c-C9AA72,#C9AA72); fil
   .share-shot.ss-pdf .ss-dh > .azsx-orn:first-child{display:none;} .share-shot.ss-pdf .card.ss-dh{padding:6px 22px 8px!important;} .share-shot.ss-pdf .card.ss-dh + .card.ss-dh{margin-top:10px!important;}
   .share-shot.ss-pdf .ss-dh .txt{padding:0 0 4px!important;} .share-shot.ss-pdf .ss-dh .meta{margin-top:8px;} .share-shot.ss-pdf .ss-dh .badge{padding-block:1px;}
   .share-shot.ss-pdf .ss-dh .ss-note{padding-block:4px; font-size:13px; line-height:1.75;} .share-shot.ss-pdf .ss-dh .ss-note + .ss-note{font-size:12.5px; padding-block:0;}
+  /* ════ المسافات (طلبُ فريد، 26 ديسمبر 2026): هامشٌ جانبيٌّ واحدٌ 12px في كلّ الصفحات (كان بين 8 و18). الهاتف واللوح فقط؛ للحاسوب desktop.css. صفحةُ القرآن بهامشها كما كانت. */
+  @media (max-width:1079px){
+    :root{--gx:max(12px, env(safe-area-inset-left), env(safe-area-inset-right));}
+    #mushaf-controls{--gx:max(8px, env(safe-area-inset-left), env(safe-area-inset-right));}
+    #s-azkar :is(.az-quick,#time-seg,.azs-wrap,.az-scope,.progressbar,.azs-auto,.inst-row){margin-inline:var(--gx);}
+    #s-azkar #time-seg.az-grid{margin-inline:var(--gx);} #s-azkar .pg-line{margin-inline:calc(var(--gx) + 2px);}
+    .listen-cat, .ls-retry, :is(#stories-box,#duat-box) .story-item{width:calc(100% - 2*var(--gx)); margin-inline:var(--gx);}
+    .listen-list, .ls-top, .duat-q, .set-list, #fiqh-body .fq-top, .fq-nav{margin-inline:var(--gx);}
+    .duat-q{width:auto;} .dg-more{width:calc(100% - 2*var(--gx)); margin-inline:var(--gx);} .dg-h{margin-inline:calc(var(--gx) + 4px);}
+    :is(#s-adhan,#s-settings,#s-listen) > :is(.group,.gnote){margin-inline:var(--gx);} #s-adhan > .gtitle{margin-inline:calc(var(--gx) + 4px);}
+    .tasbih-wrap, .quiz-body, #hifz-listen{padding-inline:var(--gx);}
+    /* المسافةُ نفسُها (14px) بين «القسم» والبطاقة تحته في كلّ الأقسام */
+    .ls-top{margin-top:14px;} .quiz-body{padding-top:8px;} #hifz-listen .hz-hero{margin-top:4px;} .tsb-tools, .tsb-stats{max-width:440px;}
+    .dr-look{margin-inline:0;}
+    /* صفحةُ الأذان: العنوانُ أقربُ إلى ما تحته ممّا فوقه */
+    #s-adhan > .gtitle{margin-top:20px;} #s-adhan > .muez{margin:10px var(--gx) 0;} #s-adhan > .group{margin-block:10px 0;}
+    /* المسبحة: الحلقةُ بقدر ما يبقى من الشاشة، فتظهر أزرارُ العدد فوق الشريط السفليّ */
+    #s-tasbih.m-tas .head{padding-bottom:18px; margin-bottom:10px;} #s-tasbih.m-tas .listen-cat{margin-block:0 4px;}
+    #s-tasbih.m-tas .tasbih-wrap{padding-top:4px;} #s-tasbih.m-tas .tsb-card{padding-block:8px 10px;} #s-tasbih.m-tas .tsb-recent{padding-block:9px 0;}
+    #s-tasbih.m-tas .counter{--cs:clamp(170px, calc(100vh - 592px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)), min(256px,70vw)); width:var(--cs); height:var(--cs); margin:8px auto 12px;}
+  }
+  @media (max-width:340px){ :root{--gx:max(8px, env(safe-area-inset-left), env(safe-area-inset-right));} }
+  .qz-hero-t + .qz-kpis{margin-top:10px;}
+  /* البوصلةُ قبل تشغيلها: لا مكانَ محجوزًا لأرقامٍ لم تأتِ بعد */
+  [data-q="tap"] .qd-st{min-height:0; margin-bottom:6px;} .qd-st small:empty{display:none;}

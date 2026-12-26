@@ -81,7 +81,7 @@ css.textContent=`
 .tl-ov::after{content:''; position:absolute; top:96px; left:0; right:0; height:min(118vw,620px); z-index:5; pointer-events:none; mix-blend-mode:multiply; background-color:var(--c-B8892E,#B8892E); opacity:.12; -webkit-mask:url(icons/adhan-zellige-mask.webp) center top/100% auto no-repeat; mask:url(icons/adhan-zellige-mask.webp) center top/100% auto no-repeat;}
 html[data-bg="sepia"] .tl-ov::after{background-color:var(--c-A8792A,#A8792A);}
 html[data-bg="dark"] .tl-ov::after{background-color:var(--c-D9B15C,#D9B15C); opacity:.09; mix-blend-mode:screen;}
-.tl-body{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px max(10px, env(safe-area-inset-left), env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom,0px));}
+.tl-body{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px max(12px, env(safe-area-inset-left), env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom,0px));}
 .tl-card{background:var(--card); border-radius:18px; padding:15px 14px; margin:0 0 12px; border:1px solid var(--line); box-shadow:var(--shadow-1);}
 .tl-card h3{margin:0 0 8px; font-size:15.5px; font-weight:800; color:var(--accent);}
 .tl-note{font-size:13.5px; line-height:1.9; color:var(--text-2); margin:8px 2px 0;}
