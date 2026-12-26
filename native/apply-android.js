@@ -55,7 +55,7 @@ if (fs.existsSync(ICONS)) {
   console.log('✓ نُسخت أيقونةُ الإطلاق (' + k + ' ملفًّا)');
 } else { die('native/android-res غير موجود — شغّل tools/make-launcher-icons.py'); }
 
-/* 1ج) شاشةُ إقلاع النظام (قبل أن تجهز الصفحة): أسودُ شاشة البداية نفسُه وشعارُنا الذهبيّ. القالبُ يتركها على شعار Capacitor الأزرق
+/* 1ج) شاشةُ إقلاع النظام (قبل أن تجهز الصفحة): لونُ شاشة البداية نفسُه وشعارُنا (عاجيٌّ وزمرّديّ نهارًا، أسودُ وذهبيّ ليلًا). القالبُ يتركها على شعار Capacitor الأزرق
    (أندرويد ≤11) وأيقونةِ أندرويد العامّة (12+: القيمةُ الافتراضيّة في core-splashscreen) */
 {
   const f = path.join(RES, 'values', 'styles.xml');
@@ -63,12 +63,12 @@ if (fs.existsSync(ICONS)) {
   const re = /(<style name="AppTheme\.NoActionBarLaunch" parent="Theme\.SplashScreen">)[\s\S]*?(<\/style>)/;
   if (!re.test(s)) die('لم أجد نمطَ شاشة الإقلاع في styles.xml — تغيّر قالبُ Capacitor؟');
   s = s.replace(re, `$1
-        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenBackground">@color/splash_bg</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
     $2`);
   fs.writeFileSync(f, s);
   for (const d of fs.readdirSync(RES)) { const x = path.join(RES, d, 'splash.png'); if (d.startsWith('drawable') && fs.existsSync(x)) fs.rmSync(x); }
-  console.log('✓ شاشةُ الإقلاع: أسودُ وشعارُ صلاتي');
+  console.log('✓ شاشةُ الإقلاع: شعارُ صلاتي نهارًا وليلًا');
 }
 
 /* 2) ملفُّ الأذان في res/raw — بدونه لا صوتَ يُرفع */

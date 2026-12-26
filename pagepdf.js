@@ -40,7 +40,7 @@
     for(const sh of Array.from(document.styleSheets)){
       let rules=null; try{ rules=sh.cssRules; }catch(e){ continue; } if(!rules) continue;
       for(const r of Array.from(rules)){
-        if(r.type===5){ faces.push(r); continue; }
+        if(r.type===5){ if(!/AmiriT/.test(r.cssText)) faces.push(r); continue; }   // خطُّ عنوان الصفحة ليس في الملفّ
         try{ css+=r.cssText+'\n'; }catch(e){}
       }
     }

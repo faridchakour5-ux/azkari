@@ -71,6 +71,18 @@ def crop(a,w,f,pad=.004,**kw):
     im=Image.fromarray((np.clip(a,0,1)*255).round().astype(np.uint8)[max(0,r[0]-d):r[-1]+d,max(0,c[0]-d):c[-1]+d]); im.resize((w,round(im.height*w/im.width)),Image.LANCZOS).save(ROOT+f,**kw)
 if len(sys.argv)<2:
     crop(full,1060,'/icons/logo-noir.webp',quality=90,alpha_quality=96,method=6)
-    W=W*0; T=T*((x>750)&(x<950)&(y>355)&(y<690)|star)                    # بلا SALATEE ولا القطع المتناثرة: لا تُقرأ صغيرة
+    W1,T1=W,T; W=W*0; T=T*((x>750)&(x<950)&(y>355)&(y<690)|star)                    # بلا SALATEE ولا القطع المتناثرة: لا تُقرأ صغيرة
     o,al=comp('#2E9E74'); crop(np.dstack([np.where(al>.004,o/np.maximum(al,.004),0),al]),1500,'/tools/logo-noir-word.png',optimize=True)
+    # ════ الشعارُ الزمرّديّ الغامق بحافّةٍ ذهبيّة على العاجيّ (اختيارُ فريد من 6 نماذج، 26 ديسمبر 2026): الحروفُ وحدَها تُلوَّن بلمعتها، والنقطُ والزليجُ كما هي
+    Yw=np.array([.3,.59,.11],np.float32); r,g,b=cL[...,0],cL[...,1],cL[...,2]; hue=(g-b)/np.maximum(r-b,.02)
+    isg=np.clip((hue-.40)/.12,0,1)*np.clip((1.02-hue)/.1,0,1)*np.clip(((r-b)/np.maximum(r,.05)-.16)/.14,0,1)      # ذهبٌ لا طينيٌّ ولا أخضر
+    mosa=(x>812)&((x>985)&(y>572)|(y>772)); D=G(dia.astype(np.float32),1.2); m=(np.where(mosa,G(isg,.7),1)*(1-D))[...,None]
+    lm=(L>.5)*(1-(D>.3)).astype(np.float32); l0=cL@Yw; base=G(l0*lm,46)/(G(lm,46)+1e-4); l=np.clip(.6+(l0-base)+(base-.6)*.18,0,1)   # الإضاءةُ العامّةُ تُطرح فتبقى الحوافُّ واللمعة
+    cols=[hx(h) for h in ('#02231A','#053528','#07402F','#0A4A39','#E2B65C','#F8E3AC')]
+    cL=cL*(1-m)+np.stack([np.interp(l,[.18,.45,.62,.74,.86,.97],[c[i] for c in cols]) for i in range(3)],-1).astype(np.float32)*m
+    dk=np.clip((cW@Yw)[...,None]*1.25,.35,1.25); cW=np.where(((y<1003)&(x>428)&(x<850))[...,None],np.clip(hx('#07402F')*(.75+.35*dk),0,1),cW)
+    save=lambda o,al:np.dstack([np.where(al>.004,o/np.maximum(al,.004),0),al])
+    o,al=comp('#0F6B52'); crop(save(o,al),1500,'/tools/logo-emerald-word.png',optimize=True)
+    W,T=W1,T1; o,al=comp('#0F6B52'); crop(save(o,al),1060,'/icons/logo-emerald.webp',quality=90,alpha_quality=96,method=6)
+    iv=np.zeros((N,N,3),np.float32)+hx('#FFF8EE'); Image.fromarray((np.clip(o+iv*(1-sh*.25*(1-al))*(1-al),0,1)*255).round().astype(np.uint8)).save(ROOT+'/store/logo/salatee-emerald.png',optimize=True)
 print('✓',sorted(os.listdir(OUT)))

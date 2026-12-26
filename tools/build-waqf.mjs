@@ -259,6 +259,7 @@ const CSS = String.raw`
 @font-face{font-family:'PlexAr'; src:url('fonts/ui-latin-600.woff2') format('woff2'); font-weight:600; font-display:swap; unicode-range:U+0020-002F,U+003A-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2122,U+2191,U+2193,U+2212;}
 @font-face{font-family:'PlexAr'; src:url('fonts/ui-latin-700.woff2') format('woff2'); font-weight:700; font-display:swap; unicode-range:U+0020-002F,U+003A-007E,U+00A0-00FF,U+0131,U+0152-0153,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+2122,U+2191,U+2193,U+2212;}
 @font-face{font-family:'AmiriQuran'; src:url('fonts/amiri-quran.woff2') format('woff2'); font-display:swap;}
+@font-face{font-family:'AmiriT'; src:url('fonts/amiri-title-f33e2838.woff2') format('woff2'); font-weight:700; font-display:swap; size-adjust:116%; unicode-range:U+00AB,U+00BB,U+060C,U+061B,U+061F,U+0621-0671,U+200C-200F;}
 @font-face{font-family:'KFGQPCHafs'; src:url('fonts/kfgqpc-hafs-8d27bdd0.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
 @font-face{font-family:'KFGQPCWarsh21'; src:url('fonts/kfgqpc-warsh21-02abffe5.ttf') format('truetype'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
 @font-face{font-family:'KFGQPCWarsh'; src:url('fonts/kfgqpc-warsh-ca45fb74.woff') format('woff'); font-display:swap; unicode-range:U+0600-08FF,U+0020,U+00A0,U+200C-200F;}
@@ -297,7 +298,7 @@ a{color:var(--accent);}
 .langs{display:flex; gap:4px; background:rgba(255,255,255,.12); padding:3px; border-radius:999px; direction:ltr;}
 .langs button{border:0; background:transparent; color:#fff; font:inherit; font-size:12.5px; font-weight:600; padding:5px 9px; border-radius:999px; cursor:pointer;}
 .langs button.on{background:#fff; color:var(--c-063D30,#063D30);}
-.hero h1{position:relative; margin:0 0 6px; font-size:clamp(26px,7.4vw,34px); line-height:1.35; font-weight:800; color:#fff;}
+.hero h1{position:relative; margin:0 0 6px; font-size:clamp(26px,7.4vw,34px); line-height:1.35; font-family:'AmiriT','PlexAr',sans-serif; font-weight:700; color:#FBF3DF;}
 .hero p{position:relative; margin:0; font-size:14.5px; color:rgba(255,255,255,.86); font-weight:500; max-width:34em;}
 .tabs{position:sticky; top:0; z-index:5; display:flex; gap:8px; padding:10px 12px; background:var(--bg); border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none;}
 .tabs::-webkit-scrollbar{display:none;}
