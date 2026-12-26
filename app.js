@@ -2934,6 +2934,9 @@ async function shotCss(){
   const list=[ {f:'PlexAr',w:400,u:'fonts/ui-400.woff2'},
                {f:'PlexAr',w:700,u:'fonts/ui-700.woff2'},
                {f:'PlexAr',w:400,u:'fonts/ui-latin-400.woff2',x:LAT}, {f:'PlexAr',w:700,u:'fonts/ui-latin-700.woff2',x:LAT},
+               /* 600 وأرقامُ Reem Kufi كما في الصفحة تمامًا: كان عرضُها يختلف فيلتفّ سطرٌ زائدٌ في الصورة ويُقطَع آخرُها */
+               {f:'PlexAr',w:600,u:'fonts/ui-600.woff2'}, {f:'PlexAr',w:600,u:'fonts/ui-latin-600.woff2',x:LAT},
+               ...[[400,'02a01064'],[600,'0c339200'],[700,'0c339200']].map(z=>({f:'PlexAr',w:z[0],u:'fonts/reemkufi-num-'+z[1]+'.woff2',x:'unicode-range:U+0030-0039;'})),
                {f:qf.f,   w:400,u:qf.u} ];
   if(df) list.push({f:df[0], w:400, u:df[1], x:df[2]||''});   // خطُّ الأذكار المختار يدخل الصورةَ وPDF
   const faces=[];
@@ -2954,15 +2957,24 @@ function shotVarStyle(){
   for(const n of names){ const v=cs.getPropertyValue(n); if(v && v.trim()) out+=n+':'+v.trim()+';'; }
   return out;
 }
-function buildShotNode(innerHTML, title, sub){
+/* شعارُ صلاتي ورسمةُ الزليج مضمَّنَين في صورة المشاركة (داخل SVG لا تُحمَّل الروابط) */
+const __ssU={};
+async function shotArt(){
+  const z=window.TH?TH.zl():'icons/drawer-zellige.webp';
+  for(const u of ['icons/icon-192.png', z]) if(!__ssU[u]) try{ __ssU[u]=await fontDataUrl(u); }catch(e){}
+  __ssU.logo=__ssU['icons/icon-192.png']||''; __ssU.zel=__ssU[z]||'';
+}
+function buildShotNode(innerHTML, title, sub, pdf){
   const el=document.createElement('div');
   // نحمل أصناف body (الوضع الليليّ، خطّ المصحف…) حتى تنطبق القواعد نفسها
-  el.className='share-shot '+document.body.className;
+  el.className='share-shot '+(pdf?'ss-pdf ':'')+(document.documentElement.getAttribute('data-bg')==='dark'?'dk ':'')+document.body.className;
   el.setAttribute('dir','rtl');
   el.style.cssText=shotVarStyle();
   el.innerHTML=
-    '<div class="ss-head"><span class="ss-ttl">'+escapeHtml(title||'صلاتي')+'</span>'+
-      (sub?'<span class="ss-sub">'+escapeHtml(sub)+'</span>':'')+'</div>'+
+    /* في الصورة: شريطٌ زمرّديٌّ بالشعار والزليج (طلبُ فريد، 26 ديسمبر 2026)؛ وفي PDF لكلّ صفحةٍ شريطُها (drawPdfBands) فيبقى العنوانُ وحدَه */
+    '<div class="ss-head">'+(!pdf && __ssU.zel?'<img class="ss-zl" src="'+__ssU.zel+'" alt=""/>':'')+(!pdf && __ssU.logo?'<img class="ss-logo" src="'+__ssU.logo+'" alt=""/>':'')+
+      '<div class="ss-tt"><span class="ss-ttl">'+escapeHtml(title||'صلاتي')+'</span>'+
+      (sub?'<span class="ss-sub">'+escapeHtml(sub)+'</span>':'')+'</div></div>'+
     '<div class="ss-body">'+innerHTML+'</div>'+
     '<div class="ss-foot"><span class="ss-fl">صلاتي salatee<small><span>حمِّل التطبيق من Google Play</span> '+playLogoSvg(13)+'</small></span><span class="ss-qr">'+qrSvg(58)+'</span></div>';
   shotStyleAya(el);
@@ -3001,12 +3013,14 @@ async function svgSettled(img,W,H){
     await new Promise(r=>setTimeout(r,70));
   }
 }
-async function shotToCanvas(innerHTML, title, sub){
-  const css=await shotCss();
-  const el=buildShotNode(innerHTML,title,sub);
+async function shotToCanvas(innerHTML, title, sub, pdf){
+  const css=await shotCss(); await shotArt();
+  const el=buildShotNode(innerHTML,title,sub,pdf);
   el.style.position='fixed'; el.style.top='0'; el.style.insetInlineStart='-20000px'; el.style.zIndex='-1';
   document.body.appendChild(el);
   await new Promise(r=> requestAnimationFrame(()=> requestAnimationFrame(r)));
+  /* الخطوطُ تُطلَب حين يُرسَم النصُّ أوّلَ مرّة: ننتظرها قبل القياس وإلّا قُطع أسفلُ أوّل صورة */
+  try{ await Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,4000))]); await new Promise(r=> requestAnimationFrame(()=> requestAnimationFrame(r))); }catch(e){}
   const W=el.offsetWidth||620, H=el.offsetHeight||420;
   const brk=shotBreaks(el, H);
   // تُنزع أنماط الإخفاء قبل التسلسل، وإلا رُسم العنصر خارج الصورة فخرجت فارغة
@@ -3137,7 +3151,11 @@ function drawPdfBands(g, W, pageH, HEAD, FOOT, S, no, total){
   g.strokeStyle=sep; g.lineWidth=Math.max(1,Math.round(S));
   g.font='700 '+Math.round(14*S)+"px 'PlexAr',sans-serif";
   g.textAlign='right'; g.fillStyle='#FBF3DF';
-  g.fillText('صلاتي salatee', W-PAD, HEAD-Math.round(15*S));
+  let lx=W-PAD;
+  if(__ssU.im){ const q=Math.round(32*S), x=W-PAD-q, y=Math.round((HEAD-2*S-q)/2), r=q*.26; lx=x-Math.round(9*S);
+    g.save(); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+q,y,x+q,y+q,r); g.arcTo(x+q,y+q,x,y+q,r); g.arcTo(x,y+q,x,y,r); g.arcTo(x,y,x+q,y,r); g.closePath();
+    g.save(); g.clip(); g.drawImage(__ssU.im,x,y,q,q); g.restore(); g.strokeStyle=thc('#D9B15C'); g.lineWidth=Math.max(1,S); g.stroke(); g.restore(); }
+  g.fillText('صلاتي salatee', lx, HEAD-Math.round(15*S));
   if(__pdfTitle){ g.font='500 '+Math.round(12*S)+"px 'PlexAr',sans-serif"; g.textAlign='left'; g.fillStyle='rgba(251,243,223,.82)';
     let tt=__pdfTitle; while(tt.length>4 && g.measureText(tt).width>W*0.55) tt=tt.slice(0,-2); if(tt!==__pdfTitle) tt+='…';
     g.fillText(tt, PAD, HEAD-Math.round(15*S)); }
@@ -3162,7 +3180,8 @@ function drawPdfBands(g, W, pageH, HEAD, FOOT, S, no, total){
 /* الصورة نفسها مقسّمةً إلى صفحاتٍ بنسبة A4 — فيخرج PDF مطابقًا للهاتف بألوانه */
 async function shotToPages(innerHTML, title, sub, fmt){
   await qpEnsureFonts();
-  const cv=await shotToCanvas(innerHTML,title,sub);
+  const cv=await shotToCanvas(innerHTML,title,sub,true);
+  if(__ssU.logo && !__ssU.im){ const im=new Image(); im.src=__ssU.logo; try{ await im.decode(); __ssU.im=im; }catch(e){} }
   const W=cv.width, H=cv.height;
   // أقصر بقليلٍ من نسبة A4 حتى لا تفيض الصورة فتُولّد صفحةً بيضاء بعد كلّ صفحة
   const pageH=Math.floor(W*297/210)-2;
@@ -3228,8 +3247,8 @@ function cardShotHTML(sel){
 }
 function dhikrShotHTML(d){
   const text = d.quran ? qAz(d) : d.text;
-  return '<div class="card'+(d.quran?' quran':'')+'">'+
-      '<div class="txt">'+dhikrHtml(text)+'</div>'+
+  return '<div class="card ss-dh'+(d.quran?' quran':'')+(String(text||'').length>420?' long':'')+'">'+
+      '<span class="azsx-orn"></span><div class="txt">'+dhikrHtml(text)+'</div><span class="azsx-orn"></span>'+
       '<div class="meta"><span class="badge">'+(d.steps?azStepsLbl(d):d.count>1?('تكرار '+AR(d.count)):'مرّة\u200c')+'</span></div>'+
       (d.fadl  ?'<div class="ss-note"><b>الفضل</b> '+escapeHtml(d.fadl)+'</div>':'')+
       (d.source?'<div class="ss-note"><b>المصدر</b> '+escapeHtml(d.source)+'</div>':'')+
