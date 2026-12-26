@@ -33,7 +33,7 @@
   /* الخطوطُ داخل صورة SVG لا تُحمَّل من روابط؛ فتُضمَّن data:URL */
   async function dataUrl(u){ const r=await fetch(u); if(!r.ok) throw new Error(u); const b=await r.blob();
     return await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(b); }); }
-  let cssCache=null;
+  let cssCache=null; addEventListener('resize',()=>{ cssCache=null; });
   async function pageCss(){
     if(cssCache) return cssCache;
     let css='', faces=[];
@@ -49,6 +49,8 @@
       const m=/url\(["']?([^"')]+)["']?\)/.exec(f.style.getPropertyValue('src')||f.cssText); if(!m) continue;
       try{ if(!seen[m[1]]) seen[m[1]]=await dataUrl(m[1]); fcss+=f.cssText.replace(m[0],'url('+seen[m[1]]+')')+'\n'; }catch(e){}
     }
+    /* vw داخل الصورة من عرض الصورة لا من عرض الشاشة: يُحوَّل إلى بكسل الشاشة، وإلّا كبر الخطُّ فيها وقُطع آخرُ الملفّ (رمزُ QR) */
+    css=css.replace(/(\d*\.?\d+)vw\b/g,(m,n)=>(n*innerWidth/100).toFixed(3)+'px');
     return (cssCache=fcss+css);   // ترتيبُ @font-face كما في الصفحة: الأخيرُ يغلب (الأرقام واللاتينيّة)
   }
 
@@ -73,7 +75,7 @@
   }
 
   async function snapshot(root){
-    const css=await pageCss();
+    const css=await pageCss(); await logoReady();
     const W=620;
     const wrap=document.createElement('div');
     wrap.setAttribute('dir', document.documentElement.dir||'rtl');
@@ -85,7 +87,7 @@
     const main=root||$('main'); if(!main) throw new Error('no main');
     const c=main.cloneNode(true);
     if(root) c.classList.add('open');
-    c.querySelectorAll('input,.srch,.pills,[role="tablist"],.pp-btn,.pp-one,.pp-row,audio,video,script,.prog').forEach(x=>x.remove());
+    c.querySelectorAll('input,.srch,.act,.pills,[role="tablist"],.pp-btn,.pp-one,.pp-row,audio,video,script,.prog').forEach(x=>x.remove());
     /* أزرارُ الأفعال القصيرة (نسخ، استمع، ردِّد وقارِن…) تُحذف؛ وما بقي من أزرار (رؤوسُ الأبواب) يصير كتلةً عاديّة */
     c.querySelectorAll('button, a').forEach(x=>{ if((x.textContent||'').trim().length<=14) x.remove(); });
     { const orig=[...main.querySelectorAll('button')].filter(x=>!x.classList.contains('pp-one') && (x.textContent||'').trim().length>14);
@@ -113,6 +115,10 @@
     return { cv, S, bg, clean:br.clean.map(y=>Math.round(y*S)), soft:br.soft.map(y=>Math.round(y*S)) };
   }
 
+  /* شعارُ صلاتي في شريط كلّ صفحة (طلبُ فريد، 26 ديسمبر 2026) */
+  let LOGO=null;
+  async function logoReady(){ if(LOGO) return; try{ const im=new Image(); im.src='icons/icon-192.png'; await im.decode(); LOGO=im; }catch(e){} }
+
   function pages(sh, title){
     const cv=sh.cv, W=cv.width, H=cv.height, S=W/620;
     const pageH=Math.floor(W*297/210)-2, HEAD=Math.round(44*S), FOOT=Math.round(30*S), GAP=Math.round(10*S), bodyH=pageH-HEAD-FOOT-GAP;
@@ -132,7 +138,11 @@
       g.fillStyle=gr; g.fillRect(0,0,W,HEAD); g.fillStyle=th('#D9B15C'); g.fillRect(0,HEAD-Math.round(2*S),W,Math.round(2*S));
       g.direction='rtl'; g.textBaseline='alphabetic';
       g.font='700 '+Math.round(14*S)+"px 'PlexAr',sans-serif"; g.textAlign='right'; g.fillStyle='#FBF3DF';
-      g.fillText('صلاتي salatee', W-PAD, HEAD-Math.round(15*S));
+      let lx=W-PAD;
+      if(LOGO){ const q=Math.round(32*S), x=W-PAD-q, y=Math.round((HEAD-2*S-q)/2), r=q*.26; lx=x-Math.round(9*S);
+        g.save(); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+q,y,x+q,y+q,r); g.arcTo(x+q,y+q,x,y+q,r); g.arcTo(x,y+q,x,y,r); g.arcTo(x,y,x+q,y,r); g.closePath();
+        g.save(); g.clip(); g.drawImage(LOGO,x,y,q,q); g.restore(); g.strokeStyle=th('#D9B15C'); g.lineWidth=Math.max(1,S); g.stroke(); g.restore(); }
+      g.fillText('صلاتي salatee', lx, HEAD-Math.round(15*S));
       if(title){ g.font='500 '+Math.round(12*S)+"px 'PlexAr',sans-serif"; g.textAlign='left'; g.fillStyle='rgba(251,243,223,.82)';
         let tt=title; while(tt.length>4 && g.measureText(tt).width>W*0.55) tt=tt.slice(0,-2); g.fillText(tt+(tt!==title?'…':''), PAD, HEAD-Math.round(15*S)); }
       if(cuts.length>1){ g.font='600 '+Math.round(11*S)+"px 'PlexAr',sans-serif"; g.textAlign='center'; g.fillStyle='rgba(0,0,0,.45)';

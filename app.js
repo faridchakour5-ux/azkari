@@ -2919,7 +2919,7 @@ async function fontDataUrl(u){
 }
 const DUA_FILES={ scheh:['fScheh','fonts/scheherazade-9302b38e.woff2','size-adjust:120%;'], naskh:['fNaskh','fonts/naskh.woff2'], kufi:['fKufi','fonts/kufi.woff2'], cairo:['fCairo','fonts/cairo.woff2'], tajawal:['fTajawal','fonts/tajawal.woff2'], ruqaa:['fRuqaa','fonts/ruqaa.woff2'] };
 async function shotCss(){
-  const qf=quranFontFile(), df=DUA_FILES[settings.duaFont], key=qf.f+'|'+settings.duaFont+'|'+(settings.theme||'');
+  const qf=quranFontFile(), df=DUA_FILES[settings.duaFont], key=qf.f+'|'+settings.duaFont+'|'+(settings.theme||'')+'|'+innerWidth;
   if(__shotCss && __shotKey===key) return __shotCss;
   let css='';
   for(const sh of Array.from(document.styleSheets)){
@@ -2946,6 +2946,7 @@ async function shotCss(){
   }
   // داخل SVG لا يوجد عنصر body، فتُحوَّل قواعده إلى جذر البطاقة نفسها
   css = css.replace(/(^|[\s,>+~])body\b/g, '$1.share-shot');
+  css = css.replace(/(\d*\.?\d+)vw\b/g,(m,n)=>(n*innerWidth/100).toFixed(3)+'px');   // عرضُ الشاشة لا عرضُ الصورة
   __shotCss=faces.join('\n')+'\n'+css; __shotKey=key;
   return __shotCss;
 }
@@ -3137,6 +3138,16 @@ function findCutRow(ctx, W, from, to){
   return to;
 }
 let __pdfTitle='';
+/* شعارُ صلاتي على لوحة canvas: مربّعٌ مستديرُ الزوايا بحدٍّ ذهبيّ (شريطُ PDF وصورةُ «تذكيرك اليوم») */
+async function logoReady(){
+  if(__ssU.im) return; await shotArt(); if(!__ssU.logo) return;
+  const im=new Image(); im.src=__ssU.logo; try{ await im.decode(); __ssU.im=im; }catch(e){}
+}
+function logoDraw(g, x, y, q, lw){
+  const r=q*.26; g.save();
+  g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+q,y,x+q,y+q,r); g.arcTo(x+q,y+q,x,y+q,r); g.arcTo(x,y+q,x,y,r); g.arcTo(x,y,x+q,y,r); g.closePath();
+  g.save(); g.clip(); g.drawImage(__ssU.im,x,y,q,q); g.restore(); g.strokeStyle=thc('#D9B15C'); g.lineWidth=lw; g.stroke(); g.restore();
+}
 /* ترويسةٌ وتذييلٌ في كلّ صفحة من PDF، فيهما اسم الموقع */
 function drawPdfBands(g, W, pageH, HEAD, FOOT, S, no, total){
   const bg=cssVar('--bg','#F7F3E8'), acc=cssVar('--accent','#2F9E44'),
@@ -3152,9 +3163,7 @@ function drawPdfBands(g, W, pageH, HEAD, FOOT, S, no, total){
   g.font='700 '+Math.round(14*S)+"px 'PlexAr',sans-serif";
   g.textAlign='right'; g.fillStyle='#FBF3DF';
   let lx=W-PAD;
-  if(__ssU.im){ const q=Math.round(32*S), x=W-PAD-q, y=Math.round((HEAD-2*S-q)/2), r=q*.26; lx=x-Math.round(9*S);
-    g.save(); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+q,y,x+q,y+q,r); g.arcTo(x+q,y+q,x,y+q,r); g.arcTo(x,y+q,x,y,r); g.arcTo(x,y,x+q,y,r); g.closePath();
-    g.save(); g.clip(); g.drawImage(__ssU.im,x,y,q,q); g.restore(); g.strokeStyle=thc('#D9B15C'); g.lineWidth=Math.max(1,S); g.stroke(); g.restore(); }
+  if(__ssU.im){ const q=Math.round(32*S), x=W-PAD-q; lx=x-Math.round(9*S); logoDraw(g, x, Math.round((HEAD-2*S-q)/2), q, Math.max(1,S)); }
   g.fillText('صلاتي salatee', lx, HEAD-Math.round(15*S));
   if(__pdfTitle){ g.font='500 '+Math.round(12*S)+"px 'PlexAr',sans-serif"; g.textAlign='left'; g.fillStyle='rgba(251,243,223,.82)';
     let tt=__pdfTitle; while(tt.length>4 && g.measureText(tt).width>W*0.55) tt=tt.slice(0,-2); if(tt!==__pdfTitle) tt+='…';
@@ -3181,7 +3190,7 @@ function drawPdfBands(g, W, pageH, HEAD, FOOT, S, no, total){
 async function shotToPages(innerHTML, title, sub, fmt){
   await qpEnsureFonts();
   const cv=await shotToCanvas(innerHTML,title,sub,true);
-  if(__ssU.logo && !__ssU.im){ const im=new Image(); im.src=__ssU.logo; try{ await im.decode(); __ssU.im=im; }catch(e){} }
+  await logoReady();
   const W=cv.width, H=cv.height;
   // أقصر بقليلٍ من نسبة A4 حتى لا تفيض الصورة فتُولّد صفحةً بيضاء بعد كلّ صفحة
   const pageH=Math.floor(W*297/210)-2;
@@ -7855,7 +7864,7 @@ const __qpZel={};
 function qpZellige(){ const u=window.TH?TH.zl():'icons/drawer-zellige.webp'; return __qpZel[u] || (__qpZel[u]=new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=u; })); }
 async function buildQuickPopImage(){
   await qpEnsureFonts();
-  const zel=await qpZellige();
+  const zel=await qpZellige(); await logoReady();
   const st=qpState();
   const kind=__qpKind, sal=QP_SALAT[Math.max(st.sal,0)], hd=__qpHadith;
   const q = kind==='quran' ? __qpQuran : null;
@@ -7986,7 +7995,8 @@ async function buildQuickPopImage(){
     const QS=74, qx=26, qy=by+(BH-QS)/2+1;
     c.save(); c.fillStyle='#fff'; rrect(c,qx-4,qy-4,QS+8,QS+8,8); c.fill(); c.restore();
     qrDraw(c, qx, qy, QS);
-    const tx0=qx+QS+16;
+    let tx0=qx+QS+16;
+    if(__ssU.im){ logoDraw(c, tx0, by+(BH-58)/2+1, 58, 1.5); tx0+=58+12; }   // الشعارُ بجانب الاسم (طلبُ فريد، 26 ديسمبر 2026)
     c.save(); c.textAlign='left';
     c.font="700 17px 'PlexAr',sans-serif"; c.fillStyle='#F6F0E2';
     c.fillText('صلاتي salatee', tx0, by+BH/2-4);
