@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """الشعارُ الذهبيّ على خلفيّاتٍ داكنة (طلبُ فريد، 26 ديسمبر 2026): store/logo/dark/salatee-gold-{noir,emeraude,nuit,noir-emeraude}.jpg (2400×2400) و-transparent.png؛ وPNG=1 يكتبها PNG أيضًا.
    الحروفُ والكتابةُ من store/logo/salatee-gold-3.png كما هي؛ يُقصّ الشعارُ بحافّةٍ نظيفة، ويُستبدَل ظلُّه البيج بظلٍّ داكن، وتُفتَّح قطعُ الزليج
-   المتناثرةُ الخضراءُ وحدَها لتظهر، وتُكمَّل حافّةُ الصاد الذهبيّة. لا يغيّر شعارَ التطبيق. يحتاج numpy scipy pillow."""
+   المتناثرةُ الخضراءُ وحدَها لتظهر، وتُكمَّل حافّةُ الصاد الذهبيّة. ومن النسخة السوداء (أمرُ فريد في اليوم نفسه: «ضع شعار الأسود في التطبيق
+   وأيقونة الهاتف») يكتب icons/logo-noir.webp (الشعارُ كاملًا، شاشةُ البداية) وtools/logo-noir-word.png (الكلمةُ ونقطُها والزليجُ الملاصق، لأيقونات
+   tools/make-launcher-icons.py)، وكلاهما بخلفيّةٍ شفّافة. يحتاج numpy scipy pillow."""
 import os, sys, numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial import ConvexHull
@@ -63,4 +65,12 @@ def put(n,a):
     if a.shape[2]==4 or os.environ.get('PNG'): Image.fromarray(im).save(OUT+'salatee-gold-'+n+'.png',compress_level=6)
 for n,t,b in (('noir','#2E9E74',bg('#17181A','#050506')),('emeraude','#9AD8BC',bg('#0F6B52','#053528')),('nuit','#3FAE86',bg('#16294A','#070F20')),('noir-emeraude','#6CC6A1',bg('#060807','#060807','#0D6A50'))):
     o,al=comp(t); put(n,o+b*(1-sh*(1-al))*(1-al))
-o,al=comp('#2E9E74'); put('transparent',np.dstack([np.where(al>.004,o/np.maximum(al,.004),0),al])); print('✓',sorted(os.listdir(OUT)))
+o,al=comp('#2E9E74'); full=np.dstack([np.where(al>.004,o/np.maximum(al,.004),0),al]); put('transparent',full)
+def crop(a,w,f,pad=.004,**kw):
+    q=a[...,3]>.05; r=np.where(q.any(1))[0]; c=np.where(q.any(0))[0]; d=int(N*pad)
+    im=Image.fromarray((np.clip(a,0,1)*255).round().astype(np.uint8)[max(0,r[0]-d):r[-1]+d,max(0,c[0]-d):c[-1]+d]); im.resize((w,round(im.height*w/im.width)),Image.LANCZOS).save(ROOT+f,**kw)
+if len(sys.argv)<2:
+    crop(full,1060,'/icons/logo-noir.webp',quality=90,alpha_quality=96,method=6)
+    W=W*0; T=T*((x>750)&(x<950)&(y>355)&(y<690)|star)                    # بلا SALATEE ولا القطع المتناثرة: لا تُقرأ صغيرة
+    o,al=comp('#2E9E74'); crop(np.dstack([np.where(al>.004,o/np.maximum(al,.004),0),al]),1500,'/tools/logo-noir-word.png',optimize=True)
+print('✓',sorted(os.listdir(OUT)))

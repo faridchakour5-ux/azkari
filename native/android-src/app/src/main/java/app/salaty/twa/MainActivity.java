@@ -16,6 +16,12 @@ public class MainActivity extends BridgeActivity {
     // الأشرطةُ شفّافة، وملحقُ SystemBars في Capacitor يمرّر المساحاتِ الآمنة إلى
     // الصفحة فتقرؤها بـ env(safe-area-inset-*) — أو يحشو حولها في WebView القديم.
     EdgeToEdge.enable(this);
+    // أسودُ شاشة البداية حتى تُرسَم الصفحة (فلا ومضةَ بيضاء بين شاشة إقلاع النظام وشاشتنا)، ثم يعود الأبيضُ كما في capacitor.config.json
+    final android.webkit.WebView web = getBridge() == null ? null : getBridge().getWebView();
+    if (web != null) {
+      web.setBackgroundColor(0xFF0A0A0C);
+      web.postDelayed(() -> web.setBackgroundColor(0xFFFFFFFF), 4000);
+    }
     // التكبيرُ بالإصبعين أُزيل بطلب فريد (13 ديسمبر 2026): لم يُعجب أكثرَ المستخدمين. الـviewport يمنعه (user-scalable=no) وWebView لا يُفعّله.
   }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """الشعارُ الذهبيّ (اعتمده فريد، 24 ديسمبر 2026) من store/logo/salatee-gold-3.png إلى صورٍ بخلفيّةٍ شفّافة:
-     icons/logo-gold.webp       الشعارُ كاملًا (شاشةُ البداية)
-     tools/logo-gold-word.png   كلمةُ «صلاتي» ونقطُها وقطعُ الزليج الملاصقةُ لها، بلا SALATEE ولا القطع المتناثرة (الأيقونات: tools/make-launcher-icons.py)
+     store/logo/logo-gold.webp  الشعارُ كاملًا على شفّاف (شاشةُ البداية وأيقونةُ الهاتف صارتا من tools/make-gold-logo-dark.py)
+     tools/logo-gold-word.png   كلمةُ «صلاتي» ونقطُها وقطعُ الزليج الملاصقةُ لها، بلا SALATEE ولا القطع المتناثرة (أيقونةُ الإشعار البيضاء، وصورةُ المتجر والإعلان)
    يحتاج: numpy scipy pillow"""
 import os, numpy as np
 from PIL import Image
@@ -26,7 +26,7 @@ f=np.where(s[...,None]>.02,np.clip((p-(1-a[...,None])*B)/np.maximum(a[...,None],
 rgba=(np.dstack([f,a])*255).round().astype(np.uint8)
 def crop(im,pad=8):
     q=im[...,3]>14; y=np.where(q.any(1))[0]; x=np.where(q.any(0))[0]; return im[max(0,y[0]-pad):y[-1]+pad,max(0,x[0]-pad):x[-1]+pad]
-Image.fromarray(crop(rgba)).save(ROOT+'/icons/logo-gold.webp',quality=88,alpha_quality=95,method=6)
+Image.fromarray(crop(rgba)).save(ROOT+'/store/logo/logo-gold.webp',quality=88,alpha_quality=95,method=6)
 # الكلمةُ وحدَها: القطعُ الكبيرةُ (الحروف والنقط) وما لاصقها من الزليج يمينَ اللام
 lb,n=label(solid); keep=np.zeros((H,W),bool)
 for i,o in enumerate(find_objects(lb),1):
@@ -39,4 +39,4 @@ keep[930:,428:]=False; keep[955:,365:]=False
 keep&=xx<1146
 k=np.clip(gaussian_filter(keep.astype(np.float32),2.2)*3,0,1); r=rgba.copy(); r[...,3]=(np.where(solid&~keep,0,s)*k*255).astype(np.uint8)
 Image.fromarray(crop(r,2)).save(ROOT+'/tools/logo-gold-word.png',optimize=True)
-print('✓',Image.open(ROOT+'/icons/logo-gold.webp').size,os.path.getsize(ROOT+'/icons/logo-gold.webp')//1024,'KB',Image.open(ROOT+'/tools/logo-gold-word.png').size)
+print('✓',Image.open(ROOT+'/store/logo/logo-gold.webp').size,os.path.getsize(ROOT+'/store/logo/logo-gold.webp')//1024,'KB',Image.open(ROOT+'/tools/logo-gold-word.png').size)
