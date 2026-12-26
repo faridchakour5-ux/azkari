@@ -3050,7 +3050,7 @@ html[data-bg="dark"] .rate-pop .rate-stars svg{fill:var(--c-C9AA72,#C9AA72); fil
   @media (max-width:380px){ #follow-pill{gap:5px;} #follow-pill .fp-adj{width:36px; height:36px;} #follow-pill .fp-main{min-width:0; padding:0 9px 0 6px; font-size:13px;} }
   /* الخيطُ الثلاثيّ يُرى كاملًا في صفحة الأذان: البطاقةُ تحته لا فوقه */
   #s-adhan .head{margin-bottom:0; padding-bottom:20px;} #s-adhan :is(.prayerbar,.adh-since,.locbtn){margin-top:12px;}
-  .th-sw{grid-template-columns:repeat(4,minmax(0,1fr));} @media (max-width:350px){ .th-sw{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  .th-sw{grid-template-columns:repeat(3,minmax(0,1fr));}   /* ستّةُ ألوان: صفّان متساويان */
   /* ════ مراجعةُ 24 ديسمبر 2026: أسماءٌ لا تُقصّ، وشريطُ موضع التلاوة أسهلُ على الإصبع ════ */
   .story-item .st-nm{white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-height:1.6;}
   .rp-seek input[type=range]{height:36px; margin:-9px 0;}

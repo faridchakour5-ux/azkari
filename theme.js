@@ -13,7 +13,6 @@
   var T={
     night: {name:'أزرق ليليّ وذهبيّ',    h:214,s:.82,l:1.06,a:40,as:.95,bg:'#F3F3F1',card:'#FBFBF9',n:['#0C1626','#142238','#1B2D48'],b:['#4F86D0','#E0B65A','#A3C6EC']},
     petrol:{name:'بحريّ غامق ونحاسيّ',  h:190,s:.95,l:.98, a:22,as:.92,bg:'#F1F3F1',card:'#FAFBF8',n:['#08191E','#10272E','#17343C'],b:['#2F95A6','#D98B5F','#E6C27E']},
-    clay:  {name:'طينيّ وعسليّ',         h:16, hl:26,s:.68,l:.98, a:42,as:1,  bg:'#F7F0E6',card:'#FCF8F1',n:['#1D120C','#2B1C14','#38261B'],b:['#C8683F','#E4AE48','#93A062']},
     /* كريميٌّ ورديّ (طلبُ فريد، 23 ديسمبر 2026): الترويساتُ فاتحةٌ بكتابةٍ بنّيّة وخيطٍ من ثلاثة ألوان (band)، وفي الليل بنّيّة كالكاكاو */
     cream: {name:'كريميّ وورديّ',         h:17, hl:352,s:.34,l:1,   a:354,as:.62,bg:'#F5EDE4',card:'#FFF9F5',n:['#1C1412','#2A1F1B','#382A25'],z:'cream',band:CR,q:1,b:RS,c1:'#F3DFD8',c2:'#C4838B'},
     cocoa: {name:'كاكاو وورديّ',          h:17, hl:352,s:.34,l:1,   a:354,as:.62,bg:'#F5EDE4',card:'#FFF9F5',n:['#1C1412','#2A1F1B','#382A25'],z:'cream',q:1,b:RS},
@@ -30,7 +29,7 @@
   };
   /* n: «ليلٌ هادئ» — ليلٌ عميقٌ بمسحةٍ من لون التطبيق: الخلفيّة والبطاقة والبطاقة الثانية (وللزمرّديّ في الأنماط نفسِها) */
   var N0='#0B1D18';
-  var ORDER=['emerald','ios','night','petrol','clay','cream','cocoa'];
+  var ORDER=['emerald','ios','night','petrol','cream','cocoa'];
   function hsl(r,g,b){ r/=255;g/=255;b/=255; var M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m; if(!d) return [0,0,l];
     var s=d/(1-Math.abs(2*l-1)), h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4; return [(h*60+360)%360,s,l]; }
   function rgb(h,s,l){ var a=s*Math.min(l,1-l), f=function(n){ var k=(n+h/30)%12; return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))); }; return [f(0),f(8),f(4)]; }
