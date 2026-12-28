@@ -4484,14 +4484,16 @@ function closeTafsir(){
   $('#tafsir-overlay').classList.remove('show');
   const sel=document.querySelector('.aya-t.tsel'); if(sel) sel.classList.remove('tsel');
 }
-async function openTafsir(ai){
+async function openTafsir(ai, col){
   if(!WIRD || isNaN(ai)) return;
   const ov=$('#tafsir-overlay'), body=$('#tafsir-body'); if(!ov||!body) return;
   const si=suraOf(ai), no=ai-WIRD.sur[si].i+1;
   $('#tafsir-title').textContent='سورة '+WIRD.sur[si].n+' — آية '+AR(no);
   ov.classList.add('show'); body.scrollTop=0;
   const aya='<div class="t-aya">'+qAya(ai,WIRD.a[ai].t)+'</div>';
-  body.innerHTML=aya+'<div class="t-note">…جارٍ تحميل التفسير</div>';
+  /* في المصحف الملوّن تظهر الآيةُ في النافذة ملوّنةً وبخطّ المصحف نفسِه (أمرٌ من فريد، 28 ديسمبر 2026)؛ والمشاركةُ بالآية المعتادة */
+  const ayaV=()=>{ const r=tjOn() && tjData() && hzTjHtml(mAya(ai,WIRD.a[ai].t), ai, tjData()); return r ? '<div class="t-aya tjc'+(nstOn()?' nst':'')+'">'+r.html+'</div>' : aya; };
+  body.innerHTML=ayaV()+'<div class="t-note">…جارٍ تحميل التفسير</div>';
   const ok=await loadTafsir();
   if(!ov.classList.contains('show')) return;           // أُغلقت أثناء التحميل
   // التفسير مرقّم بعدّ حفص (الكوفي)؛ في ورش (العدّ المدني) نمرّ عبر خريطة المطابقة
@@ -4522,9 +4524,15 @@ async function openTafsir(ai){
   let simHtml='';
   try{ if(settings.mutash===true && await loadMutash()) simHtml=similarHtml(ai); }catch(e){}
   if(!ov.classList.contains('show')) return;
-  body.innerHTML = aya + main + simHtml +
+  const tj = tjOn() ? await tjAyaHtml(ai, col) : '';
+  if(!ov.classList.contains('show')) return;
+  body.innerHTML = ayaV() + tj + main + simHtml +
     '<div class="fq-share"><button class="share-btn" id="tf-share-btn">'+SHARE_IC+'شارِك الآية وتفسيرها</button></div>'+
     '<div class="fq-share"><button class="share-btn" id="tf-hifz-btn">'+HZ_IC+'تحفيظ هذه الآية (تكرار)</button></div>';
+  const jb=$('#tj-aya-btn');
+  if(jb) jb.addEventListener('click', ()=>{ vibrate(6); const on=settings.tjAya!==true; settings.tjAya=on; saveSettings(); jb.setAttribute('aria-expanded', on); jb.parentNode.classList.toggle('open', on);
+    if(on){ const y=jb.getBoundingClientRect().top-body.getBoundingClientRect().top; if(y>body.clientHeight*.4) body.scrollBy({top:y-10, behavior:'smooth'}); } });
+  const ab=$('#tj-aya-all'); if(ab) ab.addEventListener('click', ()=>{ vibrate(6); tjLegend(); });
   const hb=$('#tf-hifz-btn');
   if(hb) hb.addEventListener('click', ()=>{ vibrate(6); closeTafsir(); openHifz(ai); });
   const sb=$('#tf-share-btn');
@@ -4547,7 +4555,8 @@ document.addEventListener('click', e=>{
   const ai=parseInt(t.dataset.tai); if(isNaN(ai)) return;
   const old=document.querySelector('.aya-t.tsel'); if(old) old.classList.remove('tsel');
   t.classList.add('tsel');
-  vibrate(6); openTafsir(ai);
+  const cl=e.target.closest('.tj'), cm=cl && /\btj-(\w+)/.exec(cl.className);
+  vibrate(6); openTafsir(ai, cm ? cm[1] : null);
 });
 $('#tafsir-close') && $('#tafsir-close').addEventListener('click', closeTafsir);
 $('#tafsir-overlay') && $('#tafsir-overlay').addEventListener('click', e=>{ if(e.target.id==='tafsir-overlay') closeTafsir(); });
@@ -4800,16 +4809,52 @@ function tjPaint(){
   __tjIO=new IntersectionObserver(es=> es.forEach(x=>{ if(x.isIntersecting){ paint(x.target); __tjIO && __tjIO.unobserve(x.target); } }), {rootMargin:'1800px 0px'});
   pages.forEach(pg=> __tjIO.observe(pg));
 }
+/* شرحُ الألوان بكلمات الآية نفسِها (طلبُ فريد، 28 ديسمبر 2026): الكلماتُ من نصّ المصحف المعروض حرفيًّا، والملوَّنُ فيها هذا اللونُ وحدَه */
+const tjData=()=> nstOn() ? WIRD_NST.tj : window.HZ_TJ;
+/* {لون: [كلمةٌ بلونها…]}؛ وإن كان الحكمُ في آخر الكلمة بسبب ما بعدها أُضيفت الكلمةُ التالية */
+function tjWords(ai){
+  const T=tjData(), t=mAya(ai, WIRD.a[ai].t), o={}; if(!T || !T.v[ai]) return o;
+  const W=[]; t.replace(/[^\s\u00a0]+/g, (w,k)=>{ W.push([k,k+w.length]); return w; });
+  T.v[ai].split(',').forEach(r=>{
+    const m=/^(\d+):(\d+)(?:\+(\d+))?$/.exec(r); if(!m) return;
+    const a=+m[1], b=a+(+(m[3]||1)), c=T.c[+m[2]], i=W.findIndex(w=> a>=w[0] && a<w[1]); if(i<0) return;
+    const L=o[c]||(o[c]=[]), last=L[L.length-1];
+    if(last && last.i===i){ last.r.push([a,b]); last.b=b; } else L.push({i, r:[[a,b]], b});
+  });
+  Object.keys(o).forEach(c=>{ o[c]=o[c].map(x=>{
+    const [s,e]=W[x.i], nx=W[x.i+1]; let h='', p=s;
+    x.r.forEach(([a,b])=>{ b=Math.min(b,e); h+=escapeHtml(t.slice(p,a))+'<span class="tj-'+c+'">'+escapeHtml(t.slice(a,b))+'</span>'; p=b; });
+    h+=escapeHtml(t.slice(p,e));
+    if(nx && /^(ghunnah|grey|wajib)$/.test(c) && !(c==='ghunnah' && t.slice(s,e).includes('\u0651',x.r[x.r.length-1][0]-s)) && !/[\u0621-\u064a\u066e-\u06d3]/.test(t.slice(x.b,e))) h+=' '+escapeHtml(t.slice(nx[0],nx[1]));
+    return h;
+  }).filter((h,k,A)=> A.indexOf(h)===k); });
+  return o;
+}
+async function tjAyaHtml(ai, col){
+  if(!tjData()){ try{ await loadScript('tajweed_hafs.js'); }catch(e){} }
+  const o=tjWords(ai), ks=Object.keys(HZ_TJ_META).filter(k=>o[k]); if(!ks.length) return '';
+  if(o[col]){ ks.splice(ks.indexOf(col),1); ks.unshift(col); }
+  const on=settings.tjAya===true, MAX=6;
+  return '<div class="tj-aya'+(on?' open':'')+'"><button class="tj-aya-btn" id="tj-aya-btn" type="button" aria-expanded="'+on+'">'+
+    '<span class="tj-dots" aria-hidden="true">'+ks.slice(0,4).map(k=>'<i class="tj-bg tj-'+k+'"></i>').join('')+'</span><b>شرحُ ألوان هذه الآية</b><svg class="gh-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
+    '<div class="tj-aya-in">'+ks.map(k=>'<div class="tj-row"><i class="tj-bg tj-'+k+'"></i><div><p>'+HZ_TJ_META[k][3]+'</p>'+(k===col?'<em>اللونُ الذي لمستَه</em>':'')+
+      '<div class="tj-ws" lang="ar" data-noi18n>'+o[k].slice(0,MAX).map(h=>'<span>'+h+'</span>').join('')+(o[k].length>MAX?'<small dir="ltr">+'+AR(o[k].length-MAX)+'</small>':'')+'</div></div></div>').join('')+
+    '<button class="tj-aya-all" id="tj-aya-all" type="button">كلّ ألوان المصحف ومعانيها</button></div></div>';
+}
+/* مثالٌ لكلّ لونٍ في نافذة المعاني: فهرسُ الآية التي تُؤخَذ منها أوّلُ كلمةٍ بهذا اللون */
+const TJ_EX={lazim:6, wajib:12, jaiz:4, two:3, ghunnah:12, qalqalah:10, raa:1, grey:3};
 function tjLegend(){
   const p=uiDialog({t:'ألوان التجويد', x:'اللونُ وحدَه يُضاف، ونصُّ المصحف لا يتغيّر فيه حرف. وهذه الألوانُ تعينك ولا تغني عن معلّم.', ok:'فهمتُ', no:'المصحف بلا ألوان'});
   const P=$('#ui-dlg'); if(!P) return; P.classList.add('tj-dlg');
   const l=document.createElement('div'); l.className='tj-legend';
-  l.innerHTML=Object.keys(HZ_TJ_META).map(k=>'<div><i class="tj-bg tj-'+k+'"></i><span>'+HZ_TJ_META[k][3]+'</span></div>').join('');
+  const ex=k=>{ try{ return (tjWords(TJ_EX[k])[k]||[])[0]||''; }catch(e){ return ''; } };
+  l.innerHTML=Object.keys(HZ_TJ_META).map(k=>'<div><i class="tj-bg tj-'+k+'"></i><span>'+HZ_TJ_META[k][3]+'</span>'+(ex(k)?'<span class="tj-ws" lang="ar" data-noi18n><span>'+ex(k)+'</span></span>':'')+'</div>').join('');
   P.querySelector('.at-txt').before(l);
+  const tip=document.createElement('p'); tip.className='tj-tip'; tip.textContent='المس أيَّ آيةٍ ثم «شرحُ ألوان هذه الآية» لترى أحكامَها بكلماتها.'; l.after(tip);
   const no=P.querySelector('.at-next'); let off=false; no.addEventListener('click', ()=>{ off=true; }, true);
   p.then(()=>{ if(off){ settings.tjQ=false; saveSettings(); setQFont(true); } });
 }
-$('#tj-bar') && $('#tj-bar').addEventListener('click', ()=>{ vibrate(6); tjLegend(); });
+['#tj-bar','#tj-fab'].forEach(x=>{ const b=$(x); if(b) b.addEventListener('click', ()=>{ vibrate(6); tjLegend(); }); });
 function hzAyaPaint(){
   const h=__hz, box=$('#hz-aya'); if(!box) return;
   const on=!!h && hzCfg().txt!==false; $('#hz-txt') && $('#hz-txt').classList.toggle('off', hzCfg().txt===false);
@@ -5274,7 +5319,7 @@ function updateToTop(y){
   const b=$('#totop-btn'); if(!b) return;
   const on=y>400 && __scrollDir==='up';
   b.classList.toggle('show', on);
-  const q=$('#qsearch-fab'); if(q) q.classList.toggle('show', on);
+  ['#qsearch-fab','#tj-fab'].forEach(x=>{ const q=$(x); if(q) q.classList.toggle('show', on); });
 }
 $('#totop-btn') && $('#totop-btn').addEventListener('click', ()=>{
   window.scrollTo({ top:0, behavior:'smooth' });
