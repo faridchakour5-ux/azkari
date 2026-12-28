@@ -151,3 +151,5 @@ body .mzp-sh{border-radius:26px; margin:auto;}
 .azs .azs-card{max-width:680px;}
 @media (max-width:1240px){ .pc-adhan{grid-template-columns:minmax(0,1fr) 330px;} .pc-listen{grid-template-columns:minmax(0,1fr) 350px;} .pc-azkar{grid-template-columns:220px minmax(0,1fr);} :root{--sb:272px;} #drawer .dr-i{font-size:14px;} #drawer .dr-i.sub{font-size:13px; padding-inline-start:18px; gap:9px;} #s-settings .set-list{grid-template-columns:270px minmax(0,1fr);} #s-adhan .prayerbar .times{grid-template-columns:repeat(3,minmax(0,1fr));} }
 @media print{ #drawer,.pc-suras{display:none!important;} body{padding:0;} }
+/* شريطُ «يُتلى الآن» */
+.np-bar{left:calc(var(--pl) + 16px); right:calc(var(--pr) + 16px); bottom:20px; max-width:620px;}

@@ -3,6 +3,7 @@ package app.salaty.twa;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
 
@@ -47,6 +48,17 @@ public class AdhanPlugin extends Plugin {
     try { if (instance != null) instance.notifyListeners("listenStop", new JSObject()); } catch (Exception ignored) {}
   }
 
+  /** زرٌّ من مشغّل الإشعار أو شاشة القفل أو السمّاعة: play | pause | next | prev | seek (pos بالملّي ثانية) */
+  static void emitListenCtl(String act, long pos) {
+    try { if (instance != null) { JSObject o = new JSObject(); o.put("act", act); o.put("pos", pos); instance.notifyListeners("listenCtl", o); } } catch (Exception ignored) {}
+  }
+  /** أُغلقت الواجهةُ فانتهى الصوتُ معها: لا يبقى مشغّلٌ بلا صوت */
+  @Override protected void handleOnDestroy() {
+    try { getContext().stopService(new Intent(getContext(), ListenService.class)); } catch (Exception ignored) {}
+    if (instance == this) instance = null;
+    super.handleOnDestroy();
+  }
+
   /** هل الهاتفُ الآن في الوضع الليليّ؟ (للوضع التلقائيّ في التطبيق) */
   @PluginMethod
   public void systemNight(PluginCall call) {
@@ -64,9 +76,16 @@ public class AdhanPlugin extends Plugin {
     Intent svc = new Intent(getContext(), ListenService.class);
     try {
       if (on != null && on) {
-        svc.setAction(ListenService.ACTION_START)
-           .putExtra(ListenService.EXTRA_TITLE, call.getString("title", ""))
-           .putExtra(ListenService.EXTRA_TEXT, call.getString("text", ""));
+        Bundle b = new Bundle();
+        b.putString(ListenService.EXTRA_TITLE, call.getString("title", ""));
+        b.putString(ListenService.EXTRA_TEXT, call.getString("text", ""));
+        for (String k : new String[]{"art", "c1", "c2", "gold"}) b.putString(k, call.getString(k, ""));
+        b.putBoolean("playing", !Boolean.FALSE.equals(call.getBoolean("playing", Boolean.TRUE)));
+        for (String k : new String[]{"hold", "buf", "nav"}) b.putBoolean(k, Boolean.TRUE.equals(call.getBoolean(k, Boolean.FALSE)));
+        for (String k : new String[]{"pos", "dur"}) { Double d = call.getDouble(k); b.putLong(k, d == null ? 0 : d.longValue()); }
+        ListenService now = ListenService.running;
+        if (now != null) { now.update(b); call.resolve(); return; }
+        svc.setAction(ListenService.ACTION_START).putExtras(b);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) getContext().startForegroundService(svc);
         else getContext().startService(svc);
       } else {

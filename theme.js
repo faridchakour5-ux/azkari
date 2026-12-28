@@ -6,19 +6,19 @@
 (function(){
   var L=/*L*/'021A13,021E16,041611,041C16,04281E,042A21,05261C,063D30,08463A,0A4A39,0A5441,0A7A5C,0B5742,0E6B52,0F6B52,123D31,1E7A3B,1E8566,1F7A33,25D366,28893B,2BAA68,2D5B4C,2E9A72,2E9E4F,2F9E44,34C77B,35B087,3F8A6C,4CC79B,4F7466,52CFA2,6FDDB4,7A5518,7FD3B3,8A6116,8A6A1E,8A6A2F,8AE8C6,966E1E,9E6410,A8741A,A8792A,A8823A,A9711A,A9741A,B0670A,B07A1C,B8863B,B8892E,C97F0A,C9962F,C9973F,C9A04F,C9A14E,C9A24D,C9A464,C9AA72,CDEFE0,D2B37A,D5BC8A,D5E8DE,D9B15C,E3B25A,E6C377,E8C77A,E9C77A,E9F3EE,EBDDB6,F0B254,F0D48C,F0D48E,F1D58F,F2A71B,F3E2B5,F3E6C4'/*L*/;
   /* h,s,l: اللونُ العميق؛ a,as: اللونُ الدافئ؛ bg/card: خلفيّةُ «أبيض لطيف» وبطاقاتُها */
-  /* b: ألوانُ الخيط الثلاثيّ أسفلَ كلّ ترويسة (طلبُ فريد، 23 ديسمبر 2026: «مثل هذا الشريط في جميع الألوان»)؛ وللزمرّديّ B0 */
-  var B0=['#3FA27E','#D9B15C','#BC6A42'], RS=['#C4838B','#A8BFA0','#DCA954'];
+  /* b: ألوانُ الخيط الثلاثيّ أسفلَ كلّ ترويسة: لـ«كريميّ» و«كاكاو» وحدَهما؛ وبقيّةُ الألوان خطٌّ ذهبيٌّ متلاشٍ (strip) */
+  var RS=['#C4838B','#A8BFA0','#DCA954'];
   /* CR: ترويسةُ «كريميّ وورديّ» الفاتحة */
   var CR={g:['#FCF5F0','#F7EAE4','#F1E4D9'],ink:'#3D2E24',sub:'#8E4450',btn:'196,131,139',z:0};
   var T={
-    night: {name:'أزرق ليليّ وذهبيّ',    h:214,s:.82,l:1.06,a:40,as:.95,bg:'#F3F3F1',card:'#FBFBF9',n:['#0C1626','#142238','#1B2D48'],b:['#4F86D0','#E0B65A','#A3C6EC']},
-    petrol:{name:'بحريّ غامق ونحاسيّ',  h:190,s:.95,l:.98, a:22,as:.92,bg:'#F1F3F1',card:'#FAFBF8',n:['#08191E','#10272E','#17343C'],b:['#2F95A6','#D98B5F','#E6C27E']},
+    night: {name:'أزرق ليليّ وذهبيّ',    h:214,s:.82,l:1.06,a:40,as:.95,bg:'#F3F3F1',card:'#FBFBF9',n:['#0C1626','#142238','#1B2D48']},
+    petrol:{name:'بحريّ غامق ونحاسيّ',  h:190,s:.95,l:.98, a:22,as:.92,bg:'#F1F3F1',card:'#FAFBF8',n:['#08191E','#10272E','#17343C']},
     /* كريميٌّ ورديّ (طلبُ فريد، 23 ديسمبر 2026): الترويساتُ فاتحةٌ بكتابةٍ بنّيّة وخيطٍ من ثلاثة ألوان (band)، وفي الليل بنّيّة كالكاكاو */
     cream: {name:'كريميّ وورديّ',         h:17, hl:352,s:.34,l:1,   a:354,as:.62,bg:'#F5EDE4',card:'#FFF9F5',n:['#1C1412','#2A1F1B','#382A25'],z:'cream',band:CR,q:1,b:RS,c1:'#F3DFD8',c2:'#C4838B'},
     cocoa: {name:'كاكاو وورديّ',          h:17, hl:352,s:.34,l:1,   a:354,as:.62,bg:'#F5EDE4',card:'#FFF9F5',n:['#1C1412','#2A1F1B','#382A25'],z:'cream',q:1,b:RS},
     /* «أزرق وأبيض» (طلبُ فريد «theme مثل ألوان ios»، 23 ديسمبر 2026): أزرقُ النظام على أبيضَ ورماديٍّ فاتح، وترويسةٌ بيضاء بعنوانٍ أسود، وفي الليل أسودُ خالصٌ وبطاقاتٌ رماديّة.
        fix: ألوانٌ تُكتب بعينها لا بالحساب؛ والقرآنُ لا يتغيّر (كبقيّة الألوان) */
-    ios:   {name:'أزرق وأبيض',            h:211,s:1,  l:1,   a:28,as:1.1,bg:'#F2F2F7',card:'#FFFFFF',n:['#000000','#1C1C1E','#2C2C2E'],z:'ios',b:['#007AFF','#34C759','#FF9500'],c1:'#007AFF',c2:'#E5E5EA',
+    ios:   {name:'أزرق وأبيض',            h:211,s:1,  l:1,   a:28,as:1.1,bg:'#F2F2F7',card:'#FFFFFF',n:['#000000','#1C1C1E','#2C2C2E'],z:'ios',c1:'#007AFF',c2:'#E5E5EA',
       band:{g:['#FFFFFF','#FBFBFD','#F4F4F8'],ink:'#1C1C1E',sub:'#5F5F66',act:'#0071EB',btn:'0,122,255',z:.5}, bandD:{g:['#1C1C1E','#19191B','#161618'],ink:'#FFFFFF',sub:'#AEAEB2',act:'#409CFF',btn:'64,156,255',z:.45},
       fix:{'0E6B52':'#1482FA','0F6B52':'#0071EB','0A5441':'#0071EB','0B5742':'#0071EB','08463A':'#005FCC','063D30':'#0062D1','2E9A72':'#3D9BFF','147A60':'#0071EB','34C77B':'#409CFF','35B087':'#409CFF','52CFA2':'#64B0FF','CDEFE0':'#F2F2F7','D9B15C':'#8CC4FF','C9A04F':'#8CC4FF','B8892E':'#0071EB','A8741A':'#B85000'},
       x:'html:root{--rd-ink:#1C1C1E;--rd-box:rgba(118,118,128,.10);}html:root[data-bg="dark"]{--rd-ink:#F2F2F7;--rd-box:rgba(118,118,128,.24);}'
@@ -69,10 +69,12 @@
   var H=[':is(#s-adhan,#s-azkar,#s-listen,#s-settings,#s-tasbih) .head','.tl-top','.dr-head','.hero','.onb .onb-hd'],
       W=['.adh-tour .at-head','.azs .azs-head','.rs-head','.quick-pop .qp-head','.install-sheet .ish-top','.sura-sheet-head','.vid-head','.mzp-sh .hd'];
   function all(P,l,x){ return l.map(function(q){ return P+q+(x||''); }).join(','); }
-  /* الخيطُ الثلاثيّ في كلّ الألوان والأوضاع: ثلاثةُ أجزاءٍ متساوية بألوان الثيم */
-  function strip(b){ return 'html:root{--b3:linear-gradient(90deg,'+b[0]+' 0 33.34%,'+b[1]+' 33.33% 66.67%,'+b[2]+' 66.66%);}\n'
-      +all('html:root ',H,'::after')+'{content:"";display:block;position:absolute;inset-inline:0;top:auto;bottom:0;height:4px;background:var(--b3);}\n'
-      +all('html:root ',W)+'{border-bottom:4px solid transparent;border-image:var(--b3) 1;}'; }
+  /* الخيطُ أسفلَ الترويسات (طلبُ فريد، 28 ديسمبر 2026): خطٌّ ذهبيٌّ رقيقٌ يتلاشى في الطرفين كخطّ الشريط السفليّ تمامًا، في كلّ الألوان؛
+     إلّا «كريميّ وورديّ» و«كاكاو وورديّ» (q) فيبقى لهما خيطُهما الثلاثيّ كما هو */
+  function strip(b){ var h=b?4:2;
+    return 'html:root{--b3:'+(b?'linear-gradient(90deg,'+b[0]+' 0 33.34%,'+b[1]+' 33.33% 66.67%,'+b[2]+' 66.66%)':'linear-gradient(90deg,transparent,var(--c-D9B15C,#D9B15C) 25%,var(--c-D9B15C,#D9B15C) 75%,transparent)')+';}\n'
+      +all('html:root ',H,'::after')+'{content:"";display:block;position:absolute;inset-inline:0;top:auto;bottom:0;height:'+h+'px;background:var(--b3);}\n'
+      +all('html:root ',W)+'{border-bottom:'+h+'px solid transparent;border-image:var(--b3) 1;}'; }
   /* ترويسةٌ فاتحةٌ (أو داكنةٌ محايدة) بدل التدرّج: g ألوانُها، ink كتابتُها، sub ثانويّتُها، btn خلفيّةُ أزرارها، act لونُ الأزرار، z شفافيّةُ الزليج */
   function band(b,dk){ var P=dk?'html:root[data-bg="dark"] ':'html:root:not([data-bg="dark"]) ', a=function(l,x){ return all(P,l,x); }, A=H.concat(W), B=' :is(button:not(.langs button,.qp-riw button),.back,.hback,.hd-back)';
     return '\n'+a(A)+'{--c-0E6B52:'+b.g[0]+';--c-0A5441:'+b.g[1]+';--c-063D30:'+b.g[2]+';color:'+b.ink+'!important;}\n'
@@ -84,7 +86,7 @@
       +a(['.azs .azs-bar'])+'{background:'+(dk?'rgba(255,255,255,.16)':'rgba(61,46,36,.14)')+';}\n'
       +a(b.z?H.concat(W):['.hero','.dr-head'],'::before')+'{opacity:'+(b.z||.55)+';}\n'+(b.z?'':a([H[0],'.onb .onb-hd'],'::before')+'{opacity:.8;}\n'); }
   function set(id){ id=T[id]?id:'emerald'; cur=id; 
-    if(!sb){ sb=document.createElement('style'); sb.id='theme-b3'; (document.head||root).appendChild(sb); } sb.textContent=strip(id==='emerald'?B0:T[id].b);
+    if(!sb){ sb=document.createElement('style'); sb.id='theme-b3'; (document.head||root).appendChild(sb); } sb.textContent=strip(id!=='emerald'&&T[id].q?T[id].b:null);
     if(id==='emerald'){ root.removeAttribute('data-theme'); if(st){ st.remove(); st=null; } return; }
     root.setAttribute('data-theme',id);
     if(!st){ st=document.createElement('style'); st.id='theme-css'; (document.head||root).appendChild(st); }
@@ -93,7 +95,7 @@
     /* لونٌ يُستعمل في رسمٍ (canvas) لا في الأنماط */
     c:function(h){ return cur==='emerald'?h:hex(map(T[cur],px(h))); },
     zl:function(){ return cur==='emerald'?'icons/drawer-zellige.webp':'icons/zellige-'+(T[cur].z||cur)+'.webp'; },
-    b3:function(){ return cur==='emerald'?B0:T[cur].b; },
+    b3:function(){ return cur!=='emerald'&&T[cur].q?T[cur].b:null; },
     /* هل يتبع القرآنُ وبقيّةُ الرسوم هذا اللونَ؟ */
     q:function(){ return cur!=='emerald'&&!!T[cur].q; },
     bg:function(){ return cur==='emerald'?'':T[cur].bg; },
