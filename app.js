@@ -7423,6 +7423,8 @@ setInterval(usageTick, 5000);
 setInterval(usageFlush, 30000);
 document.addEventListener('visibilitychange', ()=>{ usageTick(); if(document.visibilityState==='hidden') usageFlush(); __uLast=Date.now(); });
 window.addEventListener('pagehide', ()=>{ usageTick(); usageFlush(); });
+/* فتحُ صفحةٍ مستقلّة (أبواب الخير…) يُنهي الصوت، فيُنهى مشغّلُ الإشعار معه فورًا لئلّا يبقى يقول «يعمل» */
+window.addEventListener('pagehide', ()=>{ const P=adhanPlugin(); if(__kaOn && P && P.listenKeepAlive){ clearTimeout(__kaT); __kaOn=false; P.listenKeepAlive({ on:false }).catch(()=>{}); } });
 window.usageSnapshot=()=>{ usageTick(); usageFlush(); return usageData(); };
 
 /* الأذانُ والمكالماتُ أولى من التلاوة: حين يبدأ أحدُهما (إشارةٌ من الخدمة الأصليّة) نوقف ما يُسمَع من تلاوةٍ أو تحفيظٍ أو ذكر،
