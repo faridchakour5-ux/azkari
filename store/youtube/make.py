@@ -1,5 +1,5 @@
 # صورة قناة يوتيوب وغلافها (بـQR صفحة التطبيق في Google Play) ومنشور إنستغرام app-post.png ونصوص الفيديوهات. التشغيل:
-# /usr/local/bin/python3 store/youtube/make.py <مجلّد عمل الفيديوهات>
+# /usr/local/bin/python3 store/youtube/make.py <مجلّد عمل الفيديوهات> [text]   (text: النصوصُ وحدَها)
 import sys,os,re,json,subprocess,base64,glob
 from PIL import Image
 R=os.path.abspath(os.path.dirname(__file__)+'/../..')+'/'; O=R+'store/youtube/'; W=sys.argv[1]+'/'
@@ -33,13 +33,14 @@ I=f'''<!doctype html><meta charset=utf-8><style>{F('T','amiri-title-f33e2838.wof
 <div class=z></div><div class=t><img src="data:image/png;base64,{b(W+'logo.png')}"><h1>القرآن والأذان والأذكار في هاتفك</h1><i></i></div>
 <div class=m><div class=c><ul><li>القرآن بروايتَي ورش وحفص</li><li>الأذان ومواقيت الصلاة</li><li>التفسير والتحفيظ والأذكار</li><li>مجّانيّ وبلا إعلانات</li></ul>{QR}<div class=g>حمِّله من Google Play {PL}</div></div><img class=ph src="data:image/png;base64,{b(R+'store/screenshots-ar/01-adhan.png')}"></div>
 <div class=f>الرابطُ في النبذة أعلى الصفحة</div>'''
-for n,h,w,t in(('channel-banner',H,2560,1440),('app-post',I,1080,1350)):
-    open(W+n+'.html','w').write(h)
-    subprocess.run(['node','-e',f"const {{chromium}}=require('/opt/node-tools/node_modules/playwright');(async()=>{{const b=await chromium.launch(),p=await b.newPage({{viewport:{{width:{w},height:{t}}}}});await p.goto('file://{W}{n}.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({{path:'{O}{n}.png'}});await b.close()}})()"],check=True)
+if 'text' not in sys.argv:
+ for n,h,w,t in(('channel-banner',H,2560,1440),('app-post',I,1080,1350)):
+     open(W+n+'.html','w').write(h)
+     subprocess.run(['node','-e',f"const {{chromium}}=require('/opt/node-tools/node_modules/playwright');(async()=>{{const b=await chromium.launch(),p=await b.newPage({{viewport:{{width:{w},height:{t}}}}});await p.goto('file://{W}{n}.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({{path:'{O}{n}.png'}});await b.close()}})()"],check=True)
 # النصوص
 P='https://play.google.com/store/apps/details?id=app.salaty.twa'; out=['# نصوص فيديوهات قناة «صلاتي»\n']; J={}
 t=lambda x:(f'{int(x)//3600}:' if x>=3600 else '')+f'{int(x)%3600//60:02d}:{int(x)%60:02d}'
-for f in sorted(glob.glob(W+'*/cfg.json'),key=lambda f:f.split('-')[-1]):
+for f in sorted(glob.glob(W+'*-*/cfg.json')+glob.glob(W+'y2/*-*/cfg.json'),key=lambda f:(f.split('/')[-2].split('-')[1],f)):
     d=json.load(open(f)); n=len(d['A']); r='ورش عن نافع' if d['riw']=='warsh' else 'حفص عن عاصم'; k=int(f.split('/')[-2].split('-')[1])
     st=5 if n<60 else 10; ch=['00:00 سورة '+d['sura']]; last=0
     for i in range(st,n,st):
@@ -48,6 +49,6 @@ for f in sorted(glob.glob(W+'*/cfg.json'),key=lambda f:f.split('-')[-1]):
     ti=f"سورة {d['sura']} كاملة | {d['reciter']} | رواية {r} | مع الآيات مكتوبة"
     de=f"سورة {d['sura']} كاملةً بصوت القارئ {d['reciter']}، برواية {r}، مع الآيات مكتوبةً تتبع التلاوة.\nعدد آياتها: {n}\n\n"+'\n'.join(ch)+f"\n\nنصّ القرآن من مصحف المدينة النبويّة (مجمع الملك فهد لطباعة المصحف الشريف).\n\nتطبيق «صلاتي»: القرآن والأذان والأذكار، مجّانًا وبلا إعلانات:\n{P}\n\nإن وجدتَ خطأً في الكتابة أو التوقيت فاكتب لنا في التعليقات، وجزاك الله خيرًا."
     tg=['القرآن الكريم','سورة '+d['sura'],d['reciter'],d['reciter']+' سورة '+d['sura'],'رواية '+r.split()[0],r,'تلاوة','قرآن مكتوب','صلاتي','quran']
-    assert len(ti)<=100 and len(de)<5000 and len(', '.join(tg))<500; J[k]=dict(title=ti,description=de,tags=tg)
-    out.append(f'## {k}. {d["sura"]}\n\n**{ti}**\n\n```\n{de}\n```\n\nالوسوم: '+'، '.join(tg)+'\n')
+    assert len(ti)<=100 and len(de)<5000 and len(', '.join(tg))<500; J[f.split('/')[-2]]=dict(title=ti,description=de,tags=tg)
+    out.append(f'## {k}. {d["sura"]} ({d["reciter"]})\n\n**{ti}**\n\n```\n{de}\n```\n\nالوسوم: '+'، '.join(tg)+'\n')
 open(O+'videos.md','w').write('\n'.join(out)); json.dump(J,open(O+'videos.json','w'),ensure_ascii=False,indent=1); print(len(J))
