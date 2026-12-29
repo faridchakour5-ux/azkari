@@ -1,27 +1,32 @@
 // مقطعٌ طوليّ (1080×1920) من سورةٍ جاهزة: node reel.mjs <مجلّد السورة> <من آية> <إلى آية> <بداية الصوت> <نهايته> <الاسم> [test]
+// THEME=cream (كريميّ وورديّ) أو night (زمرّديّ وذهبيّ ليليّ)، وبلا شيءٍ: زمرّديّ نهارًا. الألوانُ وحدَها، من theme.js وapp.css
 // CARD='…' عنوانُ البطاقة الأخيرة: لا يُقال «كاملةً في قناتنا» إلا لسورةٍ عامّةٍ فيها؛ GAIN: رفعُ مستوى الصوت بالديسيبل
 import {createRequire} from 'module';import fs from 'fs';import {execFileSync as X} from 'child_process';
 const {chromium}=createRequire('/opt/node-tools/')('playwright');const R=new URL('../../',import.meta.url).pathname,b64=f=>fs.readFileSync(R+f).toString('base64');
 const [,,DIR,A0,A1,S0,S1,NAME,TEST]=process.argv,D=JSON.parse(fs.readFileSync(DIR+'/cfg.json')),W_=D.riw==='warsh',a0=+A0,a1=+A1,s0=+S0,s1=+S1,LEN=s1-s0,OUT=5,TOT=LEN+OUT;if(!D.al)throw 'align';
+const G='linear-gradient(90deg,transparent,#D9B15C 25%,#D9B15C 75%,transparent)',TH={
+ day:{bg:'#F6F3EB',ink:'#0A3F31',z:'#B8892E',zo:.09,hd:'linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30)',h1:'#FFFBF1',hp:'#F0DDB0',hz:'icons/drawer-zellige.webp',ho:.38,b3:G,bh:4,q:'#042A21',n:'#B8822C',ni:'#FFF9EA',nr:'rgba(184,130,44,.45)',bar:'rgba(184,137,46,.22)',bf:'#C08A2E',cb:'#FFF8EE',ch:'#0A5441',o:'${C.o}',lg:'tools/logo-emerald-word.png'},
+ night:{bg:'#121212',ink:'#E6E1D6',z:'#D9B15C',zo:.09,hd:'linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30)',h1:'#FFFBF1',hp:'#F0DDB0',hz:'icons/drawer-zellige.webp',ho:.38,b3:G,bh:4,q:'#35B087',n:'#E3B25A',ni:'#1B1408',nr:'rgba(227,178,90,.4)',bar:'rgba(227,178,90,.2)',bf:'#E3B25A',cb:'#0A0A0C',ch:'#E6C377',o:'#D9B15C',lg:'tools/logo-noir-word.png'},
+ cream:{bg:'#F5EDE4',ink:'#4A2F26',z:'#C4838B',zo:.12,hd:'linear-gradient(160deg,#FCF5F0,#F7EAE4 48%,#F1E4D9)',h1:'#3D2E24',hp:'#8E4450',hz:'icons/zellige-cream.webp',ho:.8,b3:'linear-gradient(90deg,#C4838B 0 33.34%,#A8BFA0 33.33% 66.67%,#DCA954 66.66%)',bh:8,q:'#4A2F26',n:'#A8606B',ni:'#FFF9F5',nr:'rgba(168,96,107,.4)',bar:'rgba(196,131,139,.26)',bf:'#A8606B',cb:'#FFF9F5',ch:'#8E4450',o:'#C4838B',lg:'tools/logo-emerald-word.png'}},C=TH[process.env.THEME||'day'];if(!C)throw 'THEME';
 const FF=(n,f,x='')=>`@font-face{font-family:${n};src:url(data:font/x;base64,${b64('fonts/'+f)});${x}}`;
 const P=[];if(a0===1)P.push({t:D.b,s:0});for(let i=a0;i<=a1;i++)P.push({t:D.A[i-1],n:i,s:P.length?D.T[i-1][0]-s0-.12:0});
 const play='<svg viewBox="0 0 24 24" width=46 height=46><path fill="#00D7FE" d="M3.6 1.8 13.8 12 3.6 22.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1z"/><path fill="#00F076" d="m3.6 1.8 13.5 7L13.8 12z"/><path fill="#FF3A44" d="m3.6 22.2 13.5-7L13.8 12z"/><path fill="#FFC900" d="m17.1 8.8 3.7 2.1c.9.5.9 1.7 0 2.2l-3.7 2.1L13.8 12z"/></svg>';
-const orn='<i class=orn><s></s><b></b><s></s></i>',logo=`<img class=lg src="data:image/png;base64,${b64('tools/logo-emerald-word.png')}">`;
+const orn='<i class=orn><s></s><b></b><s></s></i>',logo=`<img class=lg src="data:image/png;base64,${b64(C.lg)}">`;
 const HTML=`<!doctype html><meta charset=utf-8><style>
 ${FF('Q',W_?'kfgqpc-warsh-ca45fb74.woff':'kfgqpc-hafs-8d27bdd0.woff')}${FF('T','amiri-title-f33e2838.woff2')}${FF('P','ui-400.woff2')}${FF('P','ui-700.woff2','font-weight:700')}${FF('L','ui-latin-700.woff2')}${FF('N','reemkufi-num-0c339200.woff2','unicode-range:U+30-39')}
-*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;direction:rtl;font-family:N,P,L;background:#F6F3EB;color:#0A3F31;position:relative}
-.z{position:absolute;inset:0;background:#B8892E;opacity:.09;-webkit-mask:url(data:image/webp;base64,${b64('icons/adhan-zellige-mask.webp')}) right 420px/900px auto no-repeat}.z.l{transform:scaleX(-1);-webkit-mask-position:right 1180px}
-header{position:absolute;inset:0 0 auto;height:500px;background:linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30);color:#FFFBF1;text-align:center;padding-top:196px;overflow:hidden}
-header .g{position:absolute;inset:0;background:url(data:image/webp;base64,${b64('icons/drawer-zellige.webp')}) right center/auto 560px no-repeat;opacity:.38}
-header:after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,transparent,#D9B15C 25%,#D9B15C 75%,transparent)}
-header h1{position:relative;font:400 118px/1.3 T}header p{position:relative;font-size:37px;color:#F0DDB0;margin-top:14px}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;direction:rtl;font-family:N,P,L;background:${C.bg};color:${C.ink};position:relative}
+.z{position:absolute;inset:0;background:${C.z};opacity:${C.zo};-webkit-mask:url(data:image/webp;base64,${b64('icons/adhan-zellige-mask.webp')}) right 420px/900px auto no-repeat}.z.l{transform:scaleX(-1);-webkit-mask-position:right 1180px}
+header{position:absolute;inset:0 0 auto;height:500px;background:${C.hd};color:${C.h1};text-align:center;padding-top:196px;overflow:hidden}
+header .g{position:absolute;inset:0;background:url(data:image/webp;base64,${b64(C.hz)}) right center/auto 560px no-repeat;opacity:${C.ho}}
+header:after{content:'';position:absolute;left:0;right:0;bottom:0;height:${C.bh}px;background:${C.b3}}
+header h1{position:relative;font:400 118px/1.3 T}header p{position:relative;font-size:37px;color:${C.hp};margin-top:14px}
 .pg{position:absolute;left:96px;right:96px;top:540px;height:930px;display:flex;align-items:center;justify-content:center;opacity:0}
-.tx{font:116px/2.05 Q;text-align:center;color:#042A21;width:100%}.nu{display:inline-flex;font:700 38px/1 N;width:80px;height:80px;border-radius:50%;background:#B8822C;color:#FFF9EA;align-items:center;justify-content:center;vertical-align:middle;margin:0 8px;box-shadow:0 0 0 4px #F6F3EB,0 0 0 7px rgba(184,130,44,.45)}
-.bar{position:absolute;left:96px;right:96px;top:1500px;height:6px;border-radius:3px;background:rgba(184,137,46,.22)}.bar b{position:absolute;inset:0;border-radius:3px;background:#C08A2E;transform-origin:right}
+.tx{font:116px/2.05 Q;text-align:center;color:${C.q};width:100%}.nu{display:inline-flex;font:700 38px/1 N;width:80px;height:80px;border-radius:50%;background:${C.n};color:${C.ni};align-items:center;justify-content:center;vertical-align:middle;margin:0 8px;box-shadow:0 0 0 4px ${C.bg},0 0 0 7px ${C.nr}}
+.bar{position:absolute;left:96px;right:96px;top:1500px;height:6px;border-radius:3px;background:${C.bar}}.bar b{position:absolute;inset:0;border-radius:3px;background:${C.bf};transform-origin:right}
 .ft{position:absolute;top:1530px;left:0;right:0;text-align:center}.ft .lg{height:118px}
-.card{position:absolute;inset:0;background:#FFF8EE;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;padding-bottom:150px;text-align:center}.card .lg{height:400px}
-.card h2{font:400 82px/1.5 T;color:#0A5441}.card p{font-size:44px;margin-top:20px;color:#0A3F31}.card p.s{display:flex;gap:18px;align-items:center;font-size:42px;color:#0A3F31;margin-top:34px}
-.orn{display:flex;align-items:center;gap:20px;margin:50px 0 40px}.orn s{width:240px;height:3px;background:linear-gradient(270deg,transparent,#C99B45)}.orn s:last-child{transform:scaleX(-1)}.orn b{width:18px;height:18px;background:#C99B45;transform:rotate(45deg)}
+.card{position:absolute;inset:0;background:${C.cb};display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;padding-bottom:150px;text-align:center}.card .lg{height:400px}
+.card h2{font:400 82px/1.5 T;color:${C.ch}}.card p{font-size:44px;margin-top:20px;color:${C.ink}}.card p.s{display:flex;gap:18px;align-items:center;font-size:42px;color:${C.ink};margin-top:34px}
+.orn{display:flex;align-items:center;gap:20px;margin:50px 0 40px}.orn s{width:240px;height:3px;background:linear-gradient(270deg,transparent,${C.o})}.orn s:last-child{transform:scaleX(-1)}.orn b{width:18px;height:18px;background:${C.o};transform:rotate(45deg)}
 </style><div class=z></div><div class="z l"></div><header><div class=g></div><h1>سورة ${D.sura}</h1><p>${D.reciter} · رواية ${W_?'ورش':'حفص'} · من الآية ${a0} إلى ${a1}</p></header><main id=m></main><div class=bar><b id=b></b></div><div class=ft>${logo}</div>
 <div class=card id=c><div class=z></div>${logo}${orn}<h2>${process.env.CARD||'السورةُ كاملةً في قناتنا على يوتيوب'}</h2><p>تطبيق «صلاتي»: القرآن والأذان والأذكار</p><p class=s>${play}<span style="font-family:P,L;font-weight:700">Google Play</span> · مجّانًا وبلا إعلانات</p></div>`;
 const b=await chromium.launch(),mk=async()=>{const p=await b.newPage({viewport:{width:1080,height:1920}});await p.setContent(HTML);return [p,await p.evaluate(async({P,LEN})=>{await Promise.all([...document.fonts].map(f=>f.load()));
