@@ -1,5 +1,5 @@
 import {createRequire} from 'module';const {chromium}=createRequire('/opt/node-tools/')('playwright');import fs from 'fs';
-const R=new URL('../../',import.meta.url).pathname,b64=f=>fs.readFileSync(R+f).toString('base64');const DIR=process.argv[3]+'/',D=JSON.parse(fs.readFileSync(DIR+'cfg.json')),W_=D.riw==='warsh',RW=W_?'رواية ورش':'رواية حفص',RWL=W_?'رواية ورش عن نافع':'رواية حفص عن عاصم';if(!D.al)throw 'align';
+const R='/home/user/azkari/',b64=f=>fs.readFileSync(R+f).toString('base64');const DIR=process.argv[3]+'/',D=JSON.parse(fs.readFileSync(DIR+'cfg.json')),W_=D.riw==='warsh',RW=W_?'رواية ورش':'رواية حفص',RWL=W_?'رواية ورش عن نافع':'رواية حفص عن عاصم';if(!D.al)throw 'align';
 const app=fs.readFileSync(R+'app.js','utf8');const m=app.match(/QR_ROWS\s*=\s*(\[[\s\S]*?\])/);const QR=eval(m[1]);
 const FF=(n,f,x='')=>`@font-face{font-family:${n};src:url(data:font/x;base64,${b64('fonts/'+f)});${x}}`;
 const qr=()=>{const n=QR.length;let p='';QR.forEach((r,y)=>{for(let x=0;x<n;x++){const on=typeof r==='string'?r[x]==='1'||r[x]==='#':(r>>(n-1-x))&1;if(on)p+=`M${x} ${y}h1v1h-1z`}});return `<svg viewBox="-2 -2 ${n+4} ${n+4}" width=250 height=250 shape-rendering=crispEdges style="background:#fff;border-radius:22px"><path d="${p}" fill="#063D30"/></svg>`};
@@ -24,8 +24,8 @@ footer{position:absolute;bottom:26px;left:84px;right:84px;display:flex;justify-c
 .card h2{font:190px/1.25 T}.card p{font-size:46px;margin-top:24px;color:#F0DDB0}.card p.s{font-size:38px;color:#FFFBF1;opacity:.9}
 .orn{display:flex;align-items:center;gap:20px;margin:26px 0}#c0 .orn:first-of-type{margin-bottom:58px}#c0 h2+.orn{margin-top:62px}.orn s{width:260px;height:3px;background:linear-gradient(270deg,transparent,#D9B15C)}.orn s:last-child{transform:scaleX(-1)}.orn b{width:18px;height:18px;background:#D9B15C;transform:rotate(45deg)}
 .row{display:flex;align-items:center;gap:60px}
-</style><div class=z></div><div class="z l"></div><header><div class=g></div><h1>سورة ${D.sura}</h1><div class=r>${D.reciter} · ${RW}</div></header><main id=m></main><footer>صلاتي</footer>
-<div class=card id=c0><div class=z></div><div class="z l"></div>${orn}<h2>سورة ${D.sura}</h2>${orn}<p>بصوت القارئ ${D.reciter}</p><p class=s>${RWL}</p></div>
+</style><div class=z></div><div class="z l"></div><header><div class=g></div><h1>سورة ${D.sura}</h1><div class=r>${D.reciter} · ${D.note||RW}</div></header><main id=m></main><footer>صلاتي</footer>
+<div class=card id=c0><div class=z></div><div class="z l"></div>${orn}<h2>سورة ${D.sura}</h2>${orn}<p>بصوت القارئ ${D.reciter}</p><p class=s>${D.note?D.note+' · ':''}${RWL}</p></div>
 <div class=card id=c1><div class=z></div><div class="z l"></div><div class=row><div>${qr()}</div><div><h2 style="font-size:150px">صلاتي</h2><p style="margin-top:6px">القرآن والأذان والأذكار</p><p class=s>مجّانًا وبلا إعلانات</p><p class=s style="display:flex;gap:16px;align-items:center;font-size:40px;font-family:P,L">${play} Google Play</p></div></div></div>`;
 export const INIT=async(p)=>{await p.setContent(HTML);await p.evaluate(()=>document.fonts.ready);
  return p.evaluate(async({D})=>{await Promise.all([...document.fonts].map(f=>f.load()));const M=document.getElementById('m');const mk=()=>{const g=document.createElement('div');g.className='pg';g.innerHTML='<div class=tx></div>';M.append(g);return g};
@@ -33,11 +33,11 @@ export const INIT=async(p)=>{await p.setContent(HTML);await p.evaluate(()=>docum
  let g=mk(),n=0;D.A.forEach((t,i)=>{const s=document.createElement('span');s.className='ay';const x=document.createElement('span');x.textContent=t;const c=document.createElement('span');c.className='nu';c.textContent=i+1;const k=t.lastIndexOf(' '),w=document.createElement('span');w.style.whiteSpace='nowrap';x.textContent=t.slice(0,k+1);w.append(t.slice(k+1),'\u00a0',c);s.append(x,w,' ');g.firstChild.append(s);
   if(n&&g.firstChild.offsetHeight>830){s.remove();g=mk();n=0;g.firstChild.append(s)}n++;for(let f=64;g.firstChild.offsetHeight>830&&f>40;)g.firstChild.style.fontSize=(f-=1)+'px';pa[i]=M.children.length-1;s.id='a'+i});
  const O=4,E=D.E,c=x=>Math.max(0,Math.min(1,x)),e=x=>{x=c(x);return x*x*(3-2*x)};
- const P=[...M.children];const first=P.map((_,k)=>pa.indexOf(k)),st=k=>k?O+D.T[first[k]][0]-.3:O-.3;
+ const P=[...M.children],S=(D.S||D.T.map((x,i)=>[x[0],i+1])).map(([t,n])=>[t,n-1]),V=[[0,O-.3,1e9]];S.forEach(([t,i])=>{const k=pa[i],l=V.at(-1);if(l[0]!==k){l[2]=O+t-.3;V.push([k,O+t-.3,1e9])}});
  window.setT=t=>{const q=(id,o)=>document.getElementById(id).style.opacity=o;q('c0',e(t/.8)*(1-e((t-(O-.7))/.7)));q('c1',e((t-(O+E-.5))/.8));
-  P.forEach((x,k)=>{const nx=k+1<P.length?st(k+1):1e9;x.style.opacity=e((t-st(k)-.15)/.45)*(1-e((t-nx)/.35))});
-  D.A.forEach((_,i)=>{const a=O+D.T[i][0]-.1,z=i+1<D.A.length?O+D.T[i+1][0]-.1:1e9;q('a'+i,.3+.7*e((t-a)/.4)*(1-e((t-z)/.4)))})};
- const ev=[[0,.8],[O-.7,O+.35],[O+E-.5,O+E+.3]];for(let k=1;k<P.length;k++)ev.push([st(k),st(k)+.6]);D.T.forEach(x=>ev.push([O+x[0]-.1,O+x[0]+.3]));
+  P.forEach((x,k)=>{let o=0;V.forEach(([p,a,z])=>{if(p===k)o=Math.max(o,e((t-a-.15)/.45)*(1-e((t-z)/.35)))});x.style.opacity=o});
+  D.A.forEach((_,i)=>{let o=0;S.forEach(([a,n],j)=>{if(n===i){const z=j+1<S.length?O+S[j+1][0]-.1:1e9;o=Math.max(o,e((t-O-a+.1)/.4)*(1-e((t-z)/.4)))}});q('a'+i,.3+.7*o)})};
+ const ev=[[0,.8],[O-.7,O+.35],[O+E-.5,O+E+.3]];V.slice(1).forEach(v=>ev.push([v[1],v[1]+.6]));S.forEach(x=>ev.push([O+x[0]-.1,O+x[0]+.3]));
  return {ev,total:O+E+6,pages:P.length,pa,over:P.map(x=>x.firstChild.offsetHeight),fs:P.map(x=>x.firstChild.style.fontSize||''),wide:P.map(x=>x.firstChild.scrollWidth>x.firstChild.clientWidth+2),text:D.A.every((t,i)=>{const q=document.querySelector('#a'+i).cloneNode(true);q.querySelector('.nu').remove();return q.textContent.replace(/\u00a0? *$/,'')===t})}},{D})};
 
 if(process.argv[2]==='test'){const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});const r=await INIT(p);console.log(DIR,r.pages,'pages text',r.text,'max',Math.max(...r.over),'small',r.fs.filter(Boolean),'wide',r.wide.filter(Boolean).length,'min',Math.min(...r.over.slice(1)));if(process.argv[4]){const n=D.T.length;for(const [i,t] of [2,4+D.T[+process.argv[4]-1][0]+1].entries()){await p.evaluate(t=>setT(t),t);await p.screenshot({path:DIR+`t${i}.png`})}}await b.close()}

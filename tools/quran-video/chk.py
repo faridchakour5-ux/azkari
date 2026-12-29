@@ -12,7 +12,7 @@ for k in sys.argv[1:]:
         if prev is not None: ch.append(np.abs(f-prev).mean())
         prev=f;n+=1
     ch=np.array(ch); mv=np.where(ch>.04)[0]+1; err=p.wait()
-    st=[4+t[0] for t in d['T']]; off=[]
+    st=[4+t[0] for t in (d.get('S') or d['T'])]; off=[]
     for s in st:
         j=mv[(mv>=s*25-13)&(mv<=s*25+13)]
         off.append(None if not len(j) else (j[0]/25-s))
