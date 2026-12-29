@@ -40,7 +40,7 @@ if 'text' not in sys.argv:
 # النصوص
 P='https://play.google.com/store/apps/details?id=app.salaty.twa'; out=['# نصوص فيديوهات قناة «صلاتي»\n']; J={}
 t=lambda x:(f'{int(x)//3600}:' if x>=3600 else '')+f'{int(x)%3600//60:02d}:{int(x)%60:02d}'
-for f in sorted(glob.glob(W+'*-*/cfg.json')+glob.glob(W+'y2/*-*/cfg.json'),key=lambda f:(f.split('/')[-2].split('-')[1],f)):
+for f in sorted(glob.glob(W+'*-*/cfg.json')+glob.glob(W+'y[23]/*-*/cfg.json'),key=lambda f:(f.split('/')[-2].split('-')[1],f)):
     d=json.load(open(f)); n=len(d['A']); r='ورش عن نافع' if d['riw']=='warsh' else 'حفص عن عاصم'; k=int(f.split('/')[-2].split('-')[1])
     st=5 if n<60 else 10; ch=['00:00 سورة '+d['sura']]; last=0
     for i in range(st,n,st):
