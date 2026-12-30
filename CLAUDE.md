@@ -6,8 +6,9 @@
 - في الكود: `AR=n=>String(n)`، والتنسيقُ بـ `ar-MA-u-nu-latn` أو يدويًّا؛ لا `toLocaleString('ar')` بلا `-u-nu-latn`.
 
 ## 2. العمل والنشر
-- **✅ GitHub: الدفعُ دائمًا (أمرٌ من فريد، 15 نوفمبر 2026؛ أُلغي التجميدُ السابق):** بعد كلّ commit أدفع فرعَ النشر `claude/dreamy-tesla-jorpcc` (تقدُّمًا سريعًا بلا force) وفرعَ الاحتياط، كي لا يضيع شيءٌ إن أُعيدت الحاوية. **تنبيه:** دفعُ فرعِ النشر يُحدّث الموقعَ salatee.org فورًا، فلا أدفع إليه عملًا تجريبيًّا غيرَ مكتمل — التجاربُ في فرعٍ منفصل (مثل `api37`) وتُدفع إليه هو. والإنتاجُ في Google Play يبقى بطلبٍ صريح («Production go»).
-- **✅ كلُّ إصدارٍ يُرسَل إلى ثلاثة أماكن (أمرٌ من فريد، 15 نوفمبر 2026):** (1) الاختبار المغلق «salatee» بـ`tools/play-upload.mjs`، (2) **الاختبار الداخليّ** `internal` بـ`tools/play-promote.mjs --code <الرقم> --track internal --name <الإصدار> --notes notes.json`، (3) GitHub (فرعُ النشر والاحتياط، أو فرعُ التجربة). لا أنسى الداخليّ.
+- **⛔ لا نشرَ لـsalatee.org على Netlify إلا بموافقة فريد على ذلك النشر بعينه (أمرٌ منه، 30 ديسمبر 2026):** الموافقةُ لمرّةٍ واحدة، ولا تكفي موافقةٌ سابقة. والدفعُ إلى `claude/dreamy-tesla-jorpcc` بما يمسّ الموقع (أو إلى `claude/loving-cerf-346jn7`، أو تشغيلُ `netlify-branch.yml` باليد) نشرٌ، فلا يُفعل بلا إذنه؛ والعملُ يبقى في فرعٍ آخر. عددُ مرّات النشر المسموح في اليوم يحدّده لاحقًا. لا يخصّ إنستغرام ولا يوتيوب.
+- **✅ GitHub: الدفعُ دائمًا، إلى فرع العمل وفرع الاحتياط وحدَهما:** بعد كلّ commit أدفع `claude/adhan-power-fix` و`backup/salatee-2.0.48-wip` (تقدُّمًا سريعًا بلا force)، كي لا يضيع شيءٌ إن أُعيدت الحاوية. **تنبيه:** دفعُ فرعِ النشر يُحدّث الموقعَ salatee.org فورًا، فلا أدفع إليه عملًا تجريبيًّا غيرَ مكتمل — التجاربُ في فرعٍ منفصل (مثل `api37`) وتُدفع إليه هو. والإنتاجُ في Google Play يبقى بطلبٍ صريح («Production go»).
+- **✅ كلُّ إصدارٍ يُرسَل إلى ثلاثة أماكن (أمرٌ من فريد، 15 نوفمبر 2026):** (1) الاختبار المغلق «salatee» بـ`tools/play-upload.mjs`، (2) **الاختبار الداخليّ** `internal` بـ`tools/play-promote.mjs --code <الرقم> --track internal --name <الإصدار> --notes notes.json`، (3) GitHub (فرعُ العمل والاحتياط، لا فرعُ النشر). لا أنسى الداخليّ.
 - المستخدم (فريد) لا يريد أن يُسأل عن كلّ خطوة: أُعدّل، أختبر، أرفع رقمَ الإصدار في `native/android-version.json`، أبني AAB موقَّعًا بـ `tools/release-aab.sh`، وأرسله إلى مسار الاختبار المغلق «salatee» بـ `tools/play-upload.mjs`، ثم أُخبره بما تمّ. **لا إنتاجَ (production) أبدًا** إلا بطلبٍ صريح.
 - **تجميع الإصدارات (أمرٌ من فريد، 13 أكتوبر 2026):** تُجمَّع التعديلاتُ كلُّها على اختبار «salatee»، ولا يُنقَل إلى الإنتاج إلا آخرُ إصدارٍ مختبَر دفعةً واحدة عند «production go»، تفاديًا لإصداراتٍ كثيرة. الاستثناءُ: خطأٌ يضرّ المستخدمين فيُنشَر إصلاحُه بعد إذنه.
 - استثناء: ميزةٌ كبيرة جديدة — يطلب أن أشرح الطريقةَ أوّلًا قبل البناء.
@@ -78,7 +79,7 @@
 1. ارفع `native/android-version.json` (versionCode وversionName) و`CACHE` في `sw.js`، والتزِم.
 2. `ANDROID_HOME=$HOME/android-sdk KEYSTORE=$HOME/.salatee-private/gp/signing.keystore KEYSTORE_PASS_FILE=$HOME/.salatee-private/gp/signing-key-info.txt tools/release-aab.sh /tmp/aab-out` (مجلّدُ إخراجٍ **مطلق**). قد يفشل بـ429 من Maven فيُعيد المحاولة ويكفي تكرارُ التشغيل. ويفشل إن لم يُنسَخ ملفٌّ جديد في `native/copy-web.js` (اسمُ الملفّ في قائمته) أو في `sw.js`.
 3. `PLAY_SA_JSON=$HOME/.salatee-private/gp/service-account.json node tools/play-upload.mjs --aab /tmp/aab-out/salatee-v<الإصدار>-code<الرقم>-signed.aab --notes "ملاحظاتٌ بالعربيّة"` (ملاحظاتُ المسار بلغة الإدراج العربيّة). و`--list-tracks` يعرض المسارات؛ وقد يبقى الإصدارُ بانتظار «نشر» إن كان «النشر المُدار» مفعَّلًا.
-4. ادفع بعد كلّ commit: `git push origin HEAD:claude/dreamy-tesla-jorpcc` و`git push origin HEAD:refs/heads/backup/salatee-2.0.48-wip` (تقدُّمٌ سريع بلا force). والتجاربُ في فرعها المنفصل.
+4. ادفع بعد كلّ commit: `git push origin HEAD:claude/adhan-power-fix` (لا فرعَ النشر: قاعدةُ Netlify في القسم 2) و`git push origin HEAD:refs/heads/backup/salatee-2.0.48-wip` (تقدُّمٌ سريع بلا force). والتجاربُ في فرعها المنفصل.
 
 ### د) الحالةُ حين كُتب هذا (14 أكتوبر 2026)
 - الإنتاج: **2.0.84** (نُقل بـ«production go» في 20 أكتوبر 2026؛ كان 2.0.81)؛ ومسار الاختبار «salatee»: 2.0.84 أيضًا (راجع `--list-tracks`).
