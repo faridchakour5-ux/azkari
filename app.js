@@ -6508,8 +6508,9 @@ function ctaIn(ic, t, sub, raw){ return '<span class="rr-ic" aria-hidden="true">
   '<span class="rr-tx"><b'+(raw?' data-noi18n':'')+'>'+escapeHtml(t)+'</b>'+(sub?'<small'+(raw?' data-noi18n':'')+'>'+escapeHtml(sub)+'</small>':'')+'</span>'+
   '<span class="rr-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>'; }
 /* المشغّلُ يثبت أعلى الصفحة عند النزول في القائمة؛ وصفُّ القرّاء ينزلق فوقه فلا تضيق القائمةُ في الهواتف القصيرة */
-function rcStick(){ const b=$('#reciter-box'), c=$('#reciter-chips'); if(b && c && $('#rr-wrap').style.display!=='none' && c.offsetHeight) b.style.top=(-c.offsetHeight-6)+'px'; }
+function rcStick(){ const b=$('#reciter-box'), c=$('#reciter-chips'); if(b && c && $('#rr-wrap').style.display!=='none' && c.offsetHeight) b.style.top='calc(env(safe-area-inset-top,0px) - '+(c.offsetHeight+6)+'px)'; }   // تحت شريط الساعة لا خلفه، وإلّا قُطع اسمُ القارئ وصورتُه
 window.addEventListener('resize', ()=>{ try{ rcStick(); }catch(e){} });
+if(window.ResizeObserver){ const c=$('#reciter-chips'); if(c) new ResizeObserver(()=>{ try{ rcStick(); }catch(e){} }).observe(c); }   // صفُّ القرّاء يتغيّر ارتفاعُه (اللغة، الصور، الأقسام)
 function rrTip(on){ const t=$('#rr-tip'); if(!t) return; clearTimeout(t.__h); t.classList.toggle('show', !!on); if(on) t.__h=setTimeout(()=>t.classList.remove('show'), 14000); }
 function spotReadBtn(){
   const b=$('#reciter-read'); if(!b || b.offsetParent===null) return;
