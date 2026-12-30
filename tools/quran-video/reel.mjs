@@ -6,12 +6,12 @@
 // card: عنوانُ البطاقة الأخيرة: لا يُقال «كاملةً في قناتنا» إلا لسورةٍ عامّةٍ فيها؛ gain: رفعُ مستوى الصوت بالديسيبل؛ out: مدّةُ البطاقة الأخيرة
 // الصوتُ: من أجود نسخةٍ منشورةٍ للقارئ، ويُصدَّر AAC 320 ك.ب/ث (أمرُ فريد، 29 ديسمبر 2026: «à très haute qualité»)
 // التفسيرُ في كلّ مقطع، ورمزُ QR لصفحة التطبيق في Google Play في البطاقة الأخيرة وحدَها (أمرُ فريد، 30 ديسمبر 2026؛ كان الرمزُ يبقى طولَ التلاوة)
-import {createRequire} from 'module';import fs from 'fs';import {execFileSync as X} from 'child_process';
+import {clean,span} from './tafsir.mjs';import {createRequire} from 'module';import fs from 'fs';import {execFileSync as X} from 'child_process';
 const {chromium}=createRequire('/opt/node-tools/')('playwright');const R=new URL('../../',import.meta.url).pathname,b64=f=>fs.readFileSync(R+f).toString('base64');
 const [,,CLIP,NAME,TEST]=process.argv,D=JSON.parse(fs.readFileSync(CLIP)),W_=D.riw==='warsh',s0=D.s0,LEN=D.s1-s0,OUT=D.out||5,TOT=LEN+OUT;
 globalThis.window={};for(const f of [W_?'wird_warsh.js':'wird_hafs.js','tafsir.js',...(W_?['wird_warsh_kf.js','riwmap.js']:[])])(0,eval)(fs.readFileSync(R+f,'utf8'));
 const Q=W_?window.WIRD_WARSH:window.WIRD_HAFS,KF=W_?Object.values(window).find(v=>Array.isArray(v)&&v.length===6214&&typeof v[0]==='string'):null;if(W_&&!KF)throw 'kf';
-const P=D.seg.map((g,k)=>{const ai=Q.sur[D.si-1].i+g.n-1,A=(W_?KF[ai]:Q.a[ai].t),w=A.split(' '),[x,y]=g.w||[1,w.length],m=W_?window.RIW_W2H[ai]:ai,tf=(Array.isArray(m)?m:[m]).map(i=>window.TAFSIR[i]).join(' ');
+const P=D.seg.map((g,k)=>{const ai=Q.sur[D.si-1].i+g.n-1,A=(W_?KF[ai]:Q.a[ai].t),w=A.split(' '),[x,y]=g.w||[1,w.length],m=W_?window.RIW_W2H[ai]:ai,tf=[...new Set(span(m).map(i=>clean(window.TAFSIR[i])))].join(' ');
  let at=0,t='';if(g.t)g.t.forEach((f,i)=>{const j=tf.indexOf(f,at);if(j<0)throw 'ليس في التفسير: '+f;t+=(i?(tf.slice(at,j).trim()?'\u00a0… ':' '):'')+f;at=j+f.length});else t=tf;
  return {t:w.slice(x-1,y).join(' '),n:y===w.length?g.n:0,v:g.n,tf:t,s:k?g.s-s0-.12:0,x,y,N:w.length}});
 // كلُّ آيةٍ تُعرَض كاملةً: كلماتُها متتابعةٌ بلا نقصٍ من أوّلها إلى آخرها

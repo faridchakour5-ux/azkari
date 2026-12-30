@@ -6,5 +6,5 @@ for(const [r,,riw,name,,S] of J)for(const s of S){const k=`${r}-${String(s).padS
  const A=[];for(let i=a;i<z;i++)A.push(riw==='warsh'?window.WIRD_WARSH_KF.a[i]:D.a[i].t);const t=JSON.parse(fs.readFileSync(k+'/t.json')).filter(x=>x.ayah>0);
  if(t.length!==A.length||t.some((x,i)=>x.ayah!==i+1))throw k+' عدد '+t.length+' '+A.length;
  const dur=+execSync(`ffprobe -v error -show_entries format=duration -of csv=p=0 ${k}/a.mp3`);
- const K=window.WIRD_WARSH_KF;fs.writeFileSync(k+'/cfg.json',JSON.stringify({s,riw,reciter:name,sura:D.sur[q].n.replace(/[\u064B-\u0655\u0670]/g,''),b:riw==='warsh'?(K.bx[s]||K.b):B.hafs,A,T:t.map(x=>[x.start_time/1000,x.end_time/1000]),E:Math.round(dur*25)/25}));
+ const K=window.WIRD_WARSH_KF;fs.writeFileSync(k+'/cfg.json',JSON.stringify({s,tf:1,riw,reciter:name,sura:D.sur[q].n.replace(/[\u064B-\u0655\u0670]/g,''),b:riw==='warsh'?(K.bx[s]||K.b):B.hafs,A,T:t.map(x=>[x.start_time/1000,x.end_time/1000]),E:Math.round(dur*25)/25}));
  console.log(k,D.sur[q].n,A.length,A[0].slice(0,40),'|',A.at(-1).slice(-30))}

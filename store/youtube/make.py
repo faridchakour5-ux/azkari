@@ -40,16 +40,18 @@ if 'text' not in sys.argv:
 # النصوص
 P='https://play.google.com/store/apps/details?id=app.salaty.twa'; out=['# نصوص فيديوهات قناة «صلاتي»\n']; J={}
 t=lambda x:(f'{int(x)//3600}:' if x>=3600 else '')+f'{int(x)%3600//60:02d}:{int(x)%60:02d}'
-for f in sorted(glob.glob(W+'*-*/cfg.json')+glob.glob(W+'y[234]/*-*/cfg.json'),key=lambda f:(f.split('/')[-2].split('-')[1],f)):
+# مجلّد t/: ما صُنع ببطاقة «التفسير الميسّر» (tf في cfg.json)، ويغلب النسخةَ القديمة من السورة نفسِها
+fs={f.split('/')[-2]:f for f in glob.glob(W+'*-*/cfg.json')+glob.glob(W+'y[234]/*-*/cfg.json')+glob.glob(W+'t/*-*/cfg.json')}
+for f in sorted(fs.values(),key=lambda f:(f.split('/')[-2].split('-')[1],f)):
     d=json.load(open(f)); n=len(d['A']); r='ورش عن نافع' if d['riw']=='warsh' else 'حفص عن عاصم'; k=int(f.split('/')[-2].split('-')[1])
     st=5 if n<60 else 10; ch=['00:00 سورة '+d['sura']]; last=0
     N=re.sub('[\u064B-\u0652]','',d.get('note',''))   # المصحف المجوَّد
     for i in range(st,n,st):
         x=4+d['T'][i][0]
         if x-last>=12 and n-i>=3: ch.append(f"{t(x)} الآية {i+1}"); last=x
-    ti=f"سورة {d['sura']} كاملة | {d['reciter']} | {N+' | رواية '+r.split()[0] if N else 'رواية '+r} | مع الآيات مكتوبة"
-    de=f"سورة {d['sura']} كاملةً بصوت القارئ {d['reciter']}{' ('+N+')' if N else ''}، برواية {r}، مع الآيات مكتوبةً تتبع التلاوة.\nعدد آياتها: {n}\n\n"+'\n'.join(ch)+f"\n\nنصّ القرآن من مصحف المدينة النبويّة (مجمع الملك فهد لطباعة المصحف الشريف).\n\nتطبيق «صلاتي»: القرآن والأذان والأذكار، مجّانًا وبلا إعلانات:\n{P}\n\nإن وجدتَ خطأً في الكتابة أو التوقيت فاكتب لنا في التعليقات، وجزاك الله خيرًا."
-    tg=['القرآن الكريم','سورة '+d['sura'],d['reciter'],d['reciter']+' سورة '+d['sura'],'رواية '+r.split()[0],r,'تلاوة','قرآن مكتوب','صلاتي','quran']+([N] if N else [])
+    ti=f"سورة {d['sura']} كاملة | {d['reciter']} | {N+' | رواية '+r.split()[0] if N else 'رواية '+r} | {'مع التفسير الميسر' if d.get('tf') else 'مع الآيات مكتوبة'}"
+    de=f"سورة {d['sura']} كاملةً بصوت القارئ {d['reciter']}{' ('+N+')' if N else ''}، برواية {r}، {'مع الآيات مكتوبةً وتحت كلّ آيةٍ تفسيرُها من «التفسير الميسّر»' if d.get('tf') else 'مع الآيات مكتوبةً تتبع التلاوة'}.\nعدد آياتها: {n}\n\n"+'\n'.join(ch)+f"\n\nنصّ القرآن من مصحف المدينة النبويّة (مجمع الملك فهد لطباعة المصحف الشريف).{chr(10)+'والتفسير من «التفسير الميسّر» (مجمع الملك فهد).' if d.get('tf') else ''}\n\nتطبيق «صلاتي»: القرآن والأذان والأذكار، مجّانًا وبلا إعلانات:\n{P}\n\nإن وجدتَ خطأً في الكتابة أو التوقيت فاكتب لنا في التعليقات، وجزاك الله خيرًا."
+    tg=['القرآن الكريم','سورة '+d['sura'],d['reciter'],d['reciter']+' سورة '+d['sura'],'رواية '+r.split()[0],r,'تلاوة','قرآن مكتوب','صلاتي','quran']+([N] if N else [])+(['التفسير الميسر','تفسير سورة '+d['sura']] if d.get('tf') else [])
     assert len(ti)<=100 and len(de)<5000 and len(', '.join(tg))<500; J[f.split('/')[-2]]=dict(title=ti,description=de,tags=tg)
     out.append(f'## {k}. {d["sura"]} ({d["reciter"]})\n\n**{ti}**\n\n```\n{de}\n```\n\nالوسوم: '+'، '.join(tg)+'\n')
 open(O+'videos.md','w').write('\n'.join(out)); json.dump(J,open(O+'videos.json','w'),ensure_ascii=False,indent=1); print(len(J))
