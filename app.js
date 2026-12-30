@@ -97,6 +97,20 @@ if(!settings.__d16){ settings.__d16=1; if(!['white','soft','sepia','dark','deep'
 /* __d23 (أمرٌ من فريد، 23 ديسمبر 2026): الليليّ الافتراضيّ هو الأسود، و«ليل هادئ» اختياريّ. 2.0.206 كان يحفظ «ليل هادئ» وحدَه عند التبديل، فيُعاد مرّةً واحدة. */
 if(!settings.__d23){ settings.__d23=1; if(settings.bgNight==='deep') delete settings.bgNight; if(settings.bg==='deep') settings.bg='dark'; store.set('az_settings', settings); }
 
+/* مصحفُ المدينة بورش تلقائيًّا في صفحة القرآن (أمرٌ من فريد، 30 ديسمبر 2026): riwDef هو ما يفتح به القرآنُ دائمًا (ورش، ولا يغيّره إلا
+   اختيارُ «الرواية» في الإعدادات). والملوّنُ والأرديُّ وحفصٌ من القائمة أو من زرّ الصفحة زيارةٌ: يعود بعدها زرُّ «القرآن» إلى riwDef.
+   ‏az_mview: الجلسةُ نفسُها (العودةُ من صفحةٍ مستقلّة أو إعادةُ التحميل) فلا يُقطَع على القارئ. */
+if(!settings.__d24){ settings.__d24=1; settings.riwDef='warsh'; store.set('az_settings', settings); }
+const riwDef=()=> settings.riwDef==='hafs' ? 'hafs' : 'warsh';
+const mushafAway=()=> settings.riwaya!==riwDef() || settings.tjQ===true || settings.nstQ===true;
+(function(){
+  let same=false; try{ same=!!sessionStorage.getItem('az_mview'); sessionStorage.setItem('az_mview','1'); }catch(e){}
+  if(same || !mushafAway()) return;
+  const old=settings.riwaya==='warsh'?'warsh':'hafs';
+  for(const k of ['mushafMark','hifzMark','mushafPos']){ const m=settings[k]; if(m && m.ai!=null && !m.riw) m.riw=old; }   // قبل التبديل: على أيّ روايةٍ وُضعت
+  settings.riwaya=riwDef(); settings.tjQ=false; settings.nstQ=false; store.set('az_settings', settings);
+})();
+
 const BG_COLORS = { white:'#F2F2F7', soft:'#F6F3EB', sepia:'#EFE6D4', dark:'#121212', deep:'#0B1D18' };
 /* خلفيّتا «أبيض لطيف» و«ليل هادئ» تتبعان لونَ التطبيق */
 const bgColor = b => (window.TH && (b==='soft' ? TH.bg() : b==='deep' ? TH.deep() : '')) || BG_COLORS[b] || '#EFE6D4';
@@ -1210,6 +1224,9 @@ function bindSeg(sel, key, after){
 }
 function syncSeg(sel,key){ $$(sel+' button').forEach(b=> b.classList.toggle('on',(b.dataset.r||b.dataset.th||b.dataset.f)===settings[key])); }
 
+/* ضغطةُ المستخدم نفسِه هنا وحدَها تغيّر ما يفتح به القرآنُ دائمًا (والقائمةُ تضغط الزرَّ برمجيًّا فلا تُحسب) */
+{ const sg=$('#riwaya-seg'); if(sg) sg.addEventListener('click', e=>{ const b=e.isTrusted && e.target.closest('button[data-r]'); if(!b) return;
+  settings.riwDef=b.dataset.r; settings.tjQ=false; settings.nstQ=false; saveSettings(); setTimeout(()=>{ syncRiwayaPills(); setQFont(true); try{ setHero(); }catch(err){} },0); }, true); }
 bindSeg('#riwaya-seg','riwaya', applyRiwaya);
 bindSeg('#qcolor-seg','quranColor', applyQuranColor);
 function renderSwatches(){
@@ -2131,8 +2148,23 @@ const mushafReady = () => !!(window.__wirdReady && __mushafRenderedRiwaya===sett
 /* quick riwaya switcher on every page */
 function syncRiwayaPills(){
   $$('.riwaya-quick button').forEach(b=> b.classList.toggle('on', b.dataset.r===settings.riwaya));
-  $$('#riwaya-seg button').forEach(b=> b.classList.toggle('on', b.dataset.r===settings.riwaya));
+  $$('#riwaya-seg button').forEach(b=> b.classList.toggle('on', b.dataset.r===riwDef()));   // الإعدادات: ما يفتح به القرآنُ دائمًا
 }
+/* من يقرأ بحفص دائمًا: أين يجعلها دائمة (مرّتين فقط) */
+function hafsHint(){
+  if(settings.riwaya!=='hafs' || tjOn() || riwDef()==='hafs') return;
+  const n=store.get('az_hafshint',0); if(n>=2) return; store.set('az_hafshint',n+1);
+  setTimeout(()=>showToast('ليفتح القرآن دائمًا بحفص: الإعدادات، ثم القرآن، ثم الرواية', 5200), 2600);
+}
+/* «القرآن» من التبويب أو من صفّه في القائمة: مصحفُ المدينة تلقائيًّا */
+function mushafHome(){
+  if(!mushafAway()) return;
+  settings.tjQ=false; settings.nstQ=false; saveSettings();
+  if(settings.riwaya!==riwDef()){ settings.riwaya=riwDef(); saveSettings(); applyRiwaya(); syncRiwayaPills(); }
+  setQFont(true);
+}
+{ const t=document.querySelector('.tab[data-s="s-wird"]');
+  if(t) t.addEventListener('click', e=>{ if(e.isTrusted && !$('#s-wird').classList.contains('active')) mushafHome(); }, true); }
 function initRiwayaPills(){
   /* الحبّةُ لا تُوضع إلا حيث تُغيّر شيئًا مرئيًّا: الأذكار (آياتُها) والوِرد (المصحف).
      وكانت تظهر في الاستماع والفقه بلا أثر، وفي الإعدادات فوق مفتاحٍ يفعل الشيء نفسَه.
@@ -2159,7 +2191,7 @@ function initRiwayaPills(){
         body.dataset.mode=''; __mushafRenderedRiwaya=null;
       }
     }catch(e){}
-    settings.riwaya=b.dataset.r; saveSettings(); applyRiwaya(); syncRiwayaPills(); vibrate(6);
+    settings.riwaya=b.dataset.r; saveSettings(); applyRiwaya(); syncRiwayaPills(); vibrate(6); hafsHint();
   }));
   syncRiwayaPills();
 }
@@ -2281,7 +2313,17 @@ async function wirdPartShow(target){
   setTimeout(()=>{ __partY=window.scrollY; }, 300);
   return true;
 }
+/* موضعُ التمرير المحفوظ برواية أخرى: يُحوَّل إلى آيتِه نفسِها قبل فتح المصحف (كالعلامتين) */
+async function syncPosRiwaya(){
+  const sp=settings.mushafPos, to=settings.riwaya==='warsh'?'warsh':'hafs';
+  if(!sp || sp.ai==null || !sp.riw || sp.riw===to) return;
+  if(!window.RIW_W2H){ try{ await loadScript('riwmap.js'); }catch(e){} }
+  if(settings.mushafPos!==sp) return;
+  const ai=window.RIW_W2H ? riwConvert(sp.ai, sp.riw, to) : null;
+  settings.mushafPos=Object.assign({}, sp, { ai, riw:to }); saveSettings();
+}
 async function openWird(opt){
+  const __sp=settings.mushafPos; if(__sp && __sp.ai!=null && __sp.riw && __sp.riw!==(settings.riwaya==='warsh'?'warsh':'hafs')) await syncPosRiwaya();
   /* المصحفُ قد يكون حُمِّل من «الاستماع» قبل فتح هذه الصفحة: بلا هذه العلامة كانت «صلِّ على الحبيب» تبقى 6 ثوانٍ فوق المصحف (23 ديسمبر 2026) */
   if(WIRD && WIRD.__riwaya===settings.riwaya){ window.__wirdReady=true; renderAmountChips(); renderWirdKpi(); applyWirdMode(); return; }
   if(wirdLoading) return;
@@ -4103,7 +4145,7 @@ function pcInit(){
   IC.wirdw=IC.wird; IC.wirdh=IC.wird; IC.wirdt=I('<path d="M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3.2 3H16a2 2 0 0 0-1.4 3.4c.8.9.2 2.6-2.6 2.6z"/><circle cx="7.8" cy="11.5" r="1"/><circle cx="11" cy="7.6" r="1"/><circle cx="15.6" cy="8.8" r="1"/>'); IC.wirdn=IC.wirdt; IC.rlog=IC.wird; IC.hq=I('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'); IC.day=I('<rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M8.5 13l2.3 2.3 4.7-4.8"/>'); IC.adhan=IC.bell; IC.muez=I('<path d="M12 3v2M7 21h10M8 21V11a4 4 0 0 1 8 0v10M5 21h14"/><circle cx="12" cy="8" r="1"/>'); IC.use=I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>');
   /* المصحفُ من القائمة: الروايةُ وخطُّها معًا (kf: مصحفُ المدينة بنصّ المجمع وخطّه) */
   const drMushaf=(r,tj,nst)=>{ settings.tjQ=!!tj; settings.nstQ=!!nst;
-    saveSettings(); drRiwaya(r); setQFont(true);
+    saveSettings(); drRiwaya(r); setQFont(true); hafsHint();
   };
   const drRiwaya=r=>{ if(settings.riwaya===r) return; const b=document.querySelector('#riwaya-seg button[data-r="'+r+'"]'); if(b) b.click(); try{ syncRiwayaPills(); }catch(e){} };
   const close=()=>{ sc.classList.remove('show'); dr.classList.remove('show'); dr.setAttribute('aria-hidden','true'); document.body.classList.remove('dr-open'); tabM.classList.remove('on'); };
@@ -4115,7 +4157,7 @@ function pcInit(){
   const tool=p=>()=>later(()=>openTools(p));
   const A={
     adhan:goTab('s-adhan'),
-    wird:goTab('s-wird'),
+    wird:goTab('s-wird',null,()=>mushafHome()),
     /* اختصاران تحت «القرآن»: يفتحان المصحفَ بالرواية المختارة (بالضغط على زرّ الرواية نفسِه فيجري كلُّ ما يجري عند تبديلها) */
     wirdw:goTab('s-wird',null,()=>drMushaf('warsh')),
     wirdh:goTab('s-wird',null,()=>drMushaf('hafs')),
@@ -9257,7 +9299,7 @@ function rateOpen(){
 window.rateMaybe=rateMaybe;
 
 applyTheme(); applyFont(); applyRiwaya(); applyDuaFont(); setQFont();
-syncSeg('#riwaya-seg','riwaya'); syncSeg('#qcolor-seg','quranColor'); renderSwatches();
+syncRiwayaPills(); syncSeg('#qcolor-seg','quranColor'); renderSwatches();
 applyHafsFont(); applyQuranColor();
 (function(){
   const mt=$('#mut-toggle');
@@ -9709,7 +9751,7 @@ function setHero(){
     const bg=(BG_LIST.find(b=>b.id===settings.bg)||{}).name||'—';
     const pc=v=>AR(Math.round((parseFloat(v)||1)*100))+'٪';
     const ft=$('#font-select'), fn=ft&&ft.selectedIndex>=0 ? ft.options[ft.selectedIndex].text.replace(/ \(.*$/,'') : '';
-    put('quran',[[settings.riwaya==='hafs'?'حفص':'ورش'],['الخطّ '+pc(settings.quranScale),1]].map((x,k)=>k?[pc(settings.quranScale),1]:x));
+    put('quran',[[riwDef()==='hafs'?'حفص':'ورش'],['الخطّ '+pc(settings.quranScale),1]].map((x,k)=>k?[pc(settings.quranScale),1]:x));
     put('look',[[((window.TH&&TH.list().find(t=>t.id===TH.get()))||{}).name||''],[bg],...(bgAuto()?[['تلقائي']]:[]),[pc(settings.font),1]]);
     put('lang',[[{ar:'العربية',fr:'Français',en:'English'}[settings.lang]||'العربية',1]]);
     put('notif',[[(settings.notif||settings.salat)?'مفعَّلة':'متوقّفة']]);
