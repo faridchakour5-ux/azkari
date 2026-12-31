@@ -1,6 +1,6 @@
 // مقطعٌ طوليّ (1080×1920) لإنستغرام وتيكتوك: الآيةُ، وتحتها بطاقةُ «التفسير الميسّر»: node reel.mjs <clip.json> <الاسم> [test]
 // clip.json: { riw, sura, si (رقم السورة), reciter, sub, src (ملفّ الصوت), s0, s1, theme, card, gain, out,
-//   seg:[ { n: رقم الآية، s: بدايةُ المقطع في الملفّ، w:[من كلمة، إلى كلمة] (بلا w = الآية كلّها)، t:["جزءٌ حرفيّ من التفسير", "جزءٌ بعده"…] (بلا t = التفسير كلّه) } ] }
+//   seg:[ { n: رقم الآية، s: بدايةُ المقطع في الملفّ، w:[من كلمة، إلى كلمة] (بلا w = الآية كلّها)، t:["جزءٌ حرفيّ من التفسير", "جزءٌ بعده"…] (بلا t = التفسير كلّه)، r:1 = القارئُ أعاد كلماتٍ سبقت فتُعرَض ثانيةً } ] }
 // نصُّ الآية من ملفّ المصحف، والتفسيرُ من tafsir.js حرفًا بحرف: كلُّ جزءٍ في t يجب أن يوجد في تفسير الآية بترتيبه، وما حُذف بين جزأين يُكتب مكانَه «…»
 // theme: day (زمرّديّ نهارًا) أو night (زمرّديّ وذهبيّ ليليّ) أو cream (كريميّ وورديّ). الألوانُ وحدَها، من theme.js وapp.css؛ وللكريميّ شعارُه بألوانه (tools/make-cream-logo.py، أمرُ فريد، 30 ديسمبر 2026)
 // card: عنوانُ البطاقة الأخيرة: لا يُقال «كاملةً في قناتنا» إلا لسورةٍ عامّةٍ فيها؛ gain: رفعُ مستوى الصوت بالديسيبل؛ out: مدّةُ البطاقة الأخيرة
@@ -13,9 +13,9 @@ globalThis.window={};for(const f of [W_?'wird_warsh.js':'wird_hafs.js','tafsir.j
 const Q=W_?window.WIRD_WARSH:window.WIRD_HAFS,KF=W_?window.WIRD_WARSH_KF.a:null;if(W_&&KF.length!==6214)throw 'kf';
 const P=D.seg.map((g,k)=>{const ai=Q.sur[D.si-1].i+g.n-1,A=(W_?KF[ai]:Q.a[ai].t),w=A.split(' '),[x,y]=g.w||[1,w.length],m=W_?window.RIW_W2H[ai]:ai,tf=[...new Set(span(m).map(i=>clean(window.TAFSIR[i])))].join(' ');
  let at=0,t='';if(g.t)g.t.forEach((f,i)=>{const j=tf.indexOf(f,at);if(j<0)throw 'ليس في التفسير: '+f;t+=(i?(tf.slice(at,j).trim()?'\u00a0… ':' '):'')+f;at=j+f.length});else t=tf;
- return {t:w.slice(x-1,y).join(' '),n:y===w.length?g.n:0,v:g.n,tf:t,s:k?g.s-s0-.12:0,x,y,N:w.length}});
+ return {t:w.slice(x-1,y).join(' '),n:y===w.length?g.n:0,v:g.n,tf:t,s:k?g.s-s0-.12:0,x,y,N:w.length,r:g.r}});
 // كلُّ آيةٍ تُعرَض كاملةً: كلماتُها متتابعةٌ بلا نقصٍ من أوّلها إلى آخرها
-{const by={};for(const q of P){const e=by[q.v]||(by[q.v]=[0,q.N]);if(q.x!==e[0]+1)throw 'كلمات الآية '+q.v;e[0]=q.y}for(const v in by)if(by[v][0]!==by[v][1])throw 'الآية ناقصة '+v}
+{const by={};for(const q of P){const e=by[q.v]||(by[q.v]=[0,q.N]);if(q.r?q.x>e[0]:q.x!==e[0]+1)throw 'كلمات الآية '+q.v;e[0]=q.y}for(const v in by)if(by[v][0]!==by[v][1])throw 'الآية ناقصة '+v}
 const a0=P[0].v,a1=P.at(-1).v;
 const G='linear-gradient(90deg,transparent,#D9B15C 25%,#D9B15C 75%,transparent)',TH={
  day:{bg:'#F6F3EB',ink:'#0A3F31',z:'#B8892E',zo:.09,hd:'linear-gradient(160deg,#0E6B52,#0A5441 48%,#063D30)',h1:'#FFFBF1',hp:'#F0DDB0',hz:'icons/drawer-zellige.webp',ho:.38,b3:G,bh:4,q:'#042A21',n:'#B8822C',ni:'#FFF9EA',nr:'rgba(184,130,44,.45)',bar:'rgba(184,137,46,.22)',bf:'#C08A2E',cb:'#FFF8EE',ch:'#0A5441',o:'#C08A2E',lg:'tools/logo-emerald-word.png',box:'#FCFAF4',ln:'rgba(184,137,46,.28)',sh:'rgba(60,45,15,.08)',hd2:'#0A5441',h2:'#FFFBF1',o2:'#E6C377'},
