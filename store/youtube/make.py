@@ -41,7 +41,7 @@ if 'text' not in sys.argv:
 P='https://play.google.com/store/apps/details?id=app.salaty.twa'; out=['# نصوص فيديوهات قناة «صلاتي»\n']; J={}
 t=lambda x:(f'{int(x)//3600}:' if x>=3600 else '')+f'{int(x)%3600//60:02d}:{int(x)%60:02d}'
 # مجلّد t/: ما صُنع ببطاقة «التفسير الميسّر» (tf في cfg.json)، ويغلب النسخةَ القديمة من السورة نفسِها
-fs={f.split('/')[-2]:f for f in glob.glob(W+'*-*/cfg.json')+glob.glob(W+'y[234]/*-*/cfg.json')+glob.glob(W+'t/*-*/cfg.json')}
+fs={f.split('/')[-2]:f for f in glob.glob(W+'*-*/cfg.json')+glob.glob(W+'y[234]/*-*/cfg.json')+glob.glob(W+'t/*-*/cfg.json')+glob.glob(W+'d/*-*/cfg.json')}   # d/: السورُ الأربع في اليوم (plan.py)
 for f in sorted(fs.values(),key=lambda f:(f.split('/')[-2].split('-')[1],f)):
     d=json.load(open(f)); n=len(d['A']); r='ورش عن نافع' if d['riw']=='warsh' else 'حفص عن عاصم'; k=int(f.split('/')[-2].split('-')[1])
     st=5 if n<60 else 10; ch=['00:00 سورة '+d['sura']]; last=0
